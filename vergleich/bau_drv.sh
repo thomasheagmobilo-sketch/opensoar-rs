@@ -1,0 +1,17 @@
+#!/bin/bash
+# Baut EINEN C++-Referenztreiber neu (gegen vorhandene libref_mac.a). Aufruf: bau_drv.sh math2
+# Gleiche Umgebung wie bau_ref_mac.sh (CXX, OBJ_DIR, OUT_DIR, EXTRA_FL), damit der Android-Bau die Release-Sonderfaelle auch bekommt (01.12.)
+set -e; R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/OpenSoar}; S=$OSRC/src; OSDEP=${OSDEP:-$OSRC/output}; O=${OBJ_DIR:-$R/ref/objt_mac}; OUT=${OUT_DIR:-$R/ref}; CXX=${CXX:-clang++}; n=drv_$1
+FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
+FLD=$FL; [ $1 = weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"
+[ $1 = contest -o $1 = engine_task -o $1 = devdrv2 -o $1 = devdrv9 ] && FLD="$FL -fno-access-control"
+[ $1 = basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: echte TimeoutClock statt ref/time-Attrappe
+[ $1 = route ] && FLD="$FL -I$S/Terrain"   # jasper-Kopf wie Bibliothek (JAS_ENABLE_32BIT), siehe bau_ref_mac.sh
+case $1 in devdrv|devdrv2|devdrv3|devdrv4|devdrv5|devdrv6|devdrv7|devdrv8|devdrv9|devdrv10|vlimi) FLD="-I$R/ref/vt $FLD";; esac   # w8c: virtuelle Uhr
+[ $1 = devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"   # w8e: FreeVario.cpp ohne die Interface/CalculationThread-Kopfkette (Stubs)
+[ -n "${NOASSERT:-}" ] && FLD="-I$R/ref/noassert $FLD"
+# geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)
+NDO=""; if [ $1 = geo ]; then $CXX $FL -DNDEBUG -c $S/Geo/Math.cpp -o $O/Geo_Math_nd.o; NDO=$O/Geo_Math_nd.o; fi
+# profile: util/UTF8.cpp mit NDEBUG (Release: assert(ValidateUTF8) entfaellt; string_view-Fassung von TruncateStringUTF8 mit abgeschnittener Sequenz)
+if [ $1 = profile ]; then $CXX $FL -DNDEBUG -c $S/util/UTF8.cpp -o $O/UTF8_nd.o; NDO=$O/UTF8_nd.o; fi
+rm -f $OUT/$n; $CXX $FLD $R/vergleich/$n.cpp $NDO $O/egm.o $O/stubs.o $O/libref_mac.a -o $OUT/$n && echo "$n gebaut"

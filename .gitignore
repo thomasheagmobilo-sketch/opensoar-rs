@@ -1,0 +1,15 @@
+target/
+ref/*.o
+ref/drv_*
+ref/gen_tables
+ref/objt/
+referenz_cpp/
+_mac_zweitport/*/target/
+ref/objt_mac/
+ref/objt_mac/
+ref/objt_android/
+ref/android/
+_mac_zweitport/kreuz/out/
+_mac_zweitport/kreuz/zweit_build/
+/target_cov
+*.profraw

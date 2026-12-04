@@ -1,0 +1,20 @@
+#!/bin/bash
+# Gesamtvergleich C++-Referenz gegen Rust auf einem beliebigen Rechner (GitHub Actions, Docker, Mac).
+# Gebraucht: OSRC = OpenSoar-Quellbaum, OSDEP = Ordner mit src/fmt-11.1.4, src/boost_1_87_0 und UNIX/include/MakeResource.hpp.
+# Aufruf: ci_gesamt.sh [Fälle je Modul, Vorgabe 2000]   Ausgabe: eine Zeile je Modul, am Ende SUMME; Rückgabe 1 bei Abweichung.
+set -u
+R=$(cd "$(dirname "$0")/../.." && pwd); N=${1:-2000}; cd "$R"
+: "${OSRC:?OSRC fehlt}"; : "${OSDEP:?OSDEP fehlt}"; export OSRC OSDEP
+export VGL_TMP=${VGL_TMP:-$R/target/vgl_tmp}; mkdir -p "$VGL_TMP"
+./vergleich/bau_ref_mac.sh 2>&1 | grep -E 'Objekte|FAIL|FEHLER'
+if ! cargo build --release --quiet 2>"$VGL_TMP/cargo.err"; then grep -E '^error' "$VGL_TMP/cargo.err" | head -5; echo "GESAMT: Rust-Bau fehlgeschlagen"; exit 2; fi
+ges=0; bad=""
+for g in vergleich/gen_*.py; do m=$(basename "$g" .py); m=${m#gen_}
+  r=$(./vergleich/vergleich.sh "$m" "$N" 2>&1 | grep 'SUMME' | tail -1)
+  z=$(echo "$r" | grep -oE '[0-9]+' | head -1)
+  echo "$m: ${r:-FEHLER keine SUMME (Abbruch Referenz oder Rust)}"
+  e=$(awk -v m="$m" '$1==m{print $2}' vergleich/ci/erwartet.txt); e=${e:-0}
+  if [ -z "$z" ]; then bad="$bad $m(Abbruch)"; ges=$((ges+1)); elif [ "$z" != "$e" ]; then bad="$bad $m($z statt $e)"; ges=$((ges+1)); fi
+done
+echo "GESAMT unerwartete Module: $ges${bad:+ :$bad}"
+[ "$ges" = 0 ]

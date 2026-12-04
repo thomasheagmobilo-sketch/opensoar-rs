@@ -1,0 +1,12 @@
+[package]
+name = "engine_route"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+engine_glide = { path = "../engine_glide" }
+engine_task = { path = "../engine_task" }
+engine_airspace = { path = "../engine_airspace" }

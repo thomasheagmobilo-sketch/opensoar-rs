@@ -1,0 +1,54 @@
+# Bitgleicher Vergleich C++-Referenz (OpenSoar) gegen den Rust-Port, alle Module.
+# Läufer macOS arm64: dieselbe Plattform wie die lokale Referenz (Apple clang, libc++, Apple libm).
+# Linux taugt nicht als Referenz: OpenSoar schaltet z. B. in NMEA/GPSState.hpp und Device/Parser.cpp
+# per ANDROID/__APPLE__ um, Linux nimmt dort andere Pfade.
+name: Vergleich C++/Rust
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  OPENSOAR_COMMIT: acfb7099d7dd4199ee7d0462d01214f3fe834665
+  FMT_SHA256: ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e
+  BOOST_SHA256: af57be25cb4c4f4b413ed692fe378affb4352ea50fbe294a11ef548f4d527d89
+
+jobs:
+  vergleich:
+    runs-on: macos-15
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Abhängigkeiten (fmt, boost) aus dem Zwischenspeicher
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: deps/src
+          key: deps-fmt-11.1.4-boost-1.87.0
+
+      - name: fmt und boost laden (Adressen und Prüfsummen wie im OpenSoar-Bau)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p deps/src && cd deps/src
+          curl -sSfL -o fmt.tar.gz https://github.com/fmtlib/fmt/archive/11.1.4.tar.gz
+          echo "$FMT_SHA256  fmt.tar.gz" | shasum -a 256 -c -
+          tar xzf fmt.tar.gz && rm fmt.tar.gz
+          curl -sSfL -o boost.tar.bz2 https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.bz2
+          echo "$BOOST_SHA256  boost.tar.bz2" | shasum -a 256 -c -
+          tar xjf boost.tar.bz2 boost_1_87_0/boost && rm boost.tar.bz2
+
+      - name: OpenSoar holen und Patch anwenden
+        run: |
+          git init -q opensoar && cd opensoar
+          git remote add origin https://github.com/OpenSoaring/OpenSoar.git
+          git fetch -q --depth 1 origin "$OPENSOAR_COMMIT"
+          git checkout -q FETCH_HEAD
+          patch -p1 -s < ../vergleich/ci/opensoar_design_probe.patch
+
+      - name: Gesamtvergleich
+        run: |
+          mkdir -p deps/UNIX/include && cp vergleich/ci/UNIX/include/MakeResource.hpp deps/UNIX/include/
+          export OSRC=$PWD/opensoar OSDEP=$PWD/deps
+          ./vergleich/ci/ci_gesamt.sh 2000

@@ -1,0 +1,1191 @@
+diff --git a/src/Device/Driver/AR62xx.cpp b/src/Device/Driver/AR62xx.cpp
+index 107d7c6dce..5b0432af47 100644
+--- a/src/Device/Driver/AR62xx.cpp
++++ b/src/Device/Driver/AR62xx.cpp
+@@ -203,7 +203,8 @@ public:
+  * Constructor
+  * Port on which the radio is connected
+  */
+-AR62xxDevice::AR62xxDevice(Port &_port) : port(_port)
++AR62xxDevice::AR62xxDevice(Port &_port)
++  : radio_para{118.0, 118.0}, port(_port)
+ {
+   AR62xxDevice::response = ACK;
+ }
+@@ -245,7 +246,7 @@ AR62xxDevice::DataReceived(std::span<const std::byte> s,
+  */
+ bool
+ AR62xxDevice::Send(const uint8_t *msg,
+-                   [[maybe_unused]] unsigned msg_size,
++                   unsigned msg_size,
+                    OperationEnvironment &env)
+ {
+   //! Number of tries to send a message i.e. 3 retries, taken from KRT2-driver
+@@ -260,9 +261,12 @@ AR62xxDevice::Send(const uint8_t *msg,
+     }
+     b_sending = true;
+ 
+-    /* Send the message */
+-    port.FullWrite(reinterpret_cast<const char*> (msg), env, CMD_TIMEOUT);
+-    // TODO(August2111): const char* or better with std::span...
++    /* Send the message.
++     * The AR62xx protocol is binary and regularly contains 0x00 bytes
++     * (frequency index high byte, CRC bytes). Send the exact msg_size bytes
++     * via the std::span overload; a std::string_view would truncate the
++     * frame at the first null byte. */
++    port.FullWrite(std::as_bytes(std::span{msg, msg_size}), env, CMD_TIMEOUT);
+     response = ACK;
+ 
+     /* Wait for the response */
+diff --git a/src/Device/Driver/ATR833/Protocol.hpp b/src/Device/Driver/ATR833/Protocol.hpp
+index 2d7ad546df..c875b168bd 100644
+--- a/src/Device/Driver/ATR833/Protocol.hpp
++++ b/src/Device/Driver/ATR833/Protocol.hpp
+@@ -58,6 +58,10 @@ WithSTX(std::span<const std::byte> src,
+     if (*s == STX) {
+       /* STX is escaped using STX,STX */
+ 
++      if (std::next(s) == src.end())
++        // need more data to inspect the escape sequence
++        return 0;
++
+       if (s[1] != STX)
+         /* malformed escape: restart the message parser at the STX we
+            just found */
+diff --git a/src/Device/Driver/Anemoi.cpp b/src/Device/Driver/Anemoi.cpp
+index 6b00f04c77..3ad6f6d6a0 100644
+--- a/src/Device/Driver/Anemoi.cpp
++++ b/src/Device/Driver/Anemoi.cpp
+@@ -167,6 +167,10 @@ AnemoiDevice::ExpectedMsgLength(const std::byte *data,
+       expected_length = ExpectedMsgLengthSentence(data[1]);
+       if (expected_length > 0)
+         expected_length += 4;
++      else
++        // Unknown code after '$': skip one byte to resync instead of
++        // looping forever with Consume(0).
++        expected_length = 1;
+     } else {
+       // minimum 2 chars
+       expected_length = 4;
+@@ -333,9 +337,11 @@ AnemoiDevice::ParseWind(const std::byte *data, struct NMEAInfo & info)
+     info.ProvideExternalWind(
+         SpeedVector(Angle::Degrees(winddir),
+                     Units::ToSysUnit(windspeed, Unit::KILOMETER_PER_HOUR)));
+-    // TODO(August2111): this is really a workaround: 
+-    //         for the update thread is needed...
+-    info.location_available.Update(info.clock);
++    // NOTE: do NOT fake info.location_available here. The Anemoi never
++    // provides a position, so marking location as valid makes the
++    // MergeThread adopt a stale/garbage position and masks real GPS
++    // fix loss. Keeping the connection alive is already handled by
++    // info.alive.Update() in DataReceived().
+   }
+ 
+   // Average wind:
+@@ -401,7 +407,7 @@ AnemoiDevice::ParseData(const std::byte *data, struct NMEAInfo & info)
+   // Temperature (Â°C):
+   value = ReadByte(&data);
+   if (value >= -50 && value <= +100) {
+-    info.temperature.FromCelsius(value);
++    info.temperature = Temperature::FromCelsius(value);
+     info.temperature_available = true;
+   }
+ 
+diff --git a/src/Device/Driver/CAI302/Manage.cpp b/src/Device/Driver/CAI302/Manage.cpp
+index b9cf1112d9..724df70def 100644
+--- a/src/Device/Driver/CAI302/Manage.cpp
++++ b/src/Device/Driver/CAI302/Manage.cpp
+@@ -85,7 +85,12 @@ CAI302Device::ReadPilotList(std::vector<CAI302::Pilot> &list,
+   if (!CAI302::UploadPilotMetaActive(port, meta, env))
+     return false;
+ 
+-  if (meta.record_size < sizeof(CAI302::Pilot))
++  const unsigned block_count = 8;
++
++  std::byte buffer[1024];
++
++  if (meta.record_size < sizeof(CAI302::Pilot) ||
++      meta.record_size > sizeof(buffer) / block_count)
+     /* weird record size */
+     return false;
+ 
+@@ -94,10 +99,6 @@ CAI302Device::ReadPilotList(std::vector<CAI302::Pilot> &list,
+   const unsigned record_size = meta.record_size;
+   active_index = meta.active_index;
+ 
+-  const unsigned block_count = 8;
+-
+-  std::byte buffer[1024];
+-
+   for (unsigned i = 0; i < count; i += block_count) {
+     unsigned this_block = std::min(count - i, block_count);
+     unsigned n = CAI302::UploadPilotBlock(port, i, this_block,
+diff --git a/src/Device/Driver/FLARM/Logger.cpp b/src/Device/Driver/FLARM/Logger.cpp
+index a7a259cccd..4df4297a62 100644
+--- a/src/Device/Driver/FLARM/Logger.cpp
++++ b/src/Device/Driver/FLARM/Logger.cpp
+@@ -95,7 +95,7 @@ operator+(BrokenTime &a, BrokenTime &b)
+     c.hour++;
+   }
+ 
+-  while (c.hour >= 23)
++  while (c.hour >= 24)
+     c.hour -= 24;
+ 
+   return c;
+diff --git a/src/Device/Driver/Flytec/Logger.cpp b/src/Device/Driver/Flytec/Logger.cpp
+index faec537f77..3c33ac51a4 100644
+--- a/src/Device/Driver/Flytec/Logger.cpp
++++ b/src/Device/Driver/Flytec/Logger.cpp
+@@ -32,7 +32,9 @@ ReceiveLine(Port &port, char *buffer, size_t length,
+ {
+   TimeoutClock timeout(_timeout);
+ 
+-  char *p = (char *)buffer, *end = p + length;
++  // Reserve one byte for the null terminator so we never write past
++  // the buffer, even when the line fills it completely.
++  char *p = (char *)buffer, *end = p + length - 1;
+   while (p < end) {
+     port.WaitRead(env, timeout.GetRemainingOrZero());
+ 
+@@ -40,22 +42,21 @@ ReceiveLine(Port &port, char *buffer, size_t length,
+     char c = (char)port.ReadByte();
+ 
+     // Break on XOn
+-    if (c == 0x11) {
+-      *p = '\0';
++    if (c == 0x11)
+       break;
+-    }
+ 
+     // Write received character to buffer
+     *p = c;
+     p++;
+ 
+     // Break on line break
+-    if (c == '\n') {
+-      *p = '\0';
++    if (c == '\n')
+       break;
+-    }
+   }
+ 
++  // Always null-terminate (p <= end == buffer + length - 1, in bounds).
++  *p = '\0';
++
+   return true;
+ }
+ 
+@@ -142,7 +143,7 @@ operator+(BrokenTime &a, BrokenTime &b)
+     c.hour++;
+   }
+ 
+-  while (c.hour >= 23)
++  while (c.hour >= 24)
+     c.hour -= 24;
+ 
+   return c;
+diff --git a/src/Device/Driver/FreeVario.cpp b/src/Device/Driver/FreeVario.cpp
+index 289d6578b3..72712eae72 100755
+--- a/src/Device/Driver/FreeVario.cpp
++++ b/src/Device/Driver/FreeVario.cpp
+@@ -196,9 +196,10 @@ FreeVarioDevice::PFVParser(NMEAInputLine &line, NMEAInfo &info, Port &port)
+         char nmeaOutbuffer[80];
+         int soundState;
+         bool stateOK = line.ReadChecked(soundState);
+-        if (stateOK)
++        if (stateOK) {
+           sprintf(nmeaOutbuffer, "PFV,MUT,%d", soundState);
+-        PortWriteNMEA(port, nmeaOutbuffer, env);
++          PortWriteNMEA(port, nmeaOutbuffer, env);
++        }
+         validMessage = true;
+       }
+       break;
+@@ -209,9 +210,10 @@ FreeVarioDevice::PFVParser(NMEAInputLine &line, NMEAInfo &info, Port &port)
+         char nmeaOutbuffer[80];
+         int attenState;
+         bool stateOK = line.ReadChecked(attenState);
+-        if (stateOK)
++        if (stateOK) {
+           sprintf(nmeaOutbuffer, "PFV,ATT,%d", attenState);
+-        PortWriteNMEA(port, nmeaOutbuffer, env);
++          PortWriteNMEA(port, nmeaOutbuffer, env);
++        }
+         validMessage = true;
+       }
+       break;
+diff --git a/src/Device/Driver/KRT2.cpp b/src/Device/Driver/KRT2.cpp
+index e38e6ba0e9..6bfae0cde4 100644
+--- a/src/Device/Driver/KRT2.cpp
++++ b/src/Device/Driver/KRT2.cpp
+@@ -283,8 +283,8 @@ KRT2Device::HandleFrequency(const struct stx_msg &msg, NMEAInfo &info) noexcept
+ 
+   const auto freq = RadioFrequency::FromMegaKiloHertz(msg.mhz, msg.khz * 5);
+ 
+-  StaticString<MAX_NAME_LENGTH> freq_name;
+-  freq_name.SetASCII(msg.station);
++  StaticString<MAX_NAME_LENGTH + 1> freq_name;
++  freq_name.SetASCII({msg.station, sizeof(msg.station)});
+ 
+   if (msg.command == ACTIVE_FREQUENCY) {
+     info.settings.has_active_frequency.Update(info.clock);
+diff --git a/src/Device/Driver/LX/Convert.cpp b/src/Device/Driver/LX/Convert.cpp
+index 7fbca1d5e8..2c17aa5920 100644
+--- a/src/Device/Driver/LX/Convert.cpp
++++ b/src/Device/Driver/LX/Convert.cpp
+@@ -71,8 +71,8 @@ HandlePosition(BufferedOutputStream &os, Context &context,
+            /* altitudes can be negative, so cast the uint16_t to
+               int16_t to interpret the most significant bit as sign
+               bit */
+-           FromBE16(position.aalt),
+-           FromBE16(position.galt));
++           (int16_t)FromBE16(position.aalt),
++           (int16_t)FromBE16(position.galt));
+ 
+     if (context.b_ext.num == 0)
+         os.Write("\r\n");
+diff --git a/src/Device/Driver/LX_EOS/LXEosDownload.cpp b/src/Device/Driver/LX_EOS/LXEosDownload.cpp
+index b07e60c1fd..10a5aa80cc 100644
+--- a/src/Device/Driver/LX_EOS/LXEosDownload.cpp
++++ b/src/Device/Driver/LX_EOS/LXEosDownload.cpp
+@@ -108,6 +108,10 @@ LXEosDevice::DownloadFlight(const RecordedFlightInfo& flight,
+ 
+     port.Flush();
+ 
++    // Flush buffered data to the file before committing, otherwise the
++    // last (up to buffer_size) bytes are lost and the IGC file is truncated.
++    bos.Flush();
++
+     fos.Commit();
+ 
+     env.SetProgressPosition(100);
+@@ -135,7 +139,7 @@ LXEosDevice::GetNumberOfFlights(OperationEnvironment& env)
+     communication_timeout);
+ 
+   // Check CRC
+-  if (UpdateCRC8(std::span{reinterpret_cast<std::byte*>(&data),sizeof(data)},
++  if (UpdateCRC8(std::span{reinterpret_cast<std::byte*>(&response),sizeof(response)},
+                  std::byte{ 0xFF }) != std::byte{ 0x00 })
+     throw std::runtime_error("Bad CRC");
+ 
+diff --git a/src/Device/Driver/LX_EOS/LXEosRegister.cpp b/src/Device/Driver/LX_EOS/LXEosRegister.cpp
+index dce572e87f..ef17a984c4 100644
+--- a/src/Device/Driver/LX_EOS/LXEosRegister.cpp
++++ b/src/Device/Driver/LX_EOS/LXEosRegister.cpp
+@@ -13,6 +13,7 @@ LXEosCreateOnPort([[maybe_unused]] const DeviceConfig& config,
+ const struct DeviceRegister lx_eos_driver = {
+   "LxEos",
+   "Lx Eos / Era",
+-  DeviceRegister::RECEIVE_SETTINGS | DeviceRegister::SEND_SETTINGS,
++  DeviceRegister::RECEIVE_SETTINGS | DeviceRegister::SEND_SETTINGS |
++    DeviceRegister::DECLARE | DeviceRegister::LOGGER,
+   LXEosCreateOnPort,
+ };
+diff --git a/src/Device/Driver/Larus.cpp b/src/Device/Driver/Larus.cpp
+index c98faf65c0..ae92c4808f 100644
+--- a/src/Device/Driver/Larus.cpp
++++ b/src/Device/Driver/Larus.cpp
+@@ -285,16 +285,25 @@ LarusDevice::PLARV(NMEAInputLine &line, NMEAInfo &info)
+ 
+   // Parse barometric altitude
+   double altitude;  // used in ProvideTrueAirspeedWithAltitude too
+-  if (line.ReadChecked(altitude)) {
++  const bool altitude_available = line.ReadChecked(altitude);
++  if (altitude_available) {
+     altitude = Units::ToSysUnit(altitude, Unit::METER);
+     info.ProvidePressureAltitude(altitude);
+   }
+ 
+   // Parse true airspeed
+-  if (line.ReadChecked(value))
+-    info.ProvideTrueAirspeedWithAltitude(
+-      Units::ToSysUnit(value, Unit::KILOMETER_PER_HOUR), altitude
+-    );
++  if (line.ReadChecked(value)) {
++    if (altitude_available)
++      info.ProvideTrueAirspeedWithAltitude(
++        Units::ToSysUnit(value, Unit::KILOMETER_PER_HOUR), altitude
++      );
++    else
++      // no valid barometric altitude in this sentence; let NMEAInfo pick
++      // an altitude fallback instead of using an uninitialised value
++      info.ProvideTrueAirspeed(
++        Units::ToSysUnit(value, Unit::KILOMETER_PER_HOUR)
++      );
++  }
+ 
+   // parse GLoad, if available
+   if (line.ReadChecked(value))
+@@ -432,7 +441,11 @@ LarusDevice::PutBugs(double bugs, OperationEnvironment &env)
+   // OpenSoar/XCSoar has values between [0.5 ..1.0]
+   if ((bugs < 0.7) || (bugs > 1.0))
+     return false;
+-  return SendCmd("BUGS,%u", uround((1.0-bugs) * 100), env);
++  // SendCmd() forwards its argument as a double vararg, so the format string
++  // must use a floating-point conversion: "%u" against a double argument is
++  // undefined behaviour and printed garbage on arm64.  uround() still yields a
++  // small integer that "%.0f" formats identically (e.g. "BUGS,20").
++  return SendCmd("BUGS,%.0f", uround((1.0-bugs) * 100), env);
+ }
+ 
+ bool
+diff --git a/src/Device/Driver/LevilAHRS_G.cpp b/src/Device/Driver/LevilAHRS_G.cpp
+index ec017f49e6..3f2d530ed8 100644
+--- a/src/Device/Driver/LevilAHRS_G.cpp
++++ b/src/Device/Driver/LevilAHRS_G.cpp
+@@ -10,9 +10,11 @@
+ 
+ using std::string_view_literals::operator""sv;
+ 
+-static bool error_reported = false;
+-
+ class LevilDevice : public AbstractDevice {
++  /* used to throttle the hardware error message so it is shown only
++     once per error episode; NOT to disable the parser */
++  bool error_reported = false;
++
+ public:
+   /* virtual methods from class Device */
+   bool ParseNMEA(const char *line, struct NMEAInfo &info) override;
+@@ -25,7 +27,7 @@ ErrorMessage([[maybe_unused]] unsigned code)
+ }
+ 
+ static bool
+-ParseRPYL(NMEAInputLine &line, NMEAInfo &info)
++ParseRPYL(NMEAInputLine &line, NMEAInfo &info, bool &error_reported)
+ {
+   // $RPYL,Roll,Pitch,MagnHeading,SideSlip,YawRate,G,errorcode,
+ 
+@@ -68,10 +70,14 @@ ParseRPYL(NMEAInputLine &line, NMEAInfo &info)
+    *  14: Inconsistent pitch data between gyro and acc.
+    *  15: Inconsistent yaw data between gyro and acc.
+    */
+-  if (errorcode && !error_reported) {
+-    ErrorMessage(errorcode);
+-    error_reported = true;
+-  }
++  if (errorcode) {
++    if (!error_reported) {
++      ErrorMessage(errorcode);
++      error_reported = true;
++    }
++  } else
++    /* error cleared: re-arm the message for the next error episode */
++    error_reported = false;
+ 
+   info.attitude.bank_angle_available.Update(info.clock);
+   info.attitude.bank_angle = Angle::Degrees(roll / 10.);
+@@ -119,12 +125,10 @@ LevilDevice::ParseNMEA(const char *_line, NMEAInfo &info)
+ {
+   NMEAInputLine line(_line);
+ 
+-  if (error_reported) return false;
+-
+   const auto type = line.ReadView();
+ 
+   if (type == "$RPYL"sv)
+-    return ParseRPYL(line, info);
++    return ParseRPYL(line, info, error_reported);
+ 
+   else if (type == "$APENV1"sv)
+     return ParseAPENV1(line, info);
+diff --git a/src/Device/Driver/Volkslogger/dbbconv.cpp b/src/Device/Driver/Volkslogger/dbbconv.cpp
+index 7cc240b3ce..0c8b97e45d 100644
+--- a/src/Device/Driver/Volkslogger/dbbconv.cpp
++++ b/src/Device/Driver/Volkslogger/dbbconv.cpp
+@@ -15,7 +15,7 @@
+ **
+ ***********************************************************************/
+ 
+-// Low-Level Funktionen für DBB Behandlung (Schreiben)
++// Low-Level Funktionen fÃ¼r DBB Behandlung (Schreiben)
+ 
+ #include "dbbconv.h"
+ #include "util/ByteOrder.hxx"
+diff --git a/src/Device/Driver/Volkslogger/grecord.cpp b/src/Device/Driver/Volkslogger/grecord.cpp
+index 4d6a9bcbb0..d5c5d97c2a 100644
+--- a/src/Device/Driver/Volkslogger/grecord.cpp
++++ b/src/Device/Driver/Volkslogger/grecord.cpp
+@@ -72,36 +72,36 @@ void GRECORD::finish(void) {
+ 
+ /*
+ DATA-GCS:
+-  - Binärblock beim Logger anfordern und im Speicher ablegen
+-* - Binärblock ins IGC-Format konvertieren
++  - BinÃ¤rblock beim Logger anfordern und im Speicher ablegen
++* - BinÃ¤rblock ins IGC-Format konvertieren
+ * - IGC-Datei abspeichern
+-  - Binärblock im radix-64-Format als G-Records an IGC-Datei anhängen
++  - BinÃ¤rblock im radix-64-Format als G-Records an IGC-Datei anhÃ¤ngen
+ 
+ VALI-GCS:
+-  - IGC-Datei laden und ohne die nicht vom Logger stammenden Datensätze
++  - IGC-Datei laden und ohne die nicht vom Logger stammenden DatensÃ¤tze
+     und Whitespaces in temp1.igc abspeichern
+-  - G-Records aus IGC-Datei laden von radix-64 in Binärblock umwandeln
+-* - Binärblock ins IGC-Format konvertieren
++  - G-Records aus IGC-Datei laden von radix-64 in BinÃ¤rblock umwandeln
++* - BinÃ¤rblock ins IGC-Format konvertieren
+ *   und speichern in Datei temp2.igc
+   - Sicherheitscheck:
+     Dateien temp1 und temp2 vergleichen
+-    Signatur überprüfen
++    Signatur Ã¼berprÃ¼fen
+ 
+-* kann für DATA- und VALI-Programm genutzt werden
++* kann fÃ¼r DATA- und VALI-Programm genutzt werden
+ 
+ 
+ 
+-Benötigte Funktionen: (D=für DATA, V=für VALI, P=schon programmiert)
++BenÃ¶tigte Funktionen: (D=fÃ¼r DATA, V=fÃ¼r VALI, P=schon programmiert)
+ DV P
+-x  x - Verzeichnis der Flüge auslesen
+-x  x - Binärblock(Flug) vom Logger lesen
+-xx   - Binärblock ins IGC-Format konvertieren dabei IGC-Datei abspeichern
++x  x - Verzeichnis der FlÃ¼ge auslesen
++x  x - BinÃ¤rblock(Flug) vom Logger lesen
++xx   - BinÃ¤rblock ins IGC-Format konvertieren dabei IGC-Datei abspeichern
+ x    - Dateiname nach IGC-Vorschrift generieren
+ xx   - Datei kopieren
+- x   - Signatur in Binärblock überprüfen
+-x  x - Binärblock in GR64 konvertieren und anhängen
+- x   - GR64 laden, in Binärblock umwandeln und im Speicher ablegen
+-     - IGC-Datei laden und alle nicht vom Logger stammenden Datensätze
++ x   - Signatur in BinÃ¤rblock Ã¼berprÃ¼fen
++x  x - BinÃ¤rblock in GR64 konvertieren und anhÃ¤ngen
++ x   - GR64 laden, in BinÃ¤rblock umwandeln und im Speicher ablegen
++     - IGC-Datei laden und alle nicht vom Logger stammenden DatensÃ¤tze
+        ausfiltern, die Datei dann wieder als temp-Datei abspeichern
+ 
+ */
+diff --git a/src/Device/Driver/Volkslogger/vlapihlp.cpp b/src/Device/Driver/Volkslogger/vlapihlp.cpp
+index 79468af0fa..4daef06164 100644
+--- a/src/Device/Driver/Volkslogger/vlapihlp.cpp
++++ b/src/Device/Driver/Volkslogger/vlapihlp.cpp
+@@ -47,7 +47,7 @@ char *igc_filter(char *st) {
+   return st;
+ }
+ 
+-// Aus einer 2byte-Binärzahl einen base-36 Seriennummernstring machen
++// Aus einer 2byte-BinÃ¤rzahl einen base-36 Seriennummernstring machen
+ void
+ wordtoserno(char *Seriennummer, unsigned Binaer)
+ {
+@@ -61,7 +61,7 @@ wordtoserno(char *Seriennummer, unsigned Binaer)
+ 
+ 
+ /*
+-genaue Umrechnung von Druckwert nach Höhe.
++genaue Umrechnung von Druckwert nach HÃ¶he.
+ Druckwert ist ein innerhalb des Loggers temperaturkompensierter Wert, der
+ proportional zum gemessenen Umgebungsdruck am Logger ist.
+ 1100 mbar entsprechen einem Druckwert von 4096;
+@@ -77,7 +77,7 @@ double p;
+ double hoehe;
+  // Umrechnung von normierten ADC-Werten in hPa
+  p = 1100.0*druck/4096;
+- // Berechnen der Druckhöhe anhand des Druckes
++ // Berechnen der DruckhÃ¶he anhand des Druckes
+  if (p>p11)
+    hoehe = (t0 * (exp((tgrad/GMR)*log(p0/p)) - 1) / tgrad);
+  else
+diff --git a/src/Device/Driver/Volkslogger/vlconv.cpp b/src/Device/Driver/Volkslogger/vlconv.cpp
+index 09773b3914..49fe173aa8 100644
+--- a/src/Device/Driver/Volkslogger/vlconv.cpp
++++ b/src/Device/Driver/Volkslogger/vlconv.cpp
+@@ -18,8 +18,8 @@
+ /*
+  * Konvertierroutinen
+  *
+- * vom binären Volkslogger-Format  GCS ins IGC-Format
+- * vom binären Directory-Format ins Directory-Array
++ * vom binÃ¤ren Volkslogger-Format  GCS ins IGC-Format
++ * vom binÃ¤ren Directory-Format ins Directory-Array
+  *
+  *
+  * Conversion methods
+@@ -52,14 +52,14 @@
+ #define rectyp_end   0x60 //Security
+ #define	rectyp_pos   0x80 //Pos-DS (Fix)
+ #define	rectyp_tnd   0xA0 //Time&Date
+-#define rectyp_fil   0xC0 //Füllzeichen
++#define rectyp_fil   0xC0 //FÃ¼llzeichen
+ #define rectyp_poc   0xE0 //komprimierter Pos-DS
+ 
+-// höchste, von diesem Programm verdaute Binärdateiversion
++// hÃ¶chste, von diesem Programm verdaute BinÃ¤rdateiversion
+ // bfw = "binary file version"
+ const int max_bfv=1;
+ 
+-// Größe der Fix-Datensätze in den verschiedenen Binärdateiversionen
++// GrÃ¶ÃŸe der Fix-DatensÃ¤tze in den verschiedenen BinÃ¤rdateiversionen
+ const int  pos_ds_size[max_bfv+1][2] = {
+   {11,0},
+   {12,9}
+@@ -164,7 +164,7 @@ public:
+   }
+ };
+ 
+-// Struktur für Flugaufgabe
++// Struktur fÃ¼r Flugaufgabe
+ //
+ /**
+  * Structure of a C record (task)
+@@ -203,7 +203,7 @@ public:
+       strcpy(sTDECL, "            ");
+ 
+       if (TID > 9999)
+-        TID = 9999; // Größenbegrenzungen wg. Ausdruck
++        TID = 9999; // GrÃ¶ÃŸenbegrenzungen wg. Ausdruck
+ 
+       if (NTP > 12)
+         NTP = 12;
+@@ -308,7 +308,7 @@ struct IGCHEADER
+     igc_filter(CID);
+ 
+     igc_filter(A);
+-    if ((version < 413) || (version >= 416)) { // aus Kompatibilität zu alten Versionen
++    if ((version < 413) || (version >= 416)) { // aus KompatibilitÃ¤t zu alten Versionen
+       fprintf(ausgabe, "A%s%s\n", MFR_ID, A);
+     } else { // ab Ver.1: Anzeige der Konverterversion im A-Record
+       fprintf(ausgabe,
+@@ -407,23 +407,23 @@ enllim(int enl)
+ }
+ 
+ /*
+-Binären Datenblock *bin_puffer in das IGC-Format umwandeln und in der
++BinÃ¤ren Datenblock *bin_puffer in das IGC-Format umwandeln und in der
+ Datei *Ausgabedatei speichern
+ 
+ 
+ Konvertierung erfolgt in 2 Phasen:
+-1) Auffüllen der HFxxx-Records mit den Daten aus GCS-Datei
+-   Auffüllen der C-Records mit den Daten aus der GCS-Datei
++1) AuffÃ¼llen der HFxxx-Records mit den Daten aus GCS-Datei
++   AuffÃ¼llen der C-Records mit den Daten aus der GCS-Datei
+ 2) Ausdrucken der Hxxxx-Records in der vorgeschriebenen Reihenfolge,
+    leere, aber vorgeschriebene H-Records werden als HO-Records ausgedruckt
+ 
+    Ausdrucken des I-Records (I013638FXA)
+    Ausdrucken des ersten C-Records in der vorgeschriebenen Reihenfolge
+-   Konvertierung und Ausdrucken der B- und E-Datensätze
++   Konvertierung und Ausdrucken der B- und E-DatensÃ¤tze
+ 
+-Binärdatensatztypen (Achtung: aktuelles Datenformat siehe Firmwarelisting):
++BinÃ¤rdatensatztypen (Achtung: aktuelles Datenformat siehe Firmwarelisting):
+   T mit rel. Zeit  / ohne rel. Zeit
+-  V variable Länge / feste Länge
++  V variable LÃ¤nge / feste LÃ¤nge
+      TV  L
+ sep        1  Flugtrennzeichen
+ pos  x    11  Positionsdatensatz
+@@ -438,19 +438,19 @@ tnd  x     8  Zeit und Datum
+ Parameter
+   igcfile_version:
+     Version von DATA-GCS, die der Konverter simulieren soll
+-    dies ist aus Kompatibilitätsgründen erforderlich
++    dies ist aus KompatibilitÃ¤tsgrÃ¼nden erforderlich
+   Ausgabedatei:
+     Datei, in die das Ergebnis der Konvertierung (IGC-Datei) geschrieben
+     wird
+   bin_puffer:
+-    Zeiger auf den Speicherbereich, in dem die binäre formatierte IGC-
++    Zeiger auf den Speicherbereich, in dem die binÃ¤re formatierte IGC-
+     Datei, so wie sie vom Logger kommt, liegt
+   oo_fillin:
+     ???
+   *serno:
+     Seriennummer des Loggers, aus dem die Datei stammt
+   *sp:
+-    Position, an der die Signatur in der Binärdatei liegt
++    Position, an der die Signatur in der BinÃ¤rdatei liegt
+ */
+ 
+ static constexpr int igcfile_version = 424;
+@@ -577,8 +577,8 @@ convert_gcs(FILE *Ausgabedatei,
+           delta_lon = -delta_lon;
+         igcfix.lon += delta_lon;
+       }
+-      // ftz mit Längengrad füllen
+-      // der erste gültige ist der letzte,
++      // ftz mit LÃ¤ngengrad fÃ¼llen
++      // der erste gÃ¼ltige ist der letzte,
+       // der in ftz gespeichert wird
+       if (!tzset) {
+         ftz = float(igcfix.lon);
+@@ -596,7 +596,7 @@ convert_gcs(FILE *Ausgabedatei,
+       l = 1;
+       break;
+     case 0xC0:
+-      l = 1; // Füllzeichen
++      l = 1; // FÃ¼llzeichen
+       break;
+     case rectyp_end:
+       /* sp = (p - bin_puffer) + 1 */
+@@ -803,7 +803,7 @@ convert_gcs(FILE *Ausgabedatei,
+         igcheader.CID[(sizeof igcheader.CID) - 1] = 0;
+         break;
+       case FLDHDR: // Reading serial number and other stuff
+-        // Public-Key erst mal löschen
++        // Public-Key erst mal lÃ¶schen
+         // 19.10.99 weggemacht, weil schon in main vorhanden
+         //dsa_y_b[0] = 2; dsa_y_b[1] = 0;
+         //memset(&dsa_y_b[2],0,(sizeof dsa_y_b)-2);
+@@ -832,12 +832,18 @@ convert_gcs(FILE *Ausgabedatei,
+       ende = 1;
+       break;
+     }
++    // Guard against records with length 0 (e.g. vrb/vrt length byte == 0,
++    // or a poc record in a bfv-0 file where pos_ds_size[0][1] == 0).
++    // Without this p would never advance and the loop would spin forever
++    // on corrupt input.
++    if (l == 0 && !ende)
++      return 0;
+     p += l;
+   } while (!ende);
+ 
+   pl = p - bin_puffer;
+ 
+-  // Timezone/Hours = floor(LON + 7.5°) / 15° of the first fix
++  // Timezone/Hours = floor(LON + 7.5Â°) / 15Â° of the first fix
+   ftz = ftz + 450000L;
+   ftz = ftz / 900000L;
+   task.zz_min = int(60 * floor(ftz));
+@@ -1018,6 +1024,10 @@ convert_gcs(FILE *Ausgabedatei,
+       l = 0;
+       break;
+     }
++    // Same length-0 guard as in the first pass: stop instead of spinning
++    // forever on a zero-length record.
++    if (l == 0 && !ende)
++      break;
+     p += l;
+   } while (!ende);
+   return pl;
+@@ -1206,6 +1216,11 @@ conv_dir(std::vector<DIRENTRY> &flights, const uint8_t *p, const size_t length)
+       //abort function
+       return false;
+     };
++    // Guard against a zero-length record (vrb/vrt length byte == 0, or a
++    // poc record in a bfv-0 file). Otherwise p never advances and the loop
++    // spins forever, hanging the (uncancellable) device thread.
++    if (l == 0)
++      return false;
+     p += l;
+   }
+   return true;
+diff --git a/src/Device/Driver/XCVario.cpp b/src/Device/Driver/XCVario.cpp
+index f70f5ae9be..f7be96422b 100644
+--- a/src/Device/Driver/XCVario.cpp
++++ b/src/Device/Driver/XCVario.cpp
+@@ -14,6 +14,8 @@
+ 
+ #include <algorithm> // for std::clamp()
+ 
++#include <atomic> // for std::atomic (protocol_version/xcvario_protocol_up shared across threads)
++
+ #include <math.h>
+ 
+ using std::string_view_literals::operator""sv;
+@@ -41,9 +43,9 @@ class XVCDevice : public AbstractDevice {
+ 
+ private:
+   unsigned int protocol_negotiation_timer{5};         // timer to supervise $PXCV protocol talking peer on application level
+-  unsigned int protocol_version{XCV_VERSION_UNKNOWN}; // the protocol version negotiated between XCSoar and XCVario
++  std::atomic<unsigned int> protocol_version{XCV_VERSION_UNKNOWN}; // the protocol version negotiated between XCSoar and XCVario; written on the port I/O thread (XCV()) and the main thread (OnSysTicker()/LinkTimeout())
+   bool nmea_enable{false};                            // EnableNMEA() even has been received
+-  bool xcvario_protocol_up{false};                    // application level XCVario protocol $PXCV msg received
++  std::atomic<bool> xcvario_protocol_up{false};       // application level XCVario protocol $PXCV msg received; set on the port I/O thread, read on the main thread
+ 
+   bool PXCV(NMEAInputLine &line, NMEAInfo &info);
+   bool XCV(NMEAInputLine &line, NMEAInfo &info);
+@@ -222,9 +224,12 @@ XVCDevice::OnSysTicker()
+       PutProtocolVersion(XCV_VERSION_2);
+     }
+   }
+-  if (protocol_negotiation_timer == 0 && protocol_version == XCV_VERSION_UNKNOWN) {  // timeout waiting for device sending version: legacy version 1
+-    // after timer expiry, we work in legacy version 1 mode
+-    protocol_version = XCV_VERSION_1;
++  if (protocol_negotiation_timer == 0) {  // timeout waiting for device sending version: legacy version 1
++    // after timer expiry, we work in legacy version 1 mode; only switch when the
++    // version is still unknown. Using compare_exchange so a version answer that
++    // arrived concurrently on the port I/O thread (XCV()) is not overwritten.
++    unsigned int expected = XCV_VERSION_UNKNOWN;
++    protocol_version.compare_exchange_strong(expected, XCV_VERSION_1);
+   }
+ }
+ 
+diff --git a/src/Engine/Airspace/AirspaceSorter.cpp b/src/Engine/Airspace/AirspaceSorter.cpp
+index a511e4c9e9..84ad40de86 100644
+--- a/src/Engine/Airspace/AirspaceSorter.cpp
++++ b/src/Engine/Airspace/AirspaceSorter.cpp
+@@ -40,8 +40,8 @@ AirspaceFilterData::Match(const GeoPoint &location,
+ 
+   if (distance >= 0) {
+     const auto closest = as.ClosestPoint(location, projection);
+-    const auto distance = location.Distance(closest);
+-    if (distance > distance)
++    const auto d = location.Distance(closest);
++    if (d > distance)
+       return false;
+   }
+ 
+diff --git a/src/Engine/Contest/ContestManager.cpp b/src/Engine/Contest/ContestManager.cpp
+index d4c6c056bf..e964eba0a2 100644
+--- a/src/Engine/Contest/ContestManager.cpp
++++ b/src/Engine/Contest/ContestManager.cpp
+@@ -258,11 +258,8 @@ ContestManager::UpdateIdle(bool exhaustive) noexcept
+   case Contest::CHARRON:
+     retval = RunContest(charron_large, stats.result[0],
+                         stats.solution[0], exhaustive);
+-
+-    if (!retval) {
+-      retval = RunContest(charron_small, stats.result[0],
+-                          stats.solution[0], exhaustive);
+-    }
++    retval |= RunContest(charron_small, stats.result[1],
++                         stats.solution[1], exhaustive);
+     break;
+ 
+   };
+diff --git a/src/Engine/Contest/Solvers/Retrospective.cpp b/src/Engine/Contest/Solvers/Retrospective.cpp
+index 3b7f06c165..63087de554 100644
+--- a/src/Engine/Contest/Solvers/Retrospective.cpp
++++ b/src/Engine/Contest/Solvers/Retrospective.cpp
+@@ -55,6 +55,7 @@ Retrospective::Retrospective(const Waypoints &wps) noexcept
+ void
+ Retrospective::Clear() noexcept
+ {
++  const std::lock_guard lock{mutex};
+   candidate_list.clear();
+ }
+ 
+@@ -98,6 +99,8 @@ Retrospective::UpdateSample(const GeoPoint &aircraft_location) noexcept
+ {
+   assert(aircraft_location.IsValid());
+ 
++  const std::lock_guard lock{mutex};
++
+   // TODO:
+   // - look for trivial loops e.g. A-B-A-B-C?
+   // - only add candidate if greater distance to previous than tolerance radius
+diff --git a/src/Engine/Contest/Solvers/Retrospective.hpp b/src/Engine/Contest/Solvers/Retrospective.hpp
+index 304782d046..65cabd37c4 100644
+--- a/src/Engine/Contest/Solvers/Retrospective.hpp
++++ b/src/Engine/Contest/Solvers/Retrospective.hpp
+@@ -6,6 +6,7 @@
+ #include "Geo/GeoPoint.hpp"
+ #include "Engine/Waypoint/Ptr.hpp"
+ #include "Math/Angle.hpp"
++#include "thread/Mutex.hxx"
+ 
+ #include <list>
+ 
+@@ -37,12 +38,26 @@ public:
+ protected:
+   const Waypoints &waypoints;
+ 
++  /**
++   * Protects #candidate_list against concurrent access: the
++   * CalculationThread mutates it via UpdateSample()/Clear() while the
++   * UI thread reads it via getNearWaypointList().
++   */
++  mutable Mutex mutex;
++
+   NearWaypointList candidate_list;
+ 
+   void PruneCandidates() noexcept;
+ 
+ public:
+-  const NearWaypointList& getNearWaypointList() const noexcept {
++  /**
++   * Returns a snapshot copy of the candidate list, taken while holding
++   * #mutex.  A copy (instead of a reference to the live list) is
++   * returned so the caller can iterate it safely even while the
++   * calculation thread keeps mutating the original.
++   */
++  NearWaypointList getNearWaypointList() const noexcept {
++    const std::lock_guard lock{mutex};
+     return candidate_list;
+   }
+ 
+diff --git a/src/Engine/Route/AStar.hpp b/src/Engine/Route/AStar.hpp
+index 4160e4640b..b4d4341661 100644
+--- a/src/Engine/Route/AStar.hpp
++++ b/src/Engine/Route/AStar.hpp
+@@ -147,6 +147,16 @@ public:
+     return q.empty();
+   }
+ 
++  /**
++   * Number of distinct nodes the search has touched.  Tracks the dominant
++   * memory cost (the node maps), so a caller can cap it to bound RAM and
++   * guarantee termination even when no goal is reachable.
++   */
++  [[gnu::pure]]
++  unsigned GetNodeCount() const noexcept {
++    return (unsigned)node_values.size();
++  }
++
+   /**
+    * Return top element of queue for processing
+    *
+diff --git a/src/Engine/Task/Ordered/OrderedTask.cpp b/src/Engine/Task/Ordered/OrderedTask.cpp
+index f96a84174a..293ff75b0f 100644
+--- a/src/Engine/Task/Ordered/OrderedTask.cpp
++++ b/src/Engine/Task/Ordered/OrderedTask.cpp
+@@ -200,7 +200,10 @@ inline bool
+ OrderedTask::RunDijsktraMin(const GeoPoint &location) noexcept
+ {
+   const unsigned task_size = TaskSize();
+-  if (task_size < 2)
++  if (task_size < 2 || task_size > TaskDijkstraMin::MAX_STAGES)
++    /* the Dijkstra solver has a fixed-size stage array; a task with
++       more points than it can hold (e.g. loaded from a corrupt or
++       hand-edited .tsk file) would overflow it, so skip the scan */
+     return false;
+ 
+   if (dijkstra_min == nullptr)
+@@ -261,7 +264,10 @@ OrderedTask::RunDijsktraMax(TaskDijkstraMax &dijkstra,
+                             bool ignoreSampledPoints) const noexcept
+ {
+   const unsigned task_size = TaskSize();
+-  if (task_size < 2)
++  if (task_size < 2 || task_size > TaskDijkstraMax::MAX_STAGES)
++    /* the Dijkstra solver has a fixed-size stage array; a task with
++       more points than it can hold (e.g. loaded from a corrupt or
++       hand-edited .tsk file) would overflow it, so skip the scan */
+     return false;
+   dijkstra.SetTaskSize(task_size);
+ 
+diff --git a/src/Engine/Task/PathSolvers/TaskDijkstra.hpp b/src/Engine/Task/PathSolvers/TaskDijkstra.hpp
+index 40b0e17b53..ba6eaccb69 100644
+--- a/src/Engine/Task/PathSolvers/TaskDijkstra.hpp
++++ b/src/Engine/Task/PathSolvers/TaskDijkstra.hpp
+@@ -38,6 +38,14 @@ class TaskDijkstra : protected NavDijkstra<>
+   const bool is_min;
+ 
+ public:
++  /**
++   * Maximum number of task points (stages) this solver can handle.
++   * Writing more boundaries/solutions than this would overflow the
++   * fixed-size boundaries[] and solution[] arrays, so callers must
++   * not exceed it.
++   */
++  using NavDijkstra<>::MAX_STAGES;
++
+   /**
+    * Constructor
+    *
+diff --git a/src/Engine/Task/Solvers/TaskMacCready.hpp b/src/Engine/Task/Solvers/TaskMacCready.hpp
+index 5d2593d62d..528138b535 100644
+--- a/src/Engine/Task/Solvers/TaskMacCready.hpp
++++ b/src/Engine/Task/Solvers/TaskMacCready.hpp
+@@ -77,8 +77,16 @@ public:
+      settings(_settings),
+      glide_polar(gp)
+   {
+-    for (I i = tps_begin; i != tps_end; ++i)
++    for (I i = tps_begin; i != tps_end; ++i) {
++      /* guard the fixed-size arrays: without this, a task with more
++         than MAX_SIZE points would overflow points[] (and, via
++         glide_solution(), leg_solutions[]) on the stack, because
++         StaticArray::append() only checks capacity via assert(), which
++         is compiled out in release builds (NDEBUG) */
++      if (points.full())
++        break;
+       points.emplace_back(&*i);
++    }
+   }
+ 
+   /**
+diff --git a/src/Engine/Task/Stats/TaskSummary.hpp b/src/Engine/Task/Stats/TaskSummary.hpp
+index 7e93075a31..3955450ab0 100644
+--- a/src/Engine/Task/Stats/TaskSummary.hpp
++++ b/src/Engine/Task/Stats/TaskSummary.hpp
+@@ -34,7 +34,12 @@ struct TaskSummary {
+   }
+ 
+   void append(const TaskSummaryPoint& tsp) noexcept {
+-    pts.push_back(tsp);
++    /* Guard against writing past the fixed-size array: push_back()/append()
++       only assert(!full()) and would silently overrun into the surrounding
++       CommonStats fields in release builds when a task has more than 32
++       points (e.g. a hand-edited/corrupt .tsk file). Drop excess points
++       instead of corrupting memory. */
++    pts.checked_append(tsp);
+   }
+ 
+   constexpr void update(double d_remaining, double d_planned) noexcept {
+diff --git a/src/Engine/ThermalBand/ThermalEncounterCollection.cpp b/src/Engine/ThermalBand/ThermalEncounterCollection.cpp
+index 9514414af8..b763ecb2bd 100644
+--- a/src/Engine/ThermalBand/ThermalEncounterCollection.cpp
++++ b/src/Engine/ThermalBand/ThermalEncounterCollection.cpp
+@@ -105,6 +105,12 @@ ThermalEncounterCollection::MergeUnsafe(const ThermalBand &o) noexcept
+       // apply correction factor
+       acc.n *= range_factor/n;
+ 
++      // if the new data starts above our current ceiling, fill the gap
++      // with empty slices first, so append() below writes at the correct
++      // index (append() always writes at size(), not at j)
++      while (size() < index)
++        slices.append().Reset();
++
+       // merge or append to this as required to all relevant slices in this
+       for (unsigned j = index; j < index_end; ++j) {
+         if (j >= size()) {
+diff --git a/src/FLARM/List.hpp b/src/FLARM/List.hpp
+index da06a0ed14..837b86c1bc 100644
+--- a/src/FLARM/List.hpp
++++ b/src/FLARM/List.hpp
+@@ -20,7 +20,7 @@
+  * FLARM.
+  */
+ struct TrafficList {
+-  static constexpr size_t MAX_COUNT = 25;
++  static constexpr size_t MAX_COUNT = 50;  // 25 FLARM + 25 OGN
+ 
+   /**
+    * Time stamp of the latest modification to this object.
+diff --git a/src/Geo/UTM.cpp b/src/Geo/UTM.cpp
+index 22288efaea..a93a0952fe 100644
+--- a/src/Geo/UTM.cpp
++++ b/src/Geo/UTM.cpp
+@@ -9,7 +9,7 @@ static constexpr double k0 = 0.9996;
+ 
+ static constexpr double e = 0.00669438;
+ static constexpr double e2 = e * e;
+-static constexpr double e3 = e * e;
++static constexpr double e3 = e2 * e;
+ static constexpr double e_p2 = e / (1.0 - e);
+ 
+ static constexpr char letters[] = "CDEFGHJKLMNPQRSTUVWXX";
+diff --git a/src/IGC/IGCWriter.cpp b/src/IGC/IGCWriter.cpp
+index d3e218f4b3..8fdf7488f2 100644
+--- a/src/IGC/IGCWriter.cpp
++++ b/src/IGC/IGCWriter.cpp
+@@ -248,7 +248,13 @@ IGCWriter::LogFRecord(const BrokenTime &time, const int *satellite_ids)
+   sprintf(f_record, "F%02u%02u%02u", time.hour, time.minute, time.second);
+ 
+   for (unsigned i = 0, length = 7; i < GPSState::MAXSATELLITES; ++i) {
+-    if (satellite_ids[i] > 0) {
++    // IGC F-records use fixed 2-character satellite IDs; only valid
++    // 2-digit values (1..99) are written.  This guards against 3-digit
++    // IDs (e.g. QZSS PRNs 193..199) or garbage from an external NMEA
++    // source, which would otherwise write 3+ digits while advancing
++    // length by only 2 (corrupting the record) and, on the 12th slot,
++    // overflow f_record[32] by writing the terminating NUL past its end.
++    if (satellite_ids[i] > 0 && satellite_ids[i] < 100) {
+       sprintf(f_record + length, "%02d", satellite_ids[i]);
+       length += 2;
+     }
+diff --git a/src/NMEA/ExternalSettings.cpp b/src/NMEA/ExternalSettings.cpp
+index 850195a8a7..b7f8b67490 100644
+--- a/src/NMEA/ExternalSettings.cpp
++++ b/src/NMEA/ExternalSettings.cpp
+@@ -22,6 +22,7 @@ ExternalSettings::Clear()
+   swap_frequencies.Clear();
+   has_transponder_code.Clear();
+   transponder_code.Clear();
++  has_transponder_mode.Clear();
+   transponder_mode.Clear();
+   ballast_litres_available.Clear();
+ }
+diff --git a/src/Profile/File.cpp b/src/Profile/File.cpp
+index cb7482c581..99e892a031 100644
+--- a/src/Profile/File.cpp
++++ b/src/Profile/File.cpp
+@@ -29,8 +29,12 @@ Profile::LoadFile(ProfileMap &map, Path path)
+ void
+ Profile::SaveFile(ProfileMap &map, const Path &path)
+ {
+-  if (!map.IsModified())
+-    return;
++  /* note: no IsModified() short-circuit here.  This overload writes to
++     an explicit path (profile copy/export via ProfileListDialog and
++     InputEventsSettings), where the map is freshly loaded and therefore
++     unmodified but must still be written.  The "skip if unchanged"
++     optimisation belongs to Profile::Save(), which already guards its
++     callers with IsModified(). */
+   FileOutputStream file(path);
+   BufferedOutputStream buffered(file);
+   KeyValueFileWriter kvwriter(buffered);
+diff --git a/src/Profile/Map.hpp b/src/Profile/Map.hpp
+index c5e86dabe3..285316c488 100644
+--- a/src/Profile/Map.hpp
++++ b/src/Profile/Map.hpp
+@@ -50,8 +50,10 @@ public:
+   }
+ 
+   void Remove(std::string_view key) noexcept {
+-    if (auto i = map.find(key); i != map.end())
++    if (auto i = map.find(key); i != map.end()) {
+       map.erase(i);
++      SetModified();
++    }
+   }
+ 
+   [[gnu::pure]]
+diff --git a/src/Topography/TopographyFile.cpp b/src/Topography/TopographyFile.cpp
+index 0c65a5aa0b..a32347b9b8 100644
+--- a/src/Topography/TopographyFile.cpp
++++ b/src/Topography/TopographyFile.cpp
+@@ -63,10 +63,19 @@ TopographyFile::~TopographyFile() noexcept
+ void
+ TopographyFile::ClearCache() noexcept
+ {
++  /* remove all shapes from the linked list (protected), so the
++     renderer stops referencing them and rebuilds its pointer cache
++     because the serial has changed */
++  {
++    const std::lock_guard lock{mutex};
++    list.clear();
++    ++serial;
++  }
++
++  /* now the shapes are unreachable, and we can delete the XShapes
++     without holding a lock */
+   for (auto &i : shapes)
+     i.shape.reset();
+-
+-  list.clear();
+ }
+ 
+ static std::unique_ptr<XShape>
+diff --git a/src/Topography/TopographyStore.cpp b/src/Topography/TopographyStore.cpp
+index ea243b1f4c..df06c8bd13 100644
+--- a/src/Topography/TopographyStore.cpp
++++ b/src/Topography/TopographyStore.cpp
+@@ -91,7 +91,16 @@ TopographyStore::Load(NLineReader &reader,
+     if (!entry)
+       continue;
+ 
+-    // Extract filename and append it to the shape_filename buffer
++    // Extract filename and append it to the shape_filename buffer.
++    // Guard against overly long names from an untrusted/corrupt map file:
++    // shape_filename_end must still hold the name plus ".shp" and a null
++    // terminator, otherwise this memcpy would overflow the stack buffer.
++    const std::size_t remaining =
++        shape_filename + sizeof(shape_filename) - shape_filename_end;
++    if (entry->name.size() + 5 > remaining)
++      // Name does not fit -> skip this shapefile instead of smashing the stack
++      continue;
++
+     memcpy(shape_filename_end, entry->name.data(), entry->name.size());
+     // Append ".shp" file extension to the shape_filename buffer
+     strcpy(shape_filename_end + entry->name.size(), ".shp");
+diff --git a/src/Topography/XShape.cpp b/src/Topography/XShape.cpp
+index 27f95d500f..98c9043133 100644
+--- a/src/Topography/XShape.cpp
++++ b/src/Topography/XShape.cpp
+@@ -179,6 +179,8 @@ XShape::BuildIndices(unsigned thinning_level, ShapeScalar min_distance) noexcept
+     // TODO: free memory saved by thinning (use malloc/realloc or some class?)
+     return true;
+   } else if (type == MS_SHAPE_POLYGON) {
++    if (num_lines == 0 || num_points < 3)
++      return false;  // degenerate polygon: avoid size_t underflow below
+     index_count[thinning_level] = std::make_unique<GLushort[]>(1 + 3 * (num_points - 2) + 2 * (num_lines - 1));
+     idx_count = index_count[thinning_level].get();
+     indices[thinning_level] = idx = idx_count + 1;
+diff --git a/src/Topography/shapelib/maptree.c b/src/Topography/shapelib/maptree.c
+index 60fadb5472..51eabc45cf 100644
+--- a/src/Topography/shapelib/maptree.c
++++ b/src/Topography/shapelib/maptree.c
+@@ -525,11 +525,13 @@ static void searchDiskTreeNode(SHPTreeHandle disktree, rectObj aoi, ms_bitarray
+     if (disktree->needswap ) {
+       for( i=0; i<numshapes; i++ ) {
+         SwapWord( 4, &ids[i] );
+-        msSetBit(status, ids[i], 1);
++        if( ids[i] >= 0 && ids[i] < disktree->nShapes )
++          msSetBit(status, ids[i], 1);
+       }
+     } else {
+       for(i=0; i<numshapes; i++)
+-        msSetBit(status, ids[i], 1);
++        if( ids[i] >= 0 && ids[i] < disktree->nShapes )
++          msSetBit(status, ids[i], 1);
+     }
+     free(ids);
+     ids = NULL;
+diff --git a/src/Topography/shapelib/mapxbase.c b/src/Topography/shapelib/mapxbase.c
+index 35be81c48c..68a53505c5 100644
+--- a/src/Topography/shapelib/mapxbase.c
++++ b/src/Topography/shapelib/mapxbase.c
+@@ -235,6 +235,29 @@ DBFHandle msDBFOpenVirtualFile( struct zzip_file * fp )
+         psDBF->panFieldOffset[iField-1] + psDBF->panFieldSize[iField-1];
+   }
+ 
++  /* -------------------------------------------------------------------- */
++  /*  Validate that the last field still fits inside the record buffer.   */
++  /*  A corrupt/manipulated .dbf header can declare field sizes whose     */
++  /*  cumulative offset exceeds nRecLen; without this guard the strncpy   */
++  /*  in msDBFReadAttribute() would read out of bounds past              */
++  /*  pszCurrentRecord (heap OOB read).                                   */
++  /* -------------------------------------------------------------------- */
++  if( nRecLen < 1
++      || (nFields > 0
++          && psDBF->panFieldOffset[nFields-1] + psDBF->panFieldSize[nFields-1]
++             > nRecLen) )
++  {
++    msFree(psDBF->panFieldOffset);
++    msFree(psDBF->panFieldSize);
++    msFree(psDBF->panFieldDecimals);
++    msFree(psDBF->pachFieldType);
++    msFree(psDBF->pszCurrentRecord);
++    zzip_close(psDBF->fp);
++    msFree(psDBF);
++    msFree(pabyBuf);
++    return( NULL );
++  }
++
+   return( psDBF );
+ }
+ 
+diff --git a/src/system/FileUtil.cpp b/src/system/FileUtil.cpp
+index 1bc767305e..2b26e497ef 100644
+--- a/src/system/FileUtil.cpp
++++ b/src/system/FileUtil.cpp
+@@ -395,6 +395,7 @@ File::SetTime(Path path, time_t t) noexcept
+ 
+   return result;
+ # endif
++#endif // POSIX / Windows
+ }
+ 
+ bool
+@@ -426,7 +427,6 @@ File::Touch(Path path) noexcept
+   CloseHandle(handle);
+ 
+   return result;
+-# endif  // 0
+ #endif // POSIX / Windows
+ }
+ 
+diff --git a/src/util/AllocatedArray.hxx b/src/util/AllocatedArray.hxx
+index 4cfaab3e18..dcba5f0ba3 100644
+--- a/src/util/AllocatedArray.hxx
++++ b/src/util/AllocatedArray.hxx
+@@ -71,8 +71,8 @@ public:
+ 			return *this;
+ 
+ 		ResizeDiscard(other.size());
+-		std::copy_n(other.buffer.begin(), other.buffer.end(),
+-			    buffer.begin());
++		std::copy(other.buffer.begin(), other.buffer.end(),
++			  buffer.begin());
+ 		return *this;
+ 	}
+ 
+diff --git a/src/NMEA/Info.cpp b/src/NMEA/Info.cpp
+--- a/src/NMEA/Info.cpp
++++ b/src/NMEA/Info.cpp
+@@ -220,6 +220,7 @@
+   netto_vario_available.Expire(clock, std::chrono::seconds(5));
+   settings.Expire(clock);
+   external_wind_available.Expire(clock, std::chrono::minutes(10));
++  external_instantaneous_wind_available.Expire(clock, std::chrono::seconds(10));
+   heart_rate_available.Expire(clock, std::chrono::seconds(10));
+   engine_noise_level_available.Expire(clock, std::chrono::seconds(30));
+   voltage_available.Expire(clock, std::chrono::minutes(5));

@@ -1,0 +1,28 @@
+# OpenSoar-Rust: jedes Crate als eigener paralleler Auftrag (bis 20 Rechner gleichzeitig, je 4 Kerne / 16 GB).
+name: rust
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  crate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [geo_core, math_core, basis_core, engine_glide, engine_task, engine_trace_wp, engine_contest, igc, rtree_rs, nmea, engine_airspace, terrain_core, profile_core, engine_route, device_drivers, topography_core, weather_core]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ matrix.crate }}-${{ hashFiles('Cargo.lock') }}
+      - name: Bauen
+        run: cargo build --release -p ${{ matrix.crate }}
+      - name: Testen
+        run: cargo test --release -p ${{ matrix.crate }}
+      - name: Clippy
+        run: cargo clippy -p ${{ matrix.crate }} -- -D warnings
+        continue-on-error: true

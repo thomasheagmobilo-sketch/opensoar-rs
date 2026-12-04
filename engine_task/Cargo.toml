@@ -1,0 +1,11 @@
+[package]
+name = "engine_task"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+engine_glide = { path = "../engine_glide" }
+rtree_rs = { path = "../rtree_rs" }

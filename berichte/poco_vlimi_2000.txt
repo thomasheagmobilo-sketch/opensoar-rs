@@ -1,0 +1,537 @@
+drv_basis_core FEHLER: /Volumes/Arbeit/bau/opensoar_rs_w8b/vergleich/drv_basis_core.cpp:195:10: error: no member named 'last' in 'TimeoutClock' /Volumes/Arbeit/bau/opensoar_rs_w8b/vergleich/drv_basis_core.cpp:196:17: error: no member named 'Elapsed' in 'TimeoutClock' 
+warning: unused imports: `ifastcosine` and `ifastsine`
+ --> math_core/src/fast_rotation.rs:5:24
+  |
+5 | use crate::fast_trig::{ifastcosine, ifastsine};
+  |                        ^^^^^^^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `tol`
+  --> math_core/src/zero_finder.rs:58:13
+   |
+58 |         let tol = self.tolerance();
+   |             ^^^ help: if this is intentional, prefix it with an underscore: `_tol`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable `T` should have a snake case name
+   --> math_core/src/sun_ephemeris.rs:107:9
+    |
+107 |     let T = time_hour - 12.0 + (time_zone.as_minutes() as f64 / 60.0);
+    |         ^ help: convert the identifier to snake case: `t`
+    |
+    = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variant `DDMMSS_S` should have an upper camel case name
+ --> geo_core/src/coordinate_format.rs:7:5
+  |
+7 |     DDMMSS_S,
+  |     ^^^^^^^^ help: convert the identifier to upper camel case: `DdmmssS`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variant `DDMM_MMM` should have an upper camel case name
+ --> geo_core/src/coordinate_format.rs:8:5
+  |
+8 |     DDMM_MMM,
+  |     ^^^^^^^^ help: convert the identifier to upper camel case: `DdmmMmm`
+
+warning: variant `DD_DDDDD` should have an upper camel case name
+ --> geo_core/src/coordinate_format.rs:9:5
+  |
+9 |     DD_DDDDD,
+  |     ^^^^^^^^ help: convert the identifier to upper camel case: `DdDdddd`
+
+warning: value assigned to `cos_2_sigma_m` is never read
+   --> geo_core/src/earth_math.rs:266:29
+    |
+266 |     let mut cos_2_sigma_m = 0.0;
+    |                             ^^^ this value is reassigned later and never used
+...
+269 |         cos_2_sigma_m = (2.0 * sigma1 + sigma).cos();
+    |         -------------------------------------------- `cos_2_sigma_m` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> geo_core/src/flat/flat_ellipse.rs:26:13
+   |
+26 |         let mut b = (a * a - csq).sqrt() / 2.0;
+   |             ----^
+   |             |
+   |             help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `M_2PI` is never used
+ --> geo_core/src/earth_math.rs:7:7
+  |
+7 | const M_2PI: f64 = 6.28318530718;
+  |       ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `fastcosine`, `fastsine`, `ifastcosine`, `ifastsine`, and `invfastcosine`
+ --> math_core/src/bin/drv_math.rs:8:5
+  |
+8 |     fastsine, fastcosine, invfastcosine, ifastsine, ifastcosine,
+  |     ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `WIND_EXCESSIVE` should have an upper camel case name
+  --> engine_glide/src/glide_solvers/glide_result.rs:15:5
+   |
+15 |     WIND_EXCESSIVE = 1,
+   |     ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `WindExcessive`
+   |
+   = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variant `MACCREADY_INSUFFICIENT` should have an upper camel case name
+  --> engine_glide/src/glide_solvers/glide_result.rs:16:5
+   |
+16 |     MACCREADY_INSUFFICIENT = 2,
+   |     ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `MaccreadyInsufficient`
+
+warning: variant `NO_SOLUTION` should have an upper camel case name
+  --> engine_glide/src/glide_solvers/glide_result.rs:17:5
+   |
+17 |     NO_SOLUTION = 3,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `NoSolution`
+
+warning: variable does not need to be mutable
+   --> engine_glide/src/glide_solvers/glide_polar.rs:316:13
+    |
+316 |         let mut v_stf: f64;
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `settings` is never read
+  --> engine_glide/src/glide_solvers/mac_cready.rs:70:5
+   |
+69 | pub struct MacCready<'a> {
+   |            --------- field in this struct
+70 |     settings: GlideSettings,
+   |     ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `POINT_START` should have an upper camel case name
+   --> engine_task/src/ordered/abstract_task_factory.rs:163:5
+    |
+163 |     POINT_START,
+    |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `PointStart`
+    |
+    = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variant `POINT_AST` should have an upper camel case name
+   --> engine_task/src/ordered/abstract_task_factory.rs:164:5
+    |
+164 |     POINT_AST,
+    |     ^^^^^^^^^ help: convert the identifier to upper camel case: `PointAst`
+
+warning: variant `POINT_AAT` should have an upper camel case name
+   --> engine_task/src/ordered/abstract_task_factory.rs:165:5
+    |
+165 |     POINT_AAT,
+    |     ^^^^^^^^^ help: convert the identifier to upper camel case: `PointAat`
+
+warning: variant `POINT_FINISH` should have an upper camel case name
+   --> engine_task/src/ordered/abstract_task_factory.rs:166:5
+    |
+166 |     POINT_FINISH,
+    |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `PointFinish`
+
+warning: variant `START_ARMED` should have an upper camel case name
+  --> engine_task/src/ordered/task_advance.rs:17:5
+   |
+17 |     START_ARMED,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `StartArmed`
+
+warning: variant `START_DISARMED` should have an upper camel case name
+  --> engine_task/src/ordered/task_advance.rs:18:5
+   |
+18 |     START_DISARMED,
+   |     ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `StartDisarmed`
+
+warning: variant `TURN_ARMED` should have an upper camel case name
+  --> engine_task/src/ordered/task_advance.rs:19:5
+   |
+19 |     TURN_ARMED,
+   |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `TurnArmed`
+
+warning: variant `TURN_DISARMED` should have an upper camel case name
+  --> engine_task/src/ordered/task_advance.rs:20:5
+   |
+20 |     TURN_DISARMED,
+   |     ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `TurnDisarmed`
+
+warning: variant `FAI_GENERAL` should have an upper camel case name
+ --> engine_task/src/ordered/task_factory_type.rs:7:5
+  |
+7 |     FAI_GENERAL = 0,
+  |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `FaiGeneral`
+
+warning: variant `FAI_TRIANGLE` should have an upper camel case name
+ --> engine_task/src/ordered/task_factory_type.rs:8:5
+  |
+8 |     FAI_TRIANGLE = 1,
+  |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `FaiTriangle`
+
+warning: variant `FAI_OR` should have an upper camel case name
+ --> engine_task/src/ordered/task_factory_type.rs:9:5
+  |
+9 |     FAI_OR = 2,
+  |     ^^^^^^ help: convert the identifier to upper camel case: `FaiOr`
+
+warning: variant `FAI_GOAL` should have an upper camel case name
+  --> engine_task/src/ordered/task_factory_type.rs:10:5
+   |
+10 |     FAI_GOAL = 3,
+   |     ^^^^^^^^ help: convert the identifier to upper camel case: `FaiGoal`
+
+warning: variant `START_SECTOR` should have an upper camel case name
+ --> engine_task/src/ordered/task_point_factory_type.rs:7:5
+  |
+7 |     START_SECTOR = 0,
+  |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `StartSector`
+
+warning: variant `START_LINE` should have an upper camel case name
+ --> engine_task/src/ordered/task_point_factory_type.rs:8:5
+  |
+8 |     START_LINE = 1,
+  |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `StartLine`
+
+warning: variant `START_CYLINDER` should have an upper camel case name
+ --> engine_task/src/ordered/task_point_factory_type.rs:9:5
+  |
+9 |     START_CYLINDER = 2,
+  |     ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `StartCylinder`
+
+warning: variant `FAI_SECTOR` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:10:5
+   |
+10 |     FAI_SECTOR = 3,
+   |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `FaiSector`
+
+warning: variant `CUSTOM_KEYHOLE` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:11:5
+   |
+11 |     CUSTOM_KEYHOLE = 4,
+   |     ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `CustomKeyhole`
+
+warning: variant `DAEC_KEYHOLE` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:12:5
+   |
+12 |     DAEC_KEYHOLE = 5,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `DaecKeyhole`
+
+warning: variant `BGAFIXEDCOURSE_SECTOR` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:13:5
+   |
+13 |     BGAFIXEDCOURSE_SECTOR = 6,
+   |     ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BgafixedcourseSector`
+
+warning: variant `BGAENHANCEDOPTION_SECTOR` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:14:5
+   |
+14 |     BGAENHANCEDOPTION_SECTOR = 7,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `BgaenhancedoptionSector`
+
+warning: variant `AST_CYLINDER` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:15:5
+   |
+15 |     AST_CYLINDER = 8,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `AstCylinder`
+
+warning: variant `MAT_CYLINDER` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:16:5
+   |
+16 |     MAT_CYLINDER = 9,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `MatCylinder`
+
+warning: variant `AAT_CYLINDER` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:17:5
+   |
+17 |     AAT_CYLINDER = 10,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `AatCylinder`
+
+warning: variant `AAT_SEGMENT` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:18:5
+   |
+18 |     AAT_SEGMENT = 11,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `AatSegment`
+
+warning: variant `FINISH_SECTOR` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:19:5
+   |
+19 |     FINISH_SECTOR = 12,
+   |     ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `FinishSector`
+
+warning: variant `FINISH_LINE` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:20:5
+   |
+20 |     FINISH_LINE = 13,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `FinishLine`
+
+warning: variant `FINISH_CYLINDER` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:21:5
+   |
+21 |     FINISH_CYLINDER = 14,
+   |     ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `FinishCylinder`
+
+warning: variant `START_BGA` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:22:5
+   |
+22 |     START_BGA = 15,
+   |     ^^^^^^^^^ help: convert the identifier to upper camel case: `StartBga`
+
+warning: variant `AAT_ANNULAR_SECTOR` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:23:5
+   |
+23 |     AAT_ANNULAR_SECTOR = 16,
+   |     ^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `AatAnnularSector`
+
+warning: variant `SYMMETRIC_QUADRANT` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:24:5
+   |
+24 |     SYMMETRIC_QUADRANT = 17,
+   |     ^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `SymmetricQuadrant`
+
+warning: variant `AAT_KEYHOLE` should have an upper camel case name
+  --> engine_task/src/ordered/task_point_factory_type.rs:25:5
+   |
+25 |     AAT_KEYHOLE = 18,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `AatKeyhole`
+
+warning: variant `NO_VALID_START` should have an upper camel case name
+ --> engine_task/src/ordered/validation_error.rs:8:5
+  |
+8 |     NO_VALID_START = 0,
+  |     ^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `NoValidStart`
+
+warning: variant `NO_VALID_FINISH` should have an upper camel case name
+ --> engine_task/src/ordered/validation_error.rs:9:5
+  |
+9 |     NO_VALID_FINISH = 1,
+  |     ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `NoValidFinish`
+
+warning: variant `TASK_NOT_CLOSED` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:10:5
+   |
+10 |     TASK_NOT_CLOSED = 2,
+   |     ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `TaskNotClosed`
+
+warning: variant `TASK_NOT_HOMOGENEOUS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:11:5
+   |
+11 |     TASK_NOT_HOMOGENEOUS = 3,
+   |     ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `TaskNotHomogeneous`
+
+warning: variant `INCORRECT_NUMBER_TURNPOINTS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:12:5
+   |
+12 |     INCORRECT_NUMBER_TURNPOINTS = 4,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `IncorrectNumberTurnpoints`
+
+warning: variant `EXCEEDS_MAX_TURNPOINTS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:13:5
+   |
+13 |     EXCEEDS_MAX_TURNPOINTS = 5,
+   |     ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `ExceedsMaxTurnpoints`
+
+warning: variant `UNDER_MIN_TURNPOINTS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:14:5
+   |
+14 |     UNDER_MIN_TURNPOINTS = 6,
+   |     ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `UnderMinTurnpoints`
+
+warning: variant `TURNPOINTS_NOT_UNIQUE` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:15:5
+   |
+15 |     TURNPOINTS_NOT_UNIQUE = 7,
+   |     ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `TurnpointsNotUnique`
+
+warning: variant `EMPTY_TASK` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:16:5
+   |
+16 |     EMPTY_TASK = 8,
+   |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `EmptyTask`
+
+warning: variant `NON_FAI_OZS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:17:5
+   |
+17 |     NON_FAI_OZS = 9,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `NonFaiOzs`
+
+warning: variant `NON_MAT_OZS` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:18:5
+   |
+18 |     NON_MAT_OZS = 10,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `NonMatOzs`
+
+warning: variant `WRONG_SHAPE` should have an upper camel case name
+  --> engine_task/src/ordered/validation_error.rs:19:5
+   |
+19 |     WRONG_SHAPE = 11,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `WrongShape`
+
+warning: variant `MOUNTAIN_TOP` should have an upper camel case name
+  --> engine_task/src/waypoint.rs:14:5
+   |
+14 |     MOUNTAIN_TOP = 3,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `MountainTop`
+
+warning: variant `MOUNTAIN_PASS` should have an upper camel case name
+  --> engine_task/src/waypoint.rs:15:5
+   |
+15 |     MOUNTAIN_PASS = 4,
+   |     ^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `MountainPass`
+
+warning: variant `THERMAL_HOTSPOT` should have an upper camel case name
+  --> engine_task/src/waypoint.rs:21:5
+   |
+21 |     THERMAL_HOTSPOT = 10,
+   |     ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `ThermalHotspot`
+
+warning: variant `REPORTING_POINT` should have an upper camel case name
+  --> engine_task/src/waypoint.rs:28:5
+   |
+28 |     REPORTING_POINT = 17,
+   |     ^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `ReportingPoint`
+
+warning: unused import: `crate::task_type::TaskType`
+ --> engine_task/src/task_behaviour.rs:6:5
+  |
+6 | use crate::task_type::TaskType;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `OLC_SPRINT` should have an upper camel case name
+ --> engine_contest/src/settings.rs:9:5
+  |
+9 |     OLC_SPRINT = 0,
+  |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `OlcSprint`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variant `OLC_FAI` should have an upper camel case name
+  --> engine_contest/src/settings.rs:10:5
+   |
+10 |     OLC_FAI,
+   |     ^^^^^^^ help: convert the identifier to upper camel case: `OlcFai`
+
+warning: variant `OLC_CLASSIC` should have an upper camel case name
+  --> engine_contest/src/settings.rs:11:5
+   |
+11 |     OLC_CLASSIC,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `OlcClassic`
+
+warning: variant `OLC_LEAGUE` should have an upper camel case name
+  --> engine_contest/src/settings.rs:12:5
+   |
+12 |     OLC_LEAGUE,
+   |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `OlcLeague`
+
+warning: variant `OLC_PLUS` should have an upper camel case name
+  --> engine_contest/src/settings.rs:13:5
+   |
+13 |     OLC_PLUS,
+   |     ^^^^^^^^ help: convert the identifier to upper camel case: `OlcPlus`
+
+warning: variant `DHV_XC` should have an upper camel case name
+  --> engine_contest/src/settings.rs:15:5
+   |
+15 |     DHV_XC,
+   |     ^^^^^^ help: convert the identifier to upper camel case: `DhvXc`
+
+warning: variant `SIS_AT` should have an upper camel case name
+  --> engine_contest/src/settings.rs:16:5
+   |
+16 |     SIS_AT,
+   |     ^^^^^^ help: convert the identifier to upper camel case: `SisAt`
+
+warning: variant `NET_COUPE` should have an upper camel case name
+  --> engine_contest/src/settings.rs:17:5
+   |
+17 |     NET_COUPE,
+   |     ^^^^^^^^^ help: convert the identifier to upper camel case: `NetCoupe`
+
+warning: variant `WEGLIDE_FREE` should have an upper camel case name
+  --> engine_contest/src/settings.rs:19:5
+   |
+19 |     WEGLIDE_FREE,
+   |     ^^^^^^^^^^^^ help: convert the identifier to upper camel case: `WeglideFree`
+
+warning: variant `WEGLIDE_DISTANCE` should have an upper camel case name
+  --> engine_contest/src/settings.rs:20:5
+   |
+20 |     WEGLIDE_DISTANCE,
+   |     ^^^^^^^^^^^^^^^^ help: convert the identifier to upper camel case: `WeglideDistance`
+
+warning: variant `WEGLIDE_FAI` should have an upper camel case name
+  --> engine_contest/src/settings.rs:21:5
+   |
+21 |     WEGLIDE_FAI,
+   |     ^^^^^^^^^^^ help: convert the identifier to upper camel case: `WeglideFai`
+
+warning: variant `WEGLIDE_OR` should have an upper camel case name
+  --> engine_contest/src/settings.rs:22:5
+   |
+22 |     WEGLIDE_OR,
+   |     ^^^^^^^^^^ help: convert the identifier to upper camel case: `WeglideOr`
+
+warning: value assigned to `major` is never read
+  --> device_drivers/src/lx_eos.rs:37:10
+   |
+37 |     let (mut major, mut minor, mut patch) = (0u32, 0u32, 0u32);
+   |          ^^^^^^^^^ this value is reassigned later and never used
+38 |     let (v, mut p) = strtoul(s, 0, 10);
+39 |     major = v as u32;
+   |     ---------------- `major` is overwritten here before the previous value is read
+   |
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `v` is never used
+  --> engine_task/src/bin/drv_engine_task.rs:97:8
+   |
+58 | impl<'a> Args<'a> {
+   | ----------------- method in this implementation
+...
+97 |     fn v(&mut self) -> GeoVector {
+   |        ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `task_type` is never used
+   --> engine_task/src/bin/drv_engine_task.rs:227:4
+    |
+227 | fn task_type(x: u32) -> engine_task::TaskType {
+    |    ^^^^^^^^^
+
+warning: variable `last_other` is assigned to, but never used
+   --> engine_glide/src/bin/drv_engine_glide.rs:208:9
+    |
+208 |     let mut last_other = (0.0, 0.0);
+    |         ^^^^^^^^^^^^^^
+    |
+    = note: consider using `_last_other` instead
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `last_other` is never read
+   --> engine_glide/src/bin/drv_engine_glide.rs:729:17
+    |
+729 |                 last_other = (high, low);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+vlimi: Zeilen 164610/164610/164610 C-rc=0 Abweichungen 0
+ANDROID SUMME Abweichungen: 0
+FERTIG

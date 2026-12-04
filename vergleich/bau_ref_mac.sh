@@ -1,0 +1,47 @@
+#!/bin/bash
+# Mac-Referenzbau (Apple clang, Apple libm): alle Original-.cpp in ref/libref.a, dann jeden vergleich/drv_*.cpp dagegen linken.
+# Quelle nur lesen: /Volumes/XCSoarCS/OpenSoar/src (Stand 682414863d, entspricht ~/opensoar-ng auf dem Pi).
+set -u
+R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/OpenSoar}; S=$OSRC/src; OSDEP=${OSDEP:-$OSRC/output}; O=${OBJ_DIR:-$R/ref/objt_mac}; OUT=${OUT_DIR:-$R/ref}; mkdir -p $O $OUT
+CXX=${CXX:-clang++}; AR=${AR:-ar}; case "${EXTRA_FL:-}" in *ANDROID*) TOPO_OUT=ANDROID;; esac
+FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
+{ ls $S/Math/*.cpp $S/Geo/*.cpp $S/Geo/*/*.cpp $S/time/*.cpp $S/time/Convert.cxx $S/Units/*.cpp $S/Atmosphere/*.cpp $S/Rough/*.cpp 2>/dev/null
+  for f in Parser Polar Shape PolarStore; do echo $S/Polar/$f.cpp; done
+  ls $S/Engine/GlideSolvers/*.cpp $S/Engine/Navigation/*.cpp $S/Engine/ThermalBand/*.cpp $S/Engine/Util/*.cpp $S/Engine/PathSolvers/*.cpp 2>/dev/null
+  sed "s|^|$S/|" $R/ref/engine_task_srcs.txt; echo $S/util/StringUtil.cpp; } | sort -u > $O/liste.txt
+command -v md5 >/dev/null && HASHCMD="md5 -q" || HASHCMD=md5sum   # CI (Linux): md5sum statt macOS-md5
+HS=$(cat $(find $R/ref/time $R/ref/vt $R/ref/noassert $R/ref/zip_stub $R/ref/terrain_stub -type f 2>/dev/null | sort) 2>/dev/null | $HASHCMD)   # 02.12.: Ersatz-Kopfdateien im Stempel, sonst bleiben alte Objekte (vlimi 31169 Abw. durch Port.o ohne Uhr-Attrappe)
+fail=0
+while read f; do o=$O/$(echo ${f#$S/} | tr '/' '_').o; FLO=$FL; case "$f:$CXX" in */UnitsGlue.cpp:*android*|*/LocalPath.cpp:*android*|*/system/FileUtil.cpp:*android*) FLO=${FL/-DANDROID/};; *android*) ;; esac   # UnitsGlue: Android-Zweig fragt Gerätesprache per JNI (keine JVM im Prüftreiber)   # TaskBestMc: kein -O0 mehr; Abweichung kam von [[gnu::pure]] an find_zero, Rust bildet das -O2-Verhalten nach (30.11.)
+  case "$f" in */Device/*) FLO="-I$R/ref/vt $FLO";; esac
+  case "$f" in */Device/Driver/EW.cpp) FLO="$FLO -funsigned-char";; esac   # w8d: EW.cpp druckt IDString[i] (char) mit %02X; Android arm64 hat unsigned char, Apple arm64 signed -> Mac-Bau wie Android   # w8c: virtuelle Uhr (ref/vt/time/TimeoutClock.hpp) fuer alle Geraete-Quellen
+  case "$f" in */Engine/Route/*.cpp|*/Engine/Task/AbstractTask.cpp|*/Device/Driver/*|*/Device/Driver.cpp|*/Engine/Task/Unordered/*.cpp|*/Math/Filter.cpp|*/Math/Angle.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # Release wie Android: assert(!force_full_update) in AbstractTask::Update feuert sonst bei AbortTask. NDEBUG ginge nicht (Layout-Unterschied, ODR), darum assert.h-Ersatz (30.11.)
+  case "$f" in */Terrain/*.cpp) FLO="$FLO -I$S/Terrain";; esac   # w9a: jasper-Kopf <jasper/jas_seq.h> aus Terrain/
+  case "$f" in */Terrain/HeightMatrix.cpp) FLO="$FLO -DENABLE_OPENGL";; esac   # w9a: Variante mit GeoBounds statt WindowProjection
+  case "$f" in */Terrain/WorldFile.cpp) FLO="-I$R/ref/zip_stub $FLO";; esac   # w9a: Speicherleser statt zzip
+  case "$f" in */Profile/PathValue.cpp|*/system/FileUtil.cpp|*/LocalPath.cpp) FLO="$FLO -I$S/unix";; esac   # w9p: <windef.h> (MAX_PATH 4096) liegt in src/unix
+  case "$f" in */Weather/Rasp/RaspStore.cpp) FLO="-I$R/ref/zip_stub $FLO -I$S/unix";; esac   # w9w: Zip-Verzeichnis aus Namensliste statt zzip, <windef.h> (MAX_PATH)
+  case "$f" in */Weather/Rasp/RaspStyle.cpp) FLO="$FLO -I$S/Terrain";; esac   # w9w: Terrain/RasterRenderer.hpp
+  case "$f" in */Engine/Airspace/AirspacesTerrain.cpp) FLO="-I$R/ref/terrain_stub $FLO";; esac   # w5.2: synthetisches Gelaende statt Rasterdatei (ref/terrain_stub)
+  case "$f" in */Topography/*) FLO="-I$R/ref/zip_stub $FLO -I$S/Topography -I$S/unix -I$OSDEP/${TOPO_OUT:-UNIX}/include";; esac   # w9t: windef.h, zzip-Stuetze, MakeResource.hpp
+  case "$f" in */Topography/Index.cpp) FLG="$FLO -DENABLE_OPENGL -DParseTopographyIndexLine=ParseTopographyIndexLine_GL"; og=$O/Topography_Index_GL.cpp.o; [ -f $og ] || $CXX $FLG -c $f -o $og 2>$O/fehler.txt || echo "FAIL Index_GL";; esac   # w9t: zweite Variante (OpenGL-Zweig)
+  case "$f" in *.c) CC=${CXX/clang++/clang}; FLC=$(echo "$FLO" | sed 's/-std=c++20//'); st="$CC $FLC $f $HS"; [ -f $o ] && [ $f -nt $o ] && rm -f $o; [ -f $o ] && [ "$(cat $o.fl 2>/dev/null)" = "$st" ] || { rm -f $o; echo "$st" > $o.fl; } ; [ -f $o ] || $CC $FLC -c $f -o $o 2>$O/fehler.txt || { echo "FAIL ${f#$S/}: $(grep -m1 error $O/fehler.txt)"; fail=$((fail+1)); }; continue;; esac
+  src=$f; case "$f:$CXX" in */LocalPath.cpp:*android*) ;; */LocalPath.cpp:*) src=$R/ref/LocalPath_mac.cpp; sed -e '/^#import <Foundation/d' -e 's/^    id fileManager = .*$//' -e '/^      \[fileManager createDirectory/d' $f > $src;; esac   # w9p Mac: Objective-C-Zweig (Apple, Verzeichnis anlegen) ist in C++ nicht uebersetzbar; Android baut das Original unveraendert
+  st="$CXX $FLO $src $HS"; [ -f $o ] && [ $f -nt $o ] && rm -f $o; [ -f $o ] && [ "$(cat $o.fl 2>/dev/null)" = "$st" ] || { rm -f $o; echo "$st" > $o.fl; } ; [ -f $o ] || $CXX $FLO -c $src -o $o 2>$O/fehler.txt || { echo "FAIL ${f#$S/}: $(grep -m1 error $O/fehler.txt)"; fail=$((fail+1)); }; done < $O/liste.txt   # Flag-Stempel $o.fl: Neubau, sobald Flags/Quelle sich ändern (01.12., Angle.o-Fall)
+[ -f $O/egm.o ] || $CXX $FL -c $R/ref/egm96s_dem.cpp -o $O/egm.o
+$CXX $FL -c $R/ref/mac_stubs.cpp -o $O/stubs.o
+rm -f $O/libref_mac.a; $AR rcs $O/libref_mac.a $(ls $O/*.o | grep -v -e '/egm.o$' -e '/stubs.o$')
+echo "Objekte: $(ls $O/*.o | wc -l | tr -d ' '), FAIL: $fail"
+for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
+  [ $n = drv_engine_task ] && extra=$R/ref/egm_stub.cpp || extra=$O/egm.o   # engine_task wie auf dem Pi mit EGM-Stummel
+  FLD=$FL; case $n in drv_devdrv|drv_devdrv2|drv_devdrv3|drv_devdrv4|drv_devdrv5|drv_devdrv6|drv_devdrv7|drv_devdrv8|drv_devdrv9|drv_devdrv10|drv_vlimi) FLD="-I$R/ref/vt $FL";; esac; [ $n = drv_contest -o $n = drv_engine_task -o $n = drv_devdrv2 -o $n = drv_devdrv9 ] && FLD="$FLD -fno-access-control"; [ $n = drv_devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"; [ $n = drv_route ] && FLD="$FL -I$S/Terrain"   # jasper: gleicher Kopf wie die Bibliothek (JAS_ENABLE_32BIT aus src/Terrain/jasper/jas_config.h), sonst jas_seqent_t 64 Bit auf Android (int_fast32_t) und RasterTile::CopyFrom liest 32 Bit (02.12.)
+  [ $n = drv_terrain ] && FLD="$FL -fno-access-control -I$S/Terrain -I$R/ref/zip_stub"; [ $n = drv_topo ] && FLD="-I$R/ref/zip_stub $FL -fno-access-control -I$S/Topography -I$S/unix -I$OSDEP/${TOPO_OUT:-UNIX}/include"   # drv_contest liest private Member der Solver
+  [ $n = drv_weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"   # w9w: Namenslisten-Zip, Stil-Tabellen
+  [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
+  rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
+  $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
+done
+# cova11 03.12.: route (Engine/Route/*.cpp und Treiber ohne assert, Android-Release; LinkCleared-assert e.first==e.second feuert bei Hoehen unter 0 m)
+# Release wie Android (covc 01.12.): geo (Geo/Math.cpp mit NDEBUG), math2 (ZeroFinder-assert), profile (UTF8.cpp mit NDEBUG)
+# werden mit bau_drv.sh neu gebaut (Bibliotheks-Asserts bleiben aktiv, nur diese Stellen laufen ohne assert)
+for m in geo math2 profile route; do NOASSERT=1 "$R/vergleich/bau_drv.sh" $m; done

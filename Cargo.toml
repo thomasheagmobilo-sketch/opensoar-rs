@@ -1,0 +1,6 @@
+[workspace]
+members = ["geo_core", "math_core", "basis_core", "engine_glide", "engine_task", "engine_trace_wp", "engine_contest", "igc", "rtree_rs", "nmea", "engine_airspace", "terrain_core", "profile_core", "engine_route", "device_drivers", "topography_core", "weather_core"]
+resolver = "2"
+
+[profile.release]
+debug = false

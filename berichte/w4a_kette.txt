@@ -1,0 +1,24 @@
+[0m• [0mC++ Referenz-Treiber bauen[90m General Agent[0m
+[0m• [0mGenerator engine_task schreiben[90m General Agent[0m
+[0m• [0mRust Treiber engine_task schreiben[90m General Agent[0m
+[0m✓ [0mGenerator engine_task schreiben[90m General Agent[0m
+[0m✓ [0mC++ Referenz-Treiber bauen[90m General Agent[0m
+== Bau
+Fehler+Warn-Zeilen: 4
+== Stummel (todo!/unimplemented!/TODO)
+0
+== Zeilen Rust je Crate
+basis_core 6231
+engine_glide 3717
+engine_task 7139
+geo_core 3803
+math_core 3250
+== Vergleiche
+basis_core: SUMME Abweichungen: 0 Zeilen gesamt: 21057 
+engine_glide: SUMME Abweichungen: 0 Zeilen gesamt: 11019 
+engine_task: SUMME Abweichungen: 2888 Zeilen gesamt: 25627 
+geo: SUMME Abweichungen: 0 Zeilen gesamt: 20046 
+math2: SUMME Abweichungen: 0 Zeilen gesamt: 18000 
+math: SUMME Abweichungen: 0 Zeilen gesamt: 10000 
+== Unit-Tests
+bestanden 7, fehlgeschlagen 0

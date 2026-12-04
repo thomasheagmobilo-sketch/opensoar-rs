@@ -1,0 +1,701 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+// Prüftreiber: Gegenstück zu vergleich/drv_terrain.cpp (gleiches Zeilenprotokoll).
+use std::io::{self, BufRead, Write};
+
+use geo_core::geo_bounds::GeoBounds;
+use geo_core::geo_point::GeoPoint;
+use math_core::angle::Angle;
+use terrain_core::height_matrix::HeightMatrix;
+use terrain_core::map::RasterMap;
+use terrain_core::projection::RasterProjection;
+use terrain_core::settings::{Contours, SlopeShading, TerrainRendererSettings};
+use terrain_core::tile::HeightMatrixIn;
+use terrain_core::tile_cache::MarkerSegmentInfo;
+use terrain_core::types::{ByteReader, RasterLocation, SignedRasterLocation, TerrainHeight};
+use terrain_core::worldfile::load_world_file;
+
+const FNV0: u64 = 0xcbf29ce484222325;
+
+fn mix(h: &mut u64, v: u64) {
+    *h ^= v;
+    *h = h.wrapping_mul(0x100000001b3);
+}
+
+fn hx(d: f64) -> String {
+    if d.is_nan() {
+        return "nan".to_string();
+    }
+    format!("{:016x}", d.to_bits())
+}
+
+fn ud(s: &str) -> f64 {
+    f64::from_bits(u64::from_str_radix(s, 16).unwrap_or(0))
+}
+
+fn splitmix(z: u64) -> u64 {
+    let z = z.wrapping_add(0x9E3779B97F4A7C15);
+    let z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+    let z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+    z ^ (z >> 31)
+}
+
+fn genval(seed: u64, mode: i32, x: u64, y: u64) -> i32 {
+    let h = splitmix(seed ^ x.wrapping_mul(0x9E3779B1) ^ (y << 32) ^ y.wrapping_mul(0x85EBCA6B));
+    let r = h % 1000;
+    const TAB: [i32; 6] = [40000, -40000, 65543, 32768, 32767, -32767];
+    if r < 20 {
+        return -32768;
+    }
+    if r < 30 {
+        return TAB[((h >> 20) % 6) as usize];
+    }
+    if r < 80 {
+        return -(((h >> 24) % 700) as i32);
+    }
+    if mode == 0 {
+        return ((h >> 32) % 4000) as i32;
+    }
+    let base = 300 + ((x / 4) * 37 + (y / 4) * 61 + (seed % 97) * 11) % 1700;
+    (base + (h >> 40) % 7) as i32
+}
+
+fn mat(nrows: u32, ncols: u32, seed: u64, mode: i32) -> Vec<Vec<i32>> {
+    (0..nrows)
+        .map(|y| (0..ncols).map(|x| genval(seed, mode, x as u64, y as u64)).collect())
+        .collect()
+}
+
+struct Drv {
+    mp: RasterMap,
+    saved: Vec<u8>,
+    hm: HeightMatrix,
+}
+
+fn amin(a: Angle, b: Angle) -> Angle {
+    if b < a { b } else { a }
+}
+fn amax(a: Angle, b: Angle) -> Angle {
+    if a < b { b } else { a }
+}
+
+fn mkbounds(lon_min: f64, lon_max: f64, lat_min: f64, lat_max: f64) -> GeoBounds {
+    let a = Angle::degrees(lon_min);
+    let b = Angle::degrees(lon_max);
+    let c = Angle::degrees(lat_min);
+    let d = Angle::degrees(lat_max);
+    GeoBounds::from_nw_se(GeoPoint::new(amin(a, b), amax(c, d)), GeoPoint::new(amax(a, b), amin(c, d)))
+}
+
+fn bounds_str(b: &GeoBounds) -> String {
+    if !b.is_valid() {
+        return "inv".to_string();
+    }
+    format!(
+        "{} {} {} {}",
+        hx(b.get_west().native_value()),
+        hx(b.get_east().native_value()),
+        hx(b.get_south().native_value()),
+        hx(b.get_north().native_value())
+    )
+}
+
+fn geop(p: &GeoPoint) -> String {
+    if !p.is_valid() {
+        return "inv".to_string();
+    }
+    format!("{} {}", hx(p.longitude.native_value()), hx(p.latitude.native_value()))
+}
+
+fn gnat(a: &str, b: &str) -> GeoPoint {
+    GeoPoint::new(Angle::native(ud(a)), Angle::native(ud(b)))
+}
+
+fn vals(v: &[TerrainHeight]) -> String {
+    let mut h = FNV0;
+    for t in v {
+        mix(&mut h, t.get_value() as u16 as u64);
+    }
+    let mut s = format!("V {} {}", v.len(), h);
+    for t in v.iter().take(4) {
+        s.push_str(&format!(" {:04x}", t.get_value() as u16));
+    }
+    s
+}
+
+impl Drv {
+    fn norm_tiles(&mut self) {
+        let c = &mut self.mp.cache;
+        for i in 0..c.tiles.get_size() {
+            let t = c.tiles.get_linear_mut(i);
+            t.distance = 0;
+            t.request = false;
+            if !t.is_defined() {
+                t.end = RasterLocation::new(0, 0);
+            }
+        }
+    }
+
+    fn state(&self, data: bool) -> String {
+        let c = &self.mp.cache;
+        let ov = c.overview.get_size();
+        let mut o = format!(
+            "S {} {} {} {} {} {} {} {} {} {} {}",
+            c.size.x,
+            c.size.y,
+            c.tile_size.0,
+            c.tile_size.1,
+            c.tiles.get_width(),
+            c.tiles.get_height(),
+            bounds_str(&c.bounds),
+            c.dirty as u8,
+            c.serial,
+            ov.x,
+            ov.y
+        );
+        let mut hs = FNV0;
+        for s in &c.segments {
+            mix(&mut hs, s.file_offset as u64);
+            mix(&mut hs, s.tile as u64);
+            mix(&mut hs, s.count as u64);
+        }
+        o.push_str(&format!(" seg {} {}", c.segments.len(), hs));
+        let mut ht = FNV0;
+        let (mut nd, mut nl) = (0u32, 0u32);
+        for i in 0..c.tiles.get_size() {
+            let t = c.tiles.get_linear(i);
+            mix(&mut ht, t.is_defined() as u64);
+            mix(&mut ht, t.start.x as u64);
+            mix(&mut ht, t.start.y as u64);
+            mix(&mut ht, t.request as u64);
+            mix(&mut ht, t.distance as u64);
+            if t.is_defined() {
+                nd += 1;
+                mix(&mut ht, t.end.x as u64);
+                mix(&mut ht, t.end.y as u64);
+                mix(&mut ht, t.size.x as u64);
+                mix(&mut ht, t.size.y as u64);
+            }
+            mix(&mut ht, t.is_loaded() as u64);
+            if t.is_loaded() {
+                nl += 1;
+                let bs = t.buffer.get_size();
+                mix(&mut ht, bs.x as u64);
+                mix(&mut ht, bs.y as u64);
+                if data {
+                    let p = t.buffer.data.raw();
+                    for k in 0..(bs.x as usize * bs.y as usize) {
+                        mix(&mut ht, p[k].get_value() as u16 as u64);
+                    }
+                }
+            }
+        }
+        o.push_str(&format!(" tiles {} {} {}", nd, nl, ht));
+        if data && c.overview.is_defined() {
+            let mut hv = FNV0;
+            let p = c.overview.data.raw();
+            for k in 0..(ov.x as usize * ov.y as usize) {
+                mix(&mut hv, p[k].get_value() as u16 as u64);
+            }
+            o.push_str(&format!(" ov {} max {}", hv, c.get_max_elevation().get_value() as i32));
+        }
+        o
+    }
+
+    fn setsize(&mut self, sx: u32, sy: u32, tsx: u32, tsy: u32, ntx: u32, nty: u32) {
+        self.mp.cache.set_size(
+            RasterLocation::new(sx, sy),
+            (tsx as u16, tsy as u16),
+            RasterLocation::new(ntx, nty),
+        );
+    }
+}
+
+fn main() {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut out = io::BufWriter::new(stdout.lock());
+    let mut d = Drv { mp: RasterMap::new(), saved: Vec::new(), hm: HeightMatrix::new() };
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        let mut it = line.split_whitespace();
+        let cmd = match it.next() {
+            Some(c) => c,
+            None => continue,
+        };
+        macro_rules! s {
+            () => {
+                it.next().unwrap_or("0")
+            };
+        }
+        macro_rules! u {
+            () => {
+                s!().parse::<u64>().unwrap_or(0) as u32
+            };
+        }
+        macro_rules! i {
+            () => {
+                s!().parse::<i64>().unwrap_or(0) as i32
+            };
+        }
+        macro_rules! u64v {
+            () => {
+                s!().parse::<u64>().unwrap_or(0)
+            };
+        }
+        let res: String = match cmd {
+            "setup" => {
+                let (sx, sy, tsx, tsy, ntx, nty) = (u!(), u!(), u!(), u!(), u!(), u!());
+                let (a, b, c, e) = (ud(s!()), ud(s!()), ud(s!()), ud(s!()));
+                d.mp = RasterMap::default();
+                d.setsize(sx, sy, tsx, tsy, ntx, nty);
+                d.mp.cache.set_lat_lon_bounds(a, b, c, e);
+                d.mp.update_projection();
+                d.state(true)
+            }
+            "resize" => {
+                let (sx, sy, tsx, tsy, ntx, nty) = (u!(), u!(), u!(), u!(), u!(), u!());
+                d.setsize(sx, sy, tsx, tsy, ntx, nty);
+                d.state(true)
+            }
+            "bounds" => {
+                let (a, b, c, e) = (ud(s!()), ud(s!()), ud(s!()), ud(s!()));
+                d.mp.cache.set_lat_lon_bounds(a, b, c, e);
+                d.mp.update_projection();
+                d.state(true)
+            }
+            "reset" => {
+                d.mp.cache.reset();
+                d.state(true)
+            }
+            "seg" => {
+                let (off, tile, cnt) = (u!(), u!(), u!());
+                let mut sg = MarkerSegmentInfo::new(off, tile as i32);
+                sg.count = cnt as u16;
+                d.mp.cache.append_segment(sg);
+                d.state(true)
+            }
+            "starttile" => {
+                let idx = u!();
+                d.mp.cache.start_tile(idx);
+                d.state(true)
+            }
+            "findseg" => {
+                let off = u!();
+                match d.mp.cache.find_marker_segment(off) {
+                    None => "FS none".to_string(),
+                    Some(s) => format!("FS {} {} {}", s.file_offset, s.tile, s.count),
+                }
+            }
+            "ovtile" => {
+                let (idx, sx, sy, ex, ey, nr, nc) = (u!(), u!(), u!(), u!(), u!(), u!(), u!());
+                let seed = u64v!();
+                let mode = i!();
+                let m = mat(nr, nc, seed, mode);
+                d.mp.cache.put_overview_tile(
+                    idx,
+                    RasterLocation::new(sx, sy),
+                    RasterLocation::new(ex, ey),
+                    &HeightMatrixIn { numrows: nr, numcols: nc, rows: &m },
+                );
+                d.state(true)
+            }
+            "poll" => {
+                let (px, py) = (i!(), i!());
+                let rad = u!();
+                let r = d.mp.cache.poll_tiles(SignedRasterLocation::new(px, py), rad);
+                let c = &d.mp.cache;
+                let mut o = format!("P {} {} {}", r as u8, c.dirty as u8, c.request_tiles.len());
+                for t in &c.request_tiles {
+                    o.push_str(&format!(" {}", t));
+                }
+                format!("{} {}", o, d.state(true))
+            }
+            "tdata" => {
+                let idx = u!();
+                let seed = u64v!();
+                let mode = i!();
+                let (defined, sz) = {
+                    let t = d.mp.cache.tiles.get_linear(idx as usize);
+                    (t.is_defined(), t.size)
+                };
+                if defined {
+                    let m = mat(sz.y, sz.x, seed, mode);
+                    d.mp.cache.put_tile_data(
+                        idx,
+                        &HeightMatrixIn { numrows: sz.y, numcols: sz.x, rows: &m },
+                    );
+                }
+                d.state(true)
+            }
+            "tdatas" => {
+                let seed = u64v!();
+                let mode = i!();
+                let idxs: Vec<u32> = it.by_ref().map(|x| x.parse::<u64>().unwrap_or(0) as u32).collect();
+                for idx in idxs {
+                    let (defined, sz) = {
+                        let t = d.mp.cache.tiles.get_linear(idx as usize);
+                        (t.is_defined(), t.size)
+                    };
+                    if defined {
+                        let m = mat(sz.y, sz.x, seed.wrapping_add(idx as u64), mode);
+                        d.mp.cache.put_tile_data(
+                            idx,
+                            &HeightMatrixIn { numrows: sz.y, numcols: sz.x, rows: &m },
+                        );
+                    }
+                }
+                d.state(true)
+            }
+            "finish" => {
+                d.mp.cache.finish_tile_update();
+                d.state(true)
+            }
+            "height" => {
+                let (x, y) = (u!(), u!());
+                format!("H {}", d.mp.cache.get_height(RasterLocation::new(x, y)).get_value() as i32)
+            }
+            "interp" => {
+                let (x, y) = (u!(), u!());
+                format!(
+                    "H {}",
+                    d.mp.cache.get_interpolated_height(RasterLocation::new(x, y)).get_value() as i32
+                )
+            }
+            "scan" => {
+                let (sx, sy, ex, ey, n) = (u!(), u!(), u!(), u!(), u!());
+                let ip = i!();
+                let mut v = vec![TerrainHeight::new(0x5555); n as usize];
+                d.mp.cache.scan_line(
+                    RasterLocation::new(sx, sy),
+                    RasterLocation::new(ex, ey),
+                    &mut v,
+                    n,
+                    ip != 0,
+                );
+                vals(&v)
+            }
+            "fint" => {
+                let (ox, oy, dx, dy) = (i!(), i!(), i!(), i!());
+                let (ho, hd, sf, hc, hs, cl) = (i!(), i!(), i!(), i!(), i!(), i!());
+                match d.mp.cache.first_intersection(
+                    SignedRasterLocation::new(ox, oy),
+                    SignedRasterLocation::new(dx, dy),
+                    ho,
+                    hd,
+                    sf,
+                    hc,
+                    hs,
+                    cl != 0,
+                ) {
+                    None => "F none".to_string(),
+                    Some(r) => format!("F {} {} {}", r.location.x, r.location.y, r.height),
+                }
+            }
+            "gint" => {
+                let (ox, oy, dx, dy) = (i!(), i!(), i!(), i!());
+                let (ho, sf, fl) = (i!(), i!(), i!());
+                let r = d.mp.cache.ground_intersection(
+                    SignedRasterLocation::new(ox, oy),
+                    SignedRasterLocation::new(dx, dy),
+                    ho,
+                    sf,
+                    fl,
+                );
+                format!("G {} {}", r.x, r.y)
+            }
+            "mheight" | "minterp" => {
+                let (a, b) = (s!(), s!());
+                let p = gnat(a, b);
+                let h = if cmd == "mheight" {
+                    d.mp.get_height(&p)
+                } else {
+                    d.mp.get_interpolated_height(&p)
+                };
+                format!("H {}", h.get_value() as i32)
+            }
+            "mscan" => {
+                let (a, b, c, e) = (s!(), s!(), s!(), s!());
+                let n = u!();
+                let ip = i!();
+                let mut v = vec![TerrainHeight::new(0x5555); n as usize];
+                d.mp.scan_line(&gnat(a, b), &gnat(c, e), &mut v, n, ip != 0);
+                vals(&v)
+            }
+            "mfint" => {
+                let (a, b) = (s!(), s!());
+                let ho = i!();
+                let (c, e) = (s!(), s!());
+                let (hd, hv, hc, hs) = (i!(), i!(), i!(), i!());
+                let r = d.mp.first_intersection(&gnat(a, b), ho, &gnat(c, e), hd, hv, hc, hs);
+                format!("MF {} {}", geop(&r.location), r.height)
+            }
+            "mgint" => {
+                let (a, b) = (s!(), s!());
+                let (ho, hg) = (i!(), i!());
+                let (c, e) = (s!(), s!());
+                let fl = i!();
+                let r = d.mp.ground_intersection(&gnat(a, b), ho, hg, &gnat(c, e), fl);
+                format!("MG {}", geop(&r))
+            }
+            "mmisc" => {
+                let (a, b) = (s!(), s!());
+                let px = u!();
+                let p = gnat(a, b);
+                let rc = &d.mp.cache;
+                format!(
+                    "MM {} {} {} {} {} | {} {} {} {} {} {} {} {} {}",
+                    d.mp.is_defined() as u8,
+                    d.mp.is_inside(&p) as u8,
+                    geop(&d.mp.get_map_center()),
+                    d.mp.is_dirty() as u8,
+                    hx(d.mp.pixel_distance(&p, px)),
+                    rc.is_valid() as u8,
+                    rc.is_dirty() as u8,
+                    rc.get_serial(),
+                    d.mp.get_serial(),
+                    rc.get_size().x,
+                    rc.get_size().y,
+                    rc.get_fine_size().x,
+                    rc.get_fine_size().y,
+                    if rc.is_valid() { bounds_str(rc.get_bounds()) } else { "inv".to_string() }
+                )
+            }
+            "tundef" => {
+                let idx = u!();
+                if (idx as usize) < d.mp.cache.tiles.get_size() {
+                    if !d.mp.cache.tiles.get_linear(idx as usize).is_defined() {
+                        d.mp.cache.tiles.get_linear_mut(idx as usize).set_request();
+                        let m = mat(1, 1, 5, 0);
+                        d.mp.cache.put_tile_data(idx, &HeightMatrixIn { numrows: 1, numcols: 1, rows: &m });
+                        d.mp.cache.tiles.get_linear_mut(idx as usize).clear_request();
+                    }
+                }
+                d.state(true)
+            }
+            "acc" => {
+                let (idx, x, y) = (u!() as usize, u!(), u!());
+                let (a, b, c, e) = (ud(s!()), ud(s!()), ud(s!()), ud(s!()));
+                let mut o = String::from("ACC");
+                {
+                    let f = terrain_core::tile::RasterTile::new();
+                    o += &format!(" {}", f.is_defined() as u8);
+                }
+                let cache = &mut d.mp.cache;
+                if idx < cache.tiles.get_size() {
+                    let t = cache.tiles.get_linear_mut(idx);
+                    let r0 = t.is_requested();
+                    o += &format!(" {} {}", r0 as u8, t.get_distance());
+                    t.set_request();
+                    o += &format!(" {}", t.is_requested() as u8);
+                    t.clear_request();
+                    o += &format!(" {}", t.is_requested() as u8);
+                    if r0 {
+                        t.set_request();
+                    }
+                }
+                if x < cache.tiles.get_width() && y < cache.tiles.get_height() {
+                    let _ = cache.tiles.get_mut(x, y);
+                    o += &format!(" g{}", cache.tiles.get(x, y).is_defined() as u8);
+                }
+                {
+                    let dc = terrain_core::tile_cache::RasterTileCache::default();
+                    o += &format!(" d{}{}", dc.is_valid() as u8, dc.get_serial());
+                }
+                o += &format!(" me{}", cache.get_max_elevation().get_value());
+                o += if cache.tiles.capacity() >= cache.tiles.get_size() { " cap1" } else { " cap0" };
+                let bb = mkbounds(a, b, c, e);
+                if bb.is_valid() {
+                    cache.set_bounds(bb);
+                    o += &format!(" {}", bounds_str(cache.get_bounds()));
+                }
+                o
+            }
+            "proj" => {
+                let (a, b, c, e) = (ud(s!()), ud(s!()), ud(s!()), ud(s!()));
+                let (sx, sy) = (u!(), u!());
+                let (e_s, f_s) = (s!(), s!());
+                let px = u!();
+                let dist = ud(s!());
+                let mut pr = RasterProjection::new();
+                pr.set(&mkbounds(a, b, c, e), sx, sy);
+                let (ev, fv) = (ud(e_s), ud(f_s));
+                let p = GeoPoint::new(Angle::degrees(ev), Angle::degrees(fv));
+                let fi = pr.project_fine(&p);
+                let co = pr.project_coarse(&p);
+                let ro = pr.project_coarse_round(&p);
+                let uf = pr.unproject_fine(fi);
+                let uc = pr.unproject_coarse(co);
+                format!(
+                    "PR {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    pr.left,
+                    pr.top,
+                    hx(pr.x_scale),
+                    hx(pr.y_scale),
+                    fi.x,
+                    fi.y,
+                    co.x,
+                    co.y,
+                    ro.x,
+                    ro.y,
+                    geop(&uf),
+                    geop(&uc),
+                    hx(pr.fine_pixel_distance(&p, px)),
+                    hx(pr.coarse_pixel_distance(&p, px)),
+                    pr.distance_pixels_fine(dist),
+                    pr.distance_pixels_coarse(dist),
+                    pr.angle_to_width(Angle::degrees(fv)),
+                    pr.angle_to_height(Angle::degrees(fv)),
+                    hx(pr.width_to_angle(px as f64).native_value()),
+                    hx(pr.height_to_angle(px as f64).native_value())
+                )
+            }
+            "save" => match d.mp.cache.save_cache() {
+                Ok(v) => {
+                    let mut h = FNV0;
+                    for b in &v {
+                        mix(&mut h, *b as u64);
+                    }
+                    let r = format!("SAVE {} {}", v.len(), h);
+                    d.saved = v;
+                    r
+                }
+                Err(e) => format!("SAVE err {}", e.0),
+            },
+            "load" => {
+                let mode = i!();
+                let a = u64v!();
+                let b = u64v!();
+                let mut buf = d.saved.clone();
+                match mode {
+                    1 => {
+                        if (a as usize) < buf.len() {
+                            buf.truncate(a as usize);
+                        }
+                    }
+                    2 => {
+                        if (a as usize) < buf.len() {
+                            buf[a as usize] ^= b as u8;
+                        }
+                    }
+                    3 => {
+                        if a as usize + 4 <= buf.len() {
+                            buf[a as usize..a as usize + 4].copy_from_slice(&(b as u32).to_le_bytes());
+                        }
+                    }
+                    _ => {}
+                }
+                d.mp = RasterMap::new();
+                let r = d.mp.load_cache(&mut ByteReader::new(&buf));
+                let (ok, msg) = match r {
+                    Ok(()) => (true, String::new()),
+                    Err(e) => (false, e.0),
+                };
+                d.norm_tiles();
+                let st = d.state(ok);
+                format!("L {} {}", if ok { "ok".to_string() } else { format!("err {}", msg) }, st)
+            }
+            "th" => {
+                let (v, di, dw) = (i!() as i16, i!(), i!());
+                let h = TerrainHeight::new(v);
+                let t = match h.get_type() {
+                    terrain_core::types::TerrainType::Ground => 0,
+                    terrain_core::types::TerrainType::Water => 1,
+                    terrain_core::types::TerrainType::Unknown => 2,
+                };
+                format!(
+                    "TH {} {} {} {} {} {} {} {}",
+                    h.is_invalid() as i32, h.is_water() as i32, h.is_special() as i32, t, h.get_value(), h.get_value_or_0(),
+                    h.to_double(di as f64, dw as f64) as i64, TerrainHeight::INVALID.is_invalid() as i32
+                )
+            }
+            "rl" => {
+                let (x, y, x2, y2, bits) = (u!(), u!(), u!(), u!(), u!());
+                let a = terrain_core::types::RasterLocation::new(x, y);
+                let b = terrain_core::types::RasterLocation::new(x2, y2);
+                let (r1, r2, r3, r4, r5) = (a.shr(bits), a.shl(bits), a.rounding_right_shift(bits), a.wrapping_sub(b), a.wrapping_add(b));
+                format!(
+                    "RL {} {} {} {} {} {} {} {} {} {} {}",
+                    r1.x, r1.y, r2.x, r2.y, r3.x, r3.y, r4.x, r4.y, r5.x, r5.y, a.manhattan_distance(b)
+                )
+            }
+            "hmfill" => {
+                let (a, b, c, e) = (ud(s!()), ud(s!()), ud(s!()), ud(s!()));
+                let (w, h) = (u!(), u!());
+                let ip = i!();
+                d.hm.fill(&d.mp, &mkbounds(a, b, c, e), (w, h), ip != 0);
+                let v: Vec<TerrainHeight> = d.hm.data[..(w as usize * h as usize)].to_vec();
+                let sz = d.hm.get_size();
+                format!("HM {} {} {}", sz.0, sz.1, vals(&v))
+            }
+            "hmq" => {
+                let (w, h, q) = (u!(), u!(), u!());
+                let mut m2 = HeightMatrix::new();
+                m2.set_size_quantised((w, h), q);
+                let sz = m2.get_size();
+                format!("HQ {} {}", sz.0, sz.1)
+            }
+            "wf" => {
+                let hexs = s!().to_string();
+                let (w, h) = (u!(), u!());
+                let bounds = if hexs == "-" {
+                    load_world_file(None, w, h)
+                } else {
+                    let bytes: Vec<u8> = (0..hexs.len() / 2)
+                        .map(|k| u8::from_str_radix(&hexs[2 * k..2 * k + 2], 16).unwrap_or(0))
+                        .collect();
+                    load_world_file(Some(&bytes), w, h)
+                };
+                format!("WF {}", bounds_str(&bounds))
+            }
+            "ts" => {
+                let mut v = [0i32; 12];
+                for x in v.iter_mut() {
+                    *x = i!();
+                }
+                let mk = |o: usize| TerrainRendererSettings {
+                    enable: v[o] & 1 != 0,
+                    slope_shading: match v[o + 1] & 3 {
+                        0 => SlopeShading::Off,
+                        1 => SlopeShading::Fixed,
+                        2 => SlopeShading::Sun,
+                        _ => SlopeShading::Wind,
+                    },
+                    contrast: v[o + 2] as i16,
+                    brightness: v[o + 3] as i16,
+                    ramp: v[o + 4] as u16,
+                    contours: if v[o + 5] & 1 != 0 { Contours::On } else { Contours::Off },
+                };
+                let (s1, s2) = (mk(0), mk(6));
+                let mut s3 = TerrainRendererSettings::default();
+                s3.set_defaults();
+                format!(
+                    "TS {}{}{} {} {} {} {} {} {} {}",
+                    (s1 == s2) as u8,
+                    (s1 != s2) as u8,
+                    (s1 == s1) as u8,
+                    s3.enable as u8,
+                    s3.slope_shading as i32,
+                    s3.contrast,
+                    s3.brightness,
+                    s3.ramp,
+                    s3.contours as i32,
+                    TerrainRendererSettings::NUM_RAMPS
+                )
+            }
+            "sort" => {
+                let n = u!() as usize;
+                let key: Vec<i32> = (0..n).map(|_| i!()).collect();
+                let mut idx: Vec<u16> = (0..n as u16).collect();
+                terrain_core::libcxx_sort::sort_by(&mut idx[..], |&a, &b| key[a as usize] < key[b as usize]);
+                let mut r = String::from("SORT");
+                for v in idx {
+                    r.push_str(&format!(" {}", v));
+                }
+                r
+            }
+            _ => "unbekannt".to_string(),
+        };
+        writeln!(out, "{}", res).unwrap();
+    }
+}

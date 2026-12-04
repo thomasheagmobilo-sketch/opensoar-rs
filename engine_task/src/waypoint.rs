@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+
+use geo_core::flat::{FlatGeoPoint, FlatProjection};
+use geo_core::GeoPoint;
+use std::rc::Rc;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum WaypointType {
+    NORMAL = 0,
+    AIRFIELD = 1,
+    OUTLANDING = 2,
+    MOUNTAIN_TOP = 3,
+    MOUNTAIN_PASS = 4,
+    BRIDGE = 5,
+    TUNNEL = 6,
+    TOWER = 7,
+    POWERPLANT = 8,
+    OBSTACLE = 9,
+    THERMAL_HOTSPOT = 10,
+    MARKER = 11,
+    VOR = 12,
+    NDB = 13,
+    DAM = 14,
+    CASTLE = 15,
+    INTERSECTION = 16,
+    REPORTING_POINT = 17,
+    PGTAKEOFF = 18,
+    PGLANDING = 19,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct WaypointFlags {
+    pub turn_point: bool,
+    pub home: bool,
+    pub start_point: bool,
+    pub finish_point: bool,
+    pub watched: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct Waypoint {
+    pub location: GeoPoint,
+    pub flat_location: FlatGeoPoint,
+    pub elevation: f64,
+    pub has_elevation: bool,
+    pub shortname: String,
+    pub name: String,
+    pub comment: String,
+    pub details: String,
+    pub id: u32,
+    pub original_id: u32,
+    pub flags: WaypointFlags,
+    pub waypoint_type: WaypointType,
+    /// Index von `WaypointOrigin` (nur durchgereicht, damit `Waypoints::Append` das `watched`-Flag wie das Original setzt)
+    pub origin: u8,
+}
+
+pub type WaypointPtr = Rc<Waypoint>;
+
+impl Waypoint {
+    pub fn new(location: GeoPoint) -> Self {
+        Self {
+            location,
+            flat_location: FlatGeoPoint::new(0, 0),
+            elevation: 0.0,
+            has_elevation: false,
+            shortname: String::new(),
+            name: String::new(),
+            comment: String::new(),
+            details: String::new(),
+            id: 0,
+            original_id: 0,
+            flags: WaypointFlags::default(),
+            waypoint_type: WaypointType::NORMAL,
+            origin: 0,
+        }
+    }
+
+    pub fn is_landable(&self) -> bool {
+        self.waypoint_type == WaypointType::AIRFIELD
+            || self.waypoint_type == WaypointType::OUTLANDING
+    }
+
+    pub fn is_airport(&self) -> bool {
+        self.waypoint_type == WaypointType::AIRFIELD
+    }
+
+    pub fn is_turnpoint(&self) -> bool {
+        self.flags.turn_point
+    }
+
+    pub fn is_startpoint(&self) -> bool {
+        self.flags.start_point
+    }
+
+    pub fn is_finishpoint(&self) -> bool {
+        self.flags.finish_point
+    }
+
+    pub fn get_elevation_or_zero(&self) -> f64 {
+        if self.has_elevation { self.elevation } else { 0.0 }
+    }
+
+    pub fn project(&mut self, projection: &FlatProjection) {
+        self.flat_location = projection.project_integer(&self.location);
+    }
+
+    pub fn is_close_to(&self, location: GeoPoint, range: f64) -> bool {
+        self.location.distance(&location) <= range
+    }
+
+    pub fn same_id(&self, other: &Waypoint) -> bool {
+        self.id == other.id
+    }
+}

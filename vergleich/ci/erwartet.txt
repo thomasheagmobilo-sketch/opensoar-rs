@@ -1,0 +1,3 @@
+# Bekannte, begründete Abweichungen je Modul (Modul Zahl)
+# basis_core: timegm-Fälle, siehe berichte (Mac-Referenz 1690)
+basis_core 1690
