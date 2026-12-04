@@ -6,7 +6,7 @@ name: Vergleich C++/Rust
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'welle/**']
   workflow_dispatch:
     inputs:
       modul:
