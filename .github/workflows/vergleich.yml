@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      modul:
+        description: 'Nur dieses Modul vergleichen (leer = alle)'
+        required: false
+        default: ''
 
 env:
   OPENSOAR_COMMIT: acfb7099d7dd4199ee7d0462d01214f3fe834665
@@ -48,7 +53,10 @@ jobs:
           patch -p1 -s < ../vergleich/ci/opensoar_design_probe.patch
 
       - name: Gesamtvergleich
+        env:
+          VGL_MODUL: ${{ github.event.inputs.modul }}
         run: |
           mkdir -p deps/UNIX/include && cp vergleich/ci/UNIX/include/MakeResource.hpp deps/UNIX/include/
           export OSRC=$PWD/opensoar OSDEP=$PWD/deps
+          clang++ --version | head -1; rustc --version
           ./vergleich/ci/ci_gesamt.sh 2000
