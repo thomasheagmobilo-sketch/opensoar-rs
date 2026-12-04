@@ -14,7 +14,8 @@ for g in vergleich/gen_${VGL_MODUL:-*}.py; do m=$(basename "$g" .py); m=${m#gen_
   z=$(echo "$r" | grep -oE '[0-9]+' | head -1)
   echo "$m: ${r:-FEHLER keine SUMME (Abbruch Referenz oder Rust)}"
   e=$(awk -v m="$m" '$1==m{print $2}' vergleich/ci/erwartet.txt); e=${e:-0}
-  if [ -z "$z" ]; then bad="$bad $m(Abbruch)"; ges=$((ges+1)); elif [ "$z" != "$e" ]; then bad="$bad $m($z statt $e)"; ges=$((ges+1)); grep -A2 '^ABWEICHUNG' "$VGL_TMP/vgl_$m.log" | head -30 | cut -c1-400; fi
+  if [ -z "$z" ]; then bad="$bad $m(Abbruch)"; ges=$((ges+1)); elif [ "$z" != "$e" ]; then bad="$bad $m($z statt $e)"; ges=$((ges+1)); grep -A2 '^ABWEICHUNG' "$VGL_TMP/vgl_$m.log" | head -30 | cut -c1-400
+    awk '/^   C\+\+ : /{c=$0; sub(/^   C\+\+ : /,"",c)} /^   Rust: /{r=$0; sub(/^   Rust: /,"",r); n=split(c,a," "); split(r,b," "); s=""; for(i=1;i<=n;i++) if(a[i]!=b[i]) s=s" f"i"="a[i]"/"b[i]; print "FELDER C++/Rust:" s}' "$VGL_TMP/vgl_$m.log" | head -10; fi
 done
 echo "GESAMT unerwartete Module: $ges${bad:+ :$bad}"
 [ "$ges" = 0 ]
