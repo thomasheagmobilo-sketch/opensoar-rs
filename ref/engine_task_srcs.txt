@@ -397,3 +397,8 @@ Device/Driver/CAI302/Register.cpp
 Device/Driver/CAI302/Settings.cpp
 Operation/NoCancelOperationEnvironment.cpp
 Operation/ProxyOperationEnvironment.cpp
+XML/Node.cpp
+XML/Parser.cpp
+XML/Writer.cpp
+XML/DataNode.cpp
+XML/DataNodeXML.cpp
