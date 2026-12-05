@@ -5,6 +5,7 @@
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum Contest {
     OLC_SPRINT = 0,
     OLC_FAI,

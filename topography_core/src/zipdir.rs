@@ -12,6 +12,7 @@ pub struct ZipDir {
 }
 
 impl ZipDir {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         ZipDir { files: BTreeMap::new(), refcount: Cell::new(0) }
     }

@@ -57,6 +57,7 @@ impl Item {
     }
 }
 
+#[allow(clippy::large_const_arrays)] // bitgleich zu C++: Tabelle wie constexpr-Array
 pub const INTERNAL_POLARS: [Item; 171] = [
     Item {
         name: "206 Hornet",

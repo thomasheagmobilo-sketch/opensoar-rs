@@ -430,3 +430,13 @@ Computer/Wind/Settings.cpp
 Computer/Wind/Store.cpp
 Computer/Wind/WindEKF.cpp
 Computer/Wind/WindEKFGlue.cpp
+XML/Node.cpp
+XML/Parser.cpp
+XML/Writer.cpp
+XML/DataNode.cpp
+XML/DataNodeXML.cpp
+Airspace/AirspaceParser.cpp
+io/StringConverter.cpp
+Airspace/ActivePredicate.cpp
+Airspace/AirspaceVisibility.cpp
+lib/fmt/RuntimeError.cxx

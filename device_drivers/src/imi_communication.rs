@@ -16,11 +16,13 @@ pub struct ImiCtx {
 }
 
 impl ImiCtx {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { serial_number: 0, igc: IgcState::new() }
     }
 }
 
+#[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
 pub fn send(
     ctx: &ImiCtx,
     port: &mut dyn Port,
@@ -85,6 +87,7 @@ pub fn receive(
     }
 }
 
+#[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
 pub fn send_ret(
     ctx: &ImiCtx,
     port: &mut dyn Port,

@@ -17,6 +17,7 @@ pub const fn calc_quadrilateral_u(
     }
 }
 
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 pub fn map_in_quadrilateral(
     a: DoublePoint2D,
     b: DoublePoint2D,

@@ -7,6 +7,8 @@ mod g;
 use computer::settings::WindSettings;
 use computer::state::{DerivedInfo, MoreData};
 use computer::wind::computer::WindComputer;
+use computer::wind::measurement_list::WindMeasurementList;
+use basis_core::TimeStamp;
 use engine_glide::glide_solvers::glide_polar::GlidePolar;
 use geo_core::SpeedVector;
 use math_core::Angle;
@@ -17,6 +19,60 @@ fn sv(o: &mut String, v: &SpeedVector) {
     g::d(o, v.norm);
 }
 
+/// Fall-Typ "liste": Spiegel von list_case in drv_k1_wind.cpp.
+fn list_case(it: &mut std::str::SplitWhitespace, o: &mut String) {
+    let n: u32 = it.next().unwrap().parse().unwrap();
+    let mut wl = WindMeasurementList::new();
+    let ts = |t: &str| TimeStamp::new(g::h2d(t));
+    for _ in 0..n {
+        let op = it.next().unwrap();
+        o.push(';');
+        match op {
+            "A" => {
+                let a = it.next().unwrap();
+                let b = it.next().unwrap();
+                let c = it.next().unwrap();
+                let d = it.next().unwrap();
+                let q: u32 = it.next().unwrap().parse().unwrap();
+                wl.add_measurement(ts(a), SpeedVector::new(Angle::degrees(g::h2d(b)), g::h2d(c)), g::h2d(d), q);
+            }
+            "G" => {
+                let a = it.next().unwrap();
+                let b = it.next().unwrap();
+                let (v, f) = wl.get_wind(ts(a), g::h2d(b));
+                g::d(o, v.x);
+                g::d(o, v.y);
+                g::i(o, f as i64);
+            }
+            "L" => {
+                let a = it.next().unwrap();
+                let i = wl.get_least_important_item(ts(a));
+                g::i(o, i as i64);
+                g::i(o, wl.measurements[i].score(ts(a)) as i64);
+            }
+            _ => wl.reset(),
+        }
+        g::i(o, wl.measurements.len() as i64);
+        let mut hm: u64 = 0;
+        for m in wl.measurements.iter() {
+            hm = g::mix(hm, m.vector.x);
+            hm = g::mix(hm, m.vector.y);
+            hm = g::mix(hm, m.quality as f64);
+            hm = g::mix(hm, m.time.to_duration());
+            hm = g::mix(hm, m.altitude);
+        }
+        g::i(o, (hm >> 1) as i64);
+    }
+    o.push_str(" |");
+    for m in wl.measurements.iter() {
+        g::d(o, m.vector.x);
+        g::d(o, m.vector.y);
+        g::i(o, m.quality as i64);
+        g::ts(o, m.time);
+        g::d(o, m.altitude);
+    }
+}
+
 fn main() {
     let stdin = io::stdin();
     let stdout = io::stdout();
@@ -24,7 +80,13 @@ fn main() {
     for line in stdin.lock().lines() {
         let line = line.unwrap();
         let mut it = line.split_whitespace();
-        let _typ = it.next();
+        let typ = it.next();
+        if typ == Some("liste") {
+            let mut o = String::new();
+            list_case(&mut it, &mut o);
+            writeln!(out, "{}", o).unwrap();
+            continue;
+        }
         let circ: u32 = it.next().unwrap().parse().unwrap();
         let zig: u32 = it.next().unwrap().parse().unwrap();
         let ext: u32 = it.next().unwrap().parse().unwrap();

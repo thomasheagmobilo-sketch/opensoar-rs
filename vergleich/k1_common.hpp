@@ -27,7 +27,6 @@ static double k1_h2d(const std::string &s) {
   double d; std::memcpy(&d, &u, 8); return d;
 }
 static void k1_d(std::string &o, double d) {
-  if (d != d) { o += " nan"; return; }
   uint64_t u; std::memcpy(&u, &d, 8);
   char b[24]; std::snprintf(b, sizeof b, " %016llx", (unsigned long long)u); o += b;
 }

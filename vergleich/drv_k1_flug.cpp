@@ -14,6 +14,14 @@
 #include "Computer/Settings.hpp"
 #include "NMEA/ThermalLocator.hpp"
 #include "Geo/SpeedVector.hpp"
+#include "Terrain/RasterTerrain.hpp"   // Attrappe aus ref/k1_terrain_stub (siehe bau_drv.sh)
+#include "Geo/Math.hpp"
+#include "Engine/Navigation/Aircraft.hpp"
+#include <cmath>
+// Original-Quelle ThermalBase.cpp, Funktion umbenannt (die Bibliotheksfassung haengt am echten RasterTerrain)
+#define EstimateThermalBase EstimateThermalBaseK1
+#include "Computer/ThermalBase.cpp"
+#undef EstimateThermalBase
 
 template <class T> static T *mk() {
   void *p = ::operator new(sizeof(T)); std::memset(p, 0, sizeof(T)); return new (p) T();
@@ -40,11 +48,69 @@ static void winfo(std::string &o, const WaveInfo &w) {
   gp(o, w.location); gp(o, w.a); gp(o, w.b); k1_ang(o, w.normal); k1_ts(o, w.time);
 }
 
+// ---- Testkarte fuer ThermalBase: Zellen 1/400 rad, Hoehe aus Hash(seed, Zelle); 10 % ungueltig (-32768), 5 % Wasser (-30001), Rest 0..3499
+static uint64_t g_seed = 0;
+static uint64_t smix(uint64_t z) {
+  z += 0x9E3779B97F4A7C15ULL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);
+}
+TerrainHeight RasterMap::GetHeight(const GeoPoint &p) const noexcept {
+  long long ix = (long long)std::floor(p.longitude.Native() * 400.0), iy = (long long)std::floor(p.latitude.Native() * 400.0);
+  uint64_t h = smix(g_seed ^ ((uint64_t)ix * 0x9E3779B1ULL) ^ ((uint64_t)iy << 32) ^ ((uint64_t)iy * 0x85EBCA6BULL));
+  unsigned r = h % 100;
+  if (r < 10) return TerrainHeight::Invalid();
+  if (r < 15) return TerrainHeight(-30001);
+  return TerrainHeight((int16_t)((h >> 20) % 3500));
+}
+
+// Fall-Typ "tbase": tbase n ; je Fall: seed terrain(0/1) lat_deg lon_deg alt avg wind_bearing_deg wind_norm
+static void tbase_case(std::istringstream &in, std::string &o) {
+  unsigned n; in >> n;
+  RasterTerrain terr;
+  for (unsigned s = 0; s < n; s++) {
+    unsigned long long seed; unsigned has; std::string la, lo, al, av, wb, wn;
+    in >> seed >> has >> la >> lo >> al >> av >> wb >> wn;
+    g_seed = seed;
+    GeoPoint gl; double ga = -1;
+    EstimateThermalBaseK1(has ? &terr : nullptr, k1_geo(k1_h2d(la), k1_h2d(lo)), k1_h2d(al), k1_h2d(av),
+                          SpeedVector(Angle::Degrees(k1_h2d(wb)), k1_h2d(wn)), gl, ga);
+    o += ";"; k1_loc(o, gl); k1_d(o, ga);
+  }
+}
+
+// Fall-Typ "fstate": fstate tos n ; Ops: S time lat lon alt gs dt (FlyingComputer::Compute(AircraftState)) | F time (Finish) | X (Reset)
+static void fstate_case(std::istringstream &in, std::string &o) {
+  std::string tos; unsigned n; in >> tos >> n;
+  double takeoff_speed = k1_h2d(tos);
+  auto *fc = mk<FlyingComputer>(); fc->Reset();
+  FlyingState fl; std::memset(&fl, 0, sizeof fl); fl.Reset();
+  for (unsigned s = 0; s < n; s++) {
+    std::string op, a, b, c, d, e, f; in >> op;
+    if (op == "S") {
+      in >> a >> b >> c >> d >> e >> f;
+      AircraftState st; std::memset(&st, 0, sizeof st);
+      st.time = TimeStamp(FloatDuration(k1_h2d(a))); st.location = k1_geo(k1_h2d(b), k1_h2d(c));
+      st.altitude = k1_h2d(d); st.ground_speed = k1_h2d(e);
+      fc->Compute(takeoff_speed, st, FloatDuration(k1_h2d(f)), fl);
+    } else if (op == "F") {
+      in >> a; fc->Finish(fl, TimeStamp(FloatDuration(k1_h2d(a))));
+    } else { fc->Reset(); fl.Reset(); }
+    o += ";";
+    k1_i(o, fl.flying); k1_i(o, fl.on_ground); k1_i(o, fl.powered); k1_d(o, fl.flight_time.count());
+    k1_ts(o, fl.takeoff_time); gp(o, fl.takeoff_location); k1_d(o, fl.takeoff_altitude);
+    k1_ts(o, fl.landing_time); gp(o, fl.landing_location);
+    k1_d(o, fc->stationary_clock.value.count()); k1_d(o, fc->moving_clock.value.count()); k1_d(o, fc->climbing_clock.value.count());
+    k1_ts(o, fc->moving_since); gp(o, fc->moving_at); k1_d(o, fc->moving_altitude);
+    k1_ts(o, fc->stationary_since); gp(o, fc->stationary_at); k1_d(o, fc->last_ground_altitude);
+  }
+}
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
     std::string typ; in >> typ;
+    if (typ == "tbase") { std::string o; tbase_case(in, o); std::cout << o << "\n"; continue; }
+    if (typ == "fstate") { std::string o; fstate_case(in, o); std::cout << o << "\n"; continue; }
     unsigned wave_en, n; std::string tos, cthr, rthr;
     in >> tos >> wave_en >> cthr >> rthr >> n;
     double takeoff_speed = k1_h2d(tos);

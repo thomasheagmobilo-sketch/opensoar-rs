@@ -17,10 +17,6 @@ pub fn h2d(s: &str) -> f64 {
 }
 
 pub fn d(o: &mut String, x: f64) {
-    if x.is_nan() {
-        o.push_str(" nan");
-        return;
-    }
     o.push_str(&format!(" {:016x}", x.to_bits()));
 }
 

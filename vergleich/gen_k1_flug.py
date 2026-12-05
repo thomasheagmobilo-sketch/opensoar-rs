@@ -10,7 +10,7 @@ rnd = random.Random(int(os.environ.get("SEED", "47")))
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 SC = ["gerade", "kreis_l", "kreis_r", "einaus", "steigen", "sinken", "welle", "boden", "start_landung", "wechsel2s",
       "zeitsprung", "dt0", "luecke", "teilgueltig", "kurs359", "v0", "teleport", "kurz", "thermik", "viele",
-      "welle_gerade", "welle_hinher", "turn_grenz"]
+      "welle_gerade", "welle_hinher", "turn_grenz", "hoehe"]
 WV = ("welle", "welle_gerade", "welle_hinher")
 
 def sim(r, sc):
@@ -134,8 +134,77 @@ def sim(r, sc):
         steps.append(fmt_step(c, f, e, f2))
     return steps, wave_on
 
+def sim_hoehe(r):
+    """Start vom Boden ohne Fahrtmesser (airspeed ungueltig) und ohne AGL; Hoehengewinn dh ueber der Starthoehe
+    treibt den Takeoff-Schwellwert (dh>1000: /4, >500: /2, >250: *2/3). Geschwindigkeit pendelt um die Schwellen."""
+    tos = r.choice([10.0, 15.0, 20.0, 25.0, 35.0, 12.5])
+    t = float(r.randint(1000, 50000)); clock = t
+    lat = r.uniform(-60, 70); lon = r.uniform(-170, 170)
+    A = r.choice([0.0, 300.0, 1200.0, r.uniform(0, 2000)])
+    dh = r.choice([200.0, 260.0, 400.0, 520.0, 700.0, 1010.0, 1500.0, 2500.0])
+    steps = []
+    n_ground = r.randint(40, 90); n_hold = r.randint(80, 200); n_end = r.randint(60, 120)
+    alt = A; gs = 0.0; fac = 1.0
+    for n in range(n_ground + 40 + n_hold + n_end):
+        dt = 1.0
+        if r.random() < 0.02: dt = r.choice([0.0, 2.0, 5.0])
+        if n < n_ground: gs = 0.0
+        elif n < n_ground + 40:
+            gs = tos * 1.6 * (n - n_ground) / 40.0; alt = A + (dh) * (n - n_ground) / 40.0
+        elif n < n_ground + 40 + n_hold:
+            if n % 15 == 0: fac = r.choice([0.15, 0.2, 0.3, 0.45, 0.55, 0.65, 0.8, 1.2])
+            gs = tos * fac if n % 15 else gs
+            if n % 15 == 0: gs = tos * fac
+            alt = A + dh + r.uniform(-3, 3)
+        else:
+            gs = 0.0; alt = max(A, alt - 1.0)
+        t += dt; clock += dt
+        track = 90.0
+        lon += gs * dt / (111320.0 * max(0.05, math.cos(math.radians(lat))))
+        c = [t, clock, lat, lon, alt, alt, 0.0, 0.0, 0.0, gs, track, 0.0, 0.0, 90.0, 0.0, 900.0, 280.0, 0.5, alt]
+        f = ALLF & ~(1 << 6) & ~(1 << 17)
+        e = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        steps.append(fmt_step(c, f, e, 0))
+    return steps, tos
+
+def extra_tbase(r):
+    cases = []
+    for _ in range(r.randint(30, 60)):
+        seed = r.randrange(1 << 32); has = 0 if r.random() < 0.15 else 1
+        lat = r.uniform(-60, 70); lon = r.uniform(-170, 170)
+        alt = r.choice([0.0, -5.0, 50.0, 100.0, r.uniform(100, 4000), r.uniform(1000, 3000), 4000.0])
+        avg = r.choice([0.0, -1.0, 0.3, 0.5, 1.0, r.uniform(0.2, 5), 3.0])
+        wb = r.uniform(0, 360); wn = r.choice([0.0, r.uniform(0, 20), r.uniform(0, 40), 5.0])
+        cases.append("%d %d %s %s %s %s %s %s" % (seed, has, h(lat), h(lon), h(alt), h(avg), h(wb), h(wn)))
+    return "tbase %d %s" % (len(cases), " ".join(cases))
+
+def extra_fstate(r):
+    tos = r.choice([5.0, 10.0, 15.0, 0.0, 25.0])
+    t = float(r.randint(0, 80000)); lat = r.uniform(-60, 70); lon = r.uniform(-170, 170); alt = r.uniform(0, 3000)
+    ops = []
+    mode = r.choice(["fliegen", "wechsel", "zufall"])
+    for n in range(r.randint(100, 260)):
+        dt = r.choice([1.0, 1.0, 1.0, 0.5, 2.0, 0.0, 20.0, 100.0]) if mode != "fliegen" else 1.0
+        t += max(dt, 0.0)
+        if mode == "fliegen": gs = (tos * 2.0 if n < 90 else 0.0) + (r.uniform(0, 1) if n < 90 else 0.0)
+        elif mode == "wechsel": gs = tos * 2.0 if (n // 40) % 2 == 0 else 0.0
+        else: gs = r.choice([0.0, 0.0, tos * 0.5, tos, tos + 0.001, tos * 3.0, 40.0])
+        lon += gs * 1e-5
+        ops.append("S %s %s %s %s %s %s" % (h(t), h(lat), h(lon), h(alt), h(gs), h(dt)))
+        u = r.random()
+        if u < 0.12: ops.append("F %s" % h(t + r.choice([0.0, 1.0, 5.0, 100.0])))
+        elif u < 0.125: ops.append("X")
+    ops.append("F %s" % h(t + 10.0))
+    return "fstate %s %d %s" % (h(tos), len(ops), " ".join(ops))
+
+
 for i in range(N):
+    if i % 10 == 9:
+        print(extra_tbase(rnd) if (i // 10) % 2 == 0 else extra_fstate(rnd)); continue
     sc = SC[i % len(SC)]
+    if sc == "hoehe":
+        st, tos = sim_hoehe(rnd)
+        print(" ".join([sc, h(tos), "0", h(15.0), h(10.0), str(len(st))] + st)); continue
     st, wave_on = sim(rnd, sc)
     tos = rnd.choice([10.0, 15.0, 5.0, 20.0, 0.0, 25.0, 35.0, 12.5])
     if sc in WV: tos = rnd.choice([5.0, 10.0, 15.0])

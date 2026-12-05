@@ -10,6 +10,7 @@ use super::glide_settings::GlideSettings;
 use super::glide_state::GlideState;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum Validity {
     OK = 0,
     WIND_EXCESSIVE = 1,

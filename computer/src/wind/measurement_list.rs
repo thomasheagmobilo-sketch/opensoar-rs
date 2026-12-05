@@ -147,7 +147,7 @@ impl WindMeasurementList {
         }
     }
 
-    fn get_least_important_item(&self, now: TimeStamp) -> usize {
+    pub fn get_least_important_item(&self, now: TimeStamp) -> usize {
         let mut maxscore: u32 = 0;
         let mut founditem = self.measurements.len() - 1;
         let mut i = founditem as i64;

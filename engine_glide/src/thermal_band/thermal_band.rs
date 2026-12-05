@@ -134,6 +134,7 @@ impl ThermalBand {
         }
     }
 
+    #[allow(clippy::manual_div_ceil)] // bitgleich zu C++: Ganzzahlausdruck wie Original
     pub fn decimate(&mut self, update: bool) {
 
         self.dh *= 2.0;

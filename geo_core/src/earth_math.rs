@@ -4,6 +4,8 @@
 use math_core::{Angle, square, cathetus};
 use crate::{GeoPoint, wgs84, fai_sphere};
 
+#[allow(clippy::approx_constant)] // bitgleich zu C++: Literal muss exakt bleiben
+#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 const M_2PI: f64 = 6.28318530718;
 
 fn earth_asin(a: f64) -> Angle {
@@ -232,6 +234,7 @@ pub fn double_distance(loc1: &GeoPoint, loc2: &GeoPoint, loc3: &GeoPoint) -> f64
     fai_sphere::REARTH * (earth_distance(a12) + earth_distance(a23)).radians_value()
 }
 
+#[allow(unused_assignments)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
 pub fn find_latitude_longitude(loc: &GeoPoint, bearing: Angle, distance: f64) -> GeoPoint {
     assert!(loc.is_valid());
     assert!(distance >= 0.0);

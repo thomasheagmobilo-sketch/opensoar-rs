@@ -11,6 +11,7 @@ use crate::points::TaskPointType;
 
 /// `TaskAdvance::State`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum AdvanceState {
     MANUAL = 0,
     AUTO,
@@ -123,6 +124,7 @@ pub struct SmartTaskAdvance {
 
 
 impl SmartTaskAdvance {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             base: AdvanceBase::default(),
@@ -211,11 +213,10 @@ impl TaskAdvance for SmartTaskAdvance {
                     self.state = AdvanceState::TURN_DISARMED;
                 }
             }
-            AdvanceState::TURN_DISARMED => {
-                if self.base.armed {
+            AdvanceState::TURN_DISARMED
+                if self.base.armed => {
                     self.state = AdvanceState::TURN_ARMED;
                 }
-            }
             _ => {}
         }
     }

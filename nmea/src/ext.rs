@@ -279,6 +279,7 @@ impl ExternalSettings {
         self.volume_available.is_valid() && ((self.volume as i32).wrapping_sub(value as i32)).wrapping_abs() < 3
     }
 
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_mac_cready(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 0.0 || value > 20.0 {
             return false;
@@ -290,6 +291,7 @@ impl ExternalSettings {
         self.mac_cready_available.update(time);
         true
     }
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_ballast_litres(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 0.0 || value > 1000.0 {
             return false;
@@ -301,6 +303,7 @@ impl ExternalSettings {
         self.ballast_litres_available.update(time);
         true
     }
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_ballast_fraction(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 0.0 || value > 1.0 {
             return false;
@@ -312,6 +315,7 @@ impl ExternalSettings {
         self.ballast_fraction_available.update(time);
         true
     }
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_ballast_overload(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 0.8 || value > 5.0 {
             return false;
@@ -323,6 +327,7 @@ impl ExternalSettings {
         self.ballast_overload_available.update(time);
         true
     }
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_wing_loading(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 1.0 || value > 200.0 {
             return false;
@@ -334,6 +339,7 @@ impl ExternalSettings {
         self.wing_loading_available.update(time);
         true
     }
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn provide_bugs(&mut self, value: f64, time: TimeStamp) -> bool {
         if value < 0.5 || value > 1.0 {
             return false;

@@ -9,6 +9,7 @@
 #include "Computer/Wind/Settings.hpp"
 #include "Engine/GlideSolvers/GlidePolar.hpp"
 #include "Geo/SpeedVector.hpp"
+#include "Computer/Wind/MeasurementList.hpp"
 
 template <class T> static T *mk() {
   void *p = ::operator new(sizeof(T)); std::memset(p, 0, sizeof(T)); return new (p) T();
@@ -16,11 +17,44 @@ template <class T> static T *mk() {
 
 static void sv(std::string &o, const SpeedVector &v) { k1_ang(o, v.bearing); k1_d(o, v.norm); }
 
+
+// Fall-Typ "liste": WindMeasurementList direkt gefuettert. Zeile: liste n op...  mit
+//   A time bearing_deg norm alt quality (addMeasurement) | G now alt (getWind) | L now (getLeastImportantItem) | R (Reset)
+// Ausgabe je Schritt: Anzahl, FNV-Hash ueber alle Eintraege (vector.x/y, quality, time, altitude), bei G/L Ergebnis; am Ende voller Inhalt in Hex.
+static void list_case(std::istringstream &in, std::string &o) {
+  unsigned n; in >> n;
+  auto *wl = mk<WindMeasurementList>();
+  auto ts = [](const std::string &t) { return TimeStamp(FloatDuration(k1_h2d(t))); };
+  for (unsigned s = 0; s < n; s++) {
+    std::string op, a, b, c, d; in >> op;
+    o += ";";
+    if (op == "A") {
+      unsigned q; in >> a >> b >> c >> d >> q;
+      wl->addMeasurement(ts(a), SpeedVector(Angle::Degrees(k1_h2d(b)), k1_h2d(c)), k1_h2d(d), q);
+    } else if (op == "G") {
+      in >> a >> b; bool f = false; Vector v = wl->getWind(ts(a), k1_h2d(b), f);
+      k1_d(o, v.x); k1_d(o, v.y); k1_i(o, f);
+    } else if (op == "L") {
+      in >> a; unsigned i = wl->getLeastImportantItem(ts(a)); k1_i(o, i);
+      k1_i(o, wl->measurements[i].Score(ts(a)));
+    } else { wl->Reset(); }
+    k1_i(o, wl->measurements.size());
+    uint64_t hm = 0; for (size_t r = 0; r < wl->measurements.size(); r++) { auto &m = wl->measurements[r];
+      hm = k1_mix(hm, m.vector.x); hm = k1_mix(hm, m.vector.y); hm = k1_mix(hm, m.quality);
+      hm = k1_mix(hm, m.time.ToDuration().count()); hm = k1_mix(hm, m.altitude); }
+    k1_i(o, (long long)(hm >> 1));
+  }
+  o += " |";
+  for (size_t r = 0; r < wl->measurements.size(); r++) { auto &m = wl->measurements[r];
+    k1_d(o, m.vector.x); k1_d(o, m.vector.y); k1_i(o, m.quality); k1_ts(o, m.time); k1_d(o, m.altitude); }
+}
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
     std::string typ; in >> typ;
+    if (typ == "liste") { std::string o; list_case(in, o); std::cout << o << "\n"; continue; }
     unsigned circ, zig, ext, pk, n; std::string bugs, ballast;
     in >> circ >> zig >> ext >> pk >> bugs >> ballast >> n;
     GlidePolar gp = pk ? GlidePolar(1.0, k1_h2d(bugs), k1_h2d(ballast)) : GlidePolar::Invalid();

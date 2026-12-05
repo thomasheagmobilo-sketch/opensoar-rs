@@ -14,7 +14,12 @@ use computer::thermal_locator::ThermalLocator;
 use computer::wave_computer::WaveComputer;
 use engine_glide::navigation::trace_history::TraceVariableHistory;
 use engine_glide::thermal_band::thermal_band::ThermalBand;
-use geo_core::SpeedVector;
+use basis_core::TimeStamp;
+use computer::state::FlyingState;
+use computer::thermal_base::{estimate_thermal_base, TerrainHeights};
+use engine_glide::navigation::aircraft::AircraftState;
+use geo_core::{GeoPoint, SpeedVector};
+use terrain_core::types::TerrainHeight;
 use math_core::Angle;
 use std::io::{self, BufRead, Write};
 
@@ -53,6 +58,112 @@ fn winfo(o: &mut String, w: &WaveInfo) {
     g::ts(o, w.time);
 }
 
+/// Testkarte (Spiegel der Hoehenfunktion in drv_k1_flug.cpp): Zellen 1/400 rad, Hoehe aus Hash(seed, Zelle).
+struct TestMap {
+    seed: u64,
+}
+
+fn smix(mut z: u64) -> u64 {
+    z = z.wrapping_add(0x9E3779B97F4A7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+    z ^ (z >> 31)
+}
+
+impl TerrainHeights for TestMap {
+    fn height_or_0(&self, p: &GeoPoint) -> f64 {
+        let ix = (p.longitude.native_value() * 400.0).floor() as i64;
+        let iy = (p.latitude.native_value() * 400.0).floor() as i64;
+        let h = smix(self.seed ^ (ix as u64).wrapping_mul(0x9E3779B1) ^ ((iy as u64) << 32) ^ (iy as u64).wrapping_mul(0x85EBCA6B));
+        let r = h % 100;
+        let th = if r < 10 {
+            TerrainHeight::INVALID
+        } else if r < 15 {
+            TerrainHeight::new(-30001)
+        } else {
+            TerrainHeight::new(((h >> 20) % 3500) as i16)
+        };
+        th.get_value_or_0() as f64
+    }
+}
+
+/// Fall-Typ "tbase": Spiegel von tbase_case in drv_k1_flug.cpp.
+fn tbase_case(it: &mut std::str::SplitWhitespace, o: &mut String) {
+    let n: u32 = it.next().unwrap().parse().unwrap();
+    for _ in 0..n {
+        let seed: u64 = it.next().unwrap().parse().unwrap();
+        let has: u32 = it.next().unwrap().parse().unwrap();
+        let la = g::h2d(it.next().unwrap());
+        let lo = g::h2d(it.next().unwrap());
+        let al = g::h2d(it.next().unwrap());
+        let av = g::h2d(it.next().unwrap());
+        let wb = g::h2d(it.next().unwrap());
+        let wn = g::h2d(it.next().unwrap());
+        let map = TestMap { seed };
+        let terr: Option<&dyn TerrainHeights> = if has != 0 { Some(&map) } else { None };
+        let (gl, ga) = estimate_thermal_base(terr, g::geo(la, lo), al, av, SpeedVector::new(Angle::degrees(wb), wn));
+        o.push(';');
+        g::loc(o, &gl);
+        g::d(o, ga);
+    }
+}
+
+/// Fall-Typ "fstate": Spiegel von fstate_case in drv_k1_flug.cpp.
+fn fstate_case(it: &mut std::str::SplitWhitespace, o: &mut String) {
+    let takeoff_speed = g::h2d(it.next().unwrap());
+    let n: u32 = it.next().unwrap().parse().unwrap();
+    let mut fc = FlyingComputer::zeroed();
+    fc.reset();
+    let mut fl = FlyingState::zeroed();
+    fl.reset();
+    for _ in 0..n {
+        let op = it.next().unwrap();
+        match op {
+            "S" => {
+                let a = g::h2d(it.next().unwrap());
+                let b = g::h2d(it.next().unwrap());
+                let c = g::h2d(it.next().unwrap());
+                let d = g::h2d(it.next().unwrap());
+                let e = g::h2d(it.next().unwrap());
+                let f = g::h2d(it.next().unwrap());
+                let mut st = AircraftState::blank();
+                st.time = TimeStamp::new(a);
+                st.location = g::geo(b, c);
+                st.altitude = d;
+                st.ground_speed = e;
+                fc.compute_state(takeoff_speed, &st, f, &mut fl);
+            }
+            "F" => {
+                let a = g::h2d(it.next().unwrap());
+                fc.finish(&mut fl, TimeStamp::new(a));
+            }
+            _ => {
+                fc.reset();
+                fl.reset();
+            }
+        }
+        o.push(';');
+        g::i(o, fl.flying as i64);
+        g::i(o, fl.on_ground as i64);
+        g::i(o, fl.powered as i64);
+        g::d(o, fl.flight_time);
+        g::ts(o, fl.takeoff_time);
+        g::loc(o, &fl.takeoff_location);
+        g::d(o, fl.takeoff_altitude);
+        g::ts(o, fl.landing_time);
+        g::loc(o, &fl.landing_location);
+        g::d(o, fc.stationary_clock.value);
+        g::d(o, fc.moving_clock.value);
+        g::d(o, fc.climbing_clock.value);
+        g::ts(o, fc.moving_since);
+        g::loc(o, &fc.moving_at);
+        g::d(o, fc.moving_altitude);
+        g::ts(o, fc.stationary_since);
+        g::loc(o, &fc.stationary_at);
+        g::d(o, fc.last_ground_altitude);
+    }
+}
+
 fn main() {
     let stdin = io::stdin();
     let stdout = io::stdout();
@@ -60,7 +171,17 @@ fn main() {
     for line in stdin.lock().lines() {
         let line = line.unwrap();
         let mut it = line.split_whitespace();
-        let _typ = it.next();
+        let typ = it.next();
+        if typ == Some("tbase") || typ == Some("fstate") {
+            let mut o = String::new();
+            if typ == Some("tbase") {
+                tbase_case(&mut it, &mut o);
+            } else {
+                fstate_case(&mut it, &mut o);
+            }
+            writeln!(out, "{}", o).unwrap();
+            continue;
+        }
         let tos = g::h2d(it.next().unwrap());
         let wave_en: u32 = it.next().unwrap().parse().unwrap();
         let cthr = g::h2d(it.next().unwrap());
