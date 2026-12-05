@@ -1,0 +1,29 @@
+# OpenSoar-Rust auf CircleCI (05.12.): Workspace-Tests auf ARM64 (GitHub rust.yml laeuft auf x86_64).
+# Free-Plan 30.000 Credits/Monat; arm.medium = 2 vCPU / 8 GB.
+version: 2.1
+jobs:
+  test-arm64:
+    docker:
+      - image: rust:latest
+    resource_class: arm.medium
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - cargo-arm64-{{ checksum "Cargo.lock" }}
+      - run:
+          name: Bauen
+          command: uname -m && cargo build --release -p geo_core -p math_core -p basis_core -p engine_glide -p engine_task -p engine_trace_wp -p engine_contest -p igc -p rtree_rs -p nmea -p engine_airspace -p terrain_core -p profile_core -p engine_route -p device_drivers -p topography_core -p weather_core
+      - run:
+          name: Testen
+          command: cargo test --release -p geo_core -p math_core -p basis_core -p engine_glide -p engine_task -p engine_trace_wp -p engine_contest -p igc -p rtree_rs -p nmea -p engine_airspace -p terrain_core -p profile_core -p engine_route -p device_drivers -p topography_core -p weather_core
+      - save_cache:
+          key: cargo-arm64-{{ checksum "Cargo.lock" }}
+          paths:
+            - ~/.cargo/registry
+            - ~/.cargo/git
+            - target
+workflows:
+  rust-arm64:
+    jobs:
+      - test-arm64
