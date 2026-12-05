@@ -23,44 +23,7 @@ jobs:
             - ~/.cargo/registry
             - ~/.cargo/git
             - target
-  mutanten-30:
-    # Probe 05.12.: 30 parallele Knoten (Open-Source-Grenze), je ein Shard cargo-mutants.
-    docker:
-      - image: rust:latest
-    resource_class: arm.medium.gen2
-    parallelism: 30
-    steps:
-      - checkout
-      - restore_cache:
-          keys:
-            - mutants-arm64-{{ checksum "Cargo.lock" }}
-      - run:
-          name: cargo-mutants holen
-          command: command -v cargo-mutants || cargo install cargo-mutants --locked
-      - run:
-          name: Mutanten-Shard
-          no_output_timeout: 30m
-          command: |
-            echo "Knoten $CIRCLE_NODE_INDEX von $CIRCLE_NODE_TOTAL, $(nproc) Kerne, $(date -u +%H:%M:%S)"
-            timeout 40m cargo mutants --no-shuffle --in-place --shard ${CIRCLE_NODE_INDEX}/${CIRCLE_NODE_TOTAL} --timeout 120 --package geo_core --package math_core --package basis_core --package engine_glide --package engine_task --package engine_trace_wp --package engine_contest --package igc --package rtree_rs --package nmea --package engine_airspace --package terrain_core --package profile_core --package engine_route --package device_drivers --package topography_core --package weather_core -- --release; echo "mutants-exit $?"
-            date -u +%H:%M:%S
-      - store_artifacts:
-          path: mutants.out
-      - save_cache:
-          key: mutants-arm64-{{ checksum "Cargo.lock" }}
-          paths:
-            - ~/.cargo/registry
-            - ~/.cargo/bin
 workflows:
   rust-arm64:
     jobs:
-      - test-arm64:
-          filters:
-            branches:
-              ignore: welle/cc30
-  mutanten-30:
-    jobs:
-      - mutanten-30:
-          filters:
-            branches:
-              only: welle/cc30
+      - test-arm64
