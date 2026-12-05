@@ -5,6 +5,7 @@ import random, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from k1_gen_common import h, fmt_step, ALLF, BITS
 import k1_turn_grenz
+import k1_tbase_grenz
 TG = k1_turn_grenz.tracks()
 rnd = random.Random(int(os.environ.get("SEED", "47")))
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
@@ -43,7 +44,7 @@ def sim(r, sc):
         if sc == "luecke" and r.random() < 0.08: dt = r.choice([60.0, 3600.0, 31.0, 29.0, 300.0, 61.0])
         if sc == "zeitsprung" and r.random() < 0.08: dt = r.choice([-1.0, -30.0, -3600.0, -0.5, -400.0])
         if sc == "kurz": dt = r.choice([1.0, 2.0])
-        if r.random() < 0.02 and sc != "turn_grenz": dt = r.choice([0.0, 2.0, 5.0, 0.2, 2.5])
+        if r.random() < 0.02 and sc != "turn_grenz": dt = r.choice([0.0, 2.0, 5.0, 0.2, 2.5, 0.5, 0.5, 0.55, 0.55])   # k1c: 0.5/0.55 = Schwelle min_delta der DeltaTime (Gegenversuch F7)
         if sc == "einaus":
             if n % 70 == 10: dirn = r.choice([-1, 1])
             if n % 70 == 50: dirn = 0
@@ -118,11 +119,11 @@ def sim(r, sc):
         f = (f | (1 << 17)) if r.random() < 0.93 else (f & ~(1 << 17))
         f &= ~(1 << 16) if (sc == "boden" or r.random() < 0.03) else ~0
         if sc == "turn_grenz": f = ALLF | (1 << 17)
-        agl = r.choice([alt - 300.0, r.uniform(-5, 2000), 0.0, 5.0, 40.0])
+        agl = r.choice([alt - 300.0, r.uniform(-5, 2000), 0.0, 5.0, 40.0, 300.0, 300.0, 299.99, 300.01])   # k1c: genau 300 (check_altitude_agl >=, Gegenversuch F6)
         mode = 0
         if r.random() < 0.3: mode = r.choice([1, 2])
-        e = [agl, vz_n + r.uniform(-.3, .3), r.uniform(-50, 200) if r.random() < 0.9 else 0.0,
-             r.choice([0.0, 0.0, 2.0, 30.0, 100.0, 1000.0]), float(mode), r.uniform(0, 360), r.uniform(0, 20), 0.0]
+        e = [agl, (0.0 if r.random() < 0.15 else vz_n + r.uniform(-.3, .3)), r.uniform(-50, 200) if r.random() < 0.9 else 0.0,
+             r.choice([0.0, 0.0, 2.0, 30.0, 100.0, 1000.0, 349.0, 350.0, 351.0, 499.0, 500.0, 501.0]), float(mode), r.uniform(0, 360), r.uniform(0, 20), 0.0]
         f2 = 0
         f2 |= 1 if r.random() < 0.85 else 0
         f2 |= 2 if r.random() < 0.15 else 0
@@ -142,6 +143,8 @@ def sim_hoehe(r):
     lat = r.uniform(-60, 70); lon = r.uniform(-170, 170)
     A = r.choice([0.0, 300.0, 1200.0, r.uniform(0, 2000)])
     dh = r.choice([200.0, 260.0, 400.0, 520.0, 700.0, 1010.0, 1500.0, 2500.0])
+    exakt = r.random() < 0.5   # k1c: Hoehengewinn genau auf der Schwelle (250/500/1000), keine Streuung (dh > 1000 gegen >=, Gegenversuch F5)
+    if exakt: dh = r.choice([250.0, 500.0, 1000.0, 1000.0])
     steps = []
     n_ground = r.randint(40, 90); n_hold = r.randint(80, 200); n_end = r.randint(60, 120)
     alt = A; gs = 0.0; fac = 1.0
@@ -150,12 +153,12 @@ def sim_hoehe(r):
         if r.random() < 0.02: dt = r.choice([0.0, 2.0, 5.0])
         if n < n_ground: gs = 0.0
         elif n < n_ground + 40:
-            gs = tos * 1.6 * (n - n_ground) / 40.0; alt = A + (dh) * (n - n_ground) / 40.0
+            gs = tos * 1.6 * (n - n_ground) / 40.0; alt = A + (0.0 if exakt else dh * (n - n_ground) / 40.0)  # exakt: Sprung erst im Halteteil, last_ground_altitude==A
         elif n < n_ground + 40 + n_hold:
             if n % 15 == 0: fac = r.choice([0.15, 0.2, 0.3, 0.45, 0.55, 0.65, 0.8, 1.2])
             gs = tos * fac if n % 15 else gs
             if n % 15 == 0: gs = tos * fac
-            alt = A + dh + r.uniform(-3, 3)
+            alt = A + dh + (0.0 if exakt else r.uniform(-3, 3))
         else:
             gs = 0.0; alt = max(A, alt - 1.0)
         t += dt; clock += dt
@@ -176,6 +179,8 @@ def extra_tbase(r):
         avg = r.choice([0.0, -1.0, 0.3, 0.5, 1.0, r.uniform(0.2, 5), 3.0])
         wb = r.uniform(0, 360); wn = r.choice([0.0, r.uniform(0, 20), r.uniform(0, 40), 5.0])
         cases.append("%d %d %s %s %s %s %s %s" % (seed, has, h(lat), h(lon), h(alt), h(avg), h(wb), h(wn)))
+    # k1c: Grenzfaelle t == 0 (Hoehe == Flughoehe) und dh2 == 0 (Schleifenhoehe == Gelaende), Treffer per Suche (k1_tbase_grenz.py)
+    cases += k1_tbase_grenz.faelle(r, "t0", 6) + k1_tbase_grenz.faelle(r, "dh0", 6)
     return "tbase %d %s" % (len(cases), " ".join(cases))
 
 def extra_fstate(r):
@@ -198,9 +203,54 @@ def extra_fstate(r):
     return "fstate %s %d %s" % (h(tos), len(ops), " ".join(ops))
 
 
+def extra_api(r, kind):
+    """k1c: Zeilen "api <art> ...": Settings/State-Zugriffe und Thermik-Aktualitaet (siehe api_case in drv_k1_flug.cpp)."""
+    if kind == "set":
+        return "api set %d %d" % (r.randint(0, 7), r.randint(0, 2))
+    if kind == "climb":
+        st = r.choice([0.0, 100.0, r.uniform(0, 80000)])
+        en = st + r.choice([0.0, 0.0, 60.0, 300.0, -30.0, r.uniform(0, 900)])
+        ops = []
+        for _ in range(r.randint(1, 6)):
+            sp = r.choice([0, 50, 99, 100, 104, r.randint(0, 104), r.randint(95, 104)])
+            cnt = r.choice([1, 1, 3, 7, 33000, 70000]) if r.random() < 0.12 else r.choice([1, 2, 5])
+            ops.append("%d %s %d" % (sp, h(r.uniform(-3, 6)), cnt))
+        return "api climb %s %s %s %d %s" % (h(st), h(en), h(r.uniform(-300, 2000)), len(ops), " ".join(ops))
+    if kind == "tsrc":
+        n = r.choice([1, 5, 19, 20, 21, 25, 45])
+        pool = [10.0, 20.0, 30.0, 40.0]
+        ops = []
+        for _ in range(n):
+            t = r.choice(pool) if r.random() < 0.5 else r.uniform(0, 5000)
+            lr = r.choice([r.uniform(0.1, 5), r.uniform(0.01, 0.1), 2.0])   # t = dh/lr muss >= 0 sein (FindLatitudeLongitude: assert distance >= 0)
+            ops.append("%s %s %s %s %s" % (h(r.uniform(-60, 70)), h(r.uniform(-170, 170)), h(r.uniform(0, 3000)), h(lr), h(t)))
+        return "api tsrc %d %s %s %s %s" % (n, " ".join(ops), h(r.uniform(3000, 4500)), h(r.uniform(0, 360)), h(r.choice([0.0, r.uniform(0, 30)])))
+    if kind == "der":
+        base = r.uniform(0, 2500); hm = r.choice([base + r.uniform(-500, 1500), base + 100.0, 0.0, 3000.0])
+        safety = r.choice([0.0, 100.0, 300.0]); hh = r.uniform(0, 3500)
+        clock = r.uniform(1, 80000); mc_old = r.uniform(0, 5)
+        mc_new = r.choice([mc_old + 0.01, mc_old + 0.05, mc_old - 0.049, mc_old + 1.0])
+        t0 = r.uniform(1, 80000); t1 = t0 + r.choice([0.0, 3.0, 3.1, 10.0, 3600.0, 3601.0, 4000.0, -5.0, 2.9])
+        return "api der %d %s %s %s %s %s %d %s %s %s %d %s %s %s %s" % (
+            r.randint(0, 1), h(r.uniform(0, 3000)), h(base), h(hm), h(hh), h(safety), r.randint(0, 1),
+            h(r.uniform(0, 360)), h(r.choice([0.0, r.uniform(0, 25)])), h(clock), r.randint(0, 1), h(mc_old), h(mc_new), h(t0), h(t1))
+    if kind == "fl":
+        td = r.randint(0, 1); rdf = r.randint(0, 1)
+        parts = [td, rdf, r.randint(0, 1), r.randint(0, 1), r.choice([0, 0, 65, 90])]
+        extra = []
+        if td: extra.append(h(r.uniform(0, 80000)))
+        if rdf: extra.append(h(r.uniform(0, 80000)))
+        return "api fl " + " ".join(str(x) for x in parts) + " " + " ".join(extra)
+    xs = [r.choice([0, 1, 2, 58, 59, 60, 61, 100, 1000, 100000, 2147483647, r.randint(0, 70)]) for _ in range(64)]
+    return "api trec 64 " + " ".join(str(x) for x in xs)
+
+API_KINDS = ["set", "climb", "tsrc", "der", "fl", "trec"]
+
+
 for i in range(N):
     if i % 10 == 9:
-        print(extra_tbase(rnd) if (i // 10) % 2 == 0 else extra_fstate(rnd)); continue
+        k = (i // 10) % 3
+        print(extra_tbase(rnd) if k == 0 else extra_fstate(rnd) if k == 1 else extra_api(rnd, API_KINDS[(i // 30) % len(API_KINDS)])); continue
     sc = SC[i % len(SC)]
     if sc == "hoehe":
         st, tos = sim_hoehe(rnd)

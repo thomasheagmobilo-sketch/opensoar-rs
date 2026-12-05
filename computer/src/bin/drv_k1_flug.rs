@@ -164,6 +164,117 @@ fn fstate_case(it: &mut std::str::SplitWhitespace, o: &mut String) {
     }
 }
 
+
+/// Fall-Typ "api": Spiegel von api_case in drv_k1_flug.cpp (Settings-/State-Zugriffe, Thermik-Aktualitaet).
+fn api_case(it: &mut std::str::SplitWhitespace, o: &mut String) {
+    use computer::settings::{ComputerSettings, TriState};
+    use computer::state::{ClimbHistory, FlyingState as FS, OneClimbInfo, TeamCode, ThermalLocatorInfo, ThermalSource};
+    use computer::thermal_recency::{thermal_fn, thermal_recency_fn};
+    let kind = it.next().unwrap();
+    macro_rules! rd { () => { g::h2d(it.next().unwrap()) }; }
+    macro_rules! ui { () => { it.next().unwrap().parse::<u32>().unwrap() }; }
+    let ts = |x: f64| TimeStamp::new(x);
+    let b = |v: bool| v as i64;
+    match kind {
+        "set" => {
+            let mode = ui!();
+            let tri = ui!();
+            let mut cs = ComputerSettings::zeroed();
+            cs.set_defaults();
+            g::i(o, b(cs.wind.circling_wind)); g::i(o, b(cs.wind.zig_zag_wind)); g::i(o, b(cs.wind.external_wind)); g::i(o, b(cs.wind.manual_wind_available.is_valid()));
+            g::d(o, cs.polar.degradation_factor); g::d(o, cs.polar.bugs); g::i(o, b(cs.polar.glide_polar_task.is_valid()));
+            g::i(o, b(cs.polar.ballast_timer_active)); g::i(o, b(cs.polar.auto_bugs));
+            g::i(o, cs.features.final_glide_terrain as i64); g::i(o, b(cs.features.block_stf_enabled)); g::i(o, b(cs.features.nav_baro_altitude_enabled));
+            g::i(o, b(cs.circling.external_trigger_cruise_enabled)); g::d(o, cs.circling.cruise_to_circling_mode_switch_threshold); g::d(o, cs.circling.circling_to_cruise_mode_switch_threshold);
+            g::i(o, b(cs.wave.enabled)); g::i(o, cs.average_eff_time as i64);
+            g::d(o, cs.forecast_temperature.value); g::d(o, cs.pressure.get_pascal()); g::i(o, b(cs.pressure_available.is_valid()));
+            g::i(o, cs.stf_switch.stf_mode as i64); g::d(o, cs.stf_switch.switch_threshold);
+            cs.wind.set_legacy_auto_wind_mode(mode);
+            g::i(o, cs.wind.get_legacy_auto_wind_mode() as i64); g::i(o, b(cs.wind.is_auto_wind_enabled())); g::i(o, b(cs.wind.circling_wind_enabled())); g::i(o, b(cs.wind.zig_zag_wind_enabled()));
+            let t = match tri { 0 => TriState::False, 1 => TriState::True, _ => TriState::Unknown };
+            cs.stf_switch.set(t);
+            g::i(o, cs.stf_switch.stf_mode as i64); g::d(o, cs.stf_switch.switch_threshold); g::i(o, b(cs.stf_switch.is_valid()));
+        }
+        "climb" => {
+            let mut oc = OneClimbInfo::zeroed();
+            oc.start_time = ts(rd!()); oc.end_time = ts(rd!()); oc.gain = rd!();
+            oc.calculate_all();
+            g::i(o, b(oc.is_defined())); g::d(o, oc.duration); g::d(o, oc.lift_rate);
+            let mut ch = ClimbHistory::zeroed();
+            ch.clear();
+            let n = ui!();
+            for _ in 0..n {
+                let sp = ui!(); let v = rd!(); let cnt = ui!();
+                for _ in 0..cnt { ch.add(sp, v); }
+            }
+            for sp in 0..105u32 {
+                let c = ch.check(sp);
+                g::i(o, b(c));
+                if c { g::d(o, ch.get(sp)); }
+            }
+        }
+        "tsrc" => {
+            let n = ui!();
+            let mut tli = ThermalLocatorInfo::zeroed();
+            tli.clear();
+            for _ in 0..n {
+                let (la, lo, gh, lr, t) = (rd!(), rd!(), rd!(), rd!(), rd!());
+                let src: &mut ThermalSource = tli.allocate_source();
+                src.location = g::geo(la, lo); src.ground_height = gh; src.lift_rate = lr; src.time = ts(t);
+            }
+            let (alt, wb, wn) = (rd!(), rd!(), rd!());
+            let w = SpeedVector::new(Angle::degrees(wb), wn);
+            g::i(o, tli.sources.len() as i64);
+            for sc in &tli.sources {
+                g::loc(o, &sc.location); g::d(o, sc.ground_height); g::d(o, sc.lift_rate); g::ts(o, sc.time);
+                g::loc(o, &sc.calculate_adjusted_location(alt, &w));
+            }
+        }
+        "der" => {
+            let mut di = DerivedInfo::zeroed();
+            let tbv = ui!();
+            di.terrain.terrain_base_valid = tbv != 0; di.terrain.terrain_altitude = rd!(); di.terrain.terrain_base = rd!();
+            di.common_stats.height_max_working = rd!();
+            let (h, safety) = (rd!(), rd!());
+            let wav = ui!(); let (wb, wn, clock) = (rd!(), rd!(), rd!());
+            if wav != 0 { di.wind_available.update(ts(clock)); }
+            di.wind = SpeedVector::new(Angle::degrees(wb), wn);
+            let mav = ui!(); let (mc_old, mc_new) = (rd!(), rd!());
+            if mav != 0 { di.auto_mac_cready_available.update(ts(clock)); }
+            di.auto_mac_cready = mc_old;
+            g::d(o, di.terrain.get_terrain_base_fallback());
+            let wz = di.get_wind_or_zero(); g::ang(o, wz.bearing); g::d(o, wz.norm);
+            g::d(o, di.calculate_working_fraction(h, safety));
+            di.provide_auto_mac_cready(ts(clock + 1.0), mc_new);
+            g::val(o, &di.auto_mac_cready_available); g::d(o, di.auto_mac_cready);
+            let (t0, t1) = (rd!(), rd!());
+            di.estimated_wind_available.update(ts(t0)); di.head_wind_available.update(ts(t0)); di.auto_mac_cready_available.update(ts(t0)); di.sun_data_available.update(ts(t0));
+            di.expire(ts(t1));
+            g::val(o, &di.estimated_wind_available); g::val(o, &di.head_wind_available); g::val(o, &di.auto_mac_cready_available); g::val(o, &di.sun_data_available); g::val(o, &di.wind_available);
+        }
+        "fl" => {
+            let (td, rdf, fly, pw, tcode) = (ui!(), ui!(), ui!(), ui!(), ui!());
+            let mut fs = FS::zeroed();
+            fs.takeoff_time = if td != 0 { ts(rd!()) } else { TimeStamp::undefined() };
+            fs.release_time = if rdf != 0 { ts(rd!()) } else { TimeStamp::undefined() };
+            fs.flying = fly != 0; fs.powered = pw != 0;
+            g::i(o, b(fs.has_taken_off())); g::i(o, b(fs.is_towing())); g::i(o, b(fs.is_gliding()));
+            let mut tc = TeamCode::zeroed();
+            g::i(o, b(tc.is_defined()));
+            if tcode != 0 { tc.code[0] = tcode as u8; }
+            g::i(o, b(tc.is_defined())); tc.clear(); g::i(o, b(tc.is_defined()));
+        }
+        "trec" => {
+            let n = ui!();
+            for _ in 0..n {
+                let x = ui!();
+                g::d(o, thermal_recency_fn(x)); g::d(o, thermal_fn(x as i32));
+            }
+        }
+        _ => {}
+    }
+}
+
 fn main() {
     let stdin = io::stdin();
     let stdout = io::stdout();
@@ -172,6 +283,12 @@ fn main() {
         let line = line.unwrap();
         let mut it = line.split_whitespace();
         let typ = it.next();
+        if typ == Some("api") {
+            let mut o = String::new();
+            api_case(&mut it, &mut o);
+            writeln!(out, "{}", o).unwrap();
+            continue;
+        }
         if typ == Some("tbase") || typ == Some("fstate") {
             let mut o = String::new();
             if typ == Some("tbase") {

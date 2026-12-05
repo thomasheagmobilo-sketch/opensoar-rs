@@ -16,6 +16,12 @@
 #include "Geo/SpeedVector.hpp"
 #include "Terrain/RasterTerrain.hpp"   // Attrappe aus ref/k1_terrain_stub (siehe bau_drv.sh)
 #include "Geo/Math.hpp"
+#include "NMEA/Derived.hpp"
+#include "NMEA/ClimbInfo.hpp"
+#include "NMEA/ClimbHistory.hpp"
+#include "NMEA/FlyingState.hpp"
+#include "TeamCode/TeamCode.hpp"
+#include "Computer/ThermalRecency.hpp"
 #include "Engine/Navigation/Aircraft.hpp"
 #include <cmath>
 // Original-Quelle ThermalBase.cpp, Funktion umbenannt (die Bibliotheksfassung haengt am echten RasterTerrain)
@@ -104,12 +110,105 @@ static void fstate_case(std::istringstream &in, std::string &o) {
   }
 }
 
+
+// Attrappen fuer Teile von ComputerSettings::SetDefaults, die nicht zu k1 gehoeren (Zeitzone, Teamcode-/Luftraum-Einstellungen)
+#include "time/Zone.hxx"
+#include "TeamCode/Settings.hpp"
+#include "Airspace/AirspaceComputerSettings.hpp"
+int GetTimeZoneOffset() noexcept { return 0; }
+void TeamCodeSettings::SetDefaults() {}
+void AirspaceComputerSettings::SetDefaults() {}
+
+// ---- Fall-Typ "api": kleine Zugriffs-/Standardfunktionen aus Settings/State (k1c: Abdeckung settings.rs, state.rs, thermal_recency.rs)
+static void api_case(std::istringstream &in, std::string &o) {
+  std::string kind; in >> kind;
+  auto rd = [&]() { std::string x; in >> x; return k1_h2d(x); };
+  auto ts = [&](double x) { return TimeStamp(FloatDuration(x)); };
+  if (kind == "set") {
+    unsigned mode, tri; in >> mode >> tri;
+    ComputerSettings cs; std::memset(&cs, 0, sizeof cs); cs.SetDefaults();
+    k1_i(o, cs.wind.circling_wind); k1_i(o, cs.wind.zig_zag_wind); k1_i(o, cs.wind.external_wind); k1_i(o, cs.wind.manual_wind_available.IsValid());
+    k1_d(o, cs.polar.degradation_factor); k1_d(o, cs.polar.bugs); k1_i(o, cs.polar.glide_polar_task.IsValid());
+    k1_i(o, cs.polar.ballast_timer_active); k1_i(o, cs.polar.auto_bugs);
+    k1_i(o, (int)cs.features.final_glide_terrain); k1_i(o, cs.features.block_stf_enabled); k1_i(o, cs.features.nav_baro_altitude_enabled);
+    k1_i(o, cs.circling.external_trigger_cruise_enabled); k1_d(o, cs.circling.cruise_to_circling_mode_switch_threshold.count()); k1_d(o, cs.circling.circling_to_cruise_mode_switch_threshold.count());
+    k1_i(o, cs.wave.enabled); k1_i(o, (int)cs.average_eff_time);
+    k1_d(o, cs.forecast_temperature.ToKelvin()); k1_d(o, cs.pressure.GetPascal()); k1_i(o, cs.pressure_available.IsValid());
+    k1_i(o, (int)cs.stf_switch.stf_mode); k1_d(o, cs.stf_switch.switch_threshold.count());
+    cs.wind.SetLegacyAutoWindMode(mode);
+    k1_i(o, cs.wind.GetLegacyAutoWindMode()); k1_i(o, cs.wind.IsAutoWindEnabled()); k1_i(o, cs.wind.CirclingWindEnabled()); k1_i(o, cs.wind.ZigZagWindEnabled());
+    cs.stf_switch.Set((TriState)tri);
+    k1_i(o, (int)cs.stf_switch.stf_mode); k1_d(o, cs.stf_switch.switch_threshold.count()); k1_i(o, cs.stf_switch.IsValid());
+  } else if (kind == "climb") {
+    OneClimbInfo oc; std::memset(&oc, 0, sizeof oc);
+    oc.start_time = ts(rd()); oc.end_time = ts(rd()); oc.gain = rd();
+    oc.CalculateAll();
+    k1_i(o, oc.IsDefined()); k1_d(o, oc.duration.count()); k1_d(o, oc.lift_rate);
+    ClimbHistory ch; std::memset(&ch, 0, sizeof ch); ch.Clear();
+    unsigned n; in >> n;
+    for (unsigned i = 0; i < n; i++) { unsigned sp, cnt; in >> sp; double v = rd(); in >> cnt; for (unsigned c = 0; c < cnt; c++) ch.Add(sp, v); }
+    for (unsigned sp = 0; sp < 105; sp++) { bool c = ch.Check(sp); k1_i(o, c); if (c) k1_d(o, ch.Get(sp)); }
+  } else if (kind == "tsrc") {
+    unsigned n; in >> n;
+    ThermalLocatorInfo tli; std::memset(&tli, 0, sizeof tli); tli.Clear();
+    for (unsigned i = 0; i < n; i++) {
+      double la = rd(), lo = rd(), gh = rd(), lr = rd(), t = rd();
+      ThermalSource &src = tli.AllocateSource();
+      src.location = k1_geo(la, lo); src.ground_height = gh; src.lift_rate = lr; src.time = ts(t);
+    }
+    double alt = rd(), wb = rd(), wn = rd();
+    SpeedVector w(Angle::Degrees(wb), wn);
+    k1_i(o, tli.sources.size());
+    for (unsigned i = 0; i < tli.sources.size(); i++) {
+      auto &sc = tli.sources[i];
+      gp(o, sc.location); k1_d(o, sc.ground_height); k1_d(o, sc.lift_rate); k1_ts(o, sc.time);
+      gp(o, sc.CalculateAdjustedLocation(alt, w));
+    }
+  } else if (kind == "der") {
+    auto *di = mk<DerivedInfo>();
+    unsigned tbv, wav, mav; in >> tbv;
+    di->terrain_base_valid = tbv; di->terrain_altitude = rd(); di->terrain_base = rd();
+    di->common_stats.height_max_working = rd();
+    double h = rd(), safety = rd();
+    in >> wav; double wb = rd(), wn = rd(), clock = rd();
+    if (wav) di->wind_available.Update(ts(clock));
+    di->wind = SpeedVector(Angle::Degrees(wb), wn);
+    in >> mav; double mc_old = rd(), mc_new = rd();
+    if (mav) { di->auto_mac_cready_available.Update(ts(clock)); }
+    di->auto_mac_cready = mc_old;
+    k1_d(o, di->GetTerrainBaseFallback());
+    SpeedVector wz = di->GetWindOrZero(); k1_ang(o, wz.bearing); k1_d(o, wz.norm);
+    k1_d(o, di->CalculateWorkingFraction(h, safety));
+    di->ProvideAutoMacCready(ts(clock + 1.0), mc_new);
+    k1_val(o, di->auto_mac_cready_available); k1_d(o, di->auto_mac_cready);
+    double t0 = rd(), t1 = rd();
+    di->estimated_wind_available.Update(ts(t0)); di->head_wind_available.Update(ts(t0)); di->auto_mac_cready_available.Update(ts(t0)); di->sun_data_available.Update(ts(t0));
+    di->Expire(ts(t1));
+    k1_val(o, di->estimated_wind_available); k1_val(o, di->head_wind_available); k1_val(o, di->auto_mac_cready_available); k1_val(o, di->sun_data_available); k1_val(o, di->wind_available);
+  } else if (kind == "fl") {
+    unsigned td, rdf, fly, pw, tcode; in >> td >> rdf >> fly >> pw >> tcode;
+    FlyingState fs; std::memset(&fs, 0, sizeof fs);
+    fs.takeoff_time = td ? ts(rd()) : TimeStamp::Undefined();
+    fs.release_time = rdf ? ts(rd()) : TimeStamp::Undefined();
+    fs.flying = fly; fs.powered = pw;
+    k1_i(o, fs.HasTakenOff()); k1_i(o, fs.IsTowing()); k1_i(o, fs.IsGliding());
+    TeamCode tc; std::memset(&tc, 0, sizeof tc);
+    k1_i(o, tc.IsDefined());
+    if (tcode) { tc.code.buffer()[0] = (char)tcode; }
+    k1_i(o, tc.IsDefined()); tc.Clear(); k1_i(o, tc.IsDefined());
+  } else if (kind == "trec") {
+    unsigned n; in >> n;
+    for (unsigned i = 0; i < n; i++) { unsigned x; in >> x; k1_d(o, thermal_recency_fn(x)); k1_d(o, thermal_fn((int)x)); }
+  }
+}
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
     std::string typ; in >> typ;
     if (typ == "tbase") { std::string o; tbase_case(in, o); std::cout << o << "\n"; continue; }
+    if (typ == "api") { std::string o; api_case(in, o); std::cout << o << "\n"; continue; }
     if (typ == "fstate") { std::string o; fstate_case(in, o); std::cout << o << "\n"; continue; }
     unsigned wave_en, n; std::string tos, cthr, rthr;
     in >> tos >> wave_en >> cthr >> rthr >> n;

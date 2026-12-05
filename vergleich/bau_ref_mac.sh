@@ -11,7 +11,7 @@ FL="-std=c++20 -O2 -ffp-contract=off -ftrivial-auto-var-init=zero -w -DUSE_MEMOR
   ls $S/Engine/GlideSolvers/*.cpp $S/Engine/Navigation/*.cpp $S/Engine/ThermalBand/*.cpp $S/Engine/Util/*.cpp $S/Engine/PathSolvers/*.cpp 2>/dev/null
   sed "s|^|$S/|" $R/ref/engine_task_srcs.txt; echo $S/util/StringUtil.cpp; } | sort -u > $O/liste.txt
 command -v md5 >/dev/null && HASHCMD="md5 -q" || HASHCMD=md5sum   # CI (Linux): md5sum statt macOS-md5
-HS=$(cat $(find $R/ref/time $R/ref/vt $R/ref/noassert $R/ref/zip_stub $R/ref/terrain_stub -type f 2>/dev/null | sort) 2>/dev/null | $HASHCMD)   # 02.12.: Ersatz-Kopfdateien im Stempel, sonst bleiben alte Objekte (vlimi 31169 Abw. durch Port.o ohne Uhr-Attrappe)
+HS=$(cat $(find $R/ref/time $R/ref/vt $R/ref/noassert $R/ref/zip_stub $R/ref/terrain_stub $R/ref/k1_terrain_stub -type f 2>/dev/null | sort) 2>/dev/null | $HASHCMD)   # 02.12.: Ersatz-Kopfdateien im Stempel, sonst bleiben alte Objekte (vlimi 31169 Abw. durch Port.o ohne Uhr-Attrappe)
 fail=0
 while read f; do o=$O/$(echo ${f#$S/} | tr '/' '_').o; FLO=$FL; case "$f:$CXX" in */UnitsGlue.cpp:*android*|*/LocalPath.cpp:*android*|*/system/FileUtil.cpp:*android*) FLO=${FL/-DANDROID/};; *android*) ;; esac   # UnitsGlue: Android-Zweig fragt Gerätesprache per JNI (keine JVM im Prüftreiber)   # TaskBestMc: kein -O0 mehr; Abweichung kam von [[gnu::pure]] an find_zero, Rust bildet das -O2-Verhalten nach (30.11.)
   case "$f" in */Device/*) FLO="-I$R/ref/vt $FLO";; esac
@@ -42,6 +42,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"   # w9w: Namenslisten-Zip, Stil-Tabellen
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
   case $n in drv_k1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1
+  [ $n = drv_k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1c: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber), wie bau_drv.sh
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done
