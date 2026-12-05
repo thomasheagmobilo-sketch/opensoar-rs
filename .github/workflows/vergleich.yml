@@ -51,6 +51,8 @@ jobs:
           git fetch -q --depth 1 origin "$OPENSOAR_COMMIT"
           git checkout -q FETCH_HEAD
           patch -p1 -s < ../vergleich/ci/opensoar_design_probe.patch
+          # Wellen-Patches: CI-Referenz acfb7099 auf den Stand der lokalen Quelle heben (z. B. opensoar_k2b_stand.patch)
+          for p in ../vergleich/ci/opensoar_*_stand.patch; do [ -e "$p" ] || continue; echo "Patch $p"; patch -p1 -s < "$p"; done
 
       - name: Gesamtvergleich
         env:
