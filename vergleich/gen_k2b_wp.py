@@ -345,7 +345,7 @@ def seeyou_row(wide):
         cells += [seeyou_freq(), csv_field(seeyou_desc(), True), csv_field(pick('', 'Nutzer'), maybe(0.5)), pick('', 'pic.jpg')]
     k = rnd.random()
     if k < 0.1:
-        cells = cells[:rnd.randint(1, len(cells))]
+        cells = cells[:8 if maybe(0.4) else rnd.randint(1, len(cells))]   # genau bis Richtung (8 Spalten): params_num == iRWLen
     if k > 0.97:
         cells = cells + ['extra', 'mehr', 'noch', 'und']
     return cells
@@ -667,6 +667,12 @@ def case_ft():
     return 'ft %s %s' % (hx(name_), hx(c))
 
 
+def sp_text():
+    """Freitext mit CR, LF, Anfuehrungszeichen und Komma (haeufig), fuer Namen/Code/Kommentar (CupWriter, CupParser)"""
+    teile = ['A', 'b', 'x', ' ', '"', '"', '\r', '\n', '\r\n', ',', ',', '\u00fc']
+    return ''.join(rnd.choice(teile) for _ in range(rnd.randint(0, 7)))
+
+
 def wp_fields(allow_nonascii=False):
     lat, lon = lat_deg(), lon_deg()
     # Winkel als Bogenmaß (nativ)
@@ -677,9 +683,9 @@ def wp_fields(allow_nonascii=False):
     elev = rnd.choice([0.0, 123.4, 1500.9, -50.7, 2147483.0, -2147483.0, 0.5, 99999.99, rnd.uniform(-500, 5000)])
     typ = rnd.randint(0, 19)
     org = rnd.randint(0, 5)
-    nm = rnd.choice([name(), 'Na"me', 'Na\r\nme', '"', '', 'Zürich', 'A, B'])
-    sn = rnd.choice([name(False)[:8], '', 'sh"ort'])
-    cm = rnd.choice(['', 'Kommentar', 'a"b', 'x\ny', 'Zeile\r\n', 'köln'])
+    nm = sp_text() if maybe(0.5) else rnd.choice([name(), 'Na"me', 'Na\r\nme', '"', '', 'Zürich', 'A, B'])
+    sn = sp_text() if maybe(0.5) else rnd.choice([name(False)[:8], '', 'sh"ort'])
+    cm = sp_text() if maybe(0.5) else rnd.choice(['', 'Kommentar', 'a"b', 'x\ny', 'Zeile\r\n', 'köln'])
     flags = rnd.randint(0, 31)
     rwd = rnd.choice([-1, -1, 0, 1, 90, 180, 270, 359])
     rwl = rnd.choice([-1, -1, 0, 1, 99, 800, 1000, 2500, 12345])
@@ -833,7 +839,10 @@ def case_rwlen():
     for k in range(rnd.randint(1, 6)):
         ln = '%s%s' % (rnd.choice(['10', '3.5', '0', '250', '1']), rnd.choice(['m', 'M', 'ft', 'FT', 'nm', 'NM', 'ml', 'ML', 'Ft', 'x', '']))
         el = '%s%s' % (rnd.choice(['100', '5.5', '0', '-3']), rnd.choice(['m', 'M', 'ft', 'FT', 'x']))
-        rows.append(('"N%d","c","DE",5000.000N,00800.000E,%s,5,090,%s,122.800,"d"' % (k, el, ln)).encode())
+        if maybe(0.4):
+            rows.append(('"N%d","c","DE",5000.000N,00800.000E,%s,5,%s' % (k, el, rnd.choice(['090', '360', '0', '45']))).encode())   # genau 8 Spalten, Richtung als letzte
+        else:
+            rows.append(('"N%d","c","DE",5000.000N,00800.000E,%s,5,090,%s,122.800,"d"' % (k, el, ln)).encode())
     return 'rd 2 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
 
 
