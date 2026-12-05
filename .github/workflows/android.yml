@@ -1,0 +1,164 @@
+# ANDROID-Maßstab (Thomas 04.12.2026): C++-Referenz (OpenSoar, NDK 28.2.13676358, Android-Zweige, bionic, -O2, statisch)
+# gegen den Rust-Port (aarch64-linux-android, statisch), ausgeführt auf einem Linux-arm64-Läufer (ubuntu-24.04-arm).
+# Der Mac-Vergleich (vergleich.yml) bleibt daneben bestehen; Abweichungen gegenüber Android stehen im Bericht berichte/cia.md.
+name: Vergleich Android
+
+on:
+  push:
+    branches: [main, 'welle/**']
+  workflow_dispatch:
+    inputs:
+      modul:
+        description: 'Nur dieses Modul vergleichen (leer = alle)'
+        required: false
+        default: ''
+      anzahl:
+        description: 'Fälle je Modul'
+        required: false
+        default: '2000'
+
+env:
+  OPENSOAR_COMMIT: acfb7099d7dd4199ee7d0462d01214f3fe834665
+  FMT_SHA256: ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e
+  BOOST_SHA256: af57be25cb4c4f4b413ed692fe378affb4352ea50fbe294a11ef548f4d527d89
+  NDK_VERSION: 28.2.13676358
+  CARGO_TERM_COLOR: never
+
+jobs:
+  bau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      module: ${{ steps.liste.outputs.module }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/quellen
+        with:
+          opensoar-commit: ${{ env.OPENSOAR_COMMIT }}
+          fmt-sha256: ${{ env.FMT_SHA256 }}
+          boost-sha256: ${{ env.BOOST_SHA256 }}
+
+      - name: NDK fest installieren (sdkmanager prüft die Archiv-Prüfsumme selbst)
+        run: |
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}
+          SM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
+          if [ ! -f "$SDK/ndk/$NDK_VERSION/source.properties" ]; then
+            yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true
+            "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3
+          fi
+          grep -q "^Pkg.Revision = $NDK_VERSION" "$SDK/ndk/$NDK_VERSION/source.properties" || { echo "NDK-Version stimmt nicht"; exit 1; }
+          echo "NDKB=$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_ENV"
+
+      - name: Rust-Ziel aarch64-linux-android
+        run: rustup target add aarch64-linux-android && rustc --version
+
+      - name: Zwischenspeicher C++-Objekte (Schlüssel = Quellen der Referenz)
+        uses: actions/cache@v4
+        with:
+          path: ref/objt_android_st
+          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_design_probe.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
+
+      - name: Zwischenspeicher Rust (Abhängigkeiten)
+        uses: actions/cache@v4
+        with:
+          path: target_st
+          key: rust-android-st-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-android-st-
+
+      - name: C++-Referenz bauen (statisch, NDK, -O2, Android-Zweige)
+        run: |
+          # Zwischengespeicherte Objekte müssen jünger sein als die frisch ausgecheckten Quellen (Stempelprüfung in bau_ref_mac.sh)
+          [ -d ref/objt_android_st ] && find ref/objt_android_st -type f -exec touch {} +
+          export OSRC=$PWD/opensoar OSDEP=$PWD/deps
+          export EXTRA_FL="-DANDROID -ftrivial-auto-var-init=zero -static"
+          export CXX=$NDKB/aarch64-linux-android30-clang++ AR=$NDKB/llvm-ar
+          export OBJ_DIR=$PWD/ref/objt_android_st OUT_DIR=$PWD/ref/android_st
+          $CXX --version | head -1
+          ./vergleich/bau_ref_mac.sh > bau_ref.log 2>&1 || true
+          grep -E 'Objekte|FAIL|FEHLER|gebaut' bau_ref.log | tail -60
+          if grep -E 'FAIL: [1-9]|FEHLER' bau_ref.log; then echo "::error::C++-Referenz-Bau fehlgeschlagen"; exit 1; fi
+
+      - name: Rust bauen (statisch, aarch64-linux-android)
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDKB }}/aarch64-linux-android30-clang
+        run: cargo build --release --bins --target aarch64-linux-android --target-dir target_st --quiet
+
+      - name: Modulliste und Binärdateien (tar wegen der Ausführrechte)
+        id: liste
+        env:
+          VGL_MODUL: ${{ github.event.inputs.modul }}
+        run: |
+          mods=$(ls vergleich/gen_*.py | sed 's|.*/gen_||;s|\.py||')
+          if [ -n "$VGL_MODUL" ]; then mods=$(echo "$mods" | grep -Fx "$VGL_MODUL" || true); fi
+          [ -n "$mods" ] || { echo "::error::keine Module"; exit 1; }
+          mkdir -p stage/ref stage/rs; miss=0
+          for m in $mods; do
+            c=ref/android_st/drv_$m; r=target_st/aarch64-linux-android/release/drv_$m
+            if [ -x "$c" ] && [ -x "$r" ]; then cp "$c" stage/ref/; cp "$r" stage/rs/; else echo "::error::Binärdatei fehlt für $m (C++: $([ -x $c ] && echo ja || echo nein), Rust: $([ -x $r ] && echo ja || echo nein))"; miss=1; fi
+          done
+          echo "$mods" > stage/module.txt
+          file stage/ref/drv_math stage/rs/drv_math 2>/dev/null | cut -c1-200 || true
+          tar -C stage -cf android_bin.tar ref rs module.txt; ls -l android_bin.tar
+          echo "module=$(echo "$mods" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+          [ $miss = 0 ]
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-bin
+          path: android_bin.tar
+          retention-days: 3
+
+  vergleich:
+    needs: bau
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        modul: ${{ fromJSON(needs.bau.outputs.module) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-bin
+      - name: Vergleich ${{ matrix.modul }}
+        env:
+          NMEA_ANDROID: '1'   # gen_nmea: Android-Zweige (Checksum.cpp), wie pruefe_android.sh
+        run: |
+          B=$RUNNER_TEMP/bin; mkdir -p "$B"; tar -C "$B" -xf android_bin.tar
+          uname -m
+          export REF_DIR=$B/ref RS_DIR=$B/rs VGL_TMP=$RUNNER_TEMP/vgl ERG_DIR=$RUNNER_TEMP/erg
+          mkdir -p "$VGL_TMP" "$ERG_DIR"
+          rc=0; ./vergleich/ci/android_modul.sh "${{ matrix.modul }}" "${{ github.event.inputs.anzahl || 2000 }}" || rc=$?
+          mkdir -p ergebnis && cp "$ERG_DIR/${{ matrix.modul }}.txt" ergebnis/ 2>/dev/null || echo "${{ matrix.modul }}|?|?|?|ABBRUCH|0" > "ergebnis/${{ matrix.modul }}.txt"
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erg-${{ matrix.modul }}
+          path: ergebnis/${{ matrix.modul }}.txt
+          retention-days: 3
+
+  abschluss:
+    needs: [bau, vergleich]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: erg-*
+          merge-multiple: true
+          path: erg
+      - name: Tabelle
+        run: |
+          {
+            echo "## Vergleich Android (NDK 28.2.13676358, statisch, Linux arm64)"
+            echo "| Modul | Zeilen | Abweichungen | erwartet | Ergebnis | Sekunden |"
+            echo "|---|---|---|---|---|---|"
+            cat erg/*.txt 2>/dev/null | sort | awk -F'|' '{printf "| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,($5=="ok"?"ok":"**"$5"**"),$6}'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "bau: ${{ needs.bau.result }}, vergleich: ${{ needs.vergleich.result }}"
+          [ "${{ needs.bau.result }}" = success ] && [ "${{ needs.vergleich.result }}" = success ]

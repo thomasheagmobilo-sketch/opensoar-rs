@@ -11,6 +11,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dateileser"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "geo_core",
+ "math_core",
+ "profile_core",
+]
+
+[[package]]
 name = "device_drivers"
 version = "0.1.0"
 dependencies = [
@@ -106,6 +116,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "luftraumleser"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_airspace",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+ "profile_core",
+]
+
+[[package]]
 name = "math_core"
 version = "0.1.0"
 
@@ -155,4 +177,17 @@ dependencies = [
  "geo_core",
  "math_core",
  "profile_core",
+]
+
+[[package]]
+name = "wegpunkte"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "profile_core",
+ "terrain_core",
 ]
