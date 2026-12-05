@@ -1,0 +1,15 @@
+# OpenSoar-Rust auf GitLab (05.12.): erst EIN Auftrag (frisches Konto, keine vielen parallelen Knoten).
+# Gleiche 17 Crates wie .circleci/config.yml; GitHub rust.yml bleibt die Hauptpruefung.
+test-x86:
+  image: rust:latest
+  variables:
+    CARGO_HOME: $CI_PROJECT_DIR/.cargo
+  cache:
+    key:
+      files: [Cargo.lock]
+    paths: [.cargo/registry, .cargo/git, target]
+  script:
+    - uname -m && cargo --version
+    - P="-p geo_core -p math_core -p basis_core -p engine_glide -p engine_task -p engine_trace_wp -p engine_contest -p igc -p rtree_rs -p nmea -p engine_airspace -p terrain_core -p profile_core -p engine_route -p device_drivers -p topography_core -p weather_core"
+    - cargo build --release $P
+    - cargo test --release $P
