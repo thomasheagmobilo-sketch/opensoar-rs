@@ -2,6 +2,7 @@
 # Testeingaben fuer drv_k2d_igc (TaskFileIGC, C-Records). Aufruf: gen_k2d_igc.py [anzahl]
 import sys
 from k2d_gen import *
+from k2d_gegen import gegen
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 def dms_lat(v):
     s = "N" if v >= 0 else "S"; v = abs(v)
@@ -102,4 +103,5 @@ def lines():
     if rr() < 0.05: r.append(lst(ch([".igcx", "igc", ".xyz", ""]), data))
     if rr() < 0.05: r.append(get(ch([".igcx", "igc", ".ig", ".xyz", ""]), data))
     return r
+for _l in gegen("igc"): print(_l)   # dauerhafte Gegeneingaben des Widerlegers (zusaetzlich zu N)
 run(lines, N)

@@ -3,8 +3,9 @@
 
 //! Übersetzung von `Task/Deserialiser.cpp` (LoadTask), `Task/LoadFile.cpp` und
 //! `Task/TaskFileXCSoar.cpp` (.tsk, XML).
-//! Namen und Kommentare aus der Datei werden als `String` gehalten; nicht-UTF-8-Bytes sind nicht
-//! darstellbar (siehe Bericht, NICHT übersetzt).
+//! Namen und Kommentare aus der Datei werden als rohe Bytes (`Vec<u8>`) gehalten, wie im Original
+//! (std::string): auch nicht-UTF-8-Bytes (z. B. Latin-1) bleiben unverändert; die Wegpunktsuche
+//! arbeitet byteweise.
 
 use dateileser::xml::data_node::{ConstDataNode, ConstDataNodeXml};
 use dateileser::xml::parser::parse_file_bytes;
@@ -30,10 +31,6 @@ fn deserialise_geo_point(data: &mut GeoPoint, node: &dyn ConstDataNode) {
     node.get_attribute_angle(b"latitude", &mut data.latitude);
 }
 
-fn text(b: &[u8]) -> String {
-    String::from_utf8_lossy(b).into_owned()
-}
-
 fn deserialise_waypoint(node: &dyn ConstDataNode, waypoints: Option<&WaypointsAdapter>) -> Option<WaypointPtr> {
     let loc_node = node.get_child_named(b"Location")?;
     let mut loc = GeoPoint::invalid();
@@ -44,7 +41,7 @@ fn deserialise_waypoint(node: &dyn ConstDataNode, waypoints: Option<&WaypointsAd
 
     if let Some(wps) = waypoints {
         // Wegpunkt über den Namen suchen
-        let found = wps.waypoints().lookup_name(&text(name));
+        let found = wps.waypoints().lookup_name(name);
         if let Some(p) = found {
             // gefunden und näher als 10 m am Original
             let d = p.0.borrow().location.distance_s(&loc);
@@ -64,10 +61,10 @@ fn deserialise_waypoint(node: &dyn ConstDataNode, waypoints: Option<&WaypointsAd
 
     // neuen Wegpunkt aus dem Original erzeugen
     let mut wp = Waypoint::new(loc);
-    wp.name = text(name);
+    wp.name = name.to_vec();
     node.get_attribute_u32(b"id", &mut wp.id);
     if let Some(comment) = node.get_attribute(b"comment") {
-        wp.comment = text(comment);
+        wp.comment = comment.to_vec();
     }
     if node.get_attribute_f64(b"altitude", &mut wp.elevation) {
         wp.has_elevation = true;

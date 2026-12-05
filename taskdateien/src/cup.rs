@@ -235,11 +235,6 @@ fn parse_style_wp(src: &[u8], ty: &mut WaypointType) -> bool {
     true
 }
 
-fn utf8(b: Vec<u8>) -> String {
-    // `Convert` liefert immer gültiges UTF-8 (Latin-1 umgewandelt, sonst geprüft): verlustfrei, nie ein Fehlerfall
-    String::from_utf8_lossy(&b).into_owned()
-}
-
 /// `ParseSeeYou(factory, waypoints, reader)`; `Ok(true)` = "Related Tasks" gefunden,
 /// `Err` = Ausnahme (CSV-/Umwandlungsfehler).
 pub fn parse_seeyou(waypoints: &mut Waypoints, reader: &mut BufferedReader) -> Result<bool, String> {
@@ -321,7 +316,7 @@ pub fn parse_seeyou(waypoints: &mut Waypoints, reader: &mut BufferedReader) -> R
         if params_num == I_NAME || params[I_NAME].is_empty() {
             continue;
         }
-        new_waypoint.name = utf8(sc.convert(&params[I_NAME])?);
+        new_waypoint.name = sc.convert(&params[I_NAME])?;
 
         // Höhe (FallbackElevation ohne Gelände: nichts)
         if params_num > I_ELEVATION
@@ -340,7 +335,7 @@ pub fn parse_seeyou(waypoints: &mut Waypoints, reader: &mut BufferedReader) -> R
         new_waypoint.flags.turn_point = true;
 
         // Kurzname: `params_num <= I_SHORTNAME` (1) kann hier nie gelten, params_num > I_LONGITUDE (4) ist oben erzwungen
-        new_waypoint.shortname = utf8(sc.convert(&params[I_SHORTNAME])?);
+        new_waypoint.shortname = sc.convert(&params[I_SHORTNAME])?;
 
         // Funk, Bahn (nur Landeplätze)
         if new_waypoint.is_landable() {
@@ -376,16 +371,15 @@ pub fn parse_seeyou(waypoints: &mut Waypoints, reader: &mut BufferedReader) -> R
             new_waypoint.type_ = WaypointType::ThermalHotspot;
         }
         if params_num > i_description {
-            new_waypoint.comment = utf8(sc.convert(&params[i_description])?);
+            new_waypoint.comment = sc.convert(&params[i_description])?;
         }
         if params_num > I_USERDATA {
-            new_waypoint.details = utf8(sc.convert(&params[I_USERDATA])?);
+            new_waypoint.details = sc.convert(&params[I_USERDATA])?;
         }
         if params_num > I_PICS && !params[I_PICS].is_empty() {
             for i in params[I_PICS].split(|&c| c == b';') {
                 // std::forward_list::emplace_front
-                let s = utf8(sc.convert(i)?);
-                new_waypoint.files_embed.insert(0, s);
+                new_waypoint.files_embed.insert(0, sc.convert(i)?);
             }
         }
 
@@ -786,8 +780,7 @@ fn seeyou_get_task_inner(
     // Wegpunkte der Aufgabe (Start- und Landepunkt ausgelassen)
     for i in 0..n_waypoints {
         let name = sc.convert(wps[i + 2])?;
-        let name = utf8(name);
-        let Some(file_wp) = file_waypoints.waypoints().lookup_name(&name) else { return Ok(None) };
+                let Some(file_wp) = file_waypoints.waypoints().lookup_name(&name) else { return Ok(None) };
         let (fname, floc) = {
             let b = file_wp.0.borrow();
             (b.name.clone(), b.location)

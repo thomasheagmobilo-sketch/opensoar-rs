@@ -37,3 +37,35 @@ TaskStore (UI-nah), QR-/Kurzformat (gibt es im Original nicht), XML-Zeichenrefer
 
 ## Poco
 Poco F5 (<geraet>), Android-NDK-Referenz gegen Rust aarch64-linux-android, N=2000 je Modul, über poco_mit_sperre.sh: k2d_cup 0, k2d_igc 0, k2d_tsk 0, k2d_xctrack 0, k2d_polyline 0. ANDROID SUMME Abweichungen: 0 (Log /Volumes/Arbeit/bau/tmp/poco_k2d.log).
+
+## Auflagen Widerleger (Opus, 05.12.)
+Geändert:
+1. TSK-Bytes bitgleich. `Waypoint::name` und `Waypoint::comment` sind in engine_task und engine_trace_wp jetzt `Vec<u8>` (wie `std::string` im Original); `from_utf8_lossy` ist in tsk.rs, cup.rs (Name, Kommentar, Namenssuche) und xctrack.rs (Name) entfernt, kein unsafe. Die Namenssuche (`WaypointNameTree::get`, `lookup_name`, `normalize_search_string`) arbeitet byteweise (`AsRef<[u8]>`); `NormalizeSearchString` behält im Original nur ASCII-Buchstaben/Ziffern, bei Bytes über 127 also unverändert nachgebildet. Der Treiber (dump.rs) gibt Namen und Kommentare als Hex der rohen Bytes aus. Im Original wird der Name genau so weiterverwendet: TSK `Deserialiser.cpp` sucht erst `LookupName(name)` (nur ASCII-normalisiert, Treffer nur bei Abstand <= 10 m), dann `GetNearest`, sonst neuer Wegpunkt mit dem rohen Namen.
+2. Gegeneingaben dauerhaft: neues `vergleich/k2d_gegen.py` (aus wid_k2d_gegen.py), die Generatoren gen_k2d_cup/igc/tsk/xctrack.py geben sie zusätzlich zu den N Zufallszeilen vorweg aus (cup 2184, igc 2024, tsk 2050, xctrack 2034 Zeilen bei N=2000). Inhalt: Latin-1/Bytes > 127 in TSK, CUP, IGC; Zeilen/Einträge > 16 KiB und > 512 KiB (MAX_SIZE in line_reader.rs); reines CR; BOM; Namen > 200 Zeichen (cup, igc, tsk); JSON > 4096 Byte; Exponenten-Überlauf. Neu für die Namenssuche: Namenstreffer 2 m neben dem Ort gegen nächsten Wegpunkt 0 m (unterscheidet LookupName von GetNearest), Latin-1-Kommentar.
+Nachweis (Mac, N=2000, nach Wiederherstellung neu gebaut): cup 0, igc 0, tsk 0, xctrack 0, polyline 0 (SUMME Abweichungen: 0). Folgelauf wegen geänderter Waypoint-Felder: engine_task N=2000 (164039 Zeilen) SUMME 0, trace_wp N=2000 (8700 Zeilen) SUMME 0.
+Gegenversuche (je cargo build, Kopie gesichert, "zurueck: cmp ok"), alle rot:
+- (a) `wp.name = String::from_utf8_lossy(name)...` zurück in tsk.rs: tsk 7 Abweichungen.
+- (b) MAX_SIZE 512 -> 1024 KiB in profile_core/src/line_reader.rs: cup 2, igc 1.
+- (c) `normalize_search_string` nimmt Bytes > 127 mit: tsk 4 (erst blind, solange kein Fall Namenstreffer gegen Nächster existierte; deshalb der neue Generatorfall).
+Log: /Volumes/Arbeit/bau/tmp/k2d_gegen_final.txt. clippy `--workspace --all-targets --offline -- -D warnings` sauber.
+NICHT übersetzt / verbleibende Abweichungen (ehrlich):
+- `shortname`, `details`, `files_embed`, `files_external` sind jetzt ebenfalls Rohbytes (`Vec<u8>`), kein lossy im CUP-Pfad; Dump als Hex (`hx`), Treiber drv_engine_task/drv_trace_wp ebenfalls Hex/Rohbytes. Hinweis: `from_utf8_lossy` ist in CUP ein No-op (`Convert` liefert immer gültiges UTF-8) und deshalb als Gegenversuch blind (0 Abweichungen, belegt); der wirksame Gegenversuch ist "Feld ohne `convert` als Rohbytes".
+- Die Treiber drv_engine_task/drv_trace_wp wandeln Namen für ihre eigene ASCII-Ausgabe/Normalisierung per lossy (nur ASCII-Eingaben, keine Wirkung auf die Bibliothek).
+- Wie bisher: XML-Zeichenreferenzen > 127, Namen > 200 Zeichen (StaticString<256>), UB-Fälle.
+
+
+## CI-Rot k2d_igc / k2d_polyline (05.12.) - Ursache und Behebung
+
+- Ursache: Die CI-Referenz `acfb7099` ist älter als die lokale Quelle (`68241486`). Die lokale Quelle enthält zwei Änderungen, die der Rust-Port (richtig) schon abbildet: `Task/TaskFileIGC.cpp` (GetList: unbenannte Aufgabe wird als leerer Eintrag gelistet, daher C++ "LIST 0" gegen Rust "LIST 1 -") und `Task/PolylineDecoder.cpp` (`shift >= 32` -> "Polyline int too long"). Dazu kommen kleine Änderungen in `WaypointReaderSeeYou.cpp` und `BufferedCsvReader.cpp`. Es ist kein Plattformeffekt (Linux gcc und Android clang zeigen dieselben 151 und 97).
+- Behebung: `vergleich/ci/opensoar_k2d_stand.patch` hebt die CI-Quelle auf den lokalen Stand (wird von `.github/actions/quellen` und `vergleich.yml` per `opensoar_*_stand.patch` automatisch nach dem Design-Probe-Patch angewendet). Nachgeprüft: acfb7099 + design_probe + k2d_stand ergibt für alle fünf Dateien byteweise den lokalen Stand (`diff -q` leer). Der AllocatedArray-Hunk steckt schon im Design-Probe-Patch und ist deshalb nicht doppelt enthalten.
+- basis_core 1690: kein Rückschritt. Das ist der bekannte, erwartete Wert (`vergleich/ci/erwartet.txt`, timegm-Fälle); lokal ebenfalls 1690, im CI-Lauf nicht unter den unerwarteten Modulen. Rust-Code unverändert, App-Verhalten unverändert.
+
+
+## Nachtrag shortname/details (05.12.)
+
+- Gegeneingaben dauerhaft in `vergleich/k2d_gegen.py` (CUP, Bytes > 127 in Kurzname, Beschreibung, Userdata, Bildern, gemischt/ungültiges UTF-8, 300-Zeichen-Felder; Kopf mit `rwwidth`, damit Userdata auf Spalte 12 liegt).
+- Gegenversuche (Feld ohne `convert`, rot): shortname 12, details 2, Bilder 4 Abweichungen; Wiederherstellung per `cmp` geprüft, danach neu gebaut. lossy-Varianten: 0 (blind, siehe oben).
+- Originalbeschreibung TSK-Wegpunkt (OpenSoar `src/Task/Deserialiser.cpp`): `waypoints->LookupName(name)` Zeile 44; Treffer nur bei `DistanceS(loc) <= 10` (Zeilen 47-48); sonst `waypoints->GetNearest(loc, 10)` Zeile 53 mit gleicher 10-m-Prüfung (56-57); sonst neuer Wegpunkt. Namenssuche: `NormalizeSearchString` in `src/Engine/Waypoint/Waypoints.cpp` (Zeilen 12-20, Puffer `NORMALIZE_BUFFER_SIZE` 4096 Zeile 8, Namen >= 4096 werden verworfen Zeile 13) behält nur ASCII-Buchstaben/Ziffern in Großschrift.
+- Hinweis: Latin-1-Umwandlung eines Kurzfelds mit zwei Bytes > 127 in Folge meldet in C++ und Rust gleich "Latin-1 to UTF-8 conversion failed" (bitgleich).
+- Nachweis N=2000 (Nachtrag): k2d_cup, k2d_tsk, k2d_igc, k2d_xctrack, k2d_polyline, engine_task (164039 Zeilen), trace_wp je SUMME 0; basis_core 1690 (erwartet, siehe CI-Abschnitt). clippy `--workspace --all-targets -D warnings` sauber, `cargo test -p taskdateien -p profile_core` grün.
+- basis_core 1690 (Koordinator-Nachtrag): kein master-Fehler. Der Wert steht seit Commit 1f52092 in `vergleich/ci/erwartet.txt` (timegm-Fälle, Mac-Referenz) und gilt als erwartet; in den CI-Läufen von k2d und k1 (macos-15) steht basis_core zwar mit 1690 im Log, taucht aber nicht unter "unerwartete Module" auf (k2d: k2d_igc, k2d_polyline; k1: k1_filter, k1_flug). Es ist nichts zu beheben, deshalb kein "master-Fix basis_core".

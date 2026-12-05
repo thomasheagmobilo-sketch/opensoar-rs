@@ -106,7 +106,7 @@ pub fn decode_xctrack_task(j: &Value, task_behaviour: &TaskBehaviour) -> Result<
             None => name,
         };
         let mut wp = Waypoint::new(z.location);
-        wp.name = String::from_utf8_lossy(cname).into_owned();
+        wp.name = cname.to_vec();
         let wp = Rc::new(wp);
         let tp = if i == 0 {
             fact.create_start_oz(oz, wp)

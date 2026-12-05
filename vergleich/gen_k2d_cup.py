@@ -3,6 +3,7 @@
 # Befehle: get (TaskFileSeeYou::GetTask), list (GetList), wps (alle Wegpunkte der Datei)
 import sys
 from k2d_gen import *
+from k2d_gegen import gegen
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 def lat_s(v=None, bad=False):
     v = rr() * 170 - 85 if v is None else v
@@ -269,4 +270,5 @@ def lines_out():
     if rr() < 0.3: r.append(lst(ext, data))
     if rr() < 0.4: r.append(wps(data))
     return r
+for _l in gegen("cup"): print(_l)   # dauerhafte Gegeneingaben des Widerlegers (zusaetzlich zu N)
 run(lines_out, N)

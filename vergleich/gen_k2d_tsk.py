@@ -2,6 +2,7 @@
 # Testeingaben fuer drv_k2d_tsk (TaskFileXCSoar, .tsk-XML + Deserialiser). Aufruf: gen_k2d_tsk.py [anzahl]
 import sys
 from k2d_gen import *
+from k2d_gegen import gegen
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 def num(kind="f"):
     k = ri(0, 14)
@@ -119,4 +120,5 @@ def lines():
     r = [get(ext, d, idx, dbs)]
     if rr() < 0.2: r.append(lst(ext, d))
     return r
+for _l in gegen("tsk"): print(_l)   # dauerhafte Gegeneingaben des Widerlegers (zusaetzlich zu N)
 run(lines, N)

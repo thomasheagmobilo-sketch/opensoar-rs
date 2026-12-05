@@ -104,7 +104,7 @@ pub fn igc_get_task(bytes: &[u8], task_behaviour: &TaskBehaviour) -> Option<Orde
             format!("Turnpoint #{}", i)
         };
         let mut wp = Waypoint::new(it.location);
-        wp.name = waypoint_name;
+        wp.name = waypoint_name.into_bytes();
         let wp = Rc::new(wp);
         let tp = if i == 0 {
             fact.create_start(wp)

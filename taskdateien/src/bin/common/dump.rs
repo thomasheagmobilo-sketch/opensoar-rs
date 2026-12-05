@@ -29,10 +29,10 @@ fn an(a: Angle) -> String {
 }
 
 pub fn dump_waypoint(w: &Waypoint, o: &mut String) {
-    o.push_str(&format!("W{{id={} oid={} n={}", w.id, w.original_id, hx(w.name.as_bytes())));
-    o.push_str(&format!(" s={}", hx(w.shortname.as_bytes())));
-    o.push_str(&format!(" c={}", hx(w.comment.as_bytes())));
-    o.push_str(&format!(" d={}", hx(w.details.as_bytes())));
+    o.push_str(&format!("W{{id={} oid={} n={}", w.id, w.original_id, hx(&w.name)));
+    o.push_str(&format!(" s={}", hx(&w.shortname)));
+    o.push_str(&format!(" c={}", hx(&w.comment)));
+    o.push_str(&format!(" d={}", hx(&w.details)));
     o.push_str(&format!(" l={}", gp(&w.location)));
     o.push_str(&format!(" e={}/{}", dd(if w.has_elevation { w.elevation } else { 0.0 }), w.has_elevation as i32));
     o.push_str(&format!(
@@ -48,10 +48,10 @@ pub fn dump_waypoint(w: &Waypoint, o: &mut String) {
 }
 
 pub fn dump_file_waypoint(w: &FileWaypoint, o: &mut String) {
-    o.push_str(&format!("W{{id={} oid={} n={}", w.id, w.original_id, hx(w.name.as_bytes())));
-    o.push_str(&format!(" s={}", hx(w.shortname.as_bytes())));
-    o.push_str(&format!(" c={}", hx(w.comment.as_bytes())));
-    o.push_str(&format!(" d={}", hx(w.details.as_bytes())));
+    o.push_str(&format!("W{{id={} oid={} n={}", w.id, w.original_id, hx(&w.name)));
+    o.push_str(&format!(" s={}", hx(&w.shortname)));
+    o.push_str(&format!(" c={}", hx(&w.comment)));
+    o.push_str(&format!(" d={}", hx(&w.details)));
     o.push_str(&format!(" l={}", gp(&w.location)));
     o.push_str(&format!(" e={}/{}", dd(if w.has_elevation { w.elevation } else { 0.0 }), w.has_elevation as i32));
     o.push_str(&format!(
@@ -71,12 +71,12 @@ pub fn dump_file_waypoint(w: &FileWaypoint, o: &mut String) {
         if w.radio_frequency.is_defined() { w.radio_frequency.get_kilo_hertz() } else { 0 }
     ));
     for x in &w.files_embed {
-        o.push_str(&hx(x.as_bytes()));
+        o.push_str(&hx(x));
         o.push(',');
     }
     o.push_str(" fx=");
     for x in &w.files_external {
-        o.push_str(&hx(x.as_bytes()));
+        o.push_str(&hx(x));
         o.push(',');
     }
     o.push('}');
@@ -214,7 +214,7 @@ pub fn make_db(spec: &str) -> Option<WaypointsAdapter> {
             let f: Vec<&str> = e.split(',').collect();
             let loc = GeoPoint::new(Angle::native(dbl(f[1])), Angle::native(dbl(f[2])));
             let mut w = FileWaypoint::new(loc);
-            w.name = String::from_utf8_lossy(&txt(f[0])).into_owned();
+            w.name = txt(f[0]);
             db.append_new(w);
         }
     }

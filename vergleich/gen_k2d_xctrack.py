@@ -2,6 +2,7 @@
 # Testeingaben fuer drv_k2d_xctrack (XCTrack-JSON, .xctsk). Aufruf: gen_k2d_xctrack.py [anzahl]
 import sys, json
 from k2d_gen import *
+from k2d_gegen import gegen
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 def enc(v):
     v = (v << 1) ^ (v >> 63) if v >= 0 else ~(v << 1)
@@ -144,4 +145,5 @@ def lines():
     ext = ch([".xctsk", ".XCTSK", ".xcTsk"])
     r = [get(ext, d), lst(ext, d)]
     return r
+for _l in gegen("xctrack"): print(_l)   # dauerhafte Gegeneingaben des Widerlegers (zusaetzlich zu N)
 run(lines, N)
