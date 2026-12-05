@@ -20,6 +20,7 @@ pub struct TraceVariableHistory {
 impl TraceVariableHistory {
     pub const CAPACITY: usize = 30;
 
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub const fn new() -> Self {
         Self {
             data: [0.0; Self::CAPACITY],
@@ -91,6 +92,7 @@ pub struct Validity {
 }
 
 impl Validity {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub const fn new() -> Self {
         Self { last: 0 }
     }
@@ -130,6 +132,7 @@ pub struct TraceHistory {
 }
 
 impl TraceHistory {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub const fn new() -> Self {
         Self {
             brutto_vario: TraceVariableHistory::new(),

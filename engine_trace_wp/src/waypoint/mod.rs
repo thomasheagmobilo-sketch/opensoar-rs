@@ -5,6 +5,7 @@ pub mod origin;
 pub mod radio_frequency;
 pub mod runway;
 pub mod task_adapter;
+#[allow(clippy::module_inception)] // Dateistruktur 1:1 zu C++
 pub mod waypoint;
 pub mod waypoints;
 

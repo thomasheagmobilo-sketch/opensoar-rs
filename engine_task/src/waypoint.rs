@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum WaypointType {
     NORMAL = 0,
     AIRFIELD = 1,

@@ -65,7 +65,7 @@ pub fn ms_shp_disk_tree_open(zdir: Option<&ZipDir>, tree: &[u8]) -> Option<ShpTr
         } else {
             lsb_order = !(buf[4] == 0 && buf[5] == 0);
         }
-        needswap = lsb_order != true; // (LSB_order) != (!bBigEndian)
+        needswap = !lsb_order; // (LSB_order) != (!bBigEndian)
     } else {
         needswap = buf[3] == MS_NEW_MSB_ORDER;
         lsb_order = buf[3] == MS_NEW_LSB_ORDER;
@@ -81,6 +81,7 @@ pub fn ms_shp_disk_tree_open(zdir: Option<&ZipDir>, tree: &[u8]) -> Option<ShpTr
 }
 
 /// searchDiskTreeNode
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn search_disk_tree_node(tree: &mut ShpTreeHandle, aoi: &RectObj, status: &mut BitArray) {
     let swap = tree.needswap;
     let mut b4 = [0u8; 4];

@@ -300,6 +300,7 @@ fn parse_additional_temperatures(token: &[u8], parsed: &mut ParsedMetar) -> bool
 }
 
 /// Detects a token beginning with either 'Q' or 'A' and followed by 4 digits
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn detect_qnh_token(token: &[u8]) -> bool {
     let length = token.len();
     let first = at(token, 0);
@@ -391,11 +392,10 @@ pub fn parse_line(content: &[u8], parsed: &mut ParsedMetar) -> bool {
 
     // Parse Visibility
     if let Some(token) = line.next() {
-        if detect_visibility_token(token) {
-            if !parse_visibility(token, parsed) {
+        if detect_visibility_token(token)
+            && !parse_visibility(token, parsed) {
                 return false;
             }
-        }
 
         if detect_cavok(token) {
             parsed.cavok = true;

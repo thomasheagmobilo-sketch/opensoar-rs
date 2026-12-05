@@ -28,12 +28,12 @@ struct ParseState {
 }
 
 thread_local! {
-    static STATE: RefCell<ParseState> = RefCell::new(ParseState {
+    static STATE: RefCell<ParseState> = const { RefCell::new(ParseState {
         rec_buf_len: 0,
         command: [0; REC_BUFSIZE],
         ui_last_channel_crc: 0,
         ui_version_crc: 0,
-    });
+    }) };
 }
 
 pub struct Ar62xxDevice<'a> {
@@ -189,11 +189,10 @@ impl<'a> Ar62xxDevice<'a> {
                 }
                 None
             });
-            if let Some((command, cal_crc)) = complete {
-                if !self.b_sending {
+            if let Some((command, cal_crc)) = complete
+                && !self.b_sending {
                     convert_answer(self, &command, cal_crc);
                 }
-            }
         }
         true
     }

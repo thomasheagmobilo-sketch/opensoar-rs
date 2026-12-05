@@ -53,6 +53,7 @@ pub fn rh(line: &mut NmeaInputLine) -> Option<u32> {
 
 /// strtol(s, &end, 16) (glibc/bionic/libc++-Verhalten): Some(Wert) wenn eine Umwandlung stattfand
 /// (endptr != s), sonst None. Überlauf sättigt auf LONG_MAX/LONG_MIN. Der Text endet am ersten NUL.
+#[allow(clippy::identity_op)] // bitgleich zu C++
 pub fn strtol16(s: &[u8]) -> Option<i64> {
     let mut i = 0;
     while i < s.len() && matches!(s[i], b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {

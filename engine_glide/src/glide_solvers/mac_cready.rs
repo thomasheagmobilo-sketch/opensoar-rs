@@ -66,6 +66,7 @@ impl ZeroFinder for MacCreadyVopt<'_, '_, '_> {
 
 use math_core::ZeroFinder;
 
+#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 pub struct MacCready<'a> {
     settings: GlideSettings,
     glide_polar: &'a GlidePolar,

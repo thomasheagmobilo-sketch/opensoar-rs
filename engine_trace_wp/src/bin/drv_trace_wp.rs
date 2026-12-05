@@ -389,8 +389,8 @@ fn run_waypoints(it: &mut std::str::SplitWhitespace) -> String {
                 let a = it.next().unwrap();
                 let b = it.next().unwrap();
                 let cw = Waypoints::create(geo(hex_to_double(a), hex_to_double(b)));
-                let cur = wps.get_serial().clone();
-                let same = SJ.with(|s| s.borrow().clone() == cur);
+                let cur = *wps.get_serial();
+                let same = SJ.with(|s| *s.borrow() == cur);
                 write!(out, " j{}{}:{}:{}:{}", if same { 0 } else { 1 }, cw.origin as i32, cw.original_id, double_to_hex(cw.location.longitude.native_value()), double_to_hex(cw.location.latitude.native_value())).unwrap();
                 SJ.with(|s| *s.borrow_mut() = cur);
             }
@@ -844,7 +844,7 @@ fn run_unordered(it: &mut std::str::SplitWhitespace) -> String {
                 let wn = hex_to_double(it.next().unwrap());
                 s.wind = geo_core::SpeedVector::new(Angle::native(wb), wn);
                 s.flying = it.next().unwrap().parse::<i32>().unwrap() != 0;
-                last = if have_state { now.clone() } else { s.clone() };
+                last = if have_state { now } else { s };
                 now = s;
                 have_state = true;
             }
@@ -893,12 +893,11 @@ fn run_unordered(it: &mut std::str::SplitWhitespace) -> String {
             }
             "RP" => {
                 if let (Some(t), true) = (&mut task, have_state) {
-                    if let UTask::Goto(g) = &*t {
-                        if g.task_size() == 0 {
+                    if let UTask::Goto(g) = &*t
+                        && g.task_size() == 0 {
                             out.push_str(" rg0");
                             continue;
                         }
-                    }
                     let es: TaskValidationErrorSet = t.tr().check_task();
                     write!(out, " r{} {}", es.0, t.tr().get_active_task_point_index()).unwrap();
                     let mut best = 0.0;

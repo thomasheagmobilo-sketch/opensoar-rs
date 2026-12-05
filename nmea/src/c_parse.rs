@@ -58,7 +58,7 @@ pub fn strtod(buf: &[u8], start: usize) -> (f64, usize) {
     let sign = |v: f64| if neg { -v } else { v };
     let c = at(buf, i);
     // inf / infinity / nan / nan(...)
-    if c.to_ascii_lowercase() == b'i' {
+    if c.eq_ignore_ascii_case(&b'i') {
         if matches_ci(buf, i, b"infinity") {
             return (sign(f64::INFINITY), i + 8);
         }
@@ -67,7 +67,7 @@ pub fn strtod(buf: &[u8], start: usize) -> (f64, usize) {
         }
         return (0.0, start);
     }
-    if c.to_ascii_lowercase() == b'n' {
+    if c.eq_ignore_ascii_case(&b'n') {
         if matches_ci(buf, i, b"nan") {
             let mut j = i + 3;
             let mut payload: Option<u64> = None;
