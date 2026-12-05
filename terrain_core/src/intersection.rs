@@ -138,17 +138,13 @@ impl RasterTileCache {
             if e2 > dy.wrapping_neg() {
                 err = err.wrapping_sub(dy);
                 location.x = location.x.wrapping_add(sx as u32);
-                if step_counter != 0 {
-                    step_counter -= 1;
-                }
+                step_counter = step_counter.saturating_sub(1);
                 total_steps += 1;
             }
             if e2 < dx {
                 err = err.wrapping_add(dx);
                 location.y = location.y.wrapping_add(sy as u32);
-                if step_counter != 0 {
-                    step_counter -= 1;
-                }
+                step_counter = step_counter.saturating_sub(1);
                 total_steps += 1;
             }
         }
@@ -224,17 +220,13 @@ impl RasterTileCache {
             if e2 > dy.wrapping_neg() {
                 err = err.wrapping_sub(dy);
                 location.x = location.x.wrapping_add(sx as u32);
-                if step_counter > 0 {
-                    step_counter -= 1;
-                }
+                step_counter = step_counter.saturating_sub(1);
                 total_steps += 1;
             }
             if e2 < dx {
                 err = err.wrapping_add(dx);
                 location.y = location.y.wrapping_add(sy as u32);
-                if step_counter > 0 {
-                    step_counter -= 1;
-                }
+                step_counter = step_counter.saturating_sub(1);
                 total_steps += 1;
             }
         }

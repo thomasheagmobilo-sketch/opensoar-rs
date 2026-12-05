@@ -4,6 +4,7 @@
 use math_core::{Angle, AngleRange};
 use crate::GeoPoint;
 
+#[allow(clippy::approx_constant)] // bitgleich zu C++: Literal muss exakt bleiben
 const M_2PI: f64 = 6.28318530718;
 
 #[derive(Clone, Copy, Debug, PartialEq)]

@@ -35,6 +35,7 @@ pub struct LeastSquares {
 }
 
 impl LeastSquares {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         let mut ls = Self {
             store: XYDataStore::new(),

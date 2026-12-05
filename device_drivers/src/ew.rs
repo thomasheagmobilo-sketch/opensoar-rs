@@ -123,6 +123,7 @@ impl<'a> EwDevice<'a> {
         result
     }
 
+    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn add_waypoint(&mut self, wp: &Waypoint, env: &mut dyn Env) -> PResult<bool> {
         if self.ew_decel_tp_index > 6 {
             return Ok(false);

@@ -74,6 +74,7 @@ impl AircraftStateFilter {
         self.alt_diff_filter.reset(state.altitude, 0.0);
     }
 
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn update(&mut self, state: &AircraftState) {
         let dt = state.time - self.last_state.time;
 

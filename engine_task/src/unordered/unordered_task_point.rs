@@ -14,6 +14,7 @@ pub struct UnorderedTaskPoint;
 
 impl UnorderedTaskPoint {
     /// `UnorderedTaskPoint::UnorderedTaskPoint(wp, tb)`.
+    #[allow(clippy::new_ret_no_self)] // API 1:1 zu C++
     pub fn new(wp: WaypointPtr, tb: &TaskBehaviour) -> Rc<OrderedTaskPoint> {
         OrderedTaskPoint::new_unordered(wp, tb)
     }

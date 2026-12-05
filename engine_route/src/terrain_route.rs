@@ -48,6 +48,7 @@ impl TerrainRoute {
         &self.rpolars_reach
     }
 
+    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     pub fn update_polar(
         &mut self,
         core: &mut RoutePlannerCore,

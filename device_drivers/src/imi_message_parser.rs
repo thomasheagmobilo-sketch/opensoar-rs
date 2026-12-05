@@ -20,6 +20,7 @@ pub struct MessageParser {
 }
 
 impl MessageParser {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         // das Original lässt den Puffer unbelegt; hier Nullen (Reste hinter payload_size sind nie ausgewertet)
         Self { state: State::NotSync, buffer: [0u8; SIZEOF_TMSG], buffer_pos: 0, bytes_left: 0 }

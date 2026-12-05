@@ -103,6 +103,7 @@ fn get_mean_sun_longitude(d: f64) -> Angle {
     Angle::degrees(280.461 + 0.9856474 * d).as_bearing()
 }
 
+#[allow(non_snake_case)] // Namen 1:1 zu C++
 fn calculate_azimuth(location: GeoPoint, time_hour: f64, time_zone: RoughTimeDelta, dec: Angle) -> Angle {
     let T = time_hour - 12.0 + (time_zone.as_minutes() as f64 / 60.0);
     let t = Angle::degrees(15.0) * T;

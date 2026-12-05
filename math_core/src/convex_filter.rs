@@ -8,6 +8,7 @@ pub struct ConvexFilter {
 }
 
 impl ConvexFilter {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { ls: LeastSquares::new() }
     }
