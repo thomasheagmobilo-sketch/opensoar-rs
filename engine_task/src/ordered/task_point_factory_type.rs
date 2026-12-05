@@ -3,6 +3,7 @@
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum TaskPointFactoryType {
     START_SECTOR = 0,
     START_LINE = 1,

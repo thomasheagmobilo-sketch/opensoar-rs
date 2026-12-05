@@ -33,6 +33,7 @@ impl TaskMacCreadyTotal {
         self.base.get_active_solution()
     }
 
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn effective_distance(&self, time_remaining: FloatDuration) -> f64 {
         let mut t_total: FloatDuration = 0.0;
         let mut d_total = 0.0;

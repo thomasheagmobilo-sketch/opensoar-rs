@@ -6,6 +6,7 @@ pub mod group;
 pub mod descriptor;
 pub mod system;
 pub mod settings;
+#[allow(clippy::module_inception)] // Dateistruktur 1:1 zu C++
 pub mod units;
 pub mod units_store;
 pub mod units_glue;

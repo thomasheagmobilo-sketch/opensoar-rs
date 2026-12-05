@@ -93,6 +93,7 @@ impl<'a> Args<'a> {
             GlidePolar::new(mc, bugs, ballast)
         }
     }
+    #[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
     fn wcfg(&mut self) -> AirspaceWarningConfig {
         let mut c = AirspaceWarningConfig::default();
         c.warning_time = self.u();
@@ -380,6 +381,7 @@ impl RasterTerrain for SynthTerrain {
     }
 }
 
+#[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
 fn main() {
     let mut as_ = Airspaces::new();
     let mut slave = Airspaces::new();

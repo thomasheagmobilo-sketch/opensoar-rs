@@ -4,7 +4,8 @@
 set -u
 R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/OpenSoar}; S=$OSRC/src; OSDEP=${OSDEP:-$OSRC/output}; O=${OBJ_DIR:-$R/ref/objt_mac}; OUT=${OUT_DIR:-$R/ref}; mkdir -p $O $OUT
 CXX=${CXX:-clang++}; AR=${AR:-ar}; case "${EXTRA_FL:-}" in *ANDROID*) TOPO_OUT=ANDROID;; esac
-FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
+FL="-std=c++20 -O2 -ffp-contract=off -ftrivial-auto-var-init=zero -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
+# -ftrivial-auto-var-init=zero: wie pruefe_android.sh (andr1, 03.12.). Das Original liest nicht initialisierten Stapel (GlideResult.hpp:96 time_elapsed, TaskMinTarget.hpp:26 res); lokal zufaellig 0, auf GitHub macos-15 nicht -> engine_task taskmgr2 6 Abweichungen (04.12.)
 { ls $S/Math/*.cpp $S/Geo/*.cpp $S/Geo/*/*.cpp $S/time/*.cpp $S/time/Convert.cxx $S/Units/*.cpp $S/Atmosphere/*.cpp $S/Rough/*.cpp 2>/dev/null
   for f in Parser Polar Shape PolarStore; do echo $S/Polar/$f.cpp; done
   ls $S/Engine/GlideSolvers/*.cpp $S/Engine/Navigation/*.cpp $S/Engine/ThermalBand/*.cpp $S/Engine/Util/*.cpp $S/Engine/PathSolvers/*.cpp 2>/dev/null
@@ -34,7 +35,7 @@ rm -f $O/libref_mac.a; $AR rcs $O/libref_mac.a $(ls $O/*.o | grep -v -e '/egm.o$
 echo "Objekte: $(ls $O/*.o | wc -l | tr -d ' '), FAIL: $fail"
 for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_engine_task ] && extra=$R/ref/egm_stub.cpp || extra=$O/egm.o   # engine_task wie auf dem Pi mit EGM-Stummel
-  FLD=$FL; case $n in drv_devdrv|drv_devdrv2|drv_devdrv3|drv_devdrv4|drv_devdrv5|drv_devdrv6|drv_devdrv7|drv_devdrv8|drv_devdrv9|drv_devdrv10|drv_vlimi) FLD="-I$R/ref/vt $FL";; esac; [ $n = drv_contest -o $n = drv_engine_task -o $n = drv_devdrv2 -o $n = drv_devdrv9 ] && FLD="$FLD -fno-access-control"; [ $n = drv_devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"; [ $n = drv_route ] && FLD="$FL -I$S/Terrain"   # jasper: gleicher Kopf wie die Bibliothek (JAS_ENABLE_32BIT aus src/Terrain/jasper/jas_config.h), sonst jas_seqent_t 64 Bit auf Android (int_fast32_t) und RasterTile::CopyFrom liest 32 Bit (02.12.)
+  FLD=$FL; case $n in drv_devdrv|drv_devdrv2|drv_devdrv3|drv_devdrv4|drv_devdrv5|drv_devdrv6|drv_devdrv7|drv_devdrv8|drv_devdrv9|drv_devdrv10|drv_vlimi) FLD="-I$R/ref/vt $FL";; esac; [ $n = drv_contest -o $n = drv_engine_task -o $n = drv_devdrv2 -o $n = drv_devdrv9 -o $n = drv_k2_xml -o $n = drv_k2c_luftraum ] && FLD="$FLD -fno-access-control"; [ $n = drv_devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"; [ $n = drv_route ] && FLD="$FL -I$S/Terrain"   # jasper: gleicher Kopf wie die Bibliothek (JAS_ENABLE_32BIT aus src/Terrain/jasper/jas_config.h), sonst jas_seqent_t 64 Bit auf Android (int_fast32_t) und RasterTile::CopyFrom liest 32 Bit (02.12.)
   [ $n = drv_terrain ] && FLD="$FL -fno-access-control -I$S/Terrain -I$R/ref/zip_stub"; [ $n = drv_topo ] && FLD="-I$R/ref/zip_stub $FL -fno-access-control -I$S/Topography -I$S/unix -I$OSDEP/${TOPO_OUT:-UNIX}/include"   # drv_contest liest private Member der Solver
   [ $n = drv_weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"   # w9w: Namenslisten-Zip, Stil-Tabellen
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last

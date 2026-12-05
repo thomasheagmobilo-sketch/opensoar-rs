@@ -20,6 +20,7 @@ pub struct BlueFlyDevice {
 }
 
 impl BlueFlyDevice {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         let mut kalman_filter = KalmanFilter1d::new(1.0);
         kalman_filter.set_acceleration_variance(0.3);

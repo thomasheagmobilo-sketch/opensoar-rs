@@ -32,6 +32,7 @@ pub struct Dbb {
 
 impl Dbb {
     /// DBB::DBB: memset 0xff, dbcursor = 48, Längen der Tabellen 0..3.
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         let mut header = [Header {
             dsanzahl: 0,

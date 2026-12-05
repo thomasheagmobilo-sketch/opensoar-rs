@@ -216,6 +216,7 @@ impl Waypoints {
         self.name_tree.get(name)
     }
 
+    #[allow(clippy::if_same_then_else)] // bitgleich zu C++: Zweige wie Original
     pub fn lookup_location(&self, loc: &GeoPoint, range: f64) -> Option<WaypointPtr> {
         let wp = self.get_nearest(loc, range)?;
         let (same, close) = {

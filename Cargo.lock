@@ -11,6 +11,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dateileser"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "geo_core",
+ "math_core",
+ "profile_core",
+]
+
+[[package]]
 name = "device_drivers"
 version = "0.1.0"
 dependencies = [
@@ -103,6 +113,18 @@ dependencies = [
  "basis_core",
  "geo_core",
  "math_core",
+]
+
+[[package]]
+name = "luftraumleser"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_airspace",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+ "profile_core",
 ]
 
 [[package]]

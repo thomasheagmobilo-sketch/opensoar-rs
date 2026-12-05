@@ -141,6 +141,7 @@ pub fn is_closed(points: &[Rc<OrderedTaskPoint>]) -> bool {
 }
 
 /// `AbstractTaskFactory::IsUnique` (Vergleich der Wegpunkt-Zeiger).
+#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 pub fn is_unique(points: &[Rc<OrderedTaskPoint>]) -> bool {
     let size = points.len();
     for i in 0..size.saturating_sub(1) {

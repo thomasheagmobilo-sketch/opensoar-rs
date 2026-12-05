@@ -112,6 +112,7 @@ pub fn ms_dbf_open(zdir: Option<&ZipDir>, filename: &[u8]) -> Option<DbfHandle> 
 }
 
 /// DBFIsValueNULL (value = C-String ohne NUL)
+#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn dbf_is_value_null(value: &[u8], typ: u8) -> bool {
     match typ {
         b'N' | b'F' => value.first() == Some(&b'*'),
