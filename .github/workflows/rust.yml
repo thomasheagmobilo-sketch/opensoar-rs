@@ -26,3 +26,40 @@ jobs:
       - name: Clippy
         run: cargo clippy -p ${{ matrix.crate }} -- -D warnings
         continue-on-error: true
+  clippy-alle:
+    # 04.12.: strenge Schranke ueber den ganzen Workspace (neue Crates automatisch dabei)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: clippy-alle-${{ hashFiles('Cargo.lock') }}
+      - name: Clippy Workspace
+        run: cargo clippy --workspace --all-targets -- -D warnings 2>&1 | tee clippy.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Zusammenfassung
+        if: always()
+        run: grep -E '^(warning|error)' clippy.log | sed 's/`[^`]*`/X/g' | sort | uniq -c | sort -rn | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+  rest-crates:
+    # 05.12.: alle Workspace-Crates, die nicht in der Matrix oben stehen (neue Crates automatisch dabei)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: rest-${{ hashFiles('Cargo.lock') }}
+      - name: Testen (Rest)
+        run: |
+          M="geo_core math_core basis_core engine_glide engine_task engine_trace_wp engine_contest igc rtree_rs nmea engine_airspace terrain_core profile_core engine_route device_drivers topography_core weather_core"
+          ALLE=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(" ".join(p["name"] for p in json.load(sys.stdin)["packages"]))')
+          R=""; for p in $ALLE; do case " $M " in *" $p "*) ;; *) R="$R -p $p";; esac; done
+          echo "Rest-Crates:$R" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -z "$R" ] && exit 0
+          cargo test --release $R
