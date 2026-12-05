@@ -2,7 +2,7 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 // mapshape.c: .shp/.shx lesen (Teil außerhalb von SHAPELIB_DISABLED), bBigEndian = 0 (Little-Endian-Rechner).
 // Der Rechner ist Little-Endian: Inhalte werden LE gelesen, der Kopf der .shx/.shp Big-Endian.
-use crate::bits::{BitArray, ms_alloc_bit_array, ms_get_bit, ms_get_next_bit, ms_set_all_bits, ms_set_bit};
+use crate::bits::{BitArray, ms_alloc_bit_array, ms_get_bit, ms_set_all_bits, ms_set_bit};
 use crate::mapprimitive::*;
 use crate::mapsearch::{MS_TRUE, ms_rect_contained, ms_rect_overlap};
 use crate::mapxbase::{DbfHandle, ms_dbf_open, ms_dbf_open_virtual_file};
@@ -57,6 +57,7 @@ fn le_f64(b: &[u8]) -> f64 {
 }
 
 /// msSHPOpenVirtualFile
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 pub fn ms_shp_open_virtual_file(mut fp_shp: ZFile, mut fp_shx: ZFile) -> Option<ShpHandle> {
     let mut buf = [0u8; 100];
     if fp_shp.fread(&mut buf, 100, 1) != 1 {
@@ -248,6 +249,7 @@ impl ShpHandle {
     }
 
     /// msSHPReadShape
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn read_shape(&mut self, h_entity: i32) -> ShapeObj {
         let mut shape = ms_init_shape();
         if h_entity < 0 || h_entity >= self.n_records {
@@ -442,6 +444,7 @@ pub struct ShapefileObj {
 }
 
 /// msShapefileOpenHandle (hier ohne Fehlerpfad; numshapes > 256000000 ist durch msSHPOpen ausgeschlossen)
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 pub fn ms_shapefile_open_handle(filename: &[u8], mut hshp: ShpHandle, hdbf: DbfHandle) -> Option<ShapefileObj> {
     let mut source = filename.to_vec();
     source.truncate(1023); // strlcpy(source, filename, sizeof(source)=1024)

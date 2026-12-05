@@ -143,11 +143,10 @@ impl RasterTileCache {
     }
 
     pub fn start_tile(&mut self, index: u32) {
-        if let Some(last) = self.segments.last_mut() {
-            if !last.is_tile_segment() {
+        if let Some(last) = self.segments.last_mut()
+            && !last.is_tile_segment() {
                 last.tile = index as u16;
             }
-        }
     }
 
     pub fn set_size(&mut self, size: RasterLocation, tile_size: (u16, u16), n_tiles: RasterLocation) {
@@ -305,6 +304,7 @@ impl RasterTileCache {
     }
 
     /// Cache-Datei als Bytes (little endian), wie `SaveCache`.
+    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn save_cache(&self) -> Result<Vec<u8>, CacheError> {
         if !self.is_valid() {
             return Err(CacheError("Terrain invalid".to_string()));

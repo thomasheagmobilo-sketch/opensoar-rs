@@ -99,6 +99,7 @@ pub fn sequence_length_utf8_char(ch: u8) -> usize {
 }
 
 /// SequenceLengthUTF8(const char *p): prüft zusätzlich die Fortsetzungsbytes (0 = ungültig)
+#[allow(clippy::collapsible_match)] // Struktur 1:1 zu C++
 pub fn sequence_length_utf8(b: &[u8]) -> usize {
     let ch = at(b, 0);
     if is_ascii(ch) {

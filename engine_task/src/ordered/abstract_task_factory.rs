@@ -154,6 +154,7 @@ pub fn finish_types(k: TaskFactoryType) -> LegalPointSet {
 
 /// `LegalAbstractPointType`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum LegalAbstractPointType {
     POINT_START,
     POINT_AST,

@@ -4,6 +4,7 @@
 /// `TaskValidationErrorType` (Factory/ValidationError.hpp).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+#[allow(non_camel_case_types)] // Namen 1:1 zu C++-Enum
 pub enum TaskValidationErrorType {
     NO_VALID_START = 0,
     NO_VALID_FINISH = 1,

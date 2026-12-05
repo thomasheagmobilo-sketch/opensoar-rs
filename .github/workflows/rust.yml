@@ -23,9 +23,6 @@ jobs:
         run: cargo build --release -p ${{ matrix.crate }}
       - name: Testen
         run: cargo test --release -p ${{ matrix.crate }}
-      - name: Clippy
-        run: cargo clippy -p ${{ matrix.crate }} -- -D warnings
-        continue-on-error: true
   clippy-alle:
     # 04.12.: strenge Schranke ueber den ganzen Workspace (neue Crates automatisch dabei)
     runs-on: ubuntu-latest

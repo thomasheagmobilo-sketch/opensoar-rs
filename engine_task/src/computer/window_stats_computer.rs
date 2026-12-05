@@ -20,6 +20,7 @@ struct WindowSnapshot {
 }
 
 impl WindowStatsComputer {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             travelled_distance: DifferentialWindowFilter::new(),
@@ -96,6 +97,7 @@ impl WindowStatsComputer {
         }
     }
 
+    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     pub(crate) fn compute_parts(
         &mut self,
         time: TimeStamp,

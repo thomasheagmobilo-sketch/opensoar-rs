@@ -33,6 +33,7 @@ const R: [u32; 64] = [
 
 pub const MD5_START: State = State { a: 0x67452301, b: 0xefcdab89, c: 0x98badcfe, d: 0x10325476 };
 
+#[allow(clippy::manual_rotate)] // bitgleich zu C++: Ausdruck wie Original
 const fn leftrotate(x: u32, c: u32) -> u32 {
     (x << c) | (x >> (32 - c))
 }
@@ -51,6 +52,7 @@ impl Md5 {
     }
 
     /// `Initialise()` mit dem Standard-Schlüssel.
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self::with_state(MD5_START)
     }
@@ -100,6 +102,7 @@ impl Md5 {
         self.process512();
     }
 
+    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn process512(&mut self) {
         let mut w = [0u32; 16];
         for j in 0..16 {

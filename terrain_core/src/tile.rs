@@ -99,6 +99,7 @@ impl RasterTile {
         self.check_tile_visibility(view, radius)
     }
 
+    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn copy_from(&mut self, m: &HeightMatrixIn) {
         if !self.is_defined() {
             return;

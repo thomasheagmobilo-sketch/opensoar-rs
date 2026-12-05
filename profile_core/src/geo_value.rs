@@ -12,6 +12,7 @@ use math_core::Angle;
 
 impl ProfileMap {
     /// GetGeoPoint: "<lon> <lat>"
+    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn get_geo_point(&self, key: &[u8]) -> Option<GeoPoint> {
         let p = self.get(key)?;
         let (longitude, e) = parse_double(p);

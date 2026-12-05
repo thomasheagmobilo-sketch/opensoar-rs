@@ -39,6 +39,7 @@ impl AnnularSectorZone {
         Self::new(loc, 10000.0, Angle::zero(), Angle::full_circle(), 0.0)
     }
 
+    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     pub fn new_with_shape(
         shape: Shape,
         can_start_through_top: bool,
@@ -119,6 +120,7 @@ impl ObservationZone for AnnularSectorZone {
         self.sector.transition_constraint(location, last_location)
     }
 
+    #[allow(clippy::assign_op_pattern)] // bitgleich zu C++: Ausdruck wie Original
     fn get_boundary(&self) -> Boundary {
         let mut boundary = Boundary::new();
 

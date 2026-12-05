@@ -3,7 +3,7 @@
 // Topography/TopographyFile.cpp (nicht-OpenGL-Teile; GetThinningLevel/GetMinimumPointDistance/ToGeoPoint(ShapePoint) nur im OpenGL-Zweig)
 use crate::convert::{convert_rect, import_rect};
 use crate::index::{Bgra8Color, ResourceId};
-use crate::mapshape::{MS_DONE, MS_FAILURE, MS_SUCCESS};
+use crate::mapshape::{MS_DONE, MS_FAILURE};
 use crate::bits::ms_get_bit;
 use crate::shape_file::ShapeFile;
 use crate::xshape::XShape;

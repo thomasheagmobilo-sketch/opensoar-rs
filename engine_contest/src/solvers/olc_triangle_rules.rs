@@ -38,6 +38,7 @@ impl OLCTriangleValidator {
     }
 
     /// `GetMaxDistance`/`GetLocation` sind im Original Lambdas; hier als Funktionsparameter
+    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     pub fn is_integral<P, GD, GL>(
         &self,
         tp1: &P,
