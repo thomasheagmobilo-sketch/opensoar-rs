@@ -5,6 +5,7 @@ set -e; R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/Open
 FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
 FLD=$FL; [ $1 = weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"
 [ $1 = contest -o $1 = engine_task -o $1 = devdrv2 -o $1 = devdrv9 -o $1 = k2_xml -o $1 = k2c_luftraum ] && FLD="$FL -fno-access-control"
+case $1 in k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac
 [ $1 = basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: echte TimeoutClock statt ref/time-Attrappe
 [ $1 = route ] && FLD="$FL -I$S/Terrain"   # jasper-Kopf wie Bibliothek (JAS_ENABLE_32BIT), siehe bau_ref_mac.sh
 case $1 in devdrv|devdrv2|devdrv3|devdrv4|devdrv5|devdrv6|devdrv7|devdrv8|devdrv9|devdrv10|vlimi) FLD="-I$R/ref/vt $FLD";; esac   # w8c: virtuelle Uhr

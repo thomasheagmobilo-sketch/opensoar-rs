@@ -154,6 +154,20 @@ name = "rtree_rs"
 version = "0.1.0"
 
 [[package]]
+name = "taskdateien"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "dateileser",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "igc",
+ "math_core",
+ "profile_core",
+]
+
+[[package]]
 name = "terrain_core"
 version = "0.1.0"
 dependencies = [
