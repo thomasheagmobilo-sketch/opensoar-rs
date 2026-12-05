@@ -17,12 +17,11 @@ fn ptfrs(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
         info.engine_noise_level_available.update(info.clock);
     }
     line.skip_n(7);
-    if let Some(sv) = rc_uint(line) {
-        if sv != 0 {
+    if let Some(sv) = rc_uint(line)
+        && sv != 0 {
             info.voltage = sv as f64 / 1000.;
             info.voltage_available.update(info.clock);
         }
-    }
     true
 }
 

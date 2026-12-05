@@ -193,6 +193,7 @@ impl Env for SEnv {
     }
 }
 
+#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 fn run<T>(r: PResult<T>, exc: &mut String) -> Option<T> {
     match r {
         Ok(v) => Some(v),

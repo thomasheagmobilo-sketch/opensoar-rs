@@ -116,6 +116,7 @@ pub struct IgcFix {
 impl IgcFix {
     /// Das C++-Objekt hat keinen Konstruktor (Felder uninitialisiert); hier
     /// ein definierter Anfangszustand: alles 0, danach `clear()`.
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         let mut f = Self {
             time: BrokenTime::new(0, 0, 0),

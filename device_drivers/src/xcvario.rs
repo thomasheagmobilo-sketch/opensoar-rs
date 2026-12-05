@@ -24,6 +24,7 @@ pub struct XvcDevice {
 }
 
 impl XvcDevice {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { protocol_version: XCV_VERSION_UNKNOWN }
     }
@@ -73,13 +74,11 @@ impl XvcDevice {
             info.attitude.pitch_angle_available.update(clock);
             info.attitude.pitch_angle = Angle::degrees(v);
         }
-        if let Some(x) = rc_f64(line) {
-            if let Some(y) = rc_f64(line) {
-                if let Some(z) = rc_f64(line) {
+        if let Some(x) = rc_f64(line)
+            && let Some(y) = rc_f64(line)
+                && let Some(z) = rc_f64(line) {
                     info.acceleration.provide_g_load(space_diagonal(x, y, z), true);
                 }
-            }
-        }
         true
     }
 
@@ -90,11 +89,10 @@ impl XvcDevice {
                 let clock = info.clock;
                 info.settings.provide_ballast_litres(v, clock);
             }
-        } else if topic == b"version" {
-            if let Some(v) = rc_uint(line) {
+        } else if topic == b"version"
+            && let Some(v) = rc_uint(line) {
                 self.protocol_version = v.min(XCV_VERSION_2);
             }
-        }
         true
     }
 }

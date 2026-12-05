@@ -33,6 +33,7 @@ pub struct LxEosDevice {
 }
 
 /// VersionNumber(string_view): major.minor.patch per strtoul (unsigned, abgeschnitten).
+#[allow(unused_assignments)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
 fn version_number(s: &[u8]) -> (u32, u32, u32) {
     let (mut major, mut minor, mut patch) = (0u32, 0u32, 0u32);
     let (v, mut p) = strtoul(s, 0, 10);
@@ -51,6 +52,7 @@ fn version_number(s: &[u8]) -> (u32, u32, u32) {
     (major, minor, patch)
 }
 
+#[allow(clippy::nonminimal_bool)] // bitgleich zu C++: NaN-Verhalten
 fn has_reliable_alt_offset(info: &NmeaInfo) -> bool {
     if info.device.product.as_bytes() == b"LX Eos" {
         let v = version_number(info.device.software_version.as_bytes());

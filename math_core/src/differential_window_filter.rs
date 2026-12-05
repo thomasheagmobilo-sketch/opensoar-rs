@@ -14,6 +14,7 @@ pub struct DifferentialWindowFilter<const N: usize> {
 }
 
 impl<const N: usize> DifferentialWindowFilter<N> {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             buffer: VecDeque::new(),

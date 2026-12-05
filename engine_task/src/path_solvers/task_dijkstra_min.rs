@@ -9,6 +9,7 @@ pub struct TaskDijkstraMin {
 }
 
 impl TaskDijkstraMin {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             base: TaskDijkstra::new(true),

@@ -116,6 +116,7 @@ fn dump_rasp(r: &RaspStore) -> String {
     o
 }
 
+#[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
 fn main() {
     let stdin = io::stdin();
     let stdout = io::stdout();
@@ -180,7 +181,7 @@ fn main() {
                 let v = f64::from_bits(u64::from_str_radix(f[2], 16).unwrap_or(0));
                 let inc = f[3] != "0";
                 let b = match f[0] {
-                    "fmtd" => format_distance(v, un, inc, i10(f[4]) as i32),
+                    "fmtd" => format_distance(v, un, inc, i10(f[4])),
                     "fmts" => format_speed(v, un, inc, f[4] != "0"),
                     "fmtt" => format_temperature(v, un, inc),
                     "fmtp" => format_pressure(AtmosphericPressure::hecto_pascal(v), un, inc),

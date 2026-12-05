@@ -18,6 +18,7 @@ impl Boundary {
         self.points.insert(0, point);
     }
 
+    #[allow(clippy::assign_op_pattern)] // bitgleich zu C++: Ausdruck wie Original
     pub fn generate_arc_excluding(
         &mut self,
         center: GeoPoint,
@@ -41,6 +42,7 @@ impl Boundary {
         }
     }
 
+    #[allow(clippy::len_without_is_empty)] // API 1:1 zu C++
     pub fn len(&self) -> usize {
         self.points.len()
     }

@@ -273,6 +273,7 @@ fn strip_right(s: &[u8]) -> &[u8] {
     &s[..n]
 }
 
+#[allow(clippy::never_loop)] // Schleifenform 1:1 zu C++
 fn parse_xml_element(node: &mut XmlNode, p: &mut Parser) -> Result<(), String> {
     let mut text: Option<usize> = None;
     let mut attrib = Attrib::Name;

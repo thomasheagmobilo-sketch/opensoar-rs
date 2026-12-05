@@ -540,22 +540,22 @@ fn main() {
                 let p2 = a.gp();
                 let p3 = a.gp();
                 let m = DistanceMemento::new();
-                d(&mut o, m.distance(&p1, &p2));
-                d(&mut o, m.distance(&p1, &p2));
-                d(&mut o, m.distance(&p1, &p3));
+                d(&mut o, m.distance(p1, p2));
+                d(&mut o, m.distance(p1, p2));
+                d(&mut o, m.distance(p1, p3));
             }
             "geovectormemento" => {
                 let p1 = a.gp();
                 let p2 = a.gp();
                 let p3 = a.gp();
                 let m = GeoVectorMemento::new();
-                let v1 = m.calc(&p1, &p2);
+                let v1 = m.calc(p1, p2);
                 d(&mut o, v1.distance);
                 d(&mut o, v1.bearing.native_value());
-                let v2 = m.calc(&p1, &p2);
+                let v2 = m.calc(p1, p2);
                 d(&mut o, v2.distance);
                 d(&mut o, v2.bearing.native_value());
-                let v3 = m.calc(&p1, &p3);
+                let v3 = m.calc(p1, p3);
                 d(&mut o, v3.distance);
                 d(&mut o, v3.bearing.native_value());
             }
@@ -634,7 +634,7 @@ fn main() {
                         let mut pj = FlatProjection::default(); pj.set_center(p);
                         i(&mut o, 0); fi(&mut o, ev.nearest_point(&FlatGeoPoint::new(3, 4))); fbb(&mut o, &ev.calculate_boundingbox());
                         let mut dup = SearchPointVector::new(); let sp1 = SearchPoint::new_projected(p, &pj);
-                        dup.push(sp1.clone()); dup.push(sp1.clone()); dup.push(SearchPoint::new_projected(q, &pj));
+                        dup.push(sp1); dup.push(sp1); dup.push(SearchPoint::new_projected(q, &pj));
                         fi(&mut o, dup.nearest_point(&FlatGeoPoint::new(3, 4)));
                         let mut tie = SearchPointVector::new();
                         let ang = |x: f64| Angle::native(x);
@@ -661,7 +661,7 @@ fn main() {
                         let mut pj = FlatProjection::default(); pj.set_center(q);
                         let mut sp = SearchPoint::new_projected(p, &pj); let sq = SearchPoint::new_projected(r, &pj);
                         sp.project(&pj); fi(&mut o, sp.get_flat_location());
-                        let mut sv = SearchPointVector::new(); sv.push(sp.clone()); sv.push(sq.clone());
+                        let mut sv = SearchPointVector::new(); sv.push(sp); sv.push(sq);
                         let mut pj2 = FlatProjection::default(); pj2.set_center(p); sv.project(&pj2);
                         fi(&mut o, sv[0].get_flat_location()); fi(&mut o, sv[1].get_flat_location());
                         sp.set_invalid(); b(&mut o, sp.is_valid());
@@ -866,9 +866,9 @@ fn main() {
                 let p = a.gp();
                 let q = a.gp();
                 let m = DistanceMemento::default();
-                d(&mut o, m.distance(&p, &q));
+                d(&mut o, m.distance(p, q));
                 let gm = GeoVectorMemento::default();
-                let v = gm.calc(&p, &q);
+                let v = gm.calc(p, q);
                 d(&mut o, v.distance);
                 d(&mut o, v.bearing.native_value());
             }

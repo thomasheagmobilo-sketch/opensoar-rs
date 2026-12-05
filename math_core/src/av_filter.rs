@@ -6,6 +6,7 @@ pub struct AvFilter<const MAX: usize> {
 }
 
 impl<const MAX: usize> AvFilter<MAX> {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { x: Vec::with_capacity(MAX) }
     }

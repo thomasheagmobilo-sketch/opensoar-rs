@@ -77,6 +77,7 @@ fn read_byte(data: &mut &[u8]) -> i8 {
 }
 
 /// ParseAttitude
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn parse_attitude(mut data: &[u8], info: &mut NmeaInfo) -> bool {
     let mut value = read_integer16(&mut data);
     if value >= -180 && value <= 180 {
@@ -102,6 +103,7 @@ fn parse_attitude(mut data: &[u8], info: &mut NmeaInfo) -> bool {
 }
 
 /// ParseWind
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn parse_wind(mut data: &[u8], info: &mut NmeaInfo) -> bool {
     let mut data_valid = true;
     let mut winddir = read_integer16(&mut data);
@@ -145,6 +147,7 @@ fn parse_wind(mut data: &[u8], info: &mut NmeaInfo) -> bool {
 }
 
 /// ParseData
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn parse_data(mut data: &[u8], info: &mut NmeaInfo) -> bool {
     let mut value = read_integer16(&mut data);
     if value >= 0 && value < 500 {
@@ -236,6 +239,7 @@ fn expected_msg_length(data: &[u8]) -> usize {
 }
 
 impl AnemoiDevice {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { expected_msg_length: 0, head: 0, tail: 0, data: [0; FIFO_SIZE] }
     }

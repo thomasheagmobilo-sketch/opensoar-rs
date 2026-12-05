@@ -82,6 +82,7 @@ pub struct IgcState {
 }
 
 impl IgcState {
+    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { siu: 0, fix_b_last_full: [0; SIZEOF_FIX], fix_b1: [0; SIZEOF_FIX], fix_b2: [0; SIZEOF_FIX] }
     }
@@ -148,9 +149,7 @@ fn count_waypoints(decl: &[u8]) -> u32 {
         }
         count += 1;
     }
-    if count > 0 {
-        count -= 1;
-    }
+    count = count.saturating_sub(1);
     count
 }
 
@@ -377,6 +376,7 @@ fn write_time(os: &mut Os, fix_time: u32) {
     let _ = write!(os, "{:02}{:02}{:02}", t.time.hour, t.time.minute, t.time.second);
 }
 
+#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 pub fn write_fix(st: &mut IgcState, os: &mut Os, fix: &[u8; SIZEOF_FIX], from_b2: bool, no_enl: i32) {
     let mut append_line_break = false;
 

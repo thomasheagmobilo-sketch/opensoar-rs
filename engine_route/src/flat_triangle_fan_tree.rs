@@ -194,6 +194,7 @@ impl FlatTriangleFanTree {
         }
     }
 
+    #[allow(clippy::manual_checked_ops)] // Ablauf wie C++
     pub fn update_terrain_base(&mut self, o: FlatGeoPoint, parms: &mut ReachFanParms) {
         let terrain = match parms.terrain {
             None => {

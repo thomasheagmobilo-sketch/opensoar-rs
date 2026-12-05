@@ -515,6 +515,7 @@ fn bad(msg: &'static str) -> LineError {
 }
 
 /// ReadNonNegativeAngle
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn read_non_negative_angle(input: &mut StringParser, max_degrees: f64) -> LResult<Angle> {
     let mut degrees = match input.read_double() {
         Some(x) if x >= 0.0 && x <= max_degrees => x,
@@ -563,6 +564,7 @@ fn read_coords(input: &mut StringParser) -> LResult<GeoPoint> {
     Ok(point)
 }
 
+#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn parse_bearing_degrees(input: &mut StringParser) -> LResult<Angle> {
     match input.read_double() {
         Some(v) if v >= 0.0 && v <= 361.0 => Ok(Angle::degrees(v).as_bearing()),
@@ -719,11 +721,10 @@ fn parse_line_input(
                 }
             }
             // 'AR 999.999' bzw. 'AF 999.999' (Naviter-Erweiterung 2018)
-            b'R' | b'r' | b'F' | b'f' => {
-                if input.skip_whitespace() {
+            b'R' | b'r' | b'F' | b'f'
+                if input.skip_whitespace() => {
                     temp_area.radio_frequency = radio_frequency_parse(read_radio_frequency(input.c_str()));
                 }
-            }
             _ => {}
         },
         _ => {}

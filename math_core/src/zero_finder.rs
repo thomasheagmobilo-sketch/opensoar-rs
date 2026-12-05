@@ -55,7 +55,7 @@ pub trait ZeroFinder {
     fn find_zero_actual(&mut self, _xstart: f64) -> f64 {
         let xmin = self.xmin();
         let xmax = self.xmax();
-        let tol = self.tolerance();
+        let _tol = self.tolerance(); // Aufruf bleibt wie C++ (Wert ungenutzt)
         let eps = f64::EPSILON;
         let sqrt_eps = eps.sqrt();
 

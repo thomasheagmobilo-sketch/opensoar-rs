@@ -158,7 +158,7 @@ fn main() {
             "file" => file(&txt(t[1]), &mut out),
             "vis" => vis(&t, &mut out),
             "rd" => { let f = radio_frequency_parse(&txt(t[1])); out.push_str(&format!("{}", if f.is_defined() { f.get_kilo_hertz() } else { 0 })) },
-            _ => out.push_str("?"),
+            _ => out.push('?'),
         }
         let _ = writeln!(so, "{}", out);
     }
