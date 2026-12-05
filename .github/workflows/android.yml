@@ -57,7 +57,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ref/objt_android_st
-          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_design_probe.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
+          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
 
       - name: Zwischenspeicher Rust (Abhängigkeiten)
         uses: actions/cache@v4
