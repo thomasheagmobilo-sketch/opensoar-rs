@@ -116,6 +116,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "luftraumleser"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_airspace",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+ "profile_core",
+]
+
+[[package]]
 name = "math_core"
 version = "0.1.0"
 

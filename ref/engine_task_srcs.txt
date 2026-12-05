@@ -402,3 +402,8 @@ XML/Parser.cpp
 XML/Writer.cpp
 XML/DataNode.cpp
 XML/DataNodeXML.cpp
+Airspace/AirspaceParser.cpp
+io/StringConverter.cpp
+Airspace/ActivePredicate.cpp
+Airspace/AirspaceVisibility.cpp
+lib/fmt/RuntimeError.cxx
