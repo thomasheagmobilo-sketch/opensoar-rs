@@ -2,7 +2,6 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
 pub mod point;
-#[allow(clippy::module_inception)] // Dateistruktur 1:1 zu C++
 pub mod trace;
 pub mod vector;
 

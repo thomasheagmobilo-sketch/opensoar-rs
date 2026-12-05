@@ -108,8 +108,8 @@ impl RasterLocation {
     }
     /// `ManhattanDistance` mit `AbsoluteDifference` ohne Vorzeichen.
     pub const fn manhattan_distance(self, o: Self) -> u32 {
-        let dx = self.x.abs_diff(o.x);
-        let dy = self.y.abs_diff(o.y);
+        let dx = if self.x > o.x { self.x - o.x } else { o.x - self.x };
+        let dy = if self.y > o.y { self.y - o.y } else { o.y - self.y };
         dx.wrapping_add(dy)
     }
 }

@@ -19,7 +19,6 @@ pub struct UnitSetting {
 }
 
 impl UnitSetting {
-    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     pub const fn new(
         distance_unit: Unit,
         altitude_unit: Unit,

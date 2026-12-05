@@ -29,7 +29,6 @@ impl RouteIntersection {
 pub trait RouteTerrain {
     fn is_defined(&self) -> bool;
     fn get_height(&self, location: &GeoPoint) -> TerrainHeight;
-    #[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
     fn first_intersection(
         &self, origin: &GeoPoint, h_origin: i32, destination: &GeoPoint, h_destination: i32,
         h_virt: i32, h_ceiling: i32, h_safety: i32,
@@ -172,7 +171,7 @@ impl SyntheticRasterMap {
         let x = c.x << SUBPIXEL_BITS;
         let y = c.y << SUBPIXEL_BITS;
         GeoPoint::new(
-            Angle::native((x.wrapping_add(self.left)) as f64 / self.x_scale),
+            Angle::native(((x as i32).wrapping_add(self.left)) as f64 / self.x_scale),
             Angle::native((self.top.wrapping_sub(y)) as f64 / self.y_scale),
         )
     }
@@ -343,13 +342,17 @@ impl SyntheticRasterMap {
             if e2 > -dy {
                 err -= dy;
                 location.x += sx;
-                step_counter = step_counter.saturating_sub(1);
+                if step_counter != 0 {
+                    step_counter -= 1;
+                }
                 total_steps += 1;
             }
             if e2 < dx {
                 err += dx;
                 location.y += sy;
-                step_counter = step_counter.saturating_sub(1);
+                if step_counter != 0 {
+                    step_counter -= 1;
+                }
                 total_steps += 1;
             }
         }
@@ -413,13 +416,17 @@ impl SyntheticRasterMap {
             if e2 > -dy {
                 err -= dy;
                 location.x += sx;
-                step_counter = step_counter.saturating_sub(1);
+                if step_counter > 0 {
+                    step_counter -= 1;
+                }
                 total_steps += 1;
             }
             if e2 < dx {
                 err += dx;
                 location.y += sy;
-                step_counter = step_counter.saturating_sub(1);
+                if step_counter > 0 {
+                    step_counter -= 1;
+                }
                 total_steps += 1;
             }
         }

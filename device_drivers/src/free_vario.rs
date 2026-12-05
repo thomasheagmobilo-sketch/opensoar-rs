@@ -151,14 +151,15 @@ impl<'a> FreeVarioDevice<'a> {
                         valid = true;
                     }
                 }
-                b'A'
-                    if sub == b'S' => {
+                b'A' => {
+                    if sub == b'S' {
                         let mut v = 0i64;
                         if line.read_checked_long(&mut v) {
                             self.write(format!("PFV,ATT,{}", v as i32), &mut env)?;
                         }
                         valid = true;
                     }
+                }
                 _ => {}
             }
         }

@@ -137,7 +137,6 @@ fn shape_str(s: &ShapeObj) -> String {
     o
 }
 
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn xshape_str(x: &XShape) -> String {
     let b = x.get_bounds();
     let mut o = format!(
@@ -187,7 +186,6 @@ fn geopt(g: &GeoPoint) -> String {
     format!("{},{}", hx(g.longitude.native_value()), hx(g.latitude.native_value()))
 }
 
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn iter_str(f: &TopographyFile) -> String {
     let mut o = String::new();
     let mut n = 0usize;

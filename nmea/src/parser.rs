@@ -48,7 +48,6 @@ fn parse_integer_u32(s: &[u8]) -> Option<u32> {
     Some(v as u32)
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn read_geo_angle(line: &mut NmeaInputLine, a: &mut Angle) -> bool {
     // char buffer[32]: Read(buffer, 32) kürzt auf 31 Zeichen
     let mut buffer = line.read_str(32);

@@ -12,7 +12,6 @@ pub struct TaskVarioComputer {
 }
 
 impl TaskVarioComputer {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             df: DiffFilter::with_default(0.0),

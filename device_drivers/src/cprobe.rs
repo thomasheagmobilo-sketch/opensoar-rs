@@ -13,8 +13,6 @@ use nmea::input_line::NmeaInputLine;
 
 pub struct CProbeDevice;
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn parse_data(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
     let mut q_raw = [0u32; 4];
     let mut q_available = true;

@@ -1,0 +1,16 @@
+[package]
+name = "computer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+nmea = { path = "../nmea" }
+engine_glide = { path = "../engine_glide" }
+engine_task = { path = "../engine_task" }
+engine_contest = { path = "../engine_contest" }
+engine_route = { path = "../engine_route" }
+engine_trace_wp = { path = "../engine_trace_wp" }
+terrain_core = { path = "../terrain_core" }

@@ -254,7 +254,6 @@ pub fn send_command_read_bulk(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // API 1:1 zu C++-Signatur
 pub fn send_command_read_bulk_baud(
     port: &mut dyn Port,
     baud_rate: u32,

@@ -1,1 +1,0 @@
-# Bekannte, begruendete Abweichungen je Modul fuer den ANDROID-Vergleich (Modul Zahl). Fehlt ein Modul: erwartet 0.

@@ -45,7 +45,6 @@ pub fn parse_pflau(line: &mut NmeaInputLine, flarm: &mut FlarmStatus, clock: Tim
     flarm.alarm_level = line.read_int(0) as u8;
 }
 
-#[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
 pub fn parse_pflaa(line: &mut NmeaInputLine, flarm: &mut TrafficList, clock: TimeStamp) {
     flarm.modified.update(clock);
 

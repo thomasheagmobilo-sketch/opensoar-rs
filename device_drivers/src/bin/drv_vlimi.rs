@@ -710,7 +710,7 @@ impl Gb {
     }
 }
 
-thread_local! { static PRE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { static PRE: std::cell::RefCell<String> = std::cell::RefCell::new(String::new()); }
 fn runp<F>(w: &mut W, a: &Args, f: F)
 where
     F: FnOnce(&mut SPort, &mut SEnv, &mut W, &mut Gb) -> PResult<()>,
@@ -961,7 +961,7 @@ fn c_vall(w: &mut W, a: &Args) {
 // ---------- IMI: Kommunikation, Protokoll, Gerät über die Prüfstütze ----------
 static BAD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 fn tmpname() -> std::path::PathBuf {
-    if let Ok(t) = std::env::var("VLIMI_DLPATH") && !t.is_empty() { return std::path::PathBuf::from(t); }
+    if let Ok(t) = std::env::var("VLIMI_DLPATH") { if !t.is_empty() { return std::path::PathBuf::from(t); } }
     if BAD.load(std::sync::atomic::Ordering::Relaxed) { return std::path::PathBuf::from("/nonexistent_w8b/x.igc"); }
     let d = match std::env::var("TMPDIR") {
         Ok(t) if !t.is_empty() => t,
@@ -1236,7 +1236,7 @@ fn c_vregdl(w: &mut W, a: &Args) {
 fn c_nmea(w: &mut W, a: &Args) {
     use device_drivers::Device;
     use nmea::info::NmeaInfo;
-    let line = unhex(a[2]);
+    let line = unhex(&a[2]);
     let mut info = NmeaInfo::zeroed();
     info.reset();
     info.clock = basis_core::TimeStamp::new(1.25);

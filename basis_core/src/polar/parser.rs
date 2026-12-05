@@ -33,10 +33,11 @@ pub fn parse_double(s: &str) -> (f64, usize) {
         }
         if lower == "nan" {
             let mut end = word_end;
-            if end < b.len() && b[end] == b'('
-                && let Some(close) = s[end..].find(')') {
+            if end < b.len() && b[end] == b'(' {
+                if let Some(close) = s[end..].find(')') {
                     end += close + 1;
                 }
+            }
             return (if negative { -f64::NAN } else { f64::NAN }, end);
         }
         return (0.0, start);

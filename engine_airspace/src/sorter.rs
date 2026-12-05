@@ -67,10 +67,11 @@ impl AirspaceFilterData<'_> {
         if self.cls != AirspaceClass::AIRSPACECLASSCOUNT && as_.get_class() != self.cls && as_.get_type() != self.cls {
             return false;
         }
-        if let Some(p) = self.name_prefix
-            && !as_.match_name_prefix(p) {
+        if let Some(p) = self.name_prefix {
+            if !as_.match_name_prefix(p) {
                 return false;
             }
+        }
         if !self.direction.is_negative() {
             let closest = as_.closest_point(location, projection);
             let bearing = location.bearing(&closest);
@@ -90,14 +91,12 @@ impl AirspaceFilterData<'_> {
     }
 }
 
-#[allow(clippy::ptr_arg)] // Signatur 1:1 zu C++ (std::vector&)
 fn sort_by_distance(vec: &mut Vec<AirspaceSelectInfo>, location: &GeoPoint, projection: &FlatProjection) {
     libcxx_algo::sort(vec, |a: &AirspaceSelectInfo, b: &AirspaceSelectInfo| {
         a.get_vector(location, projection).distance < b.get_vector(location, projection).distance
     });
 }
 
-#[allow(clippy::ptr_arg)] // Signatur 1:1 zu C++ (std::vector&)
 fn sort_by_name(vec: &mut Vec<AirspaceSelectInfo>) {
     // StringCollate = strcoll im C-Locale = strcmp (Bytevergleich, vorzeichenlos)
     libcxx_algo::sort(vec, |a: &AirspaceSelectInfo, b: &AirspaceSelectInfo| {

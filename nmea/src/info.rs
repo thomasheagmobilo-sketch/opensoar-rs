@@ -8,7 +8,7 @@
 use crate::attitude::AttitudeState;
 use crate::ext::{AccelerationState, DeviceInfo, EngineState, ExternalSettings, SwitchState};
 use basis_core::atmosphere::temperature::Temperature;
-use crate::flarm::FlarmData;
+use crate::flarm::{FlarmData, StaticString};
 use crate::gps_state::GpsState;
 use crate::validity::{Validity, HOUR, MINUTE, SECOND};
 use basis_core::atmosphere::air_density::air_density_ratio;

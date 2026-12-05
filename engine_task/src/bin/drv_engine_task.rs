@@ -94,7 +94,6 @@ impl<'a> Args<'a> {
         GeoPoint::new(self.a(), self.a())
     }
 
-    #[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
     fn v(&mut self) -> GeoVector {
         GeoVector::new(self.n(), self.a())
     }
@@ -516,7 +515,6 @@ fn w4_read(a: &mut Args, o: &mut Vec<String>) -> W4 {
     w4_read_x(a, o, W4_EXT.load(std::sync::atomic::Ordering::Relaxed))
 }
 
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn w4_read_x(a: &mut Args, o: &mut Vec<String>, ext: bool) -> W4 {
     let mc = a.n();
     let bugs = a.n();
@@ -748,7 +746,7 @@ fn ot_es(o: &mut Vec<String>, e: &ElementStat) {
 }
 
 fn ot_stats(o: &mut Vec<String>, s: &TaskStats) {
-    u(o, s.active_index);
+    u(o, s.active_index as u32);
     b(o, s.task_valid);
     b(o, s.has_targets);
     b(o, s.is_mat);
@@ -1004,7 +1002,6 @@ impl TaskEvents for EvLog {
     }
 }
 
-#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 struct EmptyWps;
 
 impl WaypointSource for EmptyWps {
@@ -1154,10 +1151,11 @@ impl WaypointSource for VecWps {
         let norm = |s: &str| -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
         let key = norm(&wp.name);
         let found = self.v.borrow().iter().rev().find(|w| norm(&w.name) == key).cloned();
-        if let Some(f) = found
-            && f.is_close_to(wp.location, 100.0) {
+        if let Some(f) = found {
+            if f.is_close_to(wp.location, 100.0) {
                 return f;
             }
+        }
         // Original: `Append` setzt `w.id` per const_cast am geteilten Wegpunkt
         self.append(wp.clone());
         wp
@@ -1205,7 +1203,7 @@ fn tm_state(o: &mut Vec<String>, tm: &TaskManager, ev: &Rc<RefCell<EvLog>>) {
     }
     {
         let ab = tm.get_abort_task().abort();
-        u(o, ab.task_size());
+        u(o, ab.task_size() as u32);
         u(o, ab.get_active_index());
         for i in 0..ab.task_size() as usize {
             u(o, ab.get_alternate(i).get_waypoint_ptr().id);
@@ -1221,10 +1219,6 @@ fn tm_state(o: &mut Vec<String>, tm: &TaskManager, ev: &Rc<RefCell<EvLog>>) {
 }
 
 
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
-#[allow(unused_variables)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
-#[allow(unused_assignments)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
-#[allow(clippy::needless_late_init)] // Ablauf wie C++
 fn main() {
     let stdin = io::stdin();
     for line in stdin.lock().lines() {
@@ -1246,7 +1240,7 @@ fn main() {
 
         match cmd {
             "tasktype" => {
-                u(&mut o, a.u() & 0xff);
+                u(&mut o, (a.u() & 0xff) as u32);
             }
 
             "taskfactorytype" => {
@@ -1340,7 +1334,7 @@ fn main() {
 
             "taskinterface" => {
                 let t = a.u() & 0xff;
-                u(&mut o, t);
+                u(&mut o, t as u32);
                 u(&mut o, 3);
                 u(&mut o, 1);
                 b(&mut o, false);
@@ -2393,12 +2387,12 @@ fn main() {
                 d(&mut o, s.aat_min_time);
                 d(&mut o, s.start_constraints.max_speed);
                 u(&mut o, s.start_constraints.max_height);
-                u(&mut o, s.start_constraints.max_height_ref as u32);
+                u(&mut o, s.start_constraints.max_height_ref as u32 as u32);
                 b(&mut o, s.start_constraints.require_arm);
                 b(&mut o, s.start_constraints.score_exit);
                 b(&mut o, s.start_constraints.fai_finish);
                 u(&mut o, s.finish_constraints.min_height);
-                u(&mut o, s.finish_constraints.min_height_ref as u32);
+                u(&mut o, s.finish_constraints.min_height_ref as u32 as u32);
                 b(&mut o, s.finish_constraints.fai_finish);
                 u(&mut o, s.fai_triangle.threshold as u32);
             }
@@ -2541,7 +2535,7 @@ fn main() {
                             op.i = a.u() as usize;
                             op.a = a.n();
                         }
-                        6..=8 => op.i = a.u() as usize,
+                        6 | 7 | 8 => op.i = a.u() as usize,
                         _ => {}
                     }
                     ops.push(op);
@@ -2614,7 +2608,7 @@ fn main() {
                 let nop = a.u() as usize;
                 let mut ops: Vec<(u32, usize, usize, bool, bool)> = Vec::new();
                 for _ in 0..nop {
-                    let op = a.u();
+                    let op = a.u() as u32;
                     let tp = a.u() as usize;
                     let st = a.u() as usize;
                     let xe = a.b();
@@ -2854,7 +2848,7 @@ fn main() {
                         op14_done = true;
                     }
                     let ok = match op {
-                        0..=2 => {
+                        0 | 1 | 2 => {
                             let ty = if kind & 8 != 0 {
                                 TaskPointType::START
                             } else if kind & 16 != 0 {
@@ -3033,7 +3027,7 @@ fn main() {
                 for i in 0..nst {
                     let st = ot_state(&mut a);
                     if i == 0 {
-                        last = st;
+                        last = st.clone();
                     }
                     // UB im Original: Update() auf leerer OrderedTask stuerzt ab -> auslassen
                     let upd = if r.task.task_size() == 0 { false } else { r.task.update(&st, &last, &r.gp) };
@@ -3209,7 +3203,7 @@ fn main() {
                         for _ in 0..nst {
                             let st = ot_state(&mut a);
                             if !have_last {
-                                last = st;
+                                last = st.clone();
                                 have_last = true;
                             }
                             let upd = tm.update(&st, &last);

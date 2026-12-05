@@ -76,7 +76,7 @@ impl ScoredTaskPointHooks for OzHooks {
                 o.tp_previous
                     .borrow()
                     .as_ref()
-                    .is_some_and(|p| p.has_entered())
+                    .map_or(false, |p| p.has_entered())
             } else {
                 true
             }
@@ -631,7 +631,7 @@ impl OrderedTaskPoint {
 
     /// `FinishPoint::SetOrderedTaskSettings`.
     pub fn set_finish_constraints(&self, c: &FinishConstraints) {
-        *self.finish.as_ref().expect("kein FinishPoint").constraints.borrow_mut() = *c;
+        *self.finish.as_ref().expect("kein FinishPoint").constraints.borrow_mut() = c.clone();
     }
 
     /// `FinishPoint::SetFaiFinishHeight`.

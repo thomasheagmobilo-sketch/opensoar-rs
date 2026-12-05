@@ -70,7 +70,6 @@ pub const IMIFIX_ID_K_RECORD: u32 = 0b101;
 pub const IMIFIX_ID_X_RECORD: u32 = 0b110;
 pub const IMIFIX_ID_FREE: u32 = 0b111;
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 pub fn imiis_fix(id: u32) -> bool {
     id >= IMIFIX_ID_B_RECORD && id <= IMIFIX_ID_X_RECORD
 }

@@ -13,6 +13,3 @@ _mac_zweitport/kreuz/out/
 _mac_zweitport/kreuz/zweit_build/
 /target_cov
 *.profraw
-target*/
-ref/objt_*/
-ref/android_*/

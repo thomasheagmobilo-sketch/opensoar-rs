@@ -22,7 +22,6 @@ pub struct FlytecDevice {
 }
 
 impl FlytecDevice {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         let mut parser = NmeaParser::new();
         parser.last_time = TimeStamp::undefined();

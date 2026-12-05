@@ -65,7 +65,7 @@ fn main() {
 
 fn extract_array(content: &str, array_name: &str, expected_len: usize) -> Vec<f64> {
     let start_marker = format!("constinit const std::array<double, {}> {}", expected_len, array_name);
-    let start_idx = content.find(&start_marker).unwrap_or_else(|| panic!("Could not find {}", array_name));
+    let start_idx = content.find(&start_marker).expect(&format!("Could not find {}", array_name));
     let brace_start = content[start_idx..].find('{').expect("No opening brace") + start_idx;
     let brace_end = find_matching_brace(&content[brace_start..]) + brace_start;
 
@@ -90,7 +90,7 @@ fn extract_array(content: &str, array_name: &str, expected_len: usize) -> Vec<f6
 
 fn extract_short_array(content: &str, array_name: &str, expected_len: usize) -> Vec<i16> {
     let start_marker = format!("constinit const std::array<short, {}> {}", expected_len, array_name);
-    let start_idx = content.find(&start_marker).unwrap_or_else(|| panic!("Could not find {}", array_name));
+    let start_idx = content.find(&start_marker).expect(&format!("Could not find {}", array_name));
     let brace_start = content[start_idx..].find('{').expect("No opening brace") + start_idx;
     let brace_end = find_matching_brace(&content[brace_start..]) + brace_start;
 

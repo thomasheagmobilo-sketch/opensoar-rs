@@ -66,7 +66,6 @@ impl DclWpt {
         }
     }
 
-    #[allow(clippy::manual_is_multiple_of)] // bitgleich zu C++: Ganzzahlausdruck wie Original
     pub fn put(&self, p: &mut [u8]) {
         self.wpt.put(p);
         p[15] = self.oztyp;
@@ -251,7 +250,6 @@ impl Declaration {
     }
 
     /// DECLARATION::get; liest nur die erreichbaren Felder (siehe `fdf_findfield`).
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn get(&mut self, dbb: &Dbb) {
         let fdf = |p: i32, n: usize| -> &[u8] {
             let o = crate::vl_dbbconv::FRM_BEG + p as usize + 2;

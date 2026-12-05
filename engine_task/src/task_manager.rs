@@ -4,7 +4,7 @@
 //! `TaskManager` (Engine/Task/TaskManager.cpp/.hpp). Die Aufgabenarten liegen als
 //! Felder vor, `active_task` ist ein Aufzaehlungswert statt eines Zeigers.
 
-use crate::abstract_task::AbstractTask;
+use crate::abstract_task::{AbstractTask, AbstractTaskBase};
 use crate::ordered::validation_error::is_error;
 use crate::ordered::{OrderedTask, OrderedTaskSettings, RangeAndRadial, TaskFactoryType};
 use crate::route_config::RoutePolar;
@@ -370,10 +370,11 @@ impl TaskManager {
             if let Some(home) = self.abort_task.abort().get_home() {
                 destination = home.location;
             }
-        } else if self.task_behaviour.abort_task_mode == AbortTaskMode::TASK
-            && let Some(twp) = self.ordered_task.get_active_task_point() {
+        } else if self.task_behaviour.abort_task_mode == AbortTaskMode::TASK {
+            if let Some(twp) = self.ordered_task.get_active_task_point() {
                 destination = twp.get_location_remaining();
             }
+        }
 
         self.abort_task.set_task_destination(&destination);
 
@@ -472,22 +473,25 @@ impl TaskManager {
         match self.active_task {
             ActiveTask::None => {}
             ActiveTask::Ordered => {
-                if index <= self.ordered_task.task_size()
-                    && let Some(tp) = self.ordered_task.get_active_task_point() {
+                if index <= self.ordered_task.task_size() {
+                    if let Some(tp) = self.ordered_task.get_active_task_point() {
                         return tp.get_location();
                     }
+                }
             }
             ActiveTask::Abort => {
-                if index <= self.abort_task.abort().task_size()
-                    && let Some(tp) = self.abort_task.abort().get_active_task_point() {
+                if index <= self.abort_task.abort().task_size() {
+                    if let Some(tp) = self.abort_task.abort().get_active_task_point() {
                         return tp.get_location();
                     }
+                }
             }
             ActiveTask::Goto => {
-                if index <= self.goto_task.task_size()
-                    && let Some(tp) = self.goto_task.get_active_task_point() {
+                if index <= self.goto_task.task_size() {
+                    if let Some(tp) = self.goto_task.get_active_task_point() {
                         return tp.get_location();
                     }
+                }
             }
         }
         GeoPoint::invalid()

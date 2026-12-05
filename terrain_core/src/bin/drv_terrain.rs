@@ -136,7 +136,6 @@ impl Drv {
         }
     }
 
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn state(&self, data: bool) -> String {
         let c = &self.mp.cache;
         let ov = c.overview.get_size();
@@ -212,7 +211,6 @@ impl Drv {
     }
 }
 
-#[allow(clippy::eq_op)] // bitgleich zu C++
 fn main() {
     let stdin = io::stdin();
     let stdout = io::stdout();
@@ -465,13 +463,14 @@ fn main() {
             }
             "tundef" => {
                 let idx = u!();
-                if (idx as usize) < d.mp.cache.tiles.get_size()
-                    && !d.mp.cache.tiles.get_linear(idx as usize).is_defined() {
+                if (idx as usize) < d.mp.cache.tiles.get_size() {
+                    if !d.mp.cache.tiles.get_linear(idx as usize).is_defined() {
                         d.mp.cache.tiles.get_linear_mut(idx as usize).set_request();
                         let m = mat(1, 1, 5, 0);
                         d.mp.cache.put_tile_data(idx, &HeightMatrixIn { numrows: 1, numcols: 1, rows: &m });
                         d.mp.cache.tiles.get_linear_mut(idx as usize).clear_request();
                     }
+                }
                 d.state(true)
             }
             "acc" => {
@@ -579,10 +578,11 @@ fn main() {
                             buf[a as usize] ^= b as u8;
                         }
                     }
-                    3
-                        if a as usize + 4 <= buf.len() => {
+                    3 => {
+                        if a as usize + 4 <= buf.len() {
                             buf[a as usize..a as usize + 4].copy_from_slice(&(b as u32).to_le_bytes());
                         }
+                    }
                     _ => {}
                 }
                 d.mp = RasterMap::new();

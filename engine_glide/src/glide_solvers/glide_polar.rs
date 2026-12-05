@@ -293,7 +293,6 @@ impl GlidePolar {
         true
     }
 
-    #[allow(clippy::needless_late_init)] // Ablauf wie C++
     pub fn speed_to_fly_state(
         &self,
         state: &AircraftState,
@@ -301,7 +300,7 @@ impl GlidePolar {
         block_stf: bool,
     ) -> f64 {
 
-        let v_stf: f64;
+        let mut v_stf: f64;
         let g_scaling = if block_stf {
             1.0
         } else {
@@ -334,7 +333,6 @@ impl GlidePolar {
         solver.solve(self.v_max)
     }
 
-    #[allow(clippy::manual_clamp)] // bitgleich zu C++: NaN/-0.0 wie std::min/max
     pub fn get_risk_mc(&self, height_fraction: f64, risk_gamma: f64) -> f64 {
         let low_limit = 0.1;
         let up_limit = 0.9;

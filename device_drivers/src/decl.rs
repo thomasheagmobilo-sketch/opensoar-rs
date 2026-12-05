@@ -57,7 +57,6 @@ pub struct Declaration {
 }
 
 impl Declaration {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             pilot_name: vec![],
@@ -99,7 +98,6 @@ pub struct RecordedFlightInfo {
 
 impl RecordedFlightInfo {
     /// Nullwerte; im Original bleibt die Struktur unbelegt (die Treiber setzen die benutzten Felder).
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             date: BrokenDate { year: 0, month: 0, day: 0, day_of_week: 0 },

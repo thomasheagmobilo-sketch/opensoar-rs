@@ -305,7 +305,6 @@ fn run_contest(it: &mut std::str::SplitWhitespace, sprint_window: u32) -> String
     o
 }
 
-#[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
 fn run_misc(it: &mut std::str::SplitWhitespace) -> String {
     let mut o = String::new();
     let mut st = ContestStatistics::new();

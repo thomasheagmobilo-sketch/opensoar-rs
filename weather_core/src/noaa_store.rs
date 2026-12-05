@@ -9,7 +9,6 @@ use profile_core::cstr::at;
 
 /// NOAAStore::Item
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[derive(Default)]
 pub struct Item {
     pub code: [u8; 5],
 
@@ -22,6 +21,19 @@ pub struct Item {
     pub taf: Taf,
 }
 
+impl Default for Item {
+    fn default() -> Self {
+        Self {
+            code: [0; 5],
+            metar_available: false,
+            parsed_metar_available: false,
+            taf_available: false,
+            metar: Metar::default(),
+            parsed_metar: ParsedMetar::default(),
+            taf: Taf::default(),
+        }
+    }
+}
 
 impl Item {
     /// GetCodeT(): der Code als C-String (bis zum ersten NUL)
@@ -48,7 +60,6 @@ impl NoaaStore {
     }
 
     /// IsValidCode: vier Zeichen A-Z oder 0-9, danach NUL
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn is_valid_code(code: &[u8]) -> bool {
         for i in 0..4 {
             let c = at(code, i);

@@ -6,6 +6,7 @@ use crate::mapprimitive::{
     PointObj, ShapeObj, MS_SHAPE_LINE, MS_SHAPE_POINT, MS_SHAPE_POLYGON,
 };
 use crate::utf8::{strip_left, validate_utf8};
+use crate::xshape_point::{ShapePoint, ShapeScalar};
 use geo_core::geo_bounds::GeoBounds;
 use geo_core::GeoPoint;
 use math_core::Angle;

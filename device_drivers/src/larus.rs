@@ -18,7 +18,6 @@ use nmea::input_line::NmeaInputLine;
 pub struct LarusDevice;
 
 /// Larus.cpp ReadBearing: nicht-negativer Winkel in Grad.
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn read_bearing(line: &mut NmeaInputLine, value_r: &mut Angle) -> bool {
     let Some(value) = rc_f64(line) else { return false };
     if value < 0. || value > 360. {
@@ -28,10 +27,9 @@ fn read_bearing(line: &mut NmeaInputLine, value_r: &mut Angle) -> bool {
     true
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn hchdt(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
-    if let Some(value) = rc_f64(line)
-        && value >= 0. && value <= 360. {
+    if let Some(value) = rc_f64(line) {
+        if value >= 0. && value <= 360. {
             return match line.read_one_char() {
                 b'T' => {
                     info.attitude.heading = Angle::degrees(value);
@@ -41,36 +39,39 @@ fn hchdt(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
                 _ => false,
             };
         }
+    }
     false
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn plara(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
-    if let Some(v) = rc_f64(line)
-        && v >= -180. && v <= 180. {
+    if let Some(v) = rc_f64(line) {
+        if v >= -180. && v <= 180. {
             info.attitude.bank_angle = Angle::degrees(v);
             info.attitude.bank_angle_available.update(info.clock);
         }
-    if let Some(v) = rc_f64(line)
-        && v >= -90. && v <= 90. {
+    }
+    if let Some(v) = rc_f64(line) {
+        if v >= -90. && v <= 90. {
             info.attitude.pitch_angle = Angle::degrees(v);
             info.attitude.pitch_angle_available.update(info.clock);
         }
-    if let Some(v) = rc_f64(line)
-        && v >= 0. && v <= 360. {
+    }
+    if let Some(v) = rc_f64(line) {
+        if v >= 0. && v <= 360. {
             info.attitude.heading = Angle::degrees(v);
             info.attitude.heading_available.update(info.clock);
         }
+    }
     true
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn plarb(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
-    if let Some(v) = rc_f64(line)
-        && v >= 0. && v <= 25. {
+    if let Some(v) = rc_f64(line) {
+        if v >= 0. && v <= 25. {
             info.voltage = v;
             info.voltage_available.update(info.clock);
         }
+    }
     let t = rc_f64(line);
     info.temperature_available = t.is_some();
     if let Some(v) = t {
@@ -138,11 +139,12 @@ fn plars(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
             if let Some(v) = rc_f64(line) {
                 return info.settings.provide_qnh(AtmosphericPressure::hecto_pascal(v), clock);
             }
-        } else if field == b"CIR"
-            && let Some(v) = rc_int(line) {
+        } else if field == b"CIR" {
+            if let Some(v) = rc_int(line) {
                 info.switch_state.flight_mode = if v == 1 { FLIGHT_CIRCLING } else { FLIGHT_CRUISE };
                 return true;
             }
+        }
     }
     false
 }

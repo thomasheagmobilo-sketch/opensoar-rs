@@ -514,7 +514,7 @@ if bits[1] == b'1' { let v = 1.25 + 0.0; n.time = TimeStamp::new(v); n.time_avai
 if bits[2] == b'1' { let v = 1.25 + 1.0; n.location = GeoPoint::new(Angle::degrees(v), Angle::degrees(v + 1.0)); n.location_available.update(n.clock); }
 if bits[3] == b'1' { let v = 1.25 + 2.0; n.track = Angle::degrees(v); n.track_available.update(n.clock); }
 if bits[4] == b'1' { let v = 1.25 + 3.0; n.ground_speed = v; n.ground_speed_available.update(n.clock); }
-if bits[5] == b'1' { let _v = 1.25 + 4.0; n.airspeed_real = true; }
+if bits[5] == b'1' { let v = 1.25 + 4.0; n.airspeed_real = true; }
 if bits[6] == b'1' { let v = 1.25 + 5.0; n.true_airspeed = v; n.indicated_airspeed = v; n.airspeed_available.update(n.clock); }
 if bits[7] == b'1' { let v = 1.25 + 6.0; n.gps_altitude = v; n.gps_altitude_available.update(n.clock); }
 if bits[8] == b'1' { let v = 1.25 + 7.0; n.static_pressure = AtmosphericPressure::hecto_pascal(v); n.static_pressure_available.update(n.clock); }
@@ -534,7 +534,7 @@ if bits[27] == b'1' { let v = 1.25 + 26.0; n.engine_noise_level = v as _; n.engi
 if bits[28] == b'1' { let v = 1.25 + 27.0; n.voltage = v; n.voltage_available.update(n.clock); }
 if bits[29] == b'1' { let v = 1.25 + 28.0; n.battery_level = v; n.battery_level_available.update(n.clock); }
 if bits[30] == b'1' { let v = 1.25 + 29.0; n.stall_ratio = v; n.stall_ratio_available.update(n.clock); }
-if bits[31] == b'1' { let _v = 1.25 + 30.0; n.flarm.hardware.device_type.set(b"FW30"); n.flarm.hardware.capabilities.set(b"FW30"); n.flarm.hardware.available.update(n.clock); }
+if bits[31] == b'1' { let v = 1.25 + 30.0; n.flarm.hardware.device_type.set(b"FW30"); n.flarm.hardware.capabilities.set(b"FW30"); n.flarm.hardware.available.update(n.clock); }
             }
             {
                 let n = &mut b;
@@ -542,7 +542,7 @@ if bits[33] == b'1' { let v = 2.25 + 0.0; n.time = TimeStamp::new(v); n.time_ava
 if bits[34] == b'1' { let v = 2.25 + 1.0; n.location = GeoPoint::new(Angle::degrees(v), Angle::degrees(v + 1.0)); n.location_available.update(n.clock); }
 if bits[35] == b'1' { let v = 2.25 + 2.0; n.track = Angle::degrees(v); n.track_available.update(n.clock); }
 if bits[36] == b'1' { let v = 2.25 + 3.0; n.ground_speed = v; n.ground_speed_available.update(n.clock); }
-if bits[37] == b'1' { let _v = 2.25 + 4.0; n.airspeed_real = true; }
+if bits[37] == b'1' { let v = 2.25 + 4.0; n.airspeed_real = true; }
 if bits[38] == b'1' { let v = 2.25 + 5.0; n.true_airspeed = v; n.indicated_airspeed = v; n.airspeed_available.update(n.clock); }
 if bits[39] == b'1' { let v = 2.25 + 6.0; n.gps_altitude = v; n.gps_altitude_available.update(n.clock); }
 if bits[40] == b'1' { let v = 2.25 + 7.0; n.static_pressure = AtmosphericPressure::hecto_pascal(v); n.static_pressure_available.update(n.clock); }
@@ -562,7 +562,7 @@ if bits[59] == b'1' { let v = 2.25 + 26.0; n.engine_noise_level = v as _; n.engi
 if bits[60] == b'1' { let v = 2.25 + 27.0; n.voltage = v; n.voltage_available.update(n.clock); }
 if bits[61] == b'1' { let v = 2.25 + 28.0; n.battery_level = v; n.battery_level_available.update(n.clock); }
 if bits[62] == b'1' { let v = 2.25 + 29.0; n.stall_ratio = v; n.stall_ratio_available.update(n.clock); }
-if bits[63] == b'1' { let _v = 2.25 + 30.0; n.flarm.hardware.device_type.set(b"FW30"); n.flarm.hardware.capabilities.set(b"FW30"); n.flarm.hardware.available.update(n.clock); }
+if bits[63] == b'1' { let v = 2.25 + 30.0; n.flarm.hardware.device_type.set(b"FW30"); n.flarm.hardware.capabilities.set(b"FW30"); n.flarm.hardware.available.update(n.clock); }
             }
             a.complement(&b);
             dump(&mut w, &a);

@@ -2,6 +2,7 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
 use crate::angle::Angle;
+use crate::fast_trig::{ifastcosine, ifastsine};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoublePoint2D {

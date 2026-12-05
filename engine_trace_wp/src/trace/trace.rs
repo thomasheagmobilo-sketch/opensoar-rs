@@ -191,7 +191,6 @@ impl Trace {
         modified
     }
 
-    #[allow(clippy::nonminimal_bool)] // bitgleich zu C++: NaN-Verhalten
     fn erase_earlier_than_time(&mut self, p_time: Time) -> bool {
         if p_time == 0 || self.empty() || self.get_front().point.get_time() >= p_time {
             return false;
@@ -295,7 +294,6 @@ impl Trace {
         self.append_serial.increment();
     }
 
-    #[allow(clippy::manual_checked_ops)] // Ablauf wie C++
     pub fn calc_average_delta_distance(&self, no_thin: Time) -> u32 {
         let r = self.get_recent_time(no_thin);
         let mut acc: u32 = 0;

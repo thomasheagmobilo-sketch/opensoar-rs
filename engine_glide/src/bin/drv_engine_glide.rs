@@ -231,8 +231,6 @@ fn out_slice(out: &mut Vec<String>, s: &ThermalSlice) {
     d(out, s.dt);
 }
 
-#[allow(unused_assignments)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
-#[allow(unused_variables)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
 fn main() {
     let stdin = io::stdin();
     let mut last_other = (0.0, 0.0);
@@ -732,13 +730,13 @@ fn main() {
                 let clock = a.n();
                 let brutto = a.n();
                 let netto = a.n();
-                let basic = MoreData {
+                let mut basic = MoreData {
                     brutto_vario: brutto,
                     netto_vario: netto,
                     clock: TimeStamp::new(clock),
                 };
                 let mut th = TraceHistory::new();
-                th.append(&basic);
+                th.append(&mut basic);
                 d(&mut o, th.brutto_vario.last());
                 d(&mut o, th.netto_vario.last());
                 u(&mut o, th.vario_available.to_integer() as u32);

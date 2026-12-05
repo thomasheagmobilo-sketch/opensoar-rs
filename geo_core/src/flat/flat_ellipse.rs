@@ -23,7 +23,7 @@ impl FlatEllipse {
         let theta = f12.get_angle();
         let csq = f12.get_squared_distance();
         let mut a = f1.distance(ap) + f2.distance(ap);
-        let b = (a * a - csq).sqrt() / 2.0;
+        let mut b = (a * a - csq).sqrt() / 2.0;
         a /= 2.0;
 
         let mut op = ap - p;

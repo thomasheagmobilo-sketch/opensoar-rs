@@ -285,7 +285,7 @@ fn main() {
                 if t[3] != "0" {
                     data.extend_from_slice(b"LXCSabc\nGBBBBBBBBBBBBBBBB\n");
                 }
-                data.extend(std::iter::repeat_n(b'A', t[1].parse().unwrap()));
+                data.extend(std::iter::repeat(b'A').take(t[1].parse().unwrap()));
                 if t[2] != "0" {
                     data.extend_from_slice(b"\nGCCCCCCCCCCCCCCCC\n");
                 }

@@ -18,7 +18,6 @@ fn hexs(s: &[u8]) -> String {
     }
     s.iter().map(|c| format!("{:02x}", c)).collect()
 }
-#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 fn unhex(t: &str) -> Vec<u8> {
     if t == "-" {
         return vec![];
@@ -131,7 +130,6 @@ fn run<T>(r: PResult<T>, exc: &mut String) -> Option<T> {
     }
 }
 
-#[allow(dead_code)] // Teil der 1:1-Uebersetzung, ungenutzt in Rust
 fn b(v: bool) -> &'static str {
     if v { "1" } else { "0" }
 }
@@ -150,7 +148,7 @@ fn main() {
         let num = |k: usize| -> u64 { wp.get(k).and_then(|x| x.parse().ok()).unwrap_or(0) };
         let mut port = SPort { ws: num(0) as usize, wadv: num(1) as i64, waits: 0, wfail: num(2) as u32, wcnt: 0, tx: vec![] };
         reset_clock();
-        let env = SEnv { calls: Cell::new(0), cancel_after: t[2].parse().unwrap_or(0), sleep_ns: 0, log: String::new() };
+        let mut env = SEnv { calls: Cell::new(0), cancel_after: t[2].parse().unwrap_or(0), sleep_ns: 0, log: String::new() };
         let mut info = NmeaInfo::zeroed();
         info.clock = TimeStamp::new(t[3].parse::<f64>().unwrap_or(0.0));
         let arg = |k: usize| -> &str { if 4 + k < t.len() { t[4 + k] } else { "-" } };

@@ -4,7 +4,6 @@
 use crate::time::{BrokenDateTime, TimeStamp};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[allow(clippy::manual_is_multiple_of)] // bitgleich zu C++: Ganzzahlausdruck wie Original
 pub const fn is_leap_year(y: u32) -> bool {
     (y % 4) == 0 && ((y % 100) != 0 || (y % 400) == 0)
 }

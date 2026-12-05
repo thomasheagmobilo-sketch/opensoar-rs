@@ -11,7 +11,6 @@ pub struct StaticString<const N: usize> {
 }
 
 impl<const N: usize> StaticString<N> {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub const fn new() -> Self {
         Self { buf: [0; N] }
     }

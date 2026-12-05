@@ -11,13 +11,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "dateileser"
+name = "computer"
 version = "0.1.0"
 dependencies = [
  "basis_core",
+ "engine_contest",
+ "engine_glide",
+ "engine_route",
+ "engine_task",
+ "engine_trace_wp",
  "geo_core",
  "math_core",
- "profile_core",
+ "nmea",
+ "terrain_core",
 ]
 
 [[package]]
@@ -113,18 +119,6 @@ dependencies = [
  "basis_core",
  "geo_core",
  "math_core",
-]
-
-[[package]]
-name = "luftraumleser"
-version = "0.1.0"
-dependencies = [
- "basis_core",
- "engine_airspace",
- "engine_glide",
- "geo_core",
- "math_core",
- "profile_core",
 ]
 
 [[package]]

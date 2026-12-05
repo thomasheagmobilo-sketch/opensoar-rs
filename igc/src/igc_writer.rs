@@ -320,7 +320,6 @@ impl<W: Write> IgcWriter<W> {
         self.write_line(s.as_bytes())
     }
 
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn log_f_record(&mut self, time: &BrokenTime, satellite_ids: &[i32]) -> io::Result<()> {
         let mut f = format!("F{:02}{:02}{:02}", time.hour as u32, time.minute as u32, time.second as u32)
             .into_bytes();

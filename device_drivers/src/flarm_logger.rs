@@ -100,7 +100,6 @@ fn field(buf: &[u8], from: usize) -> &[u8] {
 }
 
 /// ParseRecordInfo(char *record_info, RecordedFlightInfo &flight); `buf` ist der Puffer ab record_info.
-#[allow(clippy::ptr_arg)] // Signatur 1:1 zu C++ (std::vector&)
 pub fn parse_record_info(buf: &mut Vec<u8>, flight: &mut RecordedFlightInfo) -> bool {
     let mut ri = 0usize;
     let mut p = match find_sep(buf, ri) {

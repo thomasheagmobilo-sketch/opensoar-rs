@@ -286,7 +286,6 @@ impl RTree {
     }
 
     /// rstar::level_insert::operator() (internal_node und leaf, Wert- und Knoten-Elemente)
-    #[allow(clippy::if_same_then_else)] // bitgleich zu C++: Zweige wie Original
     fn visit(&mut self, node: usize, st: &mut Ins) {
         let is_value = matches!(st.element, Elem::Val(_));
         if self.nodes[node].leaf {
@@ -362,12 +361,13 @@ impl RTree {
     }
 
     fn recalculate_aabb_if_necessary(&mut self, node: usize, st: &mut Ins) {
-        if !st.result_elements.is_empty()
-            && let Some(p) = st.parent {
+        if !st.result_elements.is_empty() {
+            if let Some(p) = st.parent {
                 let es = self.nodes[node].elems();
                 let b = elements_box(&es);
                 self.nodes[p].kids[st.child_index].0 = b;
             }
+        }
     }
 
     /// detail::insert::split
@@ -609,7 +609,6 @@ fn choose_by_minimum_content_cost(children: &[(FlatBox, usize)], indexable: &Fla
     choosen_index
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn choose_by_minimum_overlap_cost(children: &[(FlatBox, usize)], indexable: &FlatBox) -> usize {
     const OVERLAP_COST_THRESHOLD: usize = 32;
     let children_count = children.len();
@@ -642,8 +641,6 @@ fn choose_by_minimum_overlap_cost(children: &[(FlatBox, usize)], indexable: &Fla
     choosen_index
 }
 
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
-#[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
 fn choose_by_minimum_overlap_cost_first_n(
     children: &[(FlatBox, usize)],
     indexable: &FlatBox,
@@ -794,13 +791,14 @@ pub fn disjoint_segment_box(p0: [i32; 2], p1: [i32; 2], b: &FlatBox) -> bool {
     let mut t_max_second = diff;
     // Dimension 1
     let (ti_min, ti_max, diff1) = tmin_tmax_per_dim(p0, p1, b, 1);
-    if diff1 == 0
-        && ((t_min_second == 0 && t_min_first > ti_max)
+    if diff1 == 0 {
+        if (t_min_second == 0 && t_min_first > ti_max)
             || (t_max_second == 0 && t_max_first < ti_min)
-            || (sign(ti_min) * sign(ti_max) > 0))
+            || (sign(ti_min) * sign(ti_max) > 0)
         {
             return true;
         }
+    }
     let t_min_x_diff = t_min_first.wrapping_mul(diff1);
     let t_max_x_diff = t_max_first.wrapping_mul(diff1);
     if t_min_x_diff > ti_max.wrapping_mul(t_min_second) || t_max_x_diff < ti_min.wrapping_mul(t_max_second) {

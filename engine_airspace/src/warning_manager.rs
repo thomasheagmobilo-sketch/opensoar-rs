@@ -129,7 +129,6 @@ impl AirspaceIntersectionVisitor for AirspaceIntersectionWarningVisitor<'_> {
 }
 
 impl<'a> AirspaceWarningManager<'a> {
-    #[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
     pub fn new(config: &AirspaceWarningConfig, airspaces: &'a Airspaces) -> Self {
         let mut c = AirspaceWarningConfig::default();
         c.warning_time = Duration::MAX;
@@ -148,7 +147,7 @@ impl<'a> AirspaceWarningManager<'a> {
     }
 
     pub fn get_projection(&self) -> &FlatProjection {
-        self.airspaces.get_projection()
+        &self.airspaces.get_projection()
     }
 
     pub fn get_config(&self) -> &AirspaceWarningConfig {

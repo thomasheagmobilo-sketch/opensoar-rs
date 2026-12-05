@@ -5,6 +5,7 @@
 use math_core::{
     Angle, FastIntegerRotation, FastRotation, DoublePoint2D, IntPoint2D,
     isqrt4, ihypot,
+    fastsine, fastcosine, invfastcosine, ifastsine, ifastcosine,
 };
 use std::io::{self, BufRead, Write};
 

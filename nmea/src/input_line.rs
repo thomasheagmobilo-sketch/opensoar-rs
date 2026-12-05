@@ -44,7 +44,6 @@ impl NmeaInputLine {
         true
     }
 
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn read_speed_vector_kph(&mut self, value_r: &mut SpeedVector) -> bool {
         let mut bearing = Angle::zero();
         let mut norm = 0.0;
@@ -57,7 +56,6 @@ impl NmeaInputLine {
         valid
     }
 
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn read_swapped_speed_vector_kph(&mut self, value_r: &mut SpeedVector) -> bool {
         let mut bearing = Angle::zero();
         let mut norm = 0.0;

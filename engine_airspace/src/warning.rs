@@ -76,7 +76,7 @@ impl AirspaceWarning {
     }
 
     pub fn changed_state(&self) -> bool {
-        if self.expired & !self.expired_last {
+        if self.expired > self.expired_last {
             return true;
         }
         if self.state_last == WarningState::Clear && self.state > WarningState::Clear {
@@ -216,7 +216,7 @@ impl AirspaceWarning {
     pub fn less(&self, other: &AirspaceWarning) -> bool {
         if self.is_ack_expired() != other.is_ack_expired() {
             // least expired top
-            return self.is_ack_expired() & !other.is_ack_expired();
+            return self.is_ack_expired() > other.is_ack_expired();
         }
         if self.get_warning_state() != other.get_warning_state() {
             // most severe top

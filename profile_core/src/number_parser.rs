@@ -55,7 +55,6 @@ fn ldexp(mut x: f64, mut k: i64) -> f64 {
     x * f64::from_bits(((k + 1023) as u64) << 52)
 }
 
-#[allow(clippy::manual_ignore_case_cmp)] // Ausdruck wie C++
 pub fn strtod(buf: &[u8], start: usize) -> (f64, usize) {
     let mut i = start;
     while is_space(at(buf, i)) {

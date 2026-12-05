@@ -107,7 +107,6 @@ impl OrderedTaskPoint {
     }
 
     /// `AATPoint::GetTargetRangeRadial`.
-    #[allow(clippy::manual_clamp)] // bitgleich zu C++: NaN/-0.0 wie std::min/max
     pub fn get_target_range_radial(&self, oldrange: f64) -> RangeAndRadial {
         let previous = self.get_previous().expect("kein Vorgänger");
         let fprev = previous.get_location_remaining();

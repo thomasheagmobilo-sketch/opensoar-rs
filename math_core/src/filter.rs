@@ -14,7 +14,6 @@ pub struct Filter {
 }
 
 impl Filter {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             a: [0.0; 3],

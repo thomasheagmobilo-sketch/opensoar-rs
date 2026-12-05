@@ -54,7 +54,6 @@ fn hex_val(c: u8) -> Option<u32> {
 }
 
 /// Hex-Gleitkommazahl (nach "0x"), Rundung auf nächste gerade Zahl.
-#[allow(clippy::needless_late_init)] // Ablauf wie C++
 fn hex_float(mant_digits: &[u8], frac_digits: &[u8], exp2: i64, neg: bool) -> f64 {
     // Mantisse als 64-Bit-Fenster plus Sticky-Bit.
     let mut m: u64 = 0;

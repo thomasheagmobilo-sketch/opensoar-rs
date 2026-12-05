@@ -17,7 +17,6 @@ pub struct ElementStatComputer {
 }
 
 impl ElementStatComputer {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             remaining_effective: DistanceStatComputer::new(true),

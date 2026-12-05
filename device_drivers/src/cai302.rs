@@ -328,7 +328,6 @@ pub fn upload_pilot(port: &mut dyn Port, i: u32, data: &mut Pilot, env: &mut dyn
 }
 
 /// `buffer` muss mindestens count*record_size Bytes haben.
-#[allow(clippy::manual_is_multiple_of)] // bitgleich zu C++: Ganzzahlausdruck wie Original
 pub fn upload_pilot_block(
     port: &mut dyn Port,
     start: u32,
@@ -1193,7 +1192,6 @@ impl<'a> Cai302Device<'a> {
 }
 
 // ---- Parser.cpp ----
-#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
 fn read_speed_vector(line: &mut NmeaInputLine, value_r: &mut SpeedVector) -> bool {
     let mut bearing = Angle::zero();
     let mut norm = 0.0f64;

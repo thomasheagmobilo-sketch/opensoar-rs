@@ -19,7 +19,6 @@ pub struct XcTracerDevice {
 }
 
 impl XcTracerDevice {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { last_time: TimeStamp::undefined(), last_date: BrokenDate::invalid() }
     }

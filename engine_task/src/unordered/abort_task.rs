@@ -161,7 +161,6 @@ impl AbortTask {
     }
 
     /// `AbortTask::GetAbortRange` (`std::clamp`).
-    #[allow(clippy::manual_clamp)] // bitgleich zu C++: NaN/-0.0 wie std::min/max
     fn get_abort_range(&self, state: &AircraftState, glide_polar: &GlidePolar) -> f64 {
         let v = state.altitude * glide_polar.get_best_ld();
         if v < MIN_SEARCH_RANGE {
@@ -209,13 +208,14 @@ impl AbortTask {
             if is_reachable(&result, final_glide) {
                 let mut intersects = false;
                 let is_reachable_final = is_reachable(&result, true);
-                if let Some(test) = &self.intersection_test
-                    && final_glide && is_reachable_final {
+                if let Some(test) = &self.intersection_test {
+                    if final_glide && is_reachable_final {
                         intersects = test.intersects(&AGeoPoint::new(
                             waypoint.location,
                             result.min_arrival_altitude,
                         ));
                     }
+                }
 
                 if !intersects {
                     q.push(AlternatePoint {

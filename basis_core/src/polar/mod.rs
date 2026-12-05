@@ -3,7 +3,6 @@
 
 pub mod coefficients;
 pub mod shape;
-#[allow(clippy::module_inception)] // Dateistruktur 1:1 zu C++
 pub mod polar;
 pub mod parser;
 pub mod store;

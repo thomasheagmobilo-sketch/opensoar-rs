@@ -31,7 +31,6 @@ pub struct TaskSummaryPointVector {
 impl TaskSummaryPointVector {
     pub const CAPACITY: usize = 32;
 
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub const fn new() -> Self {
         Self {
             data: [TaskSummaryPoint::EMPTY; 32],
@@ -39,7 +38,6 @@ impl TaskSummaryPointVector {
         }
     }
 
-    #[allow(clippy::len_without_is_empty)] // API 1:1 zu C++
     pub const fn len(&self) -> usize {
         self.count
     }

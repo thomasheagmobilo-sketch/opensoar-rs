@@ -420,8 +420,8 @@ pub trait AbstractTask {
         {
             let mut total = self.base().stats.total.solution_planned.clone();
             let mut leg = self.base().stats.current_leg.solution_planned.clone();
-            let mut total_eff = self.base().stats.total.remaining_effective;
-            let mut leg_eff = self.base().stats.current_leg.remaining_effective;
+            let mut total_eff = self.base().stats.total.remaining_effective.clone();
+            let mut leg_eff = self.base().stats.current_leg.remaining_effective.clone();
             let rem_total = self.base().stats.total.solution_remaining.clone();
             let rem_leg = self.base().stats.current_leg.solution_remaining.clone();
             self.glide_solution_planned(

@@ -81,7 +81,6 @@ impl TaskOptTarget {
         }
     }
 
-    #[allow(clippy::manual_clamp)] // bitgleich zu C++: NaN/-0.0 wie std::min/max
     fn set_target(&mut self, p: f64) {
         // std::clamp(p, xmin, xmax)
         let c = if p < XMIN {

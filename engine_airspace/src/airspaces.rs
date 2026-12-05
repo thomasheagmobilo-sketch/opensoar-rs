@@ -33,7 +33,6 @@ pub struct Airspaces {
 }
 
 impl Airspaces {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             qnh: AtmosphericPressure::zero(),
@@ -148,7 +147,6 @@ impl Airspaces {
         self.resolve(v)
     }
 
-    #[allow(clippy::reserve_after_initialization)] // Ablauf wie C++
     pub fn visit_intersecting(
         &self,
         loc: &GeoPoint,

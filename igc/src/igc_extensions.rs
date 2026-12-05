@@ -18,7 +18,6 @@ pub struct IgcExtensions {
 impl IgcExtensions {
     pub const CAPACITY: usize = 16;
 
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self { items: Vec::new() }
     }

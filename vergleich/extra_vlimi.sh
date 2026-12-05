@@ -2,7 +2,6 @@
 # Zusatzlauf vlimi (cova12): Dateiausgabe von IMI::FlightDownload / IMIDevice::DownloadFlight unter Fehlerbedingungen
 # (FileOutputStream + BufferedOutputStream: tmp+rename, Fehlertexte). Aufruf: extra_vlimi.sh <treiber>
 # Beide Treiber lesen VLIMI_DLPATH als Zielpfad. Die Eingaben (idl/idevdl) kommen aus dem Generator (Zahl wie vergleich.sh).
-md5() { if command -v md5 >/dev/null; then command md5; else md5sum | cut -d" " -f1; fi; }   # Linux (CI): md5sum statt macOS-md5
 BIN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); D=$(dirname "$0"); W=$(mktemp -d ${VGL_TMP:-/Volumes/Arbeit/bau/tmp}/xv.XXXXXX); trap 'chmod -R u+w $W; rm -rf $W' EXIT
 python3 $D/gen_vlimi.py ${XN:-2000} | grep -E '^(idl|idevdl) ' > $W/all.txt; (head -${XL:-150} $W/all.txt; tail -${XT:-40} $W/all.txt) > $W/in.txt; rm -f $W/all.txt
 # cova15: Pufferkante (ibos) und Fluege rund um 32768 Byte fuer den Schreibfehler beim ersten Flush

@@ -229,7 +229,6 @@ fn put(out: &mut Out, parts: &[&[u8]]) {
 }
 
 impl IgcHeader {
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     fn output(&mut self, o: &mut Out, version: i32, oo_fillin: bool) {
         igc_filter(&mut self.plt);
         igc_filter(&mut self.gty);
@@ -554,8 +553,8 @@ pub fn convert_gcs(out: &mut Out, bin: &[u8], length: usize, oo_fillin: bool) ->
     }
     let pl = p;
 
-    ftz += 450000_f32;
-    ftz /= 900000_f32;
+    ftz += 450000i64 as f32;
+    ftz /= 900000i64 as f32;
     task.zz_min = (60.0 * (ftz as f64).floor()) as i32;
     if (420..422).contains(&IGCFILE_VERSION) && tzn == 4000 {
         tzn = task.zz_min;
@@ -575,12 +574,13 @@ pub fn convert_gcs(out: &mut Out, bin: &[u8], length: usize, oo_fillin: bool) ->
     .into_bytes();
     igcheader.output(out, IGCFILE_VERSION, oo_fillin);
 
-    if (IGCFILE_VERSION >= 414 || task.sta.koord.lat != 0 || task.sta.koord.lon != 0)
-        && decl_time >= 0 {
+    if IGCFILE_VERSION >= 414 || task.sta.koord.lat != 0 || task.sta.koord.lon != 0 {
+        if decl_time >= 0 {
             task.hasdeclaration = true;
             task.tdecl = firsttime.add_seconds(decl_time);
             task.print(IGCFILE_VERSION, out);
         }
+    }
 
     igc_lat = 0;
     igc_lon = 0;

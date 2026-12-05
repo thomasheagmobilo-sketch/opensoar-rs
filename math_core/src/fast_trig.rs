@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
-// bitgleich zu C++: generierte Tabellen (build.rs, MathTables.h) und gekuerzte Konstanten duerfen nicht umgeschrieben werden
-#![allow(clippy::excessive_precision, clippy::large_const_arrays, clippy::approx_constant)]
-
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
 pub const INT_ANGLE_RANGE: usize = 4096;
@@ -63,12 +60,6 @@ pub fn ifastcosine(x: f64) -> i32 {
     ISINETABLE[native_to_int_cos(x)] as i32
 }
 
-/// FastTrig.hpp `IntAngleToRadians`.
-#[inline]
-pub fn int_angle_to_radians(angle: usize) -> f64 {
-    angle as f64 / INT_ANGLE_MULT
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -79,4 +70,9 @@ mod tests {
         assert!((fastsine(0.0) - 0.0).abs() < 1e-10);
         assert!((fastcosine(0.0) - 1.0).abs() < 1e-6);
     }
+}
+/// FastTrig.hpp `IntAngleToRadians`.
+#[inline]
+pub fn int_angle_to_radians(angle: usize) -> f64 {
+    angle as f64 / INT_ANGLE_MULT
 }

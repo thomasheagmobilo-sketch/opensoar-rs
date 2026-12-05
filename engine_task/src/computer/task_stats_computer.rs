@@ -17,7 +17,6 @@ pub struct TaskStatsComputer {
 }
 
 impl TaskStatsComputer {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             total: ElementStatComputer::new(),

@@ -18,7 +18,6 @@ impl Histogram {
     const NUM_SLOTS: usize = 61;
     const SPREAD: f64 = 0.15;
 
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             n_pts: 0,

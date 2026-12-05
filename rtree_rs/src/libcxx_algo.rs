@@ -564,7 +564,6 @@ fn partition_with_equals_on_right<T: Clone, F: FnMut(&T, &T) -> bool>(a: &mut [T
 }
 
 /// libc++ __partition_with_equals_on_left: liefert die Stelle hinter dem Pivot.
-#[allow(clippy::nonminimal_bool)] // bitgleich zu C++: NaN-Verhalten
 fn partition_with_equals_on_left<T: Clone, F: FnMut(&T, &T) -> bool>(a: &mut [T], first: usize, last: usize, c: &mut F) -> usize {
     let begin = first;
     let mut first = first;

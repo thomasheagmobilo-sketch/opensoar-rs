@@ -146,7 +146,6 @@ where
     Node: Copy + Eq + Hash,
     Value: Ord + Copy + Default + Add<Output = Value>,
 {
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             edges: HashMap::with_capacity(4093),

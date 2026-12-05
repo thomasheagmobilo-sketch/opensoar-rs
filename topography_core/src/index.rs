@@ -85,7 +85,6 @@ fn find(s: &[u8], from: usize, c: u8) -> Option<usize> {
 }
 
 /// ParseTopographyIndexLine; opengl = true entspricht der Übersetzung mit ENABLE_OPENGL
-#[allow(clippy::manual_clamp)] // bitgleich zu C++: NaN/-0.0 wie std::min/max
 pub fn parse_topography_index_line(line: &[u8], opengl: bool) -> Option<TopographyIndexEntry> {
     if line.is_empty() || line[0] == b'*' {
         return None;

@@ -16,7 +16,6 @@ pub const N_MD5: usize = 4;
 pub const DIGEST_LENGTH: usize = N_MD5 * crate::md5::DIGEST_LENGTH;
 
 /// "Security theater" (Kommentar im Original).
-#[allow(clippy::mixed_case_hex_literals)] // Literal wie C++
 const G_KEY: [State; N_MD5] = [
     State { a: 0x1C80A301, b: 0x9EB30b89, c: 0x39CB2Afe, d: 0x0D0FEA76 },
     State { a: 0x48327203, b: 0x3948ebea, c: 0x9a9b9c9e, d: 0xb3bed89a },
@@ -49,7 +48,6 @@ fn find_from(hay: &[u8], needle: &[u8], pos: usize) -> bool {
 
 impl GRecord {
     /// Entspricht `Initialize()`.
-    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
             md5: [
@@ -62,7 +60,6 @@ impl GRecord {
         }
     }
 
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn initialize(&mut self) {
         self.ignore_comma = true;
         for i in 0..N_MD5 {
@@ -175,7 +172,7 @@ impl GRecord {
             for &ch in &line[1..] {
                 out.push(ch);
                 if out.len() >= max_length {
-                    return Err(io::Error::other("G record too large"));
+                    return Err(io::Error::new(io::ErrorKind::Other, "G record too large"));
                 }
             }
         }
@@ -189,7 +186,7 @@ impl GRecord {
         self.finalize_buffer();
         let new = self.get_digest();
         if old != new.as_bytes() {
-            return Err(io::Error::other("Invalid G record"));
+            return Err(io::Error::new(io::ErrorKind::Other, "Invalid G record"));
         }
         Ok(())
     }

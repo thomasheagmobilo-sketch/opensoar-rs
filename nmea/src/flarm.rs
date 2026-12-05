@@ -99,13 +99,17 @@ impl FlarmVersion {
 }
 
 #[derive(Clone, Debug)]
-#[derive(Default)]
 pub struct FlarmHardware {
     pub available: Validity,
     pub device_type: StaticString<32>,
     pub capabilities: StaticString<64>,
 }
 
+impl Default for FlarmHardware {
+    fn default() -> Self {
+        Self { available: Validity::default(), device_type: StaticString::default(), capabilities: StaticString::default() }
+    }
+}
 
 impl FlarmHardware {
     pub fn clear(&mut self) {

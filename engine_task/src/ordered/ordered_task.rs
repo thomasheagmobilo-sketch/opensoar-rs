@@ -266,7 +266,6 @@ impl OrderedTask {
         self.base.force_full_update = true;
     }
 
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     fn run_dijkstra_min(&mut self, location: &GeoPoint) -> bool {
         let task_size = self.task_size();
         if task_size < 2 || task_size > TaskDijkstra::MAX_STAGES {
@@ -337,8 +336,6 @@ impl OrderedTask {
     }
 
     #[allow(clippy::too_many_arguments)]
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
-    #[allow(clippy::needless_late_init)] // Ablauf wie C++
     fn run_dijkstra_max(
         task_points: &[Rc<OrderedTaskPoint>],
         projection: &TaskProjection,
@@ -412,7 +409,6 @@ impl OrderedTask {
     }
 
     /// `OrderedTask::ScanDistanceMax`.
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn scan_distance_max(&mut self) -> f64 {
         if self.task_points.is_empty() {
             return 0.0;
@@ -449,7 +445,6 @@ impl OrderedTask {
     }
 
     /// `OrderedTask::ScanDistanceMaxTotal`.
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn scan_distance_max_total_impl(&mut self) -> f64 {
         if self.task_points.is_empty() {
             return 0.0;
@@ -1099,7 +1094,6 @@ impl OrderedTask {
     }
 
     /// `OrderedTask::UpdateSummary`.
-    #[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
     pub fn update_summary(&self, ordered_summary: &mut TaskSummary) {
         ordered_summary.clear();
         ordered_summary.active = self.base.active_task_point;
@@ -1343,10 +1337,11 @@ impl AbstractTask for OrderedTask {
 
                         full_update = true;
                     }
-                } else if !last_request_armed && self.task_advance.need_to_arm()
-                    && let Some(ev) = &self.base.task_events {
+                } else if !last_request_armed && self.task_advance.need_to_arm() {
+                    if let Some(ev) = &self.base.task_events {
                         ev.borrow_mut().request_arm(&self.task_points[i as usize].waypoint);
                     }
+                }
             }
 
             i += 1;

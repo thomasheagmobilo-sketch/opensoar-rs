@@ -16,25 +16,29 @@ pub struct WesterboerDevice;
 
 fn pwes0(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
     line.skip();
-    if let Some(i) = rc_int(line)
-        && (-999..=999).contains(&i) {
+    if let Some(i) = rc_int(line) {
+        if (-999..=999).contains(&i) {
             info.provide_total_energy_vario(i as f64 / 10.);
         }
+    }
     line.skip();
-    if let Some(i) = rc_int(line)
-        && (-999..=999).contains(&i) {
+    if let Some(i) = rc_int(line) {
+        if (-999..=999).contains(&i) {
             info.provide_netto_vario(i as f64 / 10.);
         }
+    }
     line.skip();
     line.skip();
-    if let Some(a) = rc_uint(line)
-        && a <= 99999 {
+    if let Some(a) = rc_uint(line) {
+        if a <= 99999 {
             info.provide_pressure_altitude(a as f64);
         }
-    if let Some(a) = rc_uint(line)
-        && a <= 99999 {
+    }
+    if let Some(a) = rc_uint(line) {
+        if a <= 99999 {
             info.provide_baro_altitude_true(a as f64);
         }
+    }
     let ias = rc_uint(line).filter(|&v| v <= 9999);
     let tas = rc_uint(line).filter(|&v| v <= 9999);
     match (ias, tas) {
@@ -45,16 +49,18 @@ fn pwes0(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
         (None, Some(t)) => info.provide_true_airspeed(to_sys_unit(t as f64 / 10., Unit::KilometerPerHour)),
         _ => {}
     }
-    if let Some(v) = rc_uint(line)
-        && v <= 999 {
+    if let Some(v) = rc_uint(line) {
+        if v <= 999 {
             info.voltage = v as f64 / 10.;
             info.voltage_available.update(info.clock);
         }
-    if let Some(i) = rc_int(line)
-        && (-999..=999).contains(&i) {
+    }
+    if let Some(i) = rc_int(line) {
+        if (-999..=999).contains(&i) {
             info.temperature = Temperature::from_celsius(i as f64 / 10.);
             info.temperature_available = true;
         }
+    }
     true
 }
 

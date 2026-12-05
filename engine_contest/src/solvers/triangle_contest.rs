@@ -458,10 +458,11 @@ impl TriangleContest {
 
     pub fn solve(&mut self, master: &Trace, exhaustive: bool) -> SolverResult {
         let result = self.solve_base(master, exhaustive);
-        if let TriangleKind::XContest { .. } = self.kind
-            && result != SolverResult::FAILED {
+        if let TriangleKind::XContest { .. } = self.kind {
+            if result != SolverResult::FAILED {
                 self.best_d = 0; // reset heuristic
             }
+        }
         result
     }
 
@@ -496,7 +497,6 @@ impl TriangleContest {
     }
 
     /// AbstractContest::SaveSolution mit den virtuellen CalculateResult()/GetCurrentPath()
-    #[allow(clippy::neg_cmp_op_on_partial_ord)] // bitgleich zu C++: NaN-Verhalten
     fn save_solution(&mut self) -> bool {
         let result = self.calculate_result();
         if !(result.score > self.abstract_contest.get_best_result().score) {
@@ -663,7 +663,6 @@ impl TriangleContest {
         }
     }
 
-    #[allow(clippy::manual_is_multiple_of)] // bitgleich zu C++: Ganzzahlausdruck wie Original
     fn run_branch_and_bound(
         &mut self,
         master: &Trace,

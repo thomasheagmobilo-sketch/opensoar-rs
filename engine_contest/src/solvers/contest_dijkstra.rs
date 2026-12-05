@@ -136,7 +136,6 @@ impl DijkstraCore {
     }
 
     /// ContestDijkstra::AddEdges(origin, first_point)
-    #[allow(clippy::if_same_then_else)] // bitgleich zu C++: Zweige wie Original
     fn add_edges_from(&mut self, dijkstra: &mut Dijkstra<ScanTaskPoint, u32>, origin: ScanTaskPoint, first_point: u32) {
         let mut destination = ScanTaskPoint::new(
             origin.get_stage_number() + 1,
@@ -275,8 +274,6 @@ impl DijkstraCore {
         self.calculate_result_base(solution)
     }
 
-    #[allow(clippy::field_reassign_with_default)] // Ablauf wie C++
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn calculate_result_base(&self, solution: &ContestTraceVector) -> ContestResult {
         let ns = self.num_stages as usize;
         let mut result = ContestResult::default();
@@ -297,7 +294,6 @@ impl DijkstraCore {
     }
 
     /// OLCSISAT::CalculateResult
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn sisat_result(&self, solution: &ContestTraceVector) -> ContestResult {
         let ns = self.num_stages as usize;
         let mut spv = SearchPointVector::new();
@@ -345,7 +341,6 @@ impl DijkstraCore {
     }
 
     /// ContestDijkstra::SaveSolution (NavDijkstra::solution wird übergeben)
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     fn save_solution(&mut self, nav_solution: &[u32; MAX_STAGES as usize]) -> bool {
         let ns = self.num_stages as usize;
         self.solution.clear();
@@ -498,7 +493,6 @@ impl ContestDijkstra {
     }
 
     /// ContestDijkstra::Solve (mit Charron::Solve als Überschreibung)
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
     pub fn solve(&mut self, master: &Trace, exhaustive: bool) -> SolverResult {
         let result = self.solve_base(master, exhaustive);
         if let DijkstraKind::Charron { plus_200km } = self.nav.hooks.kind {

@@ -33,14 +33,16 @@ pub fn polygon_interior_geo(p: &GeoPoint, points: &[SearchPoint]) -> bool {
         let next = points[i + 1].location;
 
         if current.latitude <= p.latitude {
-            if next.latitude > p.latitude
-                && is_left_geo(current, next, *p) > 0.0 {
+            if next.latitude > p.latitude {
+                if is_left_geo(current, next, *p) > 0.0 {
                     wn += 1;
                 }
-        } else if next.latitude <= p.latitude
-            && is_left_geo(current, next, *p) < 0.0 {
+            }
+        } else if next.latitude <= p.latitude {
+            if is_left_geo(current, next, *p) < 0.0 {
                 wn -= 1;
             }
+        }
     }
 
     wn != 0
@@ -58,14 +60,16 @@ pub fn polygon_interior_flat(p: &FlatGeoPoint, points: &[SearchPoint]) -> bool {
         let next = points[i + 1].flat_location;
 
         if current.y <= p.y {
-            if next.y > p.y
-                && is_left_flat(current, next, *p) > 0 {
+            if next.y > p.y {
+                if is_left_flat(current, next, *p) > 0 {
                     wn += 1;
                 }
-        } else if next.y <= p.y
-            && is_left_flat(current, next, *p) < 0 {
+            }
+        } else if next.y <= p.y {
+            if is_left_flat(current, next, *p) < 0 {
                 wn -= 1;
             }
+        }
     }
 
     wn != 0

@@ -52,8 +52,6 @@ impl RadioFrequency {
         BASE_KHZ + self.value as u32
     }
 
-    #[allow(clippy::manual_is_multiple_of)] // bitgleich zu C++: Ganzzahlausdruck wie Original
-    #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
     pub fn set_kilo_hertz(&mut self, khz: u32) {
         self.value = if (khz >= MIN_KHZ && khz < MAX_KHZ) && (khz % 5 == 0) && (khz % 25 != 20) {
             (khz - BASE_KHZ) as u16

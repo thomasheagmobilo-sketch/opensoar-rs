@@ -97,10 +97,11 @@ impl Os {
         }
     }
     fn direct(&mut self, src: &[u8]) {
-        if let Some(s) = self.sink.as_mut()
-            && let Err(e) = s.write(src) {
+        if let Some(s) = self.sink.as_mut() {
+            if let Err(e) = s.write(src) {
                 self.err = Some(e);
             }
+        }
     }
     /// BufferedOutputStream::Flush
     pub fn flush(&mut self) {

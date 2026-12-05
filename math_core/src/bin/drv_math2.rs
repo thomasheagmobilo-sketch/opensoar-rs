@@ -877,7 +877,7 @@ fn main() {
                 if ok {
                     let x = hex_to_double(parts.next().unwrap());
                     print!(" {}", double_to_hex(f.reset(x)));
-                    for s in parts.by_ref() { print!(" {}", double_to_hex(f.update(hex_to_double(s)))); }
+                    while let Some(s) = parts.next() { print!(" {}", double_to_hex(f.update(hex_to_double(s)))); }
                 }
             }
             "mxrot" => {
