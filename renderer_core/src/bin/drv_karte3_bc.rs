@@ -100,8 +100,8 @@ fn main() {
             }
             let ids = [225u32, 226, 227, 7, 1000];
             let rid = ResourceId(ids[(idx % 5) as usize]);
-            let big = ResourceId(if idx % 2 != 0 { ids[((idx + 1) % 5) as usize] } else { 0 });
-            let ultra = ResourceId(if idx % 3 != 0 { ids[((idx + 2) % 5) as usize] } else { 0 });
+            let big = ResourceId(if !idx.is_multiple_of(2) { ids[((idx + 1) % 5) as usize] } else { 0 });
+            let ultra = ResourceId(if !idx.is_multiple_of(3) { ids[((idx + 2) % 5) as usize] } else { 0 });
             let mut icon = MaskedIcon::default();
             icon.load_resource(&layout, vdpi, rid, big, ultra, center != 0);
             emit(&log, &format!("SIZE {} {}", icon.size().width, icon.size().height));
