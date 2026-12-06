@@ -142,7 +142,7 @@ fn parse_root(data: &[u8], tr: &Trailer) -> Option<Vec<Entry>> {
         if &h[0..4] != b"PK\x01\x02" {
             break;
         }
-        let compr = g16(h, 10).min(255) as u8; // d_compr ist uint8_t: die Zuweisung schneidet ab, der Vergleich `> 255` im Original greift nie
+        let compr = g16(h, 10) as u8; // d_compr ist uint8_t: die Zuweisung schneidet ab, der Vergleich `> 255` im Original greift nie
         let namlen = g16(h, 28) as i64;
         let extras = g16(h, 30) as i64;
         let comment = g16(h, 32) as i64;

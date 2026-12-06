@@ -11,3 +11,8 @@ puffer_32767 k2e_io rot
 save_pfad_name k2e_glue rot
 save_wp_modus k2e_glue rot
 zip_offene_meldung k2e_io rot
+zip_compr_min255 k2e_io rot (4 Abweichungen, gemessen 07.12.2026)
+zip64_rootsize_i32 k2e_io rot (1 Abweichung)
+winpilot_richtung_370 k2b_wp rot (Rust-Absturz in runway.rs:39, Treiber bricht ab)
+read_fehler_nach_open k2e_io gleich (0 Abweichungen): Lesefehler nach dem Oeffnen ist ueber den Generator nicht ausloesbar; Gegenprobe offen
+filter_start_typ k2b_wp gleich (0 Abweichungen): k2b_wp prueft den Typfilter nicht; Gegenprobe offen

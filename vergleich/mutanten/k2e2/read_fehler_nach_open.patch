@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/reader.rs b/wegpunkte/src/reader.rs
+--- a/wegpunkte/src/reader.rs
++++ b/wegpunkte/src/reader.rs
+@@ -117,7 +117,7 @@
+         let mut fr = FileReader::open(path).ok()?;
+         let mut buf = vec![0u8; 4096];
+         let n = fr.read(&mut buf);
+-        if fr.take_error().is_some() {
++        if false {
+             return None;
+         }
+         buf.truncate(n);
