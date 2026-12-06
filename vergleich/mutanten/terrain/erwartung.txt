@@ -1,0 +1,7 @@
+# Terrain-Gegenversuche (Welle tol2): Rust-Seite von terrain_core; <name> <modul> rot
+tile_einsetzen_plus1 terrain rot
+getheight_rand_y terrain rot
+interp_rundung_statt_abschneiden terrain rot
+scan_schritt_x_rundung terrain rot
+hm_halbe_zeile terrain rot
+geo_raster_rundet terrain rot

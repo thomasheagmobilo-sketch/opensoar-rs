@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/tile.rs b/terrain_core/src/tile.rs
+index 2923ac9..aa2479c 100644
+--- a/terrain_core/src/tile.rs
++++ b/terrain_core/src/tile.rs
+@@ -111,7 +111,7 @@ impl RasterTile {
+         for y in 0..height {
+             let src = &m.rows[y];
+             for i in 0..width {
+-                self.buffer.data.raw_mut()[dest] = TerrainHeight::new(src[i] as i16);
++                self.buffer.data.raw_mut()[dest] = TerrainHeight::new((src[i] as i16).wrapping_add((dest == 37) as i16));
+                 dest += 1;
+             }
+         }
