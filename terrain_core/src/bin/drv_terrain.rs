@@ -111,7 +111,50 @@ fn gnat(a: &str, b: &str) -> GeoPoint {
     GeoPoint::new(Angle::native(ud(a)), Angle::native(ud(b)))
 }
 
-fn vals(v: &[TerrainHeight]) -> String {
+// tol2 (06.12.): Werte neben dem Hash (Hash bleibt eigenes Feld). Gegenstueck zu stat1() in vergleich/drv_terrain.cpp.
+fn stat1(tag: &str, v: &[i32], width: usize) -> String {
+    let n = v.len();
+    let mut o = format!(" {} {}", tag, n);
+    if n == 0 {
+        return o;
+    }
+    let mn = *v.iter().min().unwrap();
+    let mx = *v.iter().max().unwrap();
+    let sum: i64 = v.iter().map(|&x| x as i64).sum();
+    o.push_str(&format!(" {} {} {}", mn, mx, sum));
+    let row = if width > 0 { width } else { n.div_ceil(32).max(1) };
+    let rows = n.div_ceil(row);
+    let g = rows.div_ceil(32);
+    let chunk = row * g;
+    o.push_str(&format!(" R {}", n.div_ceil(chunk)));
+    for c in v.chunks(chunk) {
+        let s: i64 = c.iter().map(|&x| x as i64).sum();
+        o.push_str(&format!(" {}", s));
+    }
+    let step = n.div_ceil(40).max(16);
+    let mut idx = std::collections::BTreeSet::new();
+    let mut i = 0;
+    while i < n {
+        idx.insert(i);
+        i += step;
+    }
+    idx.insert(n - 1);
+    if width > 0 {
+        idx.insert((n - 1).min(width - 1));
+        idx.insert(n.saturating_sub(width));
+    }
+    o.push_str(&format!(" P {}", idx.len()));
+    for i in idx {
+        o.push_str(&format!(" {}", v[i]));
+    }
+    o
+}
+
+fn toint(v: &[TerrainHeight]) -> Vec<i32> {
+    v.iter().map(|t| t.get_value() as i32).collect()
+}
+
+fn vals(v: &[TerrainHeight], width: usize) -> String {
     let mut h = FNV0;
     for t in v {
         mix(&mut h, t.get_value() as u16 as u64);
@@ -120,6 +163,7 @@ fn vals(v: &[TerrainHeight]) -> String {
     for t in v.iter().take(4) {
         s.push_str(&format!(" {:04x}", t.get_value() as u16));
     }
+    s.push_str(&stat1("ST", &toint(v), width));
     s
 }
 
@@ -163,6 +207,11 @@ impl Drv {
         o.push_str(&format!(" seg {} {}", c.segments.len(), hs));
         let mut ht = FNV0;
         let (mut nd, mut nl) = (0u32, 0u32);
+        let mut tt = String::new();
+        let mut ntt = 0u32;
+        let mut first_stat: Option<String> = None;
+        let mut g: Option<(i32, i32)> = None;
+        let mut gsum = 0i64;
         for i in 0..c.tiles.get_size() {
             let t = c.tiles.get_linear(i);
             mix(&mut ht, t.is_defined() as u64);
@@ -185,13 +234,36 @@ impl Drv {
                 mix(&mut ht, bs.y as u64);
                 if data {
                     let p = t.buffer.data.raw();
-                    for k in 0..(bs.x as usize * bs.y as usize) {
+                    let m = bs.x as usize * bs.y as usize;
+                    for k in 0..m {
                         mix(&mut ht, p[k].get_value() as u16 as u64);
+                    }
+                    if m > 0 {
+                        let iv = toint(&p[..m]);
+                        let mn = *iv.iter().min().unwrap();
+                        let mx = *iv.iter().max().unwrap();
+                        let sm: i64 = iv.iter().map(|&x| x as i64).sum();
+                        g = Some(match g {
+                            None => (mn, mx),
+                            Some((a, b)) => (a.min(mn), b.max(mx)),
+                        });
+                        gsum += sm;
+                        if ntt < 8 {
+                            tt.push_str(&format!(" {} {} {}", mn, mx, sm));
+                            ntt += 1;
+                        }
+                        if first_stat.is_none() {
+                            first_stat = Some(stat1("TF", &iv, bs.x as usize));
+                        }
                     }
                 }
             }
         }
         o.push_str(&format!(" tiles {} {} {}", nd, nl, ht));
+        if let (true, Some((gmn, gmx))) = (data, g) {
+            o.push_str(&format!(" TS {} {} {} TT {}{}", gmn, gmx, gsum, ntt, tt));
+            o.push_str(first_stat.as_deref().unwrap_or(""));
+        }
         if data && c.overview.is_defined() {
             let mut hv = FNV0;
             let p = c.overview.data.raw();
@@ -199,6 +271,8 @@ impl Drv {
                 mix(&mut hv, p[k].get_value() as u16 as u64);
             }
             o.push_str(&format!(" ov {} max {}", hv, c.get_max_elevation().get_value() as i32));
+            let m = ov.x as usize * ov.y as usize;
+            o.push_str(&stat1("OV", &toint(&p[..m]), ov.x as usize));
         }
         o
     }
@@ -375,7 +449,7 @@ fn main() {
                     n,
                     ip != 0,
                 );
-                vals(&v)
+                vals(&v, 0)
             }
             "fint" => {
                 let (ox, oy, dx, dy) = (i!(), i!(), i!(), i!());
@@ -422,7 +496,7 @@ fn main() {
                 let ip = i!();
                 let mut v = vec![TerrainHeight::new(0x5555); n as usize];
                 d.mp.scan_line(&gnat(a, b), &gnat(c, e), &mut v, n, ip != 0);
-                vals(&v)
+                vals(&v, 0)
             }
             "mfint" => {
                 let (a, b) = (s!(), s!());
@@ -626,7 +700,7 @@ fn main() {
                 d.hm.fill(&d.mp, &mkbounds(a, b, c, e), (w, h), ip != 0);
                 let v: Vec<TerrainHeight> = d.hm.data[..(w as usize * h as usize)].to_vec();
                 let sz = d.hm.get_size();
-                format!("HM {} {} {}", sz.0, sz.1, vals(&v))
+                format!("HM {} {} {}", sz.0, sz.1, vals(&v, w as usize))
             }
             "hmq" => {
                 let (w, h, q) = (u!(), u!(), u!());
@@ -682,6 +756,101 @@ fn main() {
                     s3.contours as i32,
                     TerrainRendererSettings::NUM_RAMPS
                 )
+            }
+            "bench" => {
+                // tol2: Mikro-Benchmark (kein Teil des Vergleichs); Gegenstueck zu "bench" in drv_terrain.cpp
+                let w = s!().to_string();
+                let reps = u!().max(1);
+                let nops = u64v!();
+                let nops = if nops == 0 { 100000 } else { nops };
+                let (sx, sy) = (d.mp.cache.size.x as u64, d.mp.cache.size.y as u64);
+                let mut t: Vec<f64> = Vec::new();
+                let mut sink: u64 = 0;
+                for _ in 0..reps {
+                    let mut st: u64 = 88172645463325252;
+                    sink = 0;
+                    let mut ids: Vec<u32> = Vec::new();
+                    let mut ms: Vec<(u32, u32, Vec<Vec<i32>>)> = Vec::new();
+                    let mut units = nops;
+                    if w == "tdata" || w == "ovtile" {
+                        for i in 0..d.mp.cache.tiles.get_size() {
+                            let tt = d.mp.cache.tiles.get_linear(i);
+                            if tt.is_defined() {
+                                ids.push(i as u32);
+                                ms.push((tt.size.y, tt.size.x, mat(tt.size.y, tt.size.x, 7 + i as u64, 1)));
+                            }
+                        }
+                        units = ids.len() as u64;
+                    }
+                    let bb = *d.mp.cache.get_bounds();
+                    let t0 = std::time::Instant::now();
+                    match w.as_str() {
+                        "tdata" => {
+                            for k in 0..ids.len() {
+                                let (r, c2, m) = &ms[k];
+                                d.mp.cache.put_tile_data(ids[k], &HeightMatrixIn { numrows: *r, numcols: *c2, rows: m });
+                            }
+                        }
+                        "ovtile" => {
+                            for k in 0..ids.len() {
+                                let (r, c2, m) = &ms[k];
+                                let (st0, en0) = {
+                                    let tt = d.mp.cache.tiles.get_linear(ids[k] as usize);
+                                    (tt.start, tt.end)
+                                };
+                                d.mp.cache.put_overview_tile(ids[k], st0, en0, &HeightMatrixIn { numrows: *r, numcols: *c2, rows: m });
+                            }
+                        }
+                        "height" => {
+                            for _ in 0..nops {
+                                st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                                let h = d.mp.cache.get_height(RasterLocation::new(((st >> 33) % sx) as u32, ((st >> 13) % sy) as u32));
+                                sink = sink.wrapping_add(h.get_value() as u16 as u64);
+                            }
+                        }
+                        "interp" => {
+                            for _ in 0..nops {
+                                st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                                let h = d.mp.cache.get_interpolated_height(RasterLocation::new(((st >> 33) % (sx << 8)) as u32, ((st >> 13) % (sy << 8)) as u32));
+                                sink = sink.wrapping_add(h.get_value() as u16 as u64);
+                            }
+                        }
+                        "scan" => {
+                            let mut v = vec![TerrainHeight::new(0); 2048];
+                            for _ in 0..nops {
+                                st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                                d.mp.cache.scan_line(
+                                    RasterLocation::new(((st >> 33) % (sx << 8)) as u32, ((st >> 13) % (sy << 8)) as u32),
+                                    RasterLocation::new(((st >> 43) % (sx << 8)) as u32, ((st >> 23) % (sy << 8)) as u32),
+                                    &mut v,
+                                    2048,
+                                    true,
+                                );
+                                sink = sink.wrapping_add(v[((st >> 50) % 2048) as usize].get_value() as u16 as u64);
+                            }
+                        }
+                        "hm" => {
+                            for k in 0..nops {
+                                d.hm.fill(&d.mp, &bb, (256, 256), true);
+                                sink = sink.wrapping_add(d.hm.data[((k * 977) % (256 * 256)) as usize].get_value() as u16 as u64);
+                            }
+                        }
+                        "mheight" => {
+                            let (w0, e0, s0, n0) = (bb.get_west().native_value(), bb.get_east().native_value(), bb.get_south().native_value(), bb.get_north().native_value());
+                            for _ in 0..nops {
+                                st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                                let fx = ((st >> 33) % 1000000) as f64 / 1e6;
+                                let fy = ((st >> 13) % 1000000) as f64 / 1e6;
+                                let p = GeoPoint::new(Angle::native(w0 + fx * (e0 - w0)), Angle::native(s0 + fy * (n0 - s0)));
+                                sink = sink.wrapping_add(d.mp.get_interpolated_height(&p).get_value() as u16 as u64);
+                            }
+                        }
+                        _ => {}
+                    }
+                    t.push(t0.elapsed().as_nanos() as f64 / units.max(1) as f64);
+                }
+                t.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                format!("BENCH {} {} {}", w, t[t.len() / 2] as i64, sink)
             }
             "sort" => {
                 let n = u!() as usize;

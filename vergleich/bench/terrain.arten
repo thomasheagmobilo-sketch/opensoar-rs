@@ -1,0 +1,8 @@
+# art  zaehler(nops)  wiederholungen_im_Prozess  einheiten_je_Prozess(fuer Instruktionen je Einheit)
+tdata 1 9 64
+ovtile 1 9 64
+height 3000000 1 3000000
+interp 3000000 1 3000000
+scan 5000 1 5000
+hm 40 1 40
+mheight 1000000 1 1000000
