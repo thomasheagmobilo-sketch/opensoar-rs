@@ -1,0 +1,19 @@
+[package]
+name = "renderer_core"
+version = "0.1.0"
+license = "GPL-2.0-or-later"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+basis_core = { path = "../basis_core" }
+projection_core = { path = "../projection_core" }
+canvas_core = { path = "../canvas_core" }
+
+[[bin]]
+name = "drv_karte2_wind"
+path = "src/bin/drv_karte2_wind.rs"
+
+[[bin]]
+name = "drv_karte2_cv"
+path = "src/bin/drv_karte2_cv.rs"
