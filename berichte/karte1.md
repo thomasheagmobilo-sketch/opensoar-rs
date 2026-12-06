@@ -35,3 +35,9 @@ Zeilen 96,57 % (671 Zeilen, 23 verfehlt), Regionen 96,87 %. Luecken: layout.rs 4
 
 ## Offen
 Abdeckung layout/chart ausbaufaehig; Kartenfenster (MapWindow) und Zeichnen noch nicht portiert; Android-Lauf (bionic) nicht gemessen.
+
+## Android-/CI-Abweichung 423 von 2000 (06.12.2026): Ursache und Fix
+- Befund: CI-Lauf (Gegenversuch unmutiert, Android) meldete SUMME 423, Mac 0. Abweichungen nur in Feldern, die `ScaleList` nutzen (CalculateMapScale/StepMapScale/FindMapScale, SetMapScale), z. B. Schritt -3 liefert C++ 56,25 (Liste 2000), Rust 109,69 (Liste 3900).
+- Ursache: NICHT bionic/NDK. Die CI holt OpenSoar auf dem festen Stand acfb7099 (`OPENSOAR_COMMIT`), dort hat `src/Projection/MapWindowProjection.cpp` noch die alte Stufenliste (100, 200, 300, 500, 1000, 2000 ...; 19 Stufen). Lokal (und in Rust) gilt die feine 1,3-fache Liste (42 Stufen, Commit da5ab688bb, Pinch-Zoom). Referenz und Rust massen also verschiedene Quellstaende.
+- Fix: `vergleich/ci/opensoar_karte1_stand.patch` (acfb7099 -> lokaler Stand von MapWindowProjection.cpp). Wird von `.github/actions/quellen` (Android, Gegenversuch) und `vergleich.yml` ueber die Glob-Schleife `opensoar_*_stand.patch` automatisch angewendet. Patch gegen acfb7099 trockengeprueft: Ergebnis byte-gleich zur lokalen Datei. Rust unveraendert (folgt dem lokalen Stand = Zielgeraet).
+- Nicht lokal mit NDK gemessen; Beleg ueber Code + Log, Bestaetigung durch den naechsten CI-Lauf offen.
