@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/compare_projection.rs b/projection_core/src/compare_projection.rs
+index 99fde37..930ca47 100644
+--- a/projection_core/src/compare_projection.rs
++++ b/projection_core/src/compare_projection.rs
+@@ -68,7 +68,7 @@ impl CompareProjection {
+     pub fn compare(&self, other: &CompareProjection) -> bool {
+         self.max_delta > 0.0
+             && simple_distance(&self.corners.top_left, &other.corners.top_left, self.latitude_cos) <= self.max_delta
+-            && simple_distance(&self.corners.top_right, &other.corners.top_right, self.latitude_cos) <= self.max_delta
++            && simple_distance(&self.corners.top_right, &other.corners.top_right, self.latitude_cos) < self.max_delta
+             && simple_distance(&self.corners.bottom_left, &other.corners.bottom_left, self.latitude_cos) <= self.max_delta
+             && simple_distance(&self.corners.bottom_right, &other.corners.bottom_right, self.latitude_cos) <= self.max_delta
+     }
