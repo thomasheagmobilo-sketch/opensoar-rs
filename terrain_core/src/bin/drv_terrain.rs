@@ -141,7 +141,7 @@ fn stat1(tag: &str, v: &[i32], width: usize) -> String {
     idx.insert(n - 1);
     if width > 0 {
         idx.insert((n - 1).min(width - 1));
-        idx.insert(if n >= width { n - width } else { 0 });
+        idx.insert(n.saturating_sub(width));
     }
     o.push_str(&format!(" P {}", idx.len()));
     for i in idx {
