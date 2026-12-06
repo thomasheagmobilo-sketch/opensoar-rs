@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/best_cruise_arrow_renderer.rs b/renderer_core/src/best_cruise_arrow_renderer.rs
+index 03fac23..d6b31f7 100644
+--- a/renderer_core/src/best_cruise_arrow_renderer.rs
++++ b/renderer_core/src/best_cruise_arrow_renderer.rs
+@@ -41,7 +41,7 @@ impl BestCruiseArrowRenderer {
+         canvas.select_pen(look.best_cruise_track_pen);
+         canvas.select_brush(look.best_cruise_track_brush);
+ 
+-        let base: [(i32, i32); 7] = [(-1, -40), (-1, -62), (-6, -62), (0, -70), (6, -62), (1, -62), (1, -40)];
++        let base: [(i32, i32); 7] = [(-1, -40), (-1, -62), (-6, -62), (0, -71), (6, -62), (1, -62), (1, -40)];
+         let mut ip: Vec<IntPoint2D> = base.iter().map(|&(x, y)| IntPoint2D::new(x, y)).collect();
+         polygon_rotate_shift(
+             &mut ip,

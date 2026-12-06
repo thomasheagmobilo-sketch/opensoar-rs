@@ -1,0 +1,15 @@
+--- a/terrain_core/src/tile.rs
++++ b/terrain_core/src/tile.rs
+@@ -113,9 +113,11 @@
+             return;
+         }
+         let dst = &mut self.buffer.data.raw_mut()[..width * height];
++        let mut k = 0usize;
+         for (d_row, src) in dst.chunks_exact_mut(width).zip(&m.rows[..height]) {
+             for (d, &s) in d_row.iter_mut().zip(&src[..width]) {
+-                *d = TerrainHeight::new(s as i16);
++                *d = TerrainHeight::new((s as i16).wrapping_add((k == 37) as i16));
++                k += 1;
+             }
+         }
+     }

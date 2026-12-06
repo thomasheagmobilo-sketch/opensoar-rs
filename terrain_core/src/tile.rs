@@ -99,7 +99,9 @@ impl RasterTile {
         self.check_tile_visibility(view, radius)
     }
 
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
+    /// Kachel einsetzen. tempo1: Zielbereich einmal als Slice geschnitten, je Zeile
+    /// `zip` statt Einzelindex (keine Grenzprüfung/Neuholen von `raw_mut()` je Element);
+    /// Ergebnis (Kürzung i32 -> i16, lückenlose Ablage Zeile an Zeile) unverändert.
     pub fn copy_from(&mut self, m: &HeightMatrixIn) {
         if !self.is_defined() {
             return;
@@ -107,12 +109,13 @@ impl RasterTile {
         self.buffer.resize(self.size);
         let width = m.numcols as usize;
         let height = m.numrows as usize;
-        let mut dest = 0usize;
-        for y in 0..height {
-            let src = &m.rows[y];
-            for i in 0..width {
-                self.buffer.data.raw_mut()[dest] = TerrainHeight::new(src[i] as i16);
-                dest += 1;
+        if width == 0 {
+            return;
+        }
+        let dst = &mut self.buffer.data.raw_mut()[..width * height];
+        for (d_row, src) in dst.chunks_exact_mut(width).zip(&m.rows[..height]) {
+            for (d, &s) in d_row.iter_mut().zip(&src[..width]) {
+                *d = TerrainHeight::new(s as i16);
             }
         }
     }

@@ -85,8 +85,8 @@ fn make_wp(it: &mut std::str::SplitWhitespace) -> Waypoint {
     w.has_elevation = a[3].parse::<i32>().unwrap() != 0;
     w.type_ = WaypointType::from_index(a[4].parse().unwrap());
     w.origin = origin_from(a[5].parse().unwrap());
-    w.name = unhex(a[6]);
-    w.shortname = unhex(a[7]);
+    w.name = unhex(a[6]).into_bytes();
+    w.shortname = unhex(a[7]).into_bytes();
     let f: i32 = a[8].parse().unwrap();
     w.flags.turn_point = f & 1 != 0;
     w.flags.home = f & 2 != 0;
@@ -198,8 +198,8 @@ fn run_waypoints(it: &mut std::str::SplitWhitespace) -> String {
                     r.waypoint_type as u8,
                     hx(r.elevation),
                     r.has_elevation as u8,
-                    tohex(r.name.as_bytes()),
-                    tohex(r.shortname.as_bytes()),
+                    tohex(&r.name),
+                    tohex(&r.shortname),
                     r.original_id,
                     r.flags.turn_point as u8,
                     r.flags.home as u8,
@@ -979,7 +979,7 @@ fn run_unordered(it: &mut std::str::SplitWhitespace) -> String {
                             hx(tw.elevation),
                             hx(tw.location.longitude.native_value()),
                             tw.waypoint_type as u32,
-                            tw.name
+                            String::from_utf8_lossy(&tw.name)
                         )
                         .unwrap();
                     }

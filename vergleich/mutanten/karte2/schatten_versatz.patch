@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/text_in_box.rs b/renderer_core/src/text_in_box.rs
+index 7035f1e..2ac627c 100644
+--- a/renderer_core/src/text_in_box.rs
++++ b/renderer_core/src/text_in_box.rs
+@@ -107,7 +107,7 @@ pub fn render_shadowed_text<C: Canvas>(canvas: &mut C, text: &str, p: PixelPoint
+     canvas.set_background_transparent();
+ 
+     canvas.set_text_color(if inverted { Color::black() } else { Color::white() });
+-    let offset = (canvas.font_height() / 12) as i32;
++    let offset = (canvas.font_height() / 13) as i32;
+     canvas.draw_text(PixelPoint::new(p.x.wrapping_add(offset), p.y.wrapping_add(offset)), text);
+     canvas.draw_text(PixelPoint::new(p.x.wrapping_sub(offset), p.y.wrapping_add(offset)), text);
+     canvas.draw_text(PixelPoint::new(p.x.wrapping_add(offset), p.y.wrapping_sub(offset)), text);
