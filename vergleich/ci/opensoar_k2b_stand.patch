@@ -52,29 +52,3 @@ index 53602d585a..8913f7c78a 100644
    writer.Write('"');
    writer.Write('\n');
  }
-diff --git a/src/Waypoint/WaypointReaderSeeYou.cpp b/src/Waypoint/WaypointReaderSeeYou.cpp
-index 7fe8653a04..242b5296a8 100644
---- a/src/Waypoint/WaypointReaderSeeYou.cpp
-+++ b/src/Waypoint/WaypointReaderSeeYou.cpp
-@@ -300,7 +300,7 @@ bool ParseSeeYou(WaypointFactory factory, Waypoints &waypoints, BufferedReader &
-            rwlen > 0 && rwlen <= 30000)
-         new_waypoint.runway.SetLength(uround(rwlen));
- 
--      if ( params_num > iRWLen &&
-+      if ( params_num > iRWDir &&
-            !params[iRWDir].empty()) {
-         if (auto value = ParseInteger<unsigned>(params[iRWDir])) {
-           unsigned direction = *value;
-diff --git a/src/io/BufferedCsvReader.cpp b/src/io/BufferedCsvReader.cpp
-index 5466dc1a22..e9872bf474 100644
---- a/src/io/BufferedCsvReader.cpp
-+++ b/src/io/BufferedCsvReader.cpp
-@@ -38,7 +38,7 @@ ReadCsvRecord(BufferedReader &reader, std::span<std::string_view> views) {
-       if ( field_end )
-         field_end = input.data() + (field_end - input_data_prev);
- 
--      for ( auto &view : views.subspan(0,fields_parsed) )
-+      for ( auto &view : views.subspan(0, std::min(fields_parsed, views.size())) )
-         view = std::string_view(reinterpret_cast<const char*>
-                                 (input.data() + (reinterpret_cast<const std::byte*>(view.data()) - input_data_prev)),
-                                 view.size());
