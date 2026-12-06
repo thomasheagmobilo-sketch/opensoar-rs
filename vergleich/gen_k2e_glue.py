@@ -32,6 +32,9 @@ SPECIAL = ['Na"me', 'Na\r\nme', 'A, B', '"', 'a\nb', 'x\ry', '""', ',']
 HEAVY = [False]
 
 
+BIG = [False]   # Kommentar > 32 KiB: BufferedOutputStream schreibt am Puffer vorbei (Fehler im write statt im flush)
+
+
 def wp(lon=None, lat=None, flags=None):
     if lat is None:
         lat = math.radians(rnd.uniform(-85, 85))
@@ -44,7 +47,7 @@ def wp(lon=None, lat=None, flags=None):
     fl = rnd.randint(0, 31) if flags is None else flags
     return '%s %s %s %d %d %d %s %s %s %d %d %d %d %s %d' % (
         fb(lon), fb(lat), fb(elev), he, rnd.randint(0, 19), rnd.randint(0, 5), hx(rnd.choice(SPECIAL) + rnd.choice(NAMES) if HEAVY[0] and maybe(0.7) else rnd.choice(NAMES)), hx(rnd.choice(['', 'sh', 'sh"o'])),
-        hx(rnd.choice(SPECIAL + ['', 'Kommentar']) if HEAVY[0] and maybe(0.7) else rnd.choice(['', 'Kommentar', 'a"b', 'x\ny', 'q\r\nw'])), fl, rnd.choice([-1, -1, 0, 90, 359]), rnd.choice([-1, -1, 0, 800, 12345]),
+        hx('k' * 40000 if BIG[0] else rnd.choice(SPECIAL + ['', 'Kommentar']) if HEAVY[0] and maybe(0.7) else rnd.choice(['', 'Kommentar', 'a"b', 'x\ny', 'q\r\nw'])), fl, rnd.choice([-1, -1, 0, 90, 359]), rnd.choice([-1, -1, 0, 800, 12345]),
         rnd.choice([-1, -1, 118000, 122800]), hx(rnd.choice(['', 'Details'])), rnd.randint(0, 99999)), lon, lat
 
 
@@ -168,7 +171,7 @@ def op_save():
     HEAVY[0] = True
     ws = [wp()[0] for _ in range(n)]
     HEAVY[0] = False
-    state = rnd.choice([0, 0, 0, 1, 2, 3, 4, 5, 6])
+    state = rnd.choice([0, 0, 0, 1, 2, 3, 4, 5, 6, 10])
     ops = []
     for _ in range(rnd.randint(1, 5)):
         ops.append('s' if maybe(0.5) else 'a%d' % rnd.randint(0, max(n, 1)))
@@ -201,6 +204,10 @@ def op_poi():
     return 'poi %d %d %s %s %d %s' % (rnd.choice([-1, 0, 5, 77]), rnd.randint(0, 1), fb(math.radians(rnd.uniform(-179, 179))), fb(math.radians(rnd.uniform(-85, 85))), rnd.randint(0, 1), fb(rnd.choice([0.0, 100.5, rnd.uniform(0, 3000)])))
 
 
+BIG[0] = True
+for st in (0, 10):
+    print('save %d 1 %s s,a0' % (st, wp()[0]))
+BIG[0] = False
 ops = [(op_load, 35), (op_home, 35), (op_save, 15), (op_cfg, 15), (op_poi, 3)]
 tot = sum(w for _, w in ops)
 for i in range(N):

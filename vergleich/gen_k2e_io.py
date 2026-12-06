@@ -170,6 +170,10 @@ def winpilot_text(n):
     return '\n'.join(lines).encode()
 
 
+import k2e_fehlerproben
+PROBEN = k2e_fehlerproben.proben()
+
+
 def wp_data():
     k = rnd.random()
     if k < 0.45:
@@ -190,7 +194,11 @@ def op_rwf():
     if kind == 'z':
         nm = rnd.choice([b'waypoints.cup', b'a.txt', b'nix'])
         e = rnd.choice([b'.cup', b'.xcw'])
-        if maybe(0.85):
+        if maybe(0.12):
+            ty, _, pbody = rnd.choice(PROBEN)
+            nm = b'waypoints.cup'
+            es = [Entry(b'waypoints.cup', pbody, method=rnd.choice([0, 8]))]
+        elif maybe(0.85):
             es = [Entry(b'waypoints.cup', d, method=rnd.choice([0, 8])), Entry(b'a.txt', b'zzz')]
         else:
             es = []
@@ -199,8 +207,11 @@ def op_rwf():
             z, _ = mutate(z, rnd)
         return 'rwf z %d %d %d %s %s %s' % (ty, origin, tm, hx(e), hx(z), hx(nm))
     e = rnd.choice([b'.cup', b'.CUP', b'.xcw', b'.dat', b'.wpt', b'.txt', b'', b'.wpz'])
+    if maybe(0.12):   # Fehlerproben je Format (Hochbytes im Namen/Kommentar), typisch oder nach Endung erkannt
+        pty, pext, pbody = rnd.choice(PROBEN)
+        return 'rwf %s %d %d %d %s %s' % (kind, pty, origin, tm, hx(pext), hx(pbody))
     if maybe(0.04):
-        kind, e = 'd', rnd.choice([b'.wpt', b'.cup', b'.WPT'])   # Verzeichnis statt Datei
+        kind, e = rnd.choice(['d', 'c']), rnd.choice([b'.wpt', b'.cup', b'.WPT'])   # Verzeichnis statt Datei
     dd = hx(d) if d else 'x'
     return 'rwf %s %d %d %d %s %s' % (kind, ty, origin, tm, hx(e), dd)
 
@@ -252,6 +263,20 @@ def extra_lines():
         for cut in cuts:
             e = Entry(b'a.txt', b'x' * 40, method=8, raw=raw[:cut], usize=100000)
             out.append('zip %s 0 %s %s' % (hx(build_zip([e])), hx(b'a.txt'), rnd.choice(['-', 'c7', 'c4096'])))
+    # Fehlerproben je Format fest eingeplant: als Datei mit Typ, als Datei mit Erkennung nach Endung, als Zip-Eintrag
+    for pty, pext, pbody in PROBEN:
+        out.append('rwf f %d 0 0 %s %s' % (pty, hx(pext), hx(pbody)))
+        out.append('rwf p %d 0 0 %s %s' % (pty, hx(pext), hx(pbody)))
+        out.append('rwf z %d 0 0 %s %s %s' % (pty, hx(b'.cup'), hx(build_zip([Entry(b'waypoints.cup', pbody, method=8)])), hx(b'waypoints.cup')))
+    for e in (b'.wpt', b'.cup', b'.wpz'):   # nicht lesbare Datei (Mode 0) bzw. Verzeichnis, mit Erkennung nach Endung
+        out.append('rwf c 0 0 0 %s %s' % (hx(e), hx(PROBEN[0][2])))
+        out.append('rwf d 0 0 0 %s %s' % (hx(e), hx(PROBEN[0][2])))
+    # Name mit eingebettetem NUL im Zentralverzeichnis, Ausgabe laenger als das 64-KiB-Fenster
+    out.append('zip %s 0 %s -' % (hx(build_zip([Entry(b'a\x00bc.txt', b'zzz', method=8)])), hx(b'a')))
+    rr = random.Random(7)
+    big = bytes(rr.randrange(256) for _ in range(20000)) * 8
+    out.append('zip %s 0 %s c7' % (hx(build_zip([Entry(b'a.txt', big, method=8)])), hx(b'a.txt')))
+    out.append('zip %s 0 %s c4096' % (hx(build_zip([Entry(b'a.txt', big, method=8)])), hx(b'a.txt')))   # lesen bis Ende: Ausgabe > 64 KiB (Verlaufsfenster)
     z0 = build_zip([Entry(b'a.txt', b'hello world' * 10, method=8)], zip64_trailer=True)
     for sd in (0, 1 << 31, (1 << 32) + 5, -1, 3):
         for co in (0, 1 << 63, 1 << 40, -1, 7):
@@ -266,6 +291,10 @@ def extra_lines():
         out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
     for v in (len(z1) - 25, len(z1) - 30):
         z = z1[:off_at] + le32(v) + z1[off_at + 4:]
+        out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
+    ei = z1.rfind(b'PK\x05\x06')   # Groesse des Zentralverzeichnisses im Endsatz kleiner als ein Eintrag (46 Byte)
+    for v in (1, 10, 45):
+        z = z1[:ei + 12] + le32(v) + z1[ei + 16:]
         out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
     # Verfahren im Zentralverzeichnis: uint8_t d_compr schneidet ab (0x4008 -> 8, 0x0100 -> 0, 0x0109 -> 9 unbekannt)
     cd_at = z1.find(b'PK\x01\x02') + 10

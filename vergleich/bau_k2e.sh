@@ -3,7 +3,8 @@
 # Getrennt von libref_mac.a, damit die Zip-Stuetzen der anderen Treiber (drv_topo, drv_terrain, drv_weather) unberuehrt bleiben.
 # Aufruf: bau_k2e.sh [treiber ...]   (ohne Argument: alle drv_k2e_*)
 set -u
-R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/OpenSoar}; S=$OSRC/src; OSDEP=${OSDEP:-$OSRC/output}; O=${OBJ_DIR:-$R/ref/objt_mac}; K=${K2E_OBJ:-$R/ref/objt_k2e}; OUT=${OUT_DIR:-$R/ref}; mkdir -p $K
+trap 'rc=$?; [ $rc -ne 0 ] && echo "FEHLER: bau_k2e.sh Abbruch (Rueckgabe $rc)"' EXIT
+R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/OpenSoar}; S=$OSRC/src; OSDEP=${OSDEP:-$OSRC/output}; O=${OBJ_DIR:-$R/ref/objt_mac}; K=${K2E_OBJ:-$O/k2e}; OUT=${OUT_DIR:-$R/ref}; mkdir -p $K
 CXX=${CXX:-clang++}; CC=${CC:-${CXX/clang++/clang}}
 FL="-std=c++20 -O2 -ffp-contract=off -ftrivial-auto-var-init=zero -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
 FLC=$(echo "$FL" | sed 's/-std=c++20//; s/-DFMT_HEADER_ONLY//')

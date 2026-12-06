@@ -174,6 +174,10 @@ fn op_rwf(it: &mut std::str::SplitWhitespace) -> String {
             let _ = std::fs::create_dir(String::from_utf8_lossy(&p).as_ref()); // Verzeichnis statt Datei: open geht, read schlaegt fehl
         } else {
             wfile(&String::from_utf8_lossy(&p), &data);
+            if kind == "c" {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(String::from_utf8_lossy(&p).as_ref(), std::fs::Permissions::from_mode(0o0)); // nicht lesbar: open schlaegt fehl
+            }
         }
         if kind == "p" {
             read_waypoint_file_path_type(&p, ft, &mut wps, factory, &mut pr).map_err(|e| e.to_io_error())

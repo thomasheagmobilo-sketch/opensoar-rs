@@ -69,7 +69,8 @@ pub fn read_waypoint_file(
                 parse_see_you(&factory, waypoints, reader)?;
             }
             WaypointFileType::WinPilot => parse(&mut WaypointReaderWinPilot::new(factory), waypoints, reader)?,
-            WaypointFileType::Zander => parse(&mut WaypointReaderZander::new(factory), waypoints, reader)?,
+            // Zander: ParseString ist im Original noexcept, ParseLine meldet nie einen Fehler (Convert-Fehler = std::terminate)
+            WaypointFileType::Zander => parse(&mut WaypointReaderZander::new(factory), waypoints, reader).expect("Zander: ParseLine ist noexcept"),
             WaypointFileType::Fs => parse(&mut WaypointReaderFS::new(factory), waypoints, reader)?,
             WaypointFileType::OziExplorer => parse(&mut WaypointReaderOzi::new(factory), waypoints, reader)?,
             WaypointFileType::CompeGps => parse(&mut WaypointReaderCompeGPS::new(factory), waypoints, reader)?,

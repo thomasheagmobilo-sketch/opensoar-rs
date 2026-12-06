@@ -66,13 +66,15 @@ pub fn read_file(reader: &mut BufferedReader, waypoints: &mut Waypoints) -> Resu
             builder.name = name;
             in_details = true;
         } else if let Some(filename) = after_prefix_ignore_case(line, b"image=") {
+            // Original: filename ist const char*, bindet an Convert(std::string_view) (Puffer 2*len)
             let s = conv.convert(filename)?;
             builder.files_embed.push(s);
         } else if let Some(filename) = after_prefix_ignore_case(line, b"file=") {
             let s = conv.convert(filename)?;
             builder.files_external.push(s);
         } else if !line.is_empty() {
-            let s = conv.convert(line)?;
+            // Original: line ist char*, bindet an Convert(char*) (Puffer 2*len+1, scheitert im Latin-1-Zweig nie)
+            let s = conv.convert_cstr(line)?;
             builder.details.extend_from_slice(&s);
             builder.details.push(b'\n');
         }

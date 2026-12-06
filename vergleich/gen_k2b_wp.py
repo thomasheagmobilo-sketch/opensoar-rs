@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 # Erzeuger für drv_k2b_wp: Wegpunktdateien aller Leserformate, CUP-Schreiber, CUP-Spalten, Details, Filter/Liste, LastUsed, Dateityp.
+import re
 import random, struct, sys
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
@@ -114,7 +115,8 @@ def winpilot_angle(v, lat):
     elif kind < 0.96:
         s = '%d:%02d.%03d' % (rnd.randint(91, 400), mm, 5)
     else:
-        s = '%d:%02d:%02d' % (d, mm, 3)
+        s = rnd.choice(['%d:%02d:%02d' % (d, mm, 3), '%d:%02d:%d' % (d, mm, rnd.randint(0, 9)), '%d:%02d:%d' % (d, mm, rnd.randint(100, 999)),
+                        '%d:%02dx%02d' % (d, mm, 12), '%d:%02d %02d' % (d, mm, 12), '%d:%02d' % (d, mm) + '\xe4' * 3])
     r = rnd.random()
     if r < 0.05:
         h = ''
@@ -591,6 +593,15 @@ FILES = {
 
 
 def mutate(b):
+    # Loeschen eines Leerzeichens zwischen zwei Zahlen kann eine 13-stellige UTM-Ostzahl erzeugen; Angle::AsDelta schleift dann
+    # im Original (und in Rust) Milliarden Male -> kein Fehler der Portierung, nur ein Hänger des Prüfstands. Solche Ergebnisse verwerfen.
+    out = mutate_roh(b)
+    if re.search(rb'\d{11,}', out) and not re.search(rb'\d{11,}', b or b''):
+        return b
+    return out
+
+
+def mutate_roh(b):
     if not b:
         return b
     b = bytearray(b)
@@ -792,6 +803,11 @@ def case_dt():
     if maybe(0.1):
         # latin-1
         body = body.decode('utf-8').encode('latin-1', 'replace')
+    if maybe(0.25):   # Zeilen aus lauter Hochbytes (Latin-1-Umwandlung scheitert) und Kopfzeile ohne ']'
+        ex = rnd.choice([b'image=\xe4\xf6\xfc', b'file=\xe4\xf6\xfc', b'\xe4\xf6\xfc', b'[offen', b'[' + b'z' * 250, b'IMAGE=\xe4', b'File=\xe4\xe4'])
+        body = (body + b'\n' + ex + b'\n') if maybe(0.5) else (ex + b'\n' + body)
+    if maybe(0.1):   # UTF-8-Kennung (BOM) legt die Zeichenkodierung fest, danach ungueltiges UTF-8 in Bild-/Datei-/Textzeile
+        body = b'\xef\xbb\xbf' + rnd.choice([b'', b'[x]\n']) + rnd.choice([b'image=', b'file=', b'']) + rnd.choice([b'\xe4\xf6', b'a\xffb', b'ok']) + b'\n' + body
     if maybe(0.08) and body:
         # Blockgrenze: Details-Datei mit Leerzeilen davor
         k = rnd.randint(0, 30)
@@ -852,9 +868,16 @@ def case_rwlen():
     return 'rd 2 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
 
 
+import k2e_fehlerproben
+PROBEN = k2e_fehlerproben.proben()
+
+
 def case_hand():
     """Handgebaute Randfaelle der Dateileser (Zweige, die Zufall kaum trifft)."""
-    k = rnd.randrange(9)
+    k = rnd.randrange(10)
+    if k == 9:   # Namens-/Kommentarfeld aus Hochbytes: Latin-1-Umwandlung meldet einen Fehler (je Format)
+        ty, _, body = rnd.choice(PROBEN)
+        return 'rd %d %d %d %s' % (ty, rnd.randint(0, 5), rnd.choice([0, 0, 1]), hx(body))
     if k == 8:   # Latin-1 aus lauter Hochbytes: der Puffer (2 * Laenge) reicht nicht fuer das NUL der Quelle
         t = bytes(rnd.randint(0x80, 0xff) for _ in range(rnd.randint(1, 6)))
         return 'sc 2 1 %s %s' % (hx(t), hx(rnd.choice([t, b'a' + t, t + b'a'])))

@@ -55,6 +55,8 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done
+# k2e: libk2e.a und drv_k2e_* mit derselben Umgebung (CXX, AR, EXTRA_FL, OBJ_DIR, OUT_DIR) wie die Bibliothek oben; Fehler sind hier sichtbar, nicht still (Android-CI 06.12.)
+[ -n "${ONLY_DRV:-}" ] || "$R/vergleich/bau_k2e.sh" || echo "bau_k2e.sh FEHLER (Rueckgabe $?)"
 # cova11 03.12.: route (Engine/Route/*.cpp und Treiber ohne assert, Android-Release; LinkCleared-assert e.first==e.second feuert bei Hoehen unter 0 m)
 # Release wie Android (covc 01.12.): geo (Geo/Math.cpp mit NDEBUG), math2 (ZeroFinder-assert), profile (UTF8.cpp mit NDEBUG)
 # werden mit bau_drv.sh neu gebaut (Bibliotheks-Asserts bleiben aktiv, nur diese Stellen laufen ohne assert)

@@ -568,5 +568,29 @@ def hand_streams():
         bw.put(300, 9)
         put_sym(bw, lc, 256)
     out.append(('ext', hand_dyn(l5, d5, ext)))
+    # k2e2: Blocktyp 3, zu viele Längen-/Distanzcodes (nlen 287, ndist 31)
+    bw = Bits(); bw.put(1, 1); bw.put(3, 2); bw.put(0, 40)
+    out.append(('type3', bw.bytes()))
+    for nm, nl, nd in (('nlen287', 30, 0), ('ndist31', 0, 30)):
+        bw = Bits(); bw.put(1, 1); bw.put(2, 2); bw.put(nl, 5); bw.put(nd, 5); bw.put(0, 4); bw.put(0, 40)
+        out.append((nm, bw.bytes()))
+    # Bitversatz: Wiederholcode 16 und Längenextrabits knapp vor dem Ende eines Bytes (Abschneidestelle zwischen Code und Extrabits)
+    for k in range(1, 8):
+        lk = [3] * k + [0] * (65 - k) + [3] * 7 + [0] * 184 + [3]
+        itk = [(3, 0, 0)] * k + [(17, 7, 3), (18, 44 - k, 7), (3, 0, 0), (16, 3, 2), (18, 127, 7), (18, 35, 7), (3, 0, 0), (1, 0, 0), (1, 0, 0), (0, 0, 0), (0, 0, 0)]
+        out.append(('rep_pad%d' % k, hand_dyn(lk, [1, 1, 0, 0], lambda bw, lc, dc: [put_sym(bw, lc, 65), put_sym(bw, lc, 68), put_sym(bw, lc, 256)], items=itk)))
+
+        def ext2(bw, lc, dc, k=k):
+            for _ in range(1400 + k):
+                put_sym(bw, lc, 65)
+            put_sym(bw, lc, 273)
+            bw.put(5, 3)
+            put_sym(bw, dc, 20)
+            bw.put(300, 9)
+            put_sym(bw, lc, 256)
+        out.append(('ext_pad%d' % k, hand_dyn(l5, d5, ext2)))
+    # Wiederholung ueber die Gesamtzahl der Laengen hinaus (have + copy > nlen + ndist)
+    out.append(('rep_over', hand_dyn([0] * 257, [1], None, items=[(18, 127, 7), (18, 127, 7)])))
+    out.append(('rep_over17', hand_dyn([0] * 257, [1], None, items=[(18, 127, 7), (18, 120, 7), (17, 7, 3)])))
     out.append(('stored2', stored_block(b'hello', False, 0) + stored_block(b'world', True, 0)))
     return out

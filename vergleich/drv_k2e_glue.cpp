@@ -4,6 +4,8 @@
 // HomeGlue.cpp (SetHome, SaveHome), io/MapFile.cpp, io/ConfiguredFile.cpp. Profil = echtes Profile::map, Pfad per
 // SetSingleDataPath(Fallordner). Alle Meldungen (LogString/LogFormat/LogError) werden aufgezeichnet (ref/k2e_stubs.cpp).
 #include "k2e_common.hpp"
+#include <sys/resource.h>
+#include <signal.h>
 #include "Waypoint/WaypointGlue.hpp"
 #include "Waypoint/LastUsed.hpp"
 #include "Computer/Settings.hpp"
@@ -161,6 +163,8 @@ static std::string op_save(std::istringstream &in) {
   else if (state == 4) { wfile(target, "OLD"); chmod(target.c_str(), 0444); }
   else if (state == 6) { wfile(target, "OLD"); wfile(target + ".tmp", "STALE"); }
   if (state == 5) chmod(D.c_str(), 0555);
+  struct rlimit old_fsize {};   // k2e2: Zustand 10 = Dateigroessengrenze 10 Byte (Schreibfehler EFBIG), SIGXFSZ ignoriert
+  if (state == 10) { getrlimit(RLIMIT_FSIZE, &old_fsize); struct rlimit nw = old_fsize; nw.rlim_cur = 10; setrlimit(RLIMIT_FSIZE, &nw); }
   SetSingleDataPath(Path(D.c_str()));
   k2e_log.clear();
   std::ostringstream o;
@@ -172,6 +176,7 @@ static std::string op_save(std::istringstream &in) {
       else if (it[0] == 'a') { unsigned i = std::stoul(it.substr(1)); if (i < v.size()) { WaypointGlue::SaveWaypoint(v[i]); o << " a"; } }
     } catch (...) { o << " " << it[0] << ":" << exc(); }
   }
+  if (state == 10) setrlimit(RLIMIT_FSIZE, &old_fsize);
   if (state == 5) chmod(D.c_str(), 0755);
   return o.str() + logtxt() + " |" + listing();
 }
@@ -220,6 +225,7 @@ static std::string op_cfg(std::istringstream &in) {
 
 int main() {
   std::ios::sync_with_stdio(false);
+  signal(SIGXFSZ, SIG_IGN);
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);

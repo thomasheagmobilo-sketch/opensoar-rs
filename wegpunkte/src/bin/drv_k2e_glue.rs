@@ -276,6 +276,31 @@ fn op_home(it: &mut std::str::SplitWhitespace, last: &mut LastUsedWaypoints) -> 
     o
 }
 
+#[repr(C)]
+struct RLimit {
+    cur: u64,
+    max: u64,
+}
+unsafe extern "C" {
+    fn getrlimit(res: i32, lim: *mut RLimit) -> i32;
+    fn setrlimit(res: i32, lim: *const RLimit) -> i32;
+    fn signal(sig: i32, handler: usize) -> usize;
+}
+
+/// RLIMIT_FSIZE (1) setzen und den alten weichen Wert liefern; SIGXFSZ (25) wird ignoriert, damit der Schreibaufruf EFBIG meldet
+fn fsize_limit(new: Option<u64>) -> u64 {
+    let mut old = RLimit { cur: 0, max: 0 };
+    // SAFETY: einfache libc-Aufrufe mit gültigen Zeigern auf lokale Strukturen
+    unsafe {
+        getrlimit(1, &mut old);
+        signal(25, 1);
+        if let Some(n) = new {
+            setrlimit(1, &RLimit { cur: n, max: old.max });
+        }
+    }
+    old.cur
+}
+
 fn op_save(it: &mut std::str::SplitWhitespace) -> String {
     let state: i32 = it.next().unwrap().parse().unwrap();
     let n: u32 = it.next().unwrap().parse().unwrap();
@@ -311,6 +336,7 @@ fn op_save(it: &mut std::str::SplitWhitespace) -> String {
     if state == 5 {
         setmode(&d, 0o555);
     }
+    let old_fsize = fsize_limit(if state == 10 { Some(10) } else { None });
     set_single_data_path(d.as_bytes());
     let mut log = RecLog::default();
     let mut o = String::new();
@@ -333,6 +359,9 @@ fn op_save(it: &mut std::str::SplitWhitespace) -> String {
                 }
             }
         }
+    }
+    if state == 10 {
+        fsize_limit(Some(old_fsize));
     }
     if state == 5 {
         setmode(&d, 0o755);

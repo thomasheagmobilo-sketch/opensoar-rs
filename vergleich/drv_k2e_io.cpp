@@ -115,7 +115,7 @@ static std::string op_rwf(std::istringstream &in) {
       ReadWaypointFile(za.get(), unhex(nh).c_str(), (WaypointFileType)std::stoi(type), wps, factory, pr);
     } else {
       std::string p = D + "/wp" + e;
-      if (kind == "d") mkdir(p.c_str(), 0755); else wfile(p, data);   // d: Verzeichnis statt Datei (open geht, read schlaegt fehl)
+      if (kind == "d") mkdir(p.c_str(), 0755); else { wfile(p, data); if (kind == "c") chmod(p.c_str(), 0); }   // d: Verzeichnis statt Datei (open geht, read schlaegt fehl)
       if (kind == "p") ReadWaypointFile(Path(p.c_str()), (WaypointFileType)std::stoi(type), wps, factory, pr);
       else ReadWaypointFile(Path(p.c_str()), wps, factory, pr);
     }

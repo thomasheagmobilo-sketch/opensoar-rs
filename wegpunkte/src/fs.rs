@@ -56,7 +56,8 @@ fn parse_location(src: &[u8], p: &mut GeoPoint) -> bool {
     if !parse_angle(src, &mut lat) {
         return false;
     }
-    let rest = if src.len() > 17 { &src[17..] } else { &src[src.len()..] };
+    // Original: `ParseAngle(src + 17, lon)` - parse_line verlangt mindestens 47 Zeichen, src (ab Spalte 10) hat also mindestens 37
+    let rest = &src[17..];
     if !parse_angle(rest, &mut lon) {
         return false;
     }

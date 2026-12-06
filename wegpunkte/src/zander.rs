@@ -22,7 +22,7 @@ fn parse_string(
     src: &[u8],
     dest: &mut Vec<u8>,
     len: usize,
-) -> Result<(), ConvertError> {
+) {
     // Original: `if (src.empty()) return false;` - beide Aufrufer reichen nur nichtleere Zeilen (len >= 34, len > 35) durch
     let mut src = strip(src);
     if src.len() > len {
@@ -32,8 +32,8 @@ fn parse_string(
     if let Some(i) = src.iter().position(|&c| c == b'\t') {
         src = &src[..i];
     }
-    *dest = conv.convert(src)?;
-    Ok(())
+    // Original: ParseString ist noexcept, ein Fehler von Convert (Feld nur aus Hochbytes) endet in std::terminate
+    *dest = conv.convert(src).expect("std::terminate: Convert in noexcept ParseString");
 }
 
 fn parse_angle(src: &[u8], dest: &mut Angle, lat: bool) -> bool {
@@ -135,14 +135,14 @@ impl WaypointLineParser for WaypointReaderZander<'_> {
         }
         location.normalize();
         let mut w = self.factory.create(location);
-        parse_string(&mut self.string_converter, line, &mut w.name, 12)?;
+        parse_string(&mut self.string_converter, line, &mut w.name, 12);
         if parse_altitude(&line[30..], &mut w.elevation) {
             w.has_elevation = true;
         } else {
             self.factory.fallback_elevation(&mut w);
         }
         if len > 35 {
-            parse_string(&mut self.string_converter, &line[35..], &mut w.comment, 9)?;
+            parse_string(&mut self.string_converter, &line[35..], &mut w.comment, 9);
         }
         if (len < 46 || !parse_flags(&line[45..], &mut w))
             && (len < 36 || !parse_flags_from_description(&line[35..], &mut w))
