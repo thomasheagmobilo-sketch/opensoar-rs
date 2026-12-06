@@ -1,0 +1,11 @@
+# Terrain-Gegenversuche (Welle tol2): Rust-Seite von terrain_core; <name> <modul> rot
+tile_einsetzen_plus1 terrain rot
+getheight_rand_y terrain rot
+interp_rundung_statt_abschneiden terrain rot
+scan_schritt_x_rundung terrain rot
+hm_halbe_zeile terrain rot
+geo_raster_rundet terrain rot
+# tempo2 (DDA-Weg, Zeilen-Slices): gleicher Fehlersinn wie die Vorgaenger, auf den neuen Code gezogen
+dda_uebertrag_verschoben terrain rot
+dda_startrest_negativ terrain rot
+ovtile_start_versetzt terrain rot

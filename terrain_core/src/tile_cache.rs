@@ -193,19 +193,23 @@ impl RasterTileCache {
         if start.y.wrapping_add(height) > ov.y {
             height = ov.y - start.y;
         }
-        let skip = 1u32 << OVERVIEW_BITS;
-        let mut dest = start.y.wrapping_mul(dest_pitch).wrapping_add(start.x) as usize;
-        let raw = self.overview.data.raw_mut();
-        let mut y = 0u32;
-        for _ in 0..height {
-            let src = &m.rows[y as usize];
-            let mut s = 0usize;
-            for x in 0..width as usize {
-                raw[dest + x] = TerrainHeight::new(src[s] as i16);
-                s += skip as usize;
+        let skip = 1usize << OVERVIEW_BITS;
+        let dest = start.y.wrapping_mul(dest_pitch).wrapping_add(start.x) as usize;
+        let (width, height) = (width as usize, height as usize);
+        if width == 0 || height == 0 {
+            return;
+        }
+        // tempo2: Zielzeilen als Slices (pitch = ov.x > 0), Quelle mit step_by; Prüfungen wie die
+        // Einzelindizes des Originals (zu kurze Matrix/zu kleiner Puffer: Panik)
+        assert!((height - 1) * skip < m.rows.len());
+        let raw = &mut self.overview.data.raw_mut()[dest..];
+        assert!(raw.len() >= (height - 1) * dest_pitch as usize + width);
+        for (r, drow) in raw.chunks_mut(dest_pitch as usize).take(height).enumerate() {
+            let src = &m.rows[r * skip];
+            assert!((width - 1) * skip < src.len());
+            for (d, &sv) in drow[..width].iter_mut().zip(src.iter().step_by(skip)) {
+                *d = TerrainHeight::new(sv as i16);
             }
-            y += skip;
-            dest += dest_pitch as usize;
         }
     }
 
