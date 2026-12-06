@@ -125,12 +125,60 @@ def liste(r):
     return "liste %d %s" % (len(ops), " ".join(ops))
 
 # k1c: feste Grenzfaelle getWind (Widerleger): altdiff genau 1 (q6 juengster) bzw. timediff genau 1
+INF = float("inf")
 GRENZ = [
  [("A",1000.0,90.0,10.0,1500.0,3),("A",1100.0,180.0,8.0,500.0,6),("G",1200.0,1500.0)],
  [("A",1000.0,90.0,10.0,1500.0,6),("A",1100.0,180.0,8.0,2500.0,6),("G",1200.0,1500.0)],
  [("A",1000.0,90.0,10.0,1500.0,3),("A",1000.0,180.0,8.0,1500.0,6),("G",4600.0,1500.0),("G",4599.0,1500.0)],
  [("A",1000.0,90.0,10.0,1500.0,6),("A",1100.0,180.0,8.0,1500.0,3),("A",1200.0,0.0,8.0,2500.0,2),("G",1300.0,1500.0)],
+ # k1d (Widerleger M1): timediff genau 1 (4600 - 1000 = 3600) mit unendlichem Windbetrag: Messung muss uebersprungen werden, sonst inf*0 = NaN
+ [("A",1000.0,90.0,INF,1500.0,3),("A",4500.0,180.0,8.0,1500.0,3),("G",4600.0,1500.0)],
+ [("A",1000.0,90.0,INF,1500.0,6),("A",4500.0,180.0,8.0,1500.0,3),("G",4600.0,1500.0)],
+ [("A",4500.0,180.0,8.0,1500.0,3),("A",1000.0,45.0,INF,1500.0,2),("G",4600.0,1500.0)],
+ [("A",1000.0,90.0,10.0,1500.0,3),("A",4500.0,180.0,8.0,1500.0,3),("G",4600.0,1500.0)],
 ]
+def ekf600(r, case):
+    """k1d (Widerleger X2): ungestoerter Geradeausflug ohne Reset, EKF-Zaehler laeuft bis 599 / 600 / 601 bzw. darueber
+    (Qualitaet 4 ab Zaehler 600; je ungestoertem Schritt zaehlt der EKF um 1)."""
+    n_steps = [599, 600, 601, 640, 700, 1250][case % 6]
+    t = r.choice([0.0, 3600.0, 43200.0]); clock = t + 5.0
+    lat = r.uniform(-50, 60); lon = r.uniform(-100, 100); alt = r.uniform(500, 3000)
+    hd = r.uniform(0, 360); tas = r.uniform(25, 40); wb = r.uniform(0, 360); wv = r.uniform(0, 20)
+    steps = []
+    for n in range(n_steps):
+        hd = (hd + r.uniform(-1, 1)) % 360.0
+        if case % 3 == 1 and n % 200 == 199: hd = (hd + 90.0) % 360.0   # Kurswechsel ohne Kreisflug-Merker
+        tas_n = tas + r.uniform(-0.6, 0.6)
+        hr = math.radians(hd); wr = math.radians(wb + 180.0)
+        gx = tas_n * math.sin(hr) + wv * math.sin(wr); gy = tas_n * math.cos(hr) + wv * math.cos(wr)
+        gs = math.hypot(gx, gy); track = math.degrees(math.atan2(gx, gy)) % 360.0
+        t += 1.0; clock += 1.0
+        lat = max(-89.9, min(89.9, lat + gs * math.cos(math.radians(track)) / 111320.0))
+        lon += gs * math.sin(math.radians(track)) / (111320.0 * max(0.05, math.cos(math.radians(lat))))
+        alt = max(-400.0, alt + r.uniform(-3, 4))
+        c = [t, clock, lat, lon, alt, alt, 0.0, 0.0, 0.0, gs, track, tas_n, tas_n * 0.9, hd, 0.0, 900.0, 280.0, 0.5, alt]
+        e = [r.choice([0.0, 0.5, -0.5, 3.0]), 1.0, r.uniform(0, 360), r.uniform(0, 15), r.uniform(0, 360), r.uniform(0, 15), 0.0, 0.0]
+        f2 = 1 | 16 | (64 if (case % 4 == 3 and n > n_steps // 2) else 0)
+        steps.append(fmt_step(c, ALLF | (1 << 17), e, f2))
+    return "ekf600 %d 1 %d %d %s %s %d %s" % (case % 2, (case // 2) % 2, case % 3, h(0.9), h(0.0), n_steps, " ".join(steps))
+
+def alt100(r, case):
+    """k1d (Widerleger X4): WindStore::SlotAltitude, Hoehendifferenz zur letzten Neuberechnung genau 100 (exakte Werte).
+    zig_zag aus, damit der Store nicht uebersprungen wird; Kreiswind in jedem zweiten Fall an (ohne Kreisflug)."""
+    n_steps = r.randint(30, 60)
+    t = r.choice([0.0, 3600.0, 43200.0]); clock = t + 5.0
+    lat = r.uniform(-50, 60); lon = r.uniform(-100, 100); alt = float(r.randint(2, 12) * 250)
+    hd = r.uniform(0, 360); gs = r.uniform(20, 40)
+    steps = []
+    for n in range(n_steps):
+        t += 1.0; clock += 1.0
+        lat += gs * math.cos(math.radians(hd)) / 111320.0
+        if n > 0: alt += r.choice([0.0, 0.0, 50.0, 100.0, 100.0, -100.0, -50.0, 25.0, 200.0, 99.5, 100.5, -99.5])
+        c = [t, clock, lat, lon, alt, alt, 0.0, 0.0, 0.0, gs, hd, gs, gs * 0.9, hd, 0.0, 900.0, 280.0, 0.5, alt]
+        e = [0.0, 1.0, r.uniform(0, 360), r.uniform(0, 15), r.uniform(0, 360), r.uniform(0, 15), 0.0, 0.0]
+        steps.append(fmt_step(c, ALLF | (1 << 17), e, 1 | 16))
+    return "alt100 %d 0 %d %d %s %s %d %s" % (case % 2, (case // 2) % 2, case % 3, h(0.9), h(0.0), n_steps, " ".join(steps))
+
 def liste_fest(c):
     ops = []
     for o in c:
@@ -138,10 +186,18 @@ def liste_fest(c):
         else: ops.append("G %s %s" % (h(o[1]), h(o[2])))
     return "liste %d %s" % (len(ops), " ".join(ops))
 
+# k1d: Sonderfaelle mit eigenem Zufallsstrom (der Hauptstrom bleibt unveraendert); sie ersetzen je 160 Zeilen eine
+# gewoehnliche Zeile (nie Listen-, klemm- oder lang-Zeilen): ekf600 ab Zeile 5, alt100 ab Zeile 85
+rnd2 = random.Random(int(os.environ.get("SEED", "43")) + 600001)
+offen = []; n_ekf = 0; n_alt = 0
 for i in range(N):
     sc = SC[i % len(SC)]
+    if i % 160 == 5: offen.append("ekf600")
+    if i % 160 == 85: offen.append("alt100")
     if i % 8 == 7:
-        if i // 8 < len(GRENZ): print(liste_fest(GRENZ[i // 8])); continue
+        if i // 8 < len(GRENZ):
+            if i // 8 >= 4: liste(rnd)   # k1d: Zufallszeile verwerfen, damit der Hauptstrom gegenueber k1c unveraendert bleibt
+            print(liste_fest(GRENZ[i // 8])); continue
         print(liste(rnd)); continue
     if sc == "lang" and (i // len(SC)) % 10 != 0:
         sc = "gerade"
@@ -150,4 +206,8 @@ for i in range(N):
     circ = rnd.choice([1, 1, 1, 0]); zig = rnd.choice([1, 1, 1, 0]); ext = rnd.choice([1, 1, 0])
     if sc == "klemm" and rnd.random() < 0.85: circ, zig, ext, pk = 1, 1, 0, 1   # Klemmfaelle: Kreis- und EKF-Wind an
     bugs = rnd.choice([1.0, 0.9, 0.7]); ballast = rnd.choice([0.0, 0.3, 1.0])
+    if offen and sc not in ("klemm", "lang"):
+        if offen.pop(0) == "ekf600": print(ekf600(rnd2, n_ekf)); n_ekf += 1
+        else: print(alt100(rnd2, n_alt)); n_alt += 1
+        continue
     print(" ".join([sc, str(circ), str(zig), str(ext), str(pk), h(bugs), h(ballast), str(len(st))] + st))

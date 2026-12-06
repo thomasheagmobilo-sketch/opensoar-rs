@@ -18,5 +18,17 @@ for i in range(N):
         lon = s.lon + (rnd.uniform(-0.01, 0.01) if near else rnd.uniform(-1, 1))
         wps.append(" ".join([h(lat), h(lon), h(rnd.uniform(-50, 1500)), str(rnd.randint(0, 1)), str(rnd.choice([0, 1, 1, 2, 3, 15, 19]))]))
     n = nsteps(rnd, N)
-    steps = [fmt_step(*s.step()) for _ in range(n)]
+    # k1d (Widerleger X6): jede 9. Zeile prueft ClimbAverageCalculator::Expired genau auf der Grenze:
+    # max_age (e[1]) = clock - time, nur wenn time + max_age == clock exakt gilt (kein Epsilon); dazu Nachbarn +1 / -1
+    grenz = i % 9 == 4
+    steps = []
+    for k in range(n):
+        c, f, e, f2 = s.step()
+        if grenz and k % 4 != 3:
+            d = c[1] - c[0]
+            if d >= 0 and c[0] + d == c[1]:
+                if k % 4 == 0: e[1] = d
+                elif k % 4 == 1 and c[0] + (d + 1.0) > c[1]: e[1] = d + 1.0
+                elif k % 4 == 2 and d >= 1.0 and c[0] + (d - 1.0) < c[1]: e[1] = d - 1.0
+        steps.append(fmt_step(c, f, e, f2))
     print(" ".join([sc, str(aeff), str(qt), str(rnd.randint(0, 1)), str(rnd.randint(0, 1)), str(nwp)] + wps + [str(n)] + steps))
