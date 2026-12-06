@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/best_cruise_arrow_renderer.rs b/renderer_core/src/best_cruise_arrow_renderer.rs
+index 03fac23..a2bff2d 100644
+--- a/renderer_core/src/best_cruise_arrow_renderer.rs
++++ b/renderer_core/src/best_cruise_arrow_renderer.rs
+@@ -66,7 +66,7 @@ impl BestCruiseArrowRenderer {
+         if calculated.turn_mode_climb || !calculated.task_valid {
+             return;
+         }
+-        if !calculated.solution_ok || calculated.distance < 0.01 {
++        if !calculated.solution_ok || calculated.distance < 0.011 {
+             return;
+         }
+         Self::draw(canvas, gl, layout, look, screen_angle, calculated.cruise_track_bearing, pos);

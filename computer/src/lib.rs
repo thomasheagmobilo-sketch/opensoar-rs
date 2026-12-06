@@ -1,0 +1,24 @@
+#![forbid(unsafe_code)]
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+
+pub mod auto_qnh;
+pub mod average_vario_computer;
+pub mod climb_average_calculator;
+pub mod cu_computer;
+pub mod glide_ratio_calculator;
+pub mod glide_ratio_computer;
+pub mod ground_speed_computer;
+pub mod settings;
+pub mod state;
+pub mod state_clock;
+pub mod flying_computer;
+pub mod thermal_base;
+pub mod thermal_recency;
+pub mod thermal_locator;
+pub mod least_squares;
+pub mod wave_computer;
+pub mod circling_computer;
+pub mod thermal_band_computer;
+pub mod lift_database_computer;
+pub mod wind;

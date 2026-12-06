@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/track_line_renderer.rs b/renderer_core/src/track_line_renderer.rs
+index 8593f74..cc00ed0 100644
+--- a/renderer_core/src/track_line_renderer.rs
++++ b/renderer_core/src/track_line_renderer.rs
+@@ -129,7 +129,7 @@ impl<'a> TrackLineRenderer<'a> {
+         calculated: &TrackDerived,
+         wind_relative: bool,
+     ) {
+-        let traildrift = if calculated.wind_available && !wind_relative {
++        let traildrift = if calculated.wind_available && wind_relative {
+             let tp1 = find_latitude_longitude(&basic.location, calculated.wind_bearing, calculated.wind_norm);
+             basic.location - tp1
+         } else {
