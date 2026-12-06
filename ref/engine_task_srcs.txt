@@ -60,6 +60,7 @@ Engine/Task/Points/TaskPoint.cpp
 Engine/Task/Shapes/FAITriangleArea.cpp
 Engine/Task/Shapes/FAITrianglePointValidator.cpp
 Engine/Task/Shapes/FAITriangleRules.cpp
+Engine/Task/Shapes/FAITriangleSettings.cpp
 Engine/Task/Shapes/FAITriangleTask.cpp
 Engine/Task/Solvers/TaskBestMc.cpp
 Engine/Task/Solvers/TaskCruiseEfficiency.cpp
@@ -407,3 +408,18 @@ io/StringConverter.cpp
 Airspace/ActivePredicate.cpp
 Airspace/AirspaceVisibility.cpp
 lib/fmt/RuntimeError.cxx
+Task/PolylineDecoder.cpp
+Task/TaskFile.cpp
+Task/TaskFileXCSoar.cpp
+Task/TaskFileSeeYou.cpp
+Task/TaskFileIGC.cpp
+Task/Deserialiser.cpp
+Task/LoadFile.cpp
+Task/XCTrackTaskDecoder.cpp
+Task/XCTrackTaskFile.cpp
+Waypoint/CupParser.cpp
+Waypoint/WaypointReaderSeeYou.cpp
+io/BufferedCsvReader.cpp
+json/Parse.cxx
+json/Boost.cxx
+Waypoint/Factory.cpp
