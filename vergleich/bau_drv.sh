@@ -5,11 +5,17 @@ set -e; R=$(cd "$(dirname "$0")/.." && pwd); OSRC=${OSRC:-/Volumes/XCSoarCS/Open
 FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_HEADER_ONLY -I$R/ref -I$S -I$S/Engine -I$S/Math -I$OSDEP/src/fmt-11.1.4/include -I$OSDEP/src/boost_1_87_0 -isystem /opt/homebrew/include ${EXTRA_FL:-}"
 FLD=$FL; [ $1 = weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"
 [ $1 = contest -o $1 = engine_task -o $1 = devdrv2 -o $1 = devdrv9 -o $1 = k2_xml -o $1 = k2c_luftraum ] && FLD="$FL -fno-access-control"
+case $1 in k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac
 [ $1 = basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: echte TimeoutClock statt ref/time-Attrappe
+[ $1 = terrain ] && FLD="$FL -fno-access-control -I$S/Terrain -I$R/ref/zip_stub"   # tol2: wie bau_ref_mac.sh
 [ $1 = route ] && FLD="$FL -I$S/Terrain"   # jasper-Kopf wie Bibliothek (JAS_ENABLE_32BIT), siehe bau_ref_mac.sh
 case $1 in devdrv|devdrv2|devdrv3|devdrv4|devdrv5|devdrv6|devdrv7|devdrv8|devdrv9|devdrv10|vlimi) FLD="-I$R/ref/vt $FLD";; esac   # w8c: virtuelle Uhr
 [ $1 = devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"   # w8e: FreeVario.cpp ohne die Interface/CalculationThread-Kopfkette (Stubs)
+[ $1 = k2b_wp ] && FLD="-I$R/ref/terrain_stub -I$R/ref/zip_stub $FL -funsigned-char"   # k2b
 [ -n "${NOASSERT:-}" ] && FLD="-I$R/ref/noassert $FLD"
+case $1 in k1_*|karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac
+case $1 in karte2_*|karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas
+[ $1 = k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1b: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber)   # k1: private Member lesen, Release-Asserts wie Android
 # geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)
 NDO=""; if [ $1 = geo ]; then $CXX $FL -DNDEBUG -c $S/Geo/Math.cpp -o $O/Geo_Math_nd.o; NDO=$O/Geo_Math_nd.o; fi
 # profile: util/UTF8.cpp mit NDEBUG (Release: assert(ValidateUTF8) entfaellt; string_view-Fassung von TruncateStringUTF8 mit abgeschnittener Sequenz)

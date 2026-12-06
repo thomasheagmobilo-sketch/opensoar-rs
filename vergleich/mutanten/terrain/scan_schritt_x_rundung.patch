@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/buffer.rs b/terrain_core/src/buffer.rs
+index 26b1ac4..c724319 100644
+--- a/terrain_core/src/buffer.rs
++++ b/terrain_core/src/buffer.rs
+@@ -279,7 +279,7 @@ impl RasterBuffer {
+             let mut i: i32 = 0;
+             while i as u32 <= size {
+                 let (cx, ix) = calc_subpixel(
+-                    a.x.wrapping_add((i.wrapping_mul(dxv) / size as i32) as u32),
++                    a.x.wrapping_add(((i.wrapping_mul(dxv) + (size as i32) / 2) / size as i32) as u32),
+                 );
+                 let (cy, iy) = calc_subpixel(
+                     a.y.wrapping_add((i.wrapping_mul(dyv) / size as i32) as u32),
