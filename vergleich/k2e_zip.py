@@ -466,3 +466,107 @@ def mutate(z, rnd):
             z[i + 20:i + 22] = le16(min(cl, 65535))
             z = z[:i + 22] + bytes(rnd.randrange(256) for _ in range(cl))
     return bytes(z), k
+
+
+def hand_dyn(ll, dl, body=None, items=None, final=True):
+    """Dynamischer Block mit vorgegebenen Längenlisten (k2e2: gezielte Randfälle). items = (Symbol, Extrawert, Extrabits) der Längenkodierung,
+    sonst eine Länge je Eintrag. body(bw, lcodes, dcodes) schreibt die Nutzdaten."""
+    allv = list(ll) + list(dl)
+    if items is None:
+        items = [(v, 0, 0) for v in allv]
+    used = sorted(set(it[0] for it in items))
+    if len(used) == 1:
+        used.append((used[0] + 1) % 19)
+    leaves = [0]
+    while len(leaves) < len(used):
+        d = leaves.pop(0)
+        leaves += [d + 1, d + 1]
+    cl = [0] * 19
+    for sym, d in zip(used, sorted(leaves)):
+        cl[sym] = max(d, 1)
+    ccodes = canon(cl)
+    nclen = 19
+    while nclen > 4 and cl[CLORDER[nclen - 1]] == 0:
+        nclen -= 1
+    bw = Bits()
+    bw.put(1 if final else 0, 1)
+    bw.put(2, 2)
+    bw.put(len(ll) - 257, 5)
+    bw.put(len(dl) - 1, 5)
+    bw.put(nclen - 4, 4)
+    for k in range(nclen):
+        bw.put(cl[CLORDER[k]], 3)
+    for sym, ev, eb in items:
+        put_sym(bw, ccodes, sym)
+        if eb:
+            bw.put(ev, eb)
+    if body:
+        body(bw, canon(list(ll)), canon(list(dl)))
+    return bw.bytes()
+
+
+def hand_streams():
+    """Gezielte Deflate-Ströme für Inflate-Zweige, die Zufallsblöcke kaum treffen (Name, Bytes)."""
+    out = []
+    # leerer Codelängencode: jede Länge ist ein Symbol 0 mit 1 Bit, danach fehlt das Endesymbol
+    bw = Bits()
+    bw.put(1, 1)
+    bw.put(2, 2)
+    bw.put(0, 5)
+    bw.put(0, 5)
+    bw.put(0, 4)
+    bw.put(0, 12)
+    bw.put(0, 258)
+    bw.put(0xA5, 8)
+    out.append(('cl_none', bw.bytes()))
+    # Literal/Länge-Code nur mit Endesymbol (1 Bit, unvollständig erlaubt): Bit 1 ist unbelegt
+    ll = [0] * 257
+    ll[256] = 1
+    for nm, bit in (('ll_inc_bad', 1), ('ll_inc_eob', 0)):
+        out.append((nm, hand_dyn(ll, [1], lambda bw, lc, dc, b=bit: bw.put(b, 1))))
+    # Distanzcode mit einem Symbol (unvollständig erlaubt): Bit 1 ist unbelegt; Variante gültig; leerer Distanzcode
+    ll2 = [0] * 258
+    ll2[65], ll2[256], ll2[257] = 1, 2, 2
+
+    def lit_len_dist(dbit):
+        def f(bw, lc, dc):
+            put_sym(bw, lc, 65)
+            put_sym(bw, lc, 257)
+            if dbit is not None:
+                bw.put(dbit, 1)
+            put_sym(bw, lc, 256)
+        return f
+    out.append(('d_inc_bad', hand_dyn(ll2, [1], lit_len_dist(1))))
+    out.append(('d_inc_ok', hand_dyn(ll2, [1], lit_len_dist(0))))
+    out.append(('d_none', hand_dyn(ll2, [0], lit_len_dist(1))))
+    # fester Code: Distanzsymbol 30 und 31 nach Längensymbol
+    for ds in (30, 31):
+        out.append(('fixed_dist%d' % ds, fixed_block_literals(b'A', True, [('rawsym', 257), ('rawdist', ds)])))
+    # Wiederholcode 16 ganz am Anfang
+    ll3 = [0] * 257
+    ll3[256] = 1
+    ll3[0] = 1
+    out.append(('rep16_first', hand_dyn(ll3, [1, 1], None, items=[(16, 0, 2)] + [(v, 0, 0) for v in ll3 + [1, 1]])))
+    # alle Wiederholcodes 16/17/18 (jede Abschneidestelle wird später durchlaufen)
+    l4 = [0] * 65 + [3] * 7 + [0] * 184 + [3]
+    items = [(17, 7, 3), (18, 44 - 11 + 11 - 11, 7), (3, 0, 0), (16, 3, 2), (18, 127, 7), (18, 35, 7), (3, 0, 0), (1, 0, 0), (1, 0, 0), (0, 0, 0), (0, 0, 0)]
+    # 65 Nullen = 17 (3+7=10) + 18 (11+44=55); Werte vorn: 18 -> 11 + 44 = 55 (Extra 44)
+    items[1] = (18, 44, 7)
+    out.append(('rep_all', hand_dyn(l4, [1, 1, 0, 0], lambda bw, lc, dc: [put_sym(bw, lc, 65), put_sym(bw, lc, 68), put_sym(bw, lc, 256)], items=items)))
+    # Längen- und Distanzextrabits (lange Literalfolge, damit die Distanz zulässig ist)
+    l5 = [0] * 274
+    l5[65], l5[256], l5[273] = 1, 2, 2
+    d5 = [0] * 21
+    d5[0] = d5[20] = 1
+
+    def ext(bw, lc, dc):
+        for _ in range(1400):
+            put_sym(bw, lc, 65)
+        put_sym(bw, lc, 273)
+        bw.put(5, 3)
+        put_sym(bw, dc, 20)
+        bw.put(300, 9)
+        put_sym(bw, lc, 256)
+    out.append(('ext', hand_dyn(l5, d5, ext)))
+    out.append(('stored2', stored_block(b'hello', False, 0) + stored_block(b'world', True, 0)))
+    return out

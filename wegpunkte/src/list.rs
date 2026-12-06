@@ -19,10 +19,6 @@ impl WaypointListItem {
         Self { waypoint, vec: GeoVector::invalid() }
     }
 
-    pub fn reset_vector(&mut self) {
-        self.vec.set_invalid();
-    }
-
     pub fn get_vector(&mut self, location: &GeoPoint) -> &GeoVector {
         if !self.vec.is_valid() {
             self.vec = GeoVector::from_points(location, &self.waypoint.0.borrow().location);

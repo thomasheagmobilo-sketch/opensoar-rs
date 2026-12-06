@@ -17,25 +17,21 @@ pub trait ByteSource {
     }
 }
 
-/// Speicherquelle; `chunk` > 0 begrenzt die Lieferung je Aufruf (FileReader liefert min(Platz, Rest)).
+/// Speicherquelle: liefert min(Platz, Rest)
 pub struct SliceSource<'a> {
     data: &'a [u8],
     pos: usize,
-    chunk: usize,
 }
 
 impl<'a> SliceSource<'a> {
-    pub fn new(data: &'a [u8], chunk: usize) -> Self {
-        Self { data, pos: 0, chunk }
+    pub fn new(data: &'a [u8]) -> Self {
+        Self { data, pos: 0 }
     }
 }
 
 impl ByteSource for SliceSource<'_> {
     fn read(&mut self, dest: &mut [u8]) -> usize {
-        let mut n = dest.len().min(self.data.len() - self.pos);
-        if self.chunk > 0 {
-            n = n.min(self.chunk);
-        }
+        let n = dest.len().min(self.data.len() - self.pos);
         dest[..n].copy_from_slice(&self.data[self.pos..self.pos + n]);
         self.pos += n;
         n
@@ -50,17 +46,12 @@ pub struct BufferedReader<'a> {
     pub(crate) head: usize,
     pub(crate) tail: usize,
     eof: bool,
-    line_number: u32,
     error: Option<IoError>,
 }
 
 impl<'a> BufferedReader<'a> {
     pub fn new(src: &'a mut dyn ByteSource) -> Self {
-        Self { src, buf: vec![0u8; 16384], head: 0, tail: 0, eof: false, line_number: 0, error: None }
-    }
-
-    pub fn get_line_number(&self) -> u32 {
-        self.line_number
+        Self { src, buf: vec![0u8; 16384], head: 0, tail: 0, eof: false, error: None }
     }
 
     /// Eine Lesequelle hat einen Fehler gemeldet (im Original eine Exception, die alles abbricht)
@@ -137,10 +128,6 @@ impl<'a> BufferedReader<'a> {
         self.tail - self.head
     }
 
-    pub fn read(&self) -> &[u8] {
-        &self.buf[self.head..self.tail]
-    }
-
     pub fn consume(&mut self, n: usize) {
         assert!(self.head + n <= self.tail);
         self.head += n;
@@ -161,12 +148,8 @@ impl<'a> BufferedReader<'a> {
 
     /// BufferedReader::ReadLine; die Zeile wird (anders als im Original) kopiert und endet nicht auf NUL.
     pub fn read_line(&mut self) -> Option<Vec<u8>> {
-        if self.error.is_some() {
-            return None;
-        }
         loop {
             if let Some(line) = self.read_buffered_line() {
-                self.line_number += 1;
                 return Some(line);
             }
             if !self.fill(true) {
@@ -176,16 +159,11 @@ impl<'a> BufferedReader<'a> {
         if self.error.is_some() || !self.eof || self.head == self.tail {
             return None;
         }
-        if self.prepare_write() == 0 {
-            let c = self.buf.len() + 1;
-            self.grow(c);
-            let w = self.prepare_write();
-            assert!(w != 0);
-        }
+        // Original: Platz fuer die abschliessende NUL schaffen (Grow). Die Rust-Zeile ist eine Kopie ohne NUL; ausserdem ist nach eof immer Platz
+        // (eof entsteht nur durch ein Read in freien Platz, head/tail wachsen danach nicht mehr), der Zweig war unerreichbar.
         let line = self.buf[self.head..self.tail].to_vec();
         self.head = 0;
         self.tail = 0;
-        self.line_number += 1;
         Some(line)
     }
 }

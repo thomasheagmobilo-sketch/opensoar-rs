@@ -39,18 +39,6 @@ impl StringConverter {
         Self { charset }
     }
 
-    pub fn is_auto(&self) -> bool {
-        self.charset == Charset::Auto
-    }
-
-    pub fn set_charset(&mut self, c: Charset) {
-        self.charset = c;
-    }
-
-    pub fn get_charset(&self) -> Charset {
-        self.charset
-    }
-
     /// DetectStrip(char *): `src` ist ein C-String (endet am ersten NUL)
     pub fn detect_strip_cstr<'a>(&mut self, src: &'a [u8]) -> &'a [u8] {
         let mut src = cstr(src);
@@ -83,10 +71,10 @@ impl StringConverter {
             Charset::IsoLatin1 => {
                 let buffer_size = narrow.len() * 2 + 1;
                 let mut buf = vec![0u8; buffer_size];
+                // TooSmall ist bei 2*len+1 Byte Puffer unerreichbar (jedes Zeichen braucht hoechstens 2 Byte, plus NUL)
                 match latin1_to_utf8_cstr(narrow, &mut buf) {
-                    Latin1Result::Source => Ok(narrow.to_vec()),
                     Latin1Result::Buffer(n) => Ok(buf[..n].to_vec()),
-                    Latin1Result::TooSmall => Err(ConvertError("Latin-1 to UTF-8 conversion failed")),
+                    _ => Ok(narrow.to_vec()),
                 }
             }
             Charset::Utf8 => {

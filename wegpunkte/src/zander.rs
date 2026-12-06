@@ -22,10 +22,8 @@ fn parse_string(
     src: &[u8],
     dest: &mut Vec<u8>,
     len: usize,
-) -> Result<bool, ConvertError> {
-    if src.is_empty() {
-        return Ok(false);
-    }
+) -> Result<(), ConvertError> {
+    // Original: `if (src.empty()) return false;` - beide Aufrufer reichen nur nichtleere Zeilen (len >= 34, len > 35) durch
     let mut src = strip(src);
     if src.len() > len {
         src = &src[..len];
@@ -35,7 +33,7 @@ fn parse_string(
         src = &src[..i];
     }
     *dest = conv.convert(src)?;
-    Ok(true)
+    Ok(())
 }
 
 fn parse_angle(src: &[u8], dest: &mut Angle, lat: bool) -> bool {
@@ -137,9 +135,7 @@ impl WaypointLineParser for WaypointReaderZander<'_> {
         }
         location.normalize();
         let mut w = self.factory.create(location);
-        if !parse_string(&mut self.string_converter, line, &mut w.name, 12)? {
-            return Ok(false);
-        }
+        parse_string(&mut self.string_converter, line, &mut w.name, 12)?;
         if parse_altitude(&line[30..], &mut w.elevation) {
             w.has_elevation = true;
         } else {

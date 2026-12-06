@@ -132,6 +132,20 @@ static std::string op_home(std::istringstream &in) {
   return o.str();
 }
 
+// ---------------------------------------------------------------- poi (k2e2: PlacesOfInterestSettings::ClearHome)
+static std::string op_poi(std::istringstream &in) {
+  int hw, hla, hea; std::string hlon, hlat, hel;
+  in >> hw >> hla >> hlon >> hlat >> hea >> hel;
+  PlacesOfInterestSettings poi;
+  poi.home_waypoint = hw; poi.home_location_available = hla != 0; poi.home_location = geo_native(h2d(hlon), h2d(hlat));
+  poi.home_elevation_available = hea != 0; poi.home_elevation = h2d(hel);
+  poi.ClearHome();
+  std::ostringstream o;
+  o << "PO: hw=" << poi.home_waypoint << " hla=" << poi.home_location_available << " hl=" << d2h(poi.home_location.longitude.Native()) << "," << d2h(poi.home_location.latitude.Native())
+    << " hea=" << poi.home_elevation_available << " he=" << d2h(poi.home_elevation);
+  return o.str();
+}
+
 // ---------------------------------------------------------------- save
 // save <state> <n> <wp15 x n> <ops>   ops: s=SaveWaypoints a<i>=SaveWaypoint(Wegpunkt i)
 static std::string op_save(std::istringstream &in) {
@@ -215,6 +229,7 @@ int main() {
     if (op == "load") r = op_load(in);
     else if (op == "home") r = op_home(in);
     else if (op == "save") r = op_save(in);
+    else if (op == "poi") r = op_poi(in);
     else if (op == "cfg") r = op_cfg(in);
     else if (op == "keys") { r = std::string(ProfileKeys::WaypointFile) + "|" + std::string(ProfileKeys::AdditionalWaypointFile) + "|" + std::string(ProfileKeys::WatchedWaypointFile) + "|" + std::string(ProfileKeys::MapFile) + "|" + std::string(ProfileKeys::HomeWaypoint) + "|" + std::string(ProfileKeys::HomeLocation) + "|" + std::string(ProfileKeys::TeamcodeRefWaypoint); }
     else r = "?";

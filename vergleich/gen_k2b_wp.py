@@ -407,10 +407,10 @@ def winpilot_file():
             continue
         lat, lon = lat_deg(), lon_deg()
         el = rnd.choice(['%dM' % rnd.randint(0, 3000), '%dF' % rnd.randint(0, 9000), '%dm' % rnd.randint(-50, 300), '%df' % rnd.randint(0, 100), '',
-                         'x', '12', '12.5M', '%dMM' % rnd.randint(1, 5), '-12M', 'M'])
+                         'x', '12', '12.5M', '%dMM' % rnd.randint(1, 5), '-12M', 'M', '99999999999M', '4294967296F', '-99999999999M'])
         fl = ''.join(rnd.choice('ATLHSFRWatlhsfx') for _ in range(rnd.randint(0, 4)))
         com = rnd.choice(['119.750 Airport', '123.50 0927', '0927', '123.5 3600', '123.5 0918', '1827 x', '0000', '1800', '3636', '0 1', '', 'plain text',
-                          '12ab', '123.0  0927', ' 0927', '0927 '])
+                          '12ab', '123.0  0927', ' 0927', '0927 ', '9999', '3700', '3719', '0919', '0037', 'Rwy 0927', 'x 1827'])
         nm = name()
         if maybe(0.05):
             nm = ''
@@ -471,7 +471,7 @@ def ozi_file():
         lat, lon = lat_deg(), lon_deg()
         el = rnd.choice(['%d' % rnd.randint(0, 9000), '-777', '', 'x', '-12', '12.5', ' 300 '])
         cells = [rnd.choice(['1', '2', '', 'x', '77', '-3', ' 5 ', '180.000', '12abc', '99999999999', '4294967295', '4294967296', '0']), name(), ozi_angle(lat), ozi_angle(lon), '40000.0', '0', '1', '3', '0', '65535',
-                 '65535', rnd.choice(['Kommentar', '', 'k\xf6ln']), '0', '0', '0', el, '6', '0', '17', '0', '10.0', '2', '', '', '']
+                 rnd.choice(['Kommentar', '', 'k\xf6ln']), '0', '0', '0', el, '6', '0', '17', '0', '10.0', '2', '', '', '']
         k = rnd.random()
         if k < 0.1:
             cells = cells[:rnd.randint(1, len(cells))]
@@ -799,14 +799,20 @@ def case_dt():
     return 'dt %s %s' % (hx(cup), hx(body))
 
 
+def ftype_pre():
+    return rnd.random() < 0.6
+
+
 def case_fl():
     cnt = rnd.randint(0, 12)
     cup = simple_cup(cnt)
     # Typen / Flags über Stil: bereits in simple_cup (1,2,3,5,7) - turn_point immer gesetzt
     nm = rnd.choice(['', '', '', '', 'A', 'a', 'Alpha', 'al', 'Mont', 'x', 'Seeeeeeeeeeeeeeee', 'ob'])
+    if ftype_pre():
+        nm = ''
     dist = rnd.choice([0.0, 0.0, 0.0, 0.0, 50000.0, 200000.0, 1000000.0, -5.0])
     d = rnd.choice([-1.0] * 8 + [0.0, 0.5, 1.5, 3.0, 6.0, 0.3, 1.0, 2.0, 4.0, 5.0])
-    ftype = rnd.choice(list(range(0, 13)) + [0] * 8 + [3] * 3 + [2, 2, 1])
+    ftype = rnd.choice(list(range(0, 13)) + [0] * 8 + [3] * 3 + [2, 2, 1] + [4] * 5 + [6] * 5)
     lon = rnd.choice([0.15, 0.17, 0.2, 0.14]) if True else 0
     lat = rnd.choice([0.82, 0.8, 0.84])
     return 'fl %s %s %s %s %d %s %s %d %d %d' % (hx(cup), hx(nm), fb(dist), fb(d), ftype, fb(lon), fb(lat), rnd.randint(0, 2), rnd.randint(0, 1), rnd.randint(0, 3))
@@ -846,7 +852,48 @@ def case_rwlen():
     return 'rd 2 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
 
 
-GEN = [(case_rd, 0.54), (case_rwlen, 0.04), (case_ft, 0.06), (case_cw, 0.08), (case_cp, 0.07), (case_lu, 0.02), (case_dt, 0.08), (case_fl, 0.07), (case_sc, 0.04)]
+def case_hand():
+    """Handgebaute Randfaelle der Dateileser (Zweige, die Zufall kaum trifft)."""
+    k = rnd.randrange(9)
+    if k == 8:   # Latin-1 aus lauter Hochbytes: der Puffer (2 * Laenge) reicht nicht fuer das NUL der Quelle
+        t = bytes(rnd.randint(0x80, 0xff) for _ in range(rnd.randint(1, 6)))
+        return 'sc 2 1 %s %s' % (hx(t), hx(rnd.choice([t, b'a' + t, t + b'a'])))
+    if k == 0:   # SeeYou: Breite ohne Grad/Minuten, Bruchteil mit Nichtziffern, Stil nicht numerisch
+        lat = rnd.choice(['.123N', '5000.abcN', '5000.12N', 'xx00.000N', '5000.000N'])
+        sty = rnd.choice(['x', '5', '', '4x'])
+        rows = [b'name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc',
+                ('"A","c","DE",%s,00800.000E,100m,%s,090,800m,122.800,"d"' % (lat, sty)).encode(),
+                ('"B","c","DE",5000.000N,%s,100m,%s' % (rnd.choice(['.123E', '00800.abcE']), sty)).encode()]
+        return 'rd 2 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
+    if k == 1:   # FS Grad: Minuten bzw. Sekunden keine Zahl
+        a = rnd.choice(['N50 xx 00.0', 'N50 30 xx', 'Nxx 30 00.0', 'X50 30 00.0', 'N50', 'N50 30'])
+        line = b'NAME     ' + (a.encode()).ljust(17) + b'E008 00 00.0'.ljust(14) + b'100'
+        return 'rd 5 %d 0 %s' % (rnd.randint(0, 5), hx(b'$FormatGEO\n' + line + b'\n'))
+    if k == 2:   # FS UTM: Zone keine Zahl, Ost-/Nordwert keine Zahl
+        loc = rnd.choice(['xx N 1 2 ', '32U x 2 ', '32U 500000 x ', '32U 500000 5000000 ', '32'])
+        line = b'NAME      ' + loc.encode() + b'      100'
+        return 'rd 5 %d 0 %s' % (rnd.randint(0, 5), hx(b'$FormatUTM\n' + line + b'\n'))
+    if k == 3:   # WinPilot: Bruchteil mit Nichtziffern
+        lat = rnd.choice(['47:30.ab', '47:30.0x0', '47:30.000', '47:x0.000', 'x:30.000', '47:30.12345', '47:30:5x'])
+        line = ('1,%sN,008:00.000E,100M,A,Name,0927' % lat).encode()
+        return 'rd 1 %d 0 %s' % (rnd.randint(0, 5), hx(line + b'\n'))
+    if k == 4:   # CompeGPS: Name nur Leerzeichen, kein Leerzeichen, UTM-Teile fehlen
+        rows = [b'G  WGS 84', b'U  %d' % rnd.randint(0, 2), rnd.choice([b'W ', b'W  ', b'W   x', b'Wname', b'W name', b'W  name  '])]
+        return 'rd 6 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
+    if k == 5:   # Ozi: Hoehe -777, riesig, leer
+        el = rnd.choice(['-777', '99999999999', '', '-1', '1e3', '4294967296', '-2147483648', '2147483648'])
+        cells = ['1', 'N', '47.5', '8.5', '40000.0', '0', '1', '3', '0', '65535', 'k', '0', '0', '0', el, '6']
+        rows = [b'OziExplorer Waypoint File Version 1.1', b'WGS 84', b'Reserved 2', b'Reserved 3', ','.join(cells).encode()]
+        return 'rd 4 %d 0 %s' % (rnd.randint(0, 5), hx(b'\n'.join(rows) + b'\n'))
+    if k == 6:   # Zander: Namen genau 12, kurze Zeilen
+        nm = rnd.choice([b'abcdefghijkl', b'abcdefghijklm', b'a\tb', b'   ', b'\t'])
+        line = (nm.ljust(13) + b'N 47 30 00 E 008 00 00 ').ljust(30) + b'1000 ' + b'x'
+        return 'rd 3 %d 0 %s' % (rnd.randint(0, 5), hx(line + b'\n'))
+    nm = rnd.choice(['', 'a', 'x' * 30])
+    return 'rd 2 %d 0 %s' % (rnd.randint(0, 5), hx(('"%s","c","DE",5000.000N,00800.000E,100m,1' % nm).encode() + b'\n'))
+
+
+GEN = [(case_hand, 0.05), (case_rd, 0.49), (case_rwlen, 0.04), (case_ft, 0.06), (case_cw, 0.08), (case_cp, 0.07), (case_lu, 0.02), (case_dt, 0.08), (case_fl, 0.07), (case_sc, 0.04)]
 
 for i in range(N):
     x = rnd.random()

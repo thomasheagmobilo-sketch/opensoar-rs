@@ -19,10 +19,8 @@ pub struct IoError {
 /// strerror(errno) ohne das Rust-Anhängsel " (os error N)"
 pub fn strerror(errno: i32) -> String {
     let s = std::io::Error::from_raw_os_error(errno).to_string();
-    match s.rfind(" (os error ") {
-        Some(p) => s[..p].to_string(),
-        None => s,
-    }
+    // Rust hängt unter Unix immer " (os error N)" an; ohne Anhängsel bliebe der Text unverändert
+    s.rsplit_once(" (os error ").map_or(s.clone(), |(a, _)| a.to_string())
 }
 
 impl IoError {

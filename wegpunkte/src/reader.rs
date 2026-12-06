@@ -12,9 +12,8 @@ use crate::compegps::WaypointReaderCompeGPS;
 use crate::factory::WaypointFactory;
 use crate::fs::WaypointReaderFS;
 use crate::ozi::WaypointReaderOzi;
-use crate::reader_base::{WaypointLineParser, parse};
+use crate::reader_base::parse;
 use crate::seeyou::{ParseError, parse_see_you};
-use crate::string_converter::ConvertError;
 use crate::winpilot::WaypointReaderWinPilot;
 use crate::zander::WaypointReaderZander;
 use engine_trace_wp::waypoint::Waypoints;
@@ -36,7 +35,6 @@ pub enum ReadError {
     /// std::runtime_error{"Unrecognised waypoint file"}
     Unrecognised,
     Parse(ParseError),
-    Convert(ConvertError),
     /// Lesefehler der Quelle (std::system_error / std::runtime_error)
     Io(IoError),
 }
@@ -46,9 +44,7 @@ impl ReadError {
     pub fn to_io_error(&self) -> IoError {
         match self {
             ReadError::Unrecognised => IoError::runtime(b"Unrecognised waypoint file"),
-            ReadError::Parse(ParseError::Csv(e)) => IoError::runtime(e.0.as_bytes()),
-            ReadError::Parse(ParseError::Convert(e)) => IoError::runtime(e.0.as_bytes()),
-            ReadError::Convert(e) => IoError::runtime(e.0.as_bytes()),
+            ReadError::Parse(e) => IoError::runtime(e.0.as_bytes()),
             ReadError::Io(e) => e.clone(),
         }
     }
@@ -57,12 +53,6 @@ impl ReadError {
 impl From<ParseError> for ReadError {
     fn from(e: ParseError) -> Self {
         ReadError::Parse(e)
-    }
-}
-
-impl From<ConvertError> for ReadError {
-    fn from(e: ConvertError) -> Self {
-        ReadError::Convert(e)
     }
 }
 
@@ -192,7 +182,3 @@ pub fn determine_waypoint_file_type<F: FnOnce() -> Option<Vec<u8>>>(path: &[u8],
     }
     WaypointFileType::Unknown
 }
-
-/// Parser-Merkmal wird hier nur für die generische Fassung gebraucht
-#[allow(dead_code)]
-fn _assert_parser<P: WaypointLineParser>() {}

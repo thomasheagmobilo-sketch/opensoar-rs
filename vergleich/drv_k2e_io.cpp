@@ -5,6 +5,9 @@
 // Eine Eingabezeile = ein Fall = eine Ausgabezeile. Jeder Fall bekommt einen eigenen Ordner (mkdtemp); sein Pfad wird in
 // jeder Ausgabe durch @D@ ersetzt. Datenangabe: "x"+Hex oder "g<Länge>:<Startwert>" (erzeugte Bytes).
 #include "k2e_common.hpp"
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <csignal>
 
 // ---------------------------------------------------------------- zip
 static std::string op_zip(std::istringstream &in) {
@@ -111,7 +114,8 @@ static std::string op_rwf(std::istringstream &in) {
       ZipArchive za{Path((D + "/a.zip").c_str())};
       ReadWaypointFile(za.get(), unhex(nh).c_str(), (WaypointFileType)std::stoi(type), wps, factory, pr);
     } else {
-      std::string p = D + "/wp" + e; wfile(p, data);
+      std::string p = D + "/wp" + e;
+      if (kind == "d") mkdir(p.c_str(), 0755); else wfile(p, data);   // d: Verzeichnis statt Datei (open geht, read schlaegt fehl)
       if (kind == "p") ReadWaypointFile(Path(p.c_str()), (WaypointFileType)std::stoi(type), wps, factory, pr);
       else ReadWaypointFile(Path(p.c_str()), wps, factory, pr);
     }
@@ -133,6 +137,8 @@ static std::string op_fo(std::istringstream &in) {
   else if (s == 8) { mkdir((target + ".tmp").c_str(), 0777); wfile(target, "OLD"); }
   else if (s == 9) { wfile(target + ".tmp", "STALE"); }
   if (s == 5) chmod(D.c_str(), 0555);
+  struct rlimit old_fsize {}; // k2e2: Zustand 10 = Dateigroessengrenze 10 Byte (Schreibfehler EFBIG bzw. kurzer Schreibaufruf), SIGXFSZ ignoriert
+  if (s == 10) { getrlimit(RLIMIT_FSIZE, &old_fsize); struct rlimit nw = old_fsize; nw.rlim_cur = 10; setrlimit(RLIMIT_FSIZE, &nw); }
   std::ostringstream o;
   FileOutputStream::Mode m = std::stoi(mode) == 0 ? FileOutputStream::Mode::CREATE : FileOutputStream::Mode::APPEND_OR_CREATE;
   {
@@ -154,11 +160,13 @@ static std::string op_fo(std::istringstream &in) {
     }
   }
   if (s == 5) chmod(D.c_str(), 0755);
+  if (s == 10) setrlimit(RLIMIT_FSIZE, &old_fsize);
   return o.str() + " |" + listing();
 }
 
 int main() {
   std::ios::sync_with_stdio(false);
+  signal(SIGXFSZ, SIG_IGN);
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);

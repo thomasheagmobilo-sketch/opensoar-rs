@@ -179,6 +179,32 @@ fn op_load(it: &mut std::str::SplitWhitespace) -> String {
     format!("{} P:{}{} |{}", if f { "found" } else { "none" }, pr.seq, logtxt(&log), dump_all(&wps))
 }
 
+fn op_poi(it: &mut std::str::SplitWhitespace) -> String {
+    let hw: i32 = it.next().unwrap().parse().unwrap();
+    let hla: i32 = it.next().unwrap().parse().unwrap();
+    let hlon = it.next().unwrap();
+    let hlat = it.next().unwrap();
+    let hea: i32 = it.next().unwrap().parse().unwrap();
+    let hel = it.next().unwrap();
+    let mut poi = PlacesOfInterestSettings {
+        home_waypoint: hw,
+        home_location_available: hla != 0,
+        home_location: geo_native(h2d(hlon), h2d(hlat)),
+        home_elevation_available: hea != 0,
+        home_elevation: h2d(hel),
+    };
+    poi.clear_home();
+    format!(
+        "PO: hw={} hla={} hl={},{} hea={} he={}",
+        poi.home_waypoint,
+        poi.home_location_available as i32,
+        d2h(poi.home_location.longitude.native_value()),
+        d2h(poi.home_location.latitude.native_value()),
+        poi.home_elevation_available as i32,
+        d2h(poi.home_elevation)
+    )
+}
+
 fn op_home(it: &mut std::str::SplitWhitespace, last: &mut LastUsedWaypoints) -> String {
     let n: u32 = it.next().unwrap().parse().unwrap();
     let mut wps = Waypoints::new();
@@ -367,6 +393,7 @@ fn main() {
             "load" => op_load(&mut it),
             "home" => op_home(&mut it, &mut last),
             "save" => op_save(&mut it),
+            "poi" => op_poi(&mut it),
             "cfg" => op_cfg(&mut it),
             _ => "?".to_string(),
         };

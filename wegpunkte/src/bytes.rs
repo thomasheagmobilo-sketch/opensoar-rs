@@ -75,17 +75,9 @@ pub fn remove_suffix(s: &mut &[u8], needle: &[u8]) -> bool {
 
 /// strncasecmp(a, b, size) == 0 (Gebietsschema "C", nur ASCII; Ende am NUL)
 pub fn eq_ignore_case_n(a: &[u8], b: &[u8], size: usize) -> bool {
-    for i in 0..size {
-        let x = a.get(i).copied().unwrap_or(0).to_ascii_lowercase();
-        let y = b.get(i).copied().unwrap_or(0).to_ascii_lowercase();
-        if x != y {
-            return false;
-        }
-        if x == 0 {
-            return true;
-        }
-    }
-    true
+    // strncasecmp bricht am gemeinsamen NUL ab; `b` ist an allen Aufrufstellen ein NUL-freies Literal,
+    // also ist "beide NUL" unerreichbar und ein NUL in `a` (oder zu kurzes `a`) ist schon ein Unterschied
+    (0..size).all(|i| a.get(i).copied().unwrap_or(0).eq_ignore_ascii_case(&b.get(i).copied().unwrap_or(0)))
 }
 
 /// StringIsEqualIgnoreCase(std::string_view, std::string_view)

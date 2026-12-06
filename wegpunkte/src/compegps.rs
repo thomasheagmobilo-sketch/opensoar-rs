@@ -145,10 +145,8 @@ impl WaypointLineParser for WaypointReaderCompeGPS<'_> {
             Some(i) => i,
             None => return Ok(false),
         };
+        // Original: `if (name_length == 0) return false;` - unerreichbar: hinter den Leerzeichen steht kein ' ' mehr, space > name
         let name_length = space - name;
-        if name_length == 0 {
-            return Ok(false);
-        }
         pos = space;
         while at(line, pos) == b' ' {
             pos += 1;

@@ -197,7 +197,11 @@ def op_cfg():
     return 'cfg %s %s %s' % (','.join(files) or '-', ','.join(prof) or '-', what)
 
 
-ops = [(op_load, 35), (op_home, 35), (op_save, 15), (op_cfg, 15)]
+def op_poi():
+    return 'poi %d %d %s %s %d %s' % (rnd.choice([-1, 0, 5, 77]), rnd.randint(0, 1), fb(math.radians(rnd.uniform(-179, 179))), fb(math.radians(rnd.uniform(-85, 85))), rnd.randint(0, 1), fb(rnd.choice([0.0, 100.5, rnd.uniform(0, 3000)])))
+
+
+ops = [(op_load, 35), (op_home, 35), (op_save, 15), (op_cfg, 15), (op_poi, 3)]
 tot = sum(w for _, w in ops)
 for i in range(N):
     r = rnd.uniform(0, tot)

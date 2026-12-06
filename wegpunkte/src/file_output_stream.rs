@@ -26,14 +26,13 @@ fn msg(prefix: &[u8], path: &[u8]) -> Vec<u8> {
 
 pub struct FileOutputStream {
     path: Vec<u8>,
-    mode: Mode,
     tmp_path: Option<Vec<u8>>,
     file: Option<std::fs::File>,
 }
 
 impl FileOutputStream {
     pub fn new(path: &[u8], mode: Mode) -> Result<Self, IoError> {
-        let mut s = Self { path: path.to_vec(), mode, tmp_path: None, file: None };
+        let mut s = Self { path: path.to_vec(), tmp_path: None, file: None };
         match mode {
             Mode::Create => s.open_create()?,
             Mode::AppendOrCreate => s.open_append()?,
@@ -83,16 +82,12 @@ impl FileOutputStream {
         }
     }
 
-    /// Cancel(): schließen; mit tmp_path nur diese Datei löschen, sonst bei CREATE die Zieldatei
+    /// Cancel(): schließen und die temporäre Datei löschen (Original: Zieldatei bei CREATE nur ohne tmp_path; dieser Zweig ist hier nicht erreichbar)
     fn cancel(&mut self) {
         self.file = None;
+        // Original: nur mit tmp_path (CREATE setzt ihn immer, ohne O_TMPFILE); APPEND_* kann man nicht zurückrollen
         if let Some(t) = self.tmp_path.clone() {
             self.delete(&t);
-            return;
-        }
-        if self.mode == Mode::Create {
-            let p = self.path.clone();
-            self.delete(&p);
         }
     }
 

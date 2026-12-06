@@ -140,7 +140,7 @@ fn rd(it: &mut std::str::SplitWhitespace) -> String {
     let mut wps = Waypoints::new();
     let terrain = SynthTerrain { mode: if mode > 0 { (mode - 1) as i32 } else { 0 } };
     let factory = WaypointFactory::new(origin_from(origin), if mode > 0 { Some(&terrain) } else { None });
-    let mut src = SliceSource::new(&data, 0);
+    let mut src = SliceSource::new(&data);
     let mut reader = BufferedReader::new(&mut src);
     let ft = match ty {
         0 => WaypointFileType::Unknown,
@@ -272,7 +272,7 @@ fn lu(it: &mut std::str::SplitWhitespace, state: &mut LastUsedWaypoints) -> Stri
 
 fn read_seeyou(wps: &mut Waypoints, data: &[u8], origin: u32) {
     let factory = WaypointFactory::new(origin_from(origin), None);
-    let mut src = SliceSource::new(data, 0);
+    let mut src = SliceSource::new(data);
     let mut reader = BufferedReader::new(&mut src);
     let _ = parse_see_you(&factory, wps, &mut reader);
 }
@@ -282,7 +282,7 @@ fn dt(it: &mut std::str::SplitWhitespace) -> String {
     let d = unhex(it.next().unwrap());
     let mut wps = Waypoints::new();
     read_seeyou(&mut wps, &sx, 1);
-    let mut src = SliceSource::new(&d, 0);
+    let mut src = SliceSource::new(&d);
     let mut reader = BufferedReader::new(&mut src);
     let res = if details::read_file(&mut reader, &mut wps).is_ok() { "OK" } else { "EXC" };
     format!("d{}{}", res, dump_all(&wps))

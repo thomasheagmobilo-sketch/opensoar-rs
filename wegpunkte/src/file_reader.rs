@@ -39,10 +39,8 @@ impl FileReader {
 
     /// GetSize(): fstat st_size
     pub fn get_size(&self) -> u64 {
-        match self.file.metadata() {
-            Ok(m) => m.len(),
-            Err(_) => u64::MAX,
-        }
+        // fstat auf einer offenen Datei kann nicht scheitern (nur EIO/EOVERFLOW); u64::MAX = (uint64)-1 des Originals
+        self.file.metadata().map(|m| m.len()).unwrap_or(u64::MAX)
     }
 }
 

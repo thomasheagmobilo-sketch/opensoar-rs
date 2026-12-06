@@ -170,7 +170,11 @@ fn op_rwf(it: &mut std::str::SplitWhitespace) -> String {
     } else {
         let mut p = format!("{}/wp", d).into_bytes();
         p.extend_from_slice(&ext);
-        wfile(&String::from_utf8_lossy(&p), &data);
+        if kind == "d" {
+            let _ = std::fs::create_dir(String::from_utf8_lossy(&p).as_ref()); // Verzeichnis statt Datei: open geht, read schlaegt fehl
+        } else {
+            wfile(&String::from_utf8_lossy(&p), &data);
+        }
         if kind == "p" {
             read_waypoint_file_path_type(&p, ft, &mut wps, factory, &mut pr).map_err(|e| e.to_io_error())
         } else {
@@ -182,6 +186,31 @@ fn op_rwf(it: &mut std::str::SplitWhitespace) -> String {
         Err(e) => exc(&e),
     };
     format!("{} P:{} |{}", r, pr.seq, dump_all(&wps))
+}
+
+#[repr(C)]
+struct RLimit {
+    cur: u64,
+    max: u64,
+}
+unsafe extern "C" {
+    fn getrlimit(res: i32, lim: *mut RLimit) -> i32;
+    fn setrlimit(res: i32, lim: *const RLimit) -> i32;
+    fn signal(sig: i32, handler: usize) -> usize;
+}
+
+/// RLIMIT_FSIZE (1) setzen und den alten weichen Wert liefern; SIGXFSZ (25) wird ignoriert, damit der Schreibaufruf EFBIG meldet
+fn fsize_limit(new: Option<u64>) -> u64 {
+    let mut old = RLimit { cur: 0, max: 0 };
+    // SAFETY: einfache libc-Aufrufe mit gültigen Zeigern auf lokale Strukturen
+    unsafe {
+        getrlimit(1, &mut old);
+        signal(25, 1);
+        if let Some(n) = new {
+            setrlimit(1, &RLimit { cur: n, max: old.max });
+        }
+    }
+    old.cur
 }
 
 fn op_fo(it: &mut std::str::SplitWhitespace) -> String {
@@ -217,6 +246,7 @@ fn op_fo(it: &mut std::str::SplitWhitespace) -> String {
     if s == 5 {
         setmode(&d, 0o555);
     }
+    let old_fsize = if s == 10 { Some(fsize_limit(Some(10))) } else { None };
     let mut o = String::new();
     {
         let m = if mode == 0 { Mode::Create } else { Mode::AppendOrCreate };
@@ -231,6 +261,9 @@ fn op_fo(it: &mut std::str::SplitWhitespace) -> String {
     }
     if s == 5 {
         setmode(&d, 0o755);
+    }
+    if let Some(old) = old_fsize {
+        fsize_limit(Some(old));
     }
     format!("{} |{}", o, listing())
 }

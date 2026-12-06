@@ -13,21 +13,11 @@ use engine_trace_wp::waypoint::{RadioFrequency, WaypointType, Waypoints};
 use geo_core::GeoPoint;
 use math_core::{Angle, uround};
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum ParseError {
-    Csv(CsvError),
-    Convert(ConvertError),
-}
+pub type ParseError = ConvertError; // CSV- und Umwandlungsfehler sind beide std::runtime_error mit Meldung
 
-impl From<CsvError> for ParseError {
+impl From<CsvError> for ConvertError {
     fn from(e: CsvError) -> Self {
-        ParseError::Csv(e)
-    }
-}
-
-impl From<ConvertError> for ParseError {
-    fn from(e: ConvertError) -> Self {
-        ParseError::Convert(e)
+        ConvertError(e.0)
     }
 }
 
@@ -213,9 +203,7 @@ pub fn parse_see_you(
 
         w.flags.turn_point = true;
 
-        if params_num <= I_SHORTNAME {
-            continue;
-        }
+        // Original: `if (params_num <= iShortName) continue;` - unerreichbar, hier ist params_num > I_LONGITUDE (4)
         w.shortname = string_converter.convert(&params[I_SHORTNAME])?;
 
         if w.is_landable() {

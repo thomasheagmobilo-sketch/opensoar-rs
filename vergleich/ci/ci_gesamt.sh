@@ -7,6 +7,7 @@ R=$(cd "$(dirname "$0")/../.." && pwd); N=${1:-2000}; cd "$R"
 : "${OSRC:?OSRC fehlt}"; : "${OSDEP:?OSDEP fehlt}"; export OSRC OSDEP
 export VGL_TMP=${VGL_TMP:-$R/target/vgl_tmp}; mkdir -p "$VGL_TMP"
 ./vergleich/bau_ref_mac.sh 2>&1 | grep -E 'Objekte|FAIL|FEHLER'
+./vergleich/bau_k2e.sh 2>&1 | grep -E 'Objekte|FAIL|FEHLER'
 if ! cargo build --release --quiet 2>"$VGL_TMP/cargo.err"; then grep -E '^error' "$VGL_TMP/cargo.err" | head -5; echo "GESAMT: Rust-Bau fehlgeschlagen"; exit 2; fi
 ges=0; bad=""
 for g in vergleich/gen_${VGL_MODUL:-*}.py; do m=$(basename "$g" .py); m=${m#gen_}

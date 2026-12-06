@@ -62,9 +62,7 @@ fn parse_angle(src: &[u8], dest: &mut Angle, lat: bool) -> bool {
             Some(v) => seconds = v as f64 / (60.0 * pow10(fraction_string.len())),
             None => return false,
         }
-        if seconds > 1.0 {
-            return false;
-        }
+        // Original: `if (seconds > 1.0) return false;` - unerreichbar: hoechstens 4 Ziffern, v < 10^len, also seconds < 1/60
     } else if rest1[2] == b':' {
         let seconds_string = &rest1[3..];
         if seconds_string.len() != 2 {

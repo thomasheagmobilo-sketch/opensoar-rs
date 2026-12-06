@@ -199,12 +199,14 @@ def op_rwf():
             z, _ = mutate(z, rnd)
         return 'rwf z %d %d %d %s %s %s' % (ty, origin, tm, hx(e), hx(z), hx(nm))
     e = rnd.choice([b'.cup', b'.CUP', b'.xcw', b'.dat', b'.wpt', b'.txt', b'', b'.wpz'])
+    if maybe(0.04):
+        kind, e = 'd', rnd.choice([b'.wpt', b'.cup', b'.WPT'])   # Verzeichnis statt Datei
     dd = hx(d) if d else 'x'
     return 'rwf %s %d %d %d %s %s' % (kind, ty, origin, tm, hx(e), dd)
 
 
 def op_fo():
-    state = rnd.choice([0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    state = rnd.choice([0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10])
     mode = rnd.choice([0, 0, 1])
     ops = []
     for _ in range(rnd.randint(1, 8)):
@@ -242,10 +244,47 @@ def sweep_lines():
     return out
 
 
+def extra_lines():
+    # k2e2: gezielte Ströme (jede Abschneidestelle), Zip64-Trailer ohne 32-Bit-Trailer, falsche Kopfversätze, csize über das Dateiende
+    out = []
+    for nm, raw in hand_streams():
+        cuts = range(len(raw) + 1) if len(raw) < 100 else list(range(0, 12)) + list(range(len(raw) - 16, len(raw) + 1))
+        for cut in cuts:
+            e = Entry(b'a.txt', b'x' * 40, method=8, raw=raw[:cut], usize=100000)
+            out.append('zip %s 0 %s %s' % (hx(build_zip([e])), hx(b'a.txt'), rnd.choice(['-', 'c7', 'c4096'])))
+    z0 = build_zip([Entry(b'a.txt', b'hello world' * 10, method=8)], zip64_trailer=True)
+    for sd in (0, 1 << 31, (1 << 32) + 5, -1, 3):
+        for co in (0, 1 << 63, 1 << 40, -1, 7):
+            z = build_zip([Entry(b'a.txt', b'hello world' * 10, method=8)], zip64_trailer=True, size_delta=sd, cd_offset_delta=co)
+            i = z.rfind(b'PK\x05\x06')
+            z = z[:i + 3] + b'\x00' + z[i + 4:]
+            out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
+    z1 = build_zip([Entry(b'a.txt', b'hello world' * 10, method=8)])
+    off_at = z1.find(b'PK\x01\x02') + 42
+    for v in (1, 5, len(z1) - 10, len(z1) + 100, 0xFFFFFFF0):
+        z = z1[:off_at] + le32(v) + z1[off_at + 4:]
+        out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
+    for v in (len(z1) - 25, len(z1) - 30):
+        z = z1[:off_at] + le32(v) + z1[off_at + 4:]
+        out.append('zip %s 0 %s -' % (hx(z), hx(b'a.txt')))
+    # Verfahren im Zentralverzeichnis: uint8_t d_compr schneidet ab (0x4008 -> 8, 0x0100 -> 0, 0x0109 -> 9 unbekannt)
+    cd_at = z1.find(b'PK\x01\x02') + 10
+    for m in (0x4008, 0x0108, 0x0100, 0x0109, 0x00ff, 9, 0x8000):
+        z = z1[:cd_at] + m.to_bytes(2, 'little') + z1[cd_at + 2:]
+        out.append('zip %s 0 %s c7' % (hx(z), hx(b'a.txt')))
+    for ch in ('-', 'c70000', 'c3'):
+        for us in (100000, 70000):
+            e = Entry(b'a.txt', b'x', method=8, raw=bytes([0, 0xFF, 0xFF, 0, 0]), usize=us, csize=1 << 20)
+            out.append('zip %s 0 %s %s' % (hx(build_zip([e])), hx(b'a.txt'), ch))
+    return out
+
+
+EX = extra_lines()
 SW = sweep_lines()
-for l in SW[:N // 3]:
+step = max(1, -(-len(SW) // max(1, N // 4)))
+for l in EX + SW[::step]:
     print(l)
-N -= min(len(SW), N // 3)
+N -= min(len(EX) + len(SW[::step]), N // 2)
 ops = [(op_zip, 40), (op_fr, 8), (op_pr, 10), (op_prz, 8), (op_rwf, 14), (op_fo, 14)]
 tot = sum(w for _, w in ops)
 for i in range(N):

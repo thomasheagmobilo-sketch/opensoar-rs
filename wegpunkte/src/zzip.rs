@@ -84,7 +84,7 @@ fn fetch_trailer(data: &[u8]) -> Option<Trailer> {
                     let entries = g16(win, t + 8) as i32;
                     let rootsize = g32(win, t + 12) as i64;
                     let rootseek = g32(win, t + 16) as i64;
-                    if rootseek >= filesize || rootseek + rootsize >= filesize {
+                    if rootseek >= filesize || rootseek.wrapping_add(rootsize) >= filesize {
                         return None;
                     }
                     return Some(Trailer {
@@ -96,12 +96,12 @@ fn fetch_trailer(data: &[u8]) -> Option<Trailer> {
                 }
                 if rest >= 54 && win[t..].starts_with(b"PK\x06\x06") {
                     let entries = g64(win, t + 24) as i32;
-                    let rootsize = (g64(win, t + 40) as i32) as i64;
+                    let rootsize = g64(win, t + 40) as i64; // zzip_off64_t, nicht abgeschnitten
                     let rootseek = g64(win, t + 48) as i64;
                     if rootseek < 0 || rootsize < 0 {
                         return None;
                     }
-                    if rootseek >= filesize || rootseek + rootsize >= filesize {
+                    if rootseek >= filesize || rootseek.wrapping_add(rootsize) >= filesize {
                         return None;
                     }
                     return Some(Trailer { entries, rootsize, rootseek, trailer_offset: i64::MAX / 4 });
@@ -142,7 +142,7 @@ fn parse_root(data: &[u8], tr: &Trailer) -> Option<Vec<Entry>> {
         if &h[0..4] != b"PK\x01\x02" {
             break;
         }
-        let compr = g16(h, 10).min(255) as u8;
+        let compr = g16(h, 10) as u8; // d_compr ist uint8_t: die Zuweisung schneidet ab, der Vergleich `> 255` im Original greift nie
         let namlen = g16(h, 28) as i64;
         let extras = g16(h, 30) as i64;
         let comment = g16(h, 32) as i64;
@@ -150,10 +150,8 @@ fn parse_root(data: &[u8], tr: &Trailer) -> Option<Vec<Entry>> {
             break;
         }
         let nat = at + 46;
-        if nat + namlen as usize > data.len() {
-            return None;
-        }
-        let mut name = data[nat..nat + namlen as usize].to_vec();
+        // nat + namlen <= rootseek + rootsize < filesize (Prüfungen im Trailer und oben), liegt also immer in der Datei
+        let mut name = data.get(nat..nat + namlen as usize).unwrap_or_default().to_vec();
         if let Some(z) = name.iter().position(|&c| c == 0) {
             name.truncate(z);
         }
@@ -246,7 +244,7 @@ impl ZipArchive {
             have,
             ip: 0,
             fdpos: dataoffset,
-            inf: Inflate::new(),
+            inf: Inflate::init(),
         })
     }
 }

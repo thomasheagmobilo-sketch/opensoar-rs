@@ -47,14 +47,12 @@ struct Huff {
     maxlen: usize,
     /// keine Symbole (max == 0)
     none: bool,
-    kind: Kind,
+    /// Ergebnis der Entschlüsselung bei leerem Code: Codelängencode liefert Symbol 0 (Länge 1 Bit wie die Tabelle von zlib), sonst ungültig
+    none_sym: u16,
 }
 
-enum Dec {
-    /// Symbol und Länge
-    Sym(u16, usize),
-    Invalid,
-}
+/// Ungültiges Codemuster (unbelegt bei unvollständigem Code, oder leerer Code): größer als jedes Symbol, so dass die Aufrufer es als ungültiges Symbol ablehnen
+const BAD_SYM: u16 = u16::MAX;
 
 impl Huff {
     /// None = `inflate_table` meldet einen Fehler (überbelegt oder unvollständig)
@@ -68,7 +66,7 @@ impl Huff {
             max -= 1;
         }
         if max == 0 {
-            return Some(Huff { count, symbol: Vec::new(), maxlen: 1, none: true, kind });
+            return Some(Huff { count, symbol: Vec::new(), maxlen: 1, none: true, none_sym: [0, BAD_SYM, BAD_SYM][kind as usize] });
         }
         let mut left: i32 = 1;
         for &c in &count[1..=15] {
@@ -92,7 +90,7 @@ impl Huff {
                 offs[l as usize] += 1;
             }
         }
-        Some(Huff { count, symbol, maxlen: max, none: false, kind })
+        Some(Huff { count, symbol, maxlen: max, none: false, none_sym: BAD_SYM })
     }
 }
 
@@ -155,12 +153,12 @@ impl Bitbuf {
 
     /// Ein Symbol entschlüsseln (ohne die Codebits zu verwerfen, das tut der Aufrufer); es werden nur so viele Bytes gezogen, wie zur Entscheidung nötig sind
     /// (wie die Tabellensuche von zlib). None = mehr Eingabe nötig.
-    fn decode(&mut self, h: &Huff, input: &[u8], ip: &mut usize) -> Option<Dec> {
+    fn decode(&mut self, h: &Huff, input: &[u8], ip: &mut usize) -> Option<(u16, usize)> {
         if h.none {
             if !self.need(1, input, ip) {
                 return None;
             }
-            return Some(if h.kind == Kind::Codes { Dec::Sym(0, 1) } else { Dec::Invalid });
+            return Some((h.none_sym, 1));
         }
         let mut code: i32 = 0;
         let mut first: i32 = 0;
@@ -173,7 +171,7 @@ impl Bitbuf {
             let count = h.count[len] as i32;
             if code - count < first {
                 let sym = h.symbol[(index + (code - first)) as usize];
-                return Some(Dec::Sym(sym, len));
+                return Some((sym, len));
             }
             index += count;
             first += count;
@@ -181,7 +179,7 @@ impl Bitbuf {
             code <<= 1;
         }
         // unbelegtes Muster eines unvollständigen Codes: ungültig nach maxlen Bit
-        Some(Dec::Invalid)
+        Some((BAD_SYM, h.maxlen))
     }
 }
 
@@ -202,11 +200,6 @@ pub struct Inflate {
     hist: Vec<u8>,
 }
 
-impl Default for Inflate {
-    fn default() -> Self {
-        Self::new()
-    }
-}
 
 fn fixed_tables() -> (Huff, Huff) {
     let mut l = [0u8; 288];
@@ -227,7 +220,7 @@ fn fixed_tables() -> (Huff, Huff) {
 
 impl Inflate {
     /// inflateInit2(&strm, -MAX_WBITS)
-    pub fn new() -> Self {
+    pub fn init() -> Self {
         Self {
             mode: Mode::Type,
             last: false,
@@ -360,16 +353,12 @@ impl Inflate {
                     let total = self.nlen + self.ndist;
                     let mut bad = false;
                     while self.have < total {
-                        let d = {
+                        let (val, clen) = {
                             let h = self.lencode.as_ref().unwrap();
                             match self.bb.decode(h, input, ip) {
                                 None => break 'main,
-                                Some(d) => d,
+                                Some((s, l)) => (s, l as u32),
                             }
-                        };
-                        let (val, clen) = match d {
-                            Dec::Sym(s, l) => (s, l as u32),
-                            Dec::Invalid => (0, 1),
                         };
                         if val < 16 {
                             self.bb.drop_bits(clen);
@@ -442,31 +431,27 @@ impl Inflate {
                     self.mode = Mode::Len;
                 }
                 Mode::Len => {
-                    let d = {
+                    let (s, l) = {
                         let h = self.lencode.as_ref().unwrap();
                         match self.bb.decode(h, input, ip) {
                             None => break 'main,
                             Some(d) => d,
                         }
                     };
-                    match d {
-                        Dec::Invalid => self.mode = Mode::Bad,
-                        Dec::Sym(s, l) => {
-                            self.bb.drop_bits(l as u32);
-                            let s = s as usize;
-                            if s < 256 {
-                                self.length = s;
-                                self.mode = Mode::Lit;
-                            } else if s == 256 {
-                                self.mode = Mode::Type;
-                            } else if s <= 285 {
-                                self.length = LBASE[s - 257] as usize;
-                                self.extra = LEXT[s - 257] as u32;
-                                self.mode = Mode::LenExt;
-                            } else {
-                                self.mode = Mode::Bad;
-                            }
-                        }
+                    // ungültiges Muster (BAD_SYM) fällt in den Zweig s > 285: Bad; die verworfenen Bits sind dann ohne Folgen
+                    self.bb.drop_bits(l as u32);
+                    let s = s as usize;
+                    if s < 256 {
+                        self.length = s;
+                        self.mode = Mode::Lit;
+                    } else if s == 256 {
+                        self.mode = Mode::Type;
+                    } else if s <= 285 {
+                        self.length = LBASE[s - 257] as usize;
+                        self.extra = LEXT[s - 257] as u32;
+                        self.mode = Mode::LenExt;
+                    } else {
+                        self.mode = Mode::Bad;
                     }
                 }
                 Mode::LenExt => {
@@ -479,26 +464,21 @@ impl Inflate {
                     self.mode = Mode::Dist;
                 }
                 Mode::Dist => {
-                    let d = {
+                    let (s, l) = {
                         let h = self.distcode.as_ref().unwrap();
                         match self.bb.decode(h, input, ip) {
                             None => break 'main,
                             Some(d) => d,
                         }
                     };
-                    match d {
-                        Dec::Invalid => self.mode = Mode::Bad,
-                        Dec::Sym(s, l) => {
-                            self.bb.drop_bits(l as u32);
-                            let s = s as usize;
-                            if s >= 30 {
-                                self.mode = Mode::Bad;
-                            } else {
-                                self.offset = DBASE[s] as usize;
-                                self.extra = DEXT[s] as u32;
-                                self.mode = Mode::DistExt;
-                            }
-                        }
+                    self.bb.drop_bits(l as u32);
+                    let s = s as usize;
+                    if s >= 30 {
+                        self.mode = Mode::Bad;
+                    } else {
+                        self.offset = DBASE[s] as usize;
+                        self.extra = DEXT[s] as u32;
+                        self.mode = Mode::DistExt;
                     }
                 }
                 Mode::DistExt => {

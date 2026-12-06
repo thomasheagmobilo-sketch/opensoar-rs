@@ -41,6 +41,7 @@ rm -f $O/libref_mac.a; $AR rcs $O/libref_mac.a $(ls $O/*.o | grep -v -e '/egm.o$
 echo "Objekte: $(ls $O/*.o | wc -l | tr -d ' '), FAIL: $fail"
 [ -n "${ONLY_LIB:-}" ] && exit 0   # k1: nur die Bibliothek bauen, Treiber einzeln mit bau_drv.sh
 for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
+  case $n in drv_k2e_*) continue;; esac   # k2e: eigene Bibliothek libk2e.a, Bau durch bau_k2e.sh
   [ $n = drv_engine_task ] && extra=$R/ref/egm_stub.cpp || extra=$O/egm.o   # engine_task wie auf dem Pi mit EGM-Stummel
   FLD=$FL; case $n in drv_devdrv|drv_devdrv2|drv_devdrv3|drv_devdrv4|drv_devdrv5|drv_devdrv6|drv_devdrv7|drv_devdrv8|drv_devdrv9|drv_devdrv10|drv_vlimi) FLD="-I$R/ref/vt $FL";; esac; [ $n = drv_contest -o $n = drv_engine_task -o $n = drv_devdrv2 -o $n = drv_devdrv9 -o $n = drv_k2_xml -o $n = drv_k2c_luftraum ] && FLD="$FLD -fno-access-control"; [ $n = drv_devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"; [ $n = drv_route ] && FLD="$FL -I$S/Terrain"   # jasper: gleicher Kopf wie die Bibliothek (JAS_ENABLE_32BIT aus src/Terrain/jasper/jas_config.h), sonst jas_seqent_t 64 Bit auf Android (int_fast32_t) und RasterTile::CopyFrom liest 32 Bit (02.12.)
   [ $n = drv_terrain ] && FLD="$FL -fno-access-control -I$S/Terrain -I$R/ref/zip_stub"; [ $n = drv_topo ] && FLD="-I$R/ref/zip_stub $FL -fno-access-control -I$S/Topography -I$S/unix -I$OSDEP/${TOPO_OUT:-UNIX}/include"   # drv_contest liest private Member der Solver
