@@ -95,7 +95,7 @@ jobs:
           name: bench-bin
       - name: perf (falls verfuegbar)
         run: |
-          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq linux-tools-common linux-tools-generic || true
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libc++1 libc++abi1 linux-tools-common linux-tools-generic || true
           sudo sysctl -w kernel.perf_event_paranoid=1 || true
           command -v perf || echo "perf nicht installiert"
       - name: Messen

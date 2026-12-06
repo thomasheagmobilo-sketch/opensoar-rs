@@ -11,6 +11,11 @@ mkdir -p "$OUT"; T=$(mktemp -d "${TMPDIR:-/tmp}/bench.XXXXXX")
 BASIS=$V/bench/${M}_basis.txt; ARTEN_DATEI=$V/bench/$M.arten
 CPP=$REF_DIR/drv_$M; RS=$RS_DIR/drv_$M
 for f in "$BASIS" "$ARTEN_DATEI" "$CPP" "$RS"; do [ -e "$f" ] || { echo "FEHLT: $f" >&2; exit 2; }; done
+# Vorprobe: beide Treiber muessen laufen und eine BENCH-Zeile liefern, sonst rot (Fehler nicht verschlucken)
+VP=$(mktemp "${TMPDIR:-/tmp}/benchvp.XXXXXX"); { cat "$BASIS"; echo "bench height 1 1000"; echo finish; } > "$VP"
+for b in "$CPP" "$RS"; do "$b" < "$VP" > "$VP.o" 2> "$VP.e" || { echo "::error::Treiber laeuft nicht: $b"; head -5 "$VP.e"; exit 3; }
+  grep -q '^BENCH ' "$VP.o" || { echo "::error::keine BENCH-Zeile von $b"; head -5 "$VP.o" "$VP.e"; exit 3; }; done
+rm -f "$VP" "$VP.o" "$VP.e"
 
 CPU=${BENCH_CPU:-2}; PIN=""
 if command -v taskset >/dev/null 2>&1; then
@@ -90,6 +95,10 @@ for r in rows:
 md += ["", "ns je Einheit (Kachel bzw. Abfrage bzw. Linie bzw. Fuellung), IQR = Interquartilsabstand der " + N + " Prozessmediane."]
 open(f"{OUT}/bench_{M}_{JOB}.md", "w").write("\n".join(md) + "\n")
 print("\n".join(md))
+if not rows:
+    print("::error::keine Messzeilen (alle Arten leer)"); sys.exit(4)
+if any(r[10] != "ja" for r in rows):
+    print("::error::Pruefsumme C++/Rust ungleich"); sys.exit(5)
 PY
 rc=$?
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$OUT/bench_${M}_${JOB}.md" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; fi
