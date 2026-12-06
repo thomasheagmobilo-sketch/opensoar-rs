@@ -819,16 +819,24 @@ def ftype_pre():
     return rnd.random() < 0.6
 
 
+FLC = [0]
+
+
 def case_fl():
     cnt = rnd.randint(0, 12)
     cup = simple_cup(cnt)
+    if maybe(0.5):
+        cup = b'WP\n' + winpilot_file()   # k2e2: Start-/Zielpunkt-Flags nur ueber WinPilot setzbar
     # Typen / Flags über Stil: bereits in simple_cup (1,2,3,5,7) - turn_point immer gesetzt
     nm = rnd.choice(['', '', '', '', 'A', 'a', 'Alpha', 'al', 'Mont', 'x', 'Seeeeeeeeeeeeeeee', 'ob'])
     if ftype_pre():
         nm = ''
     dist = rnd.choice([0.0, 0.0, 0.0, 0.0, 50000.0, 200000.0, 1000000.0, -5.0])
     d = rnd.choice([-1.0] * 8 + [0.0, 0.5, 1.5, 3.0, 6.0, 0.3, 1.0, 2.0, 4.0, 5.0])
-    ftype = rnd.choice(list(range(0, 13)) + [0] * 8 + [3] * 3 + [2, 2, 1] + [4] * 5 + [6] * 5)
+    ftype = rnd.choice(list(range(0, 13)) + [0] * 8 + [3] * 3 + [2, 2, 1] + [4] * 5 + [6] * 5 + [4] * 6 + [5] * 6 + [12] * 4 + [7] * 3 + [8, 9, 10, 11] * 2)
+    FLC[0] += 1
+    if FLC[0] % 2 == 0:
+        ftype = (FLC[0] // 2) % 13   # k2e2: jeden Typfilter reihum sicher treffen
     lon = rnd.choice([0.15, 0.17, 0.2, 0.14]) if True else 0
     lat = rnd.choice([0.82, 0.8, 0.84])
     return 'fl %s %s %s %s %d %s %s %d %d %d' % (hx(cup), hx(nm), fb(dist), fb(d), ftype, fb(lon), fb(lat), rnd.randint(0, 2), rnd.randint(0, 1), rnd.randint(0, 3))

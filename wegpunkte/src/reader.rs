@@ -117,9 +117,7 @@ pub fn determine_waypoint_file_type_path(path: &[u8]) -> WaypointFileType {
         let mut fr = FileReader::open(path).ok()?;
         let mut buf = vec![0u8; 4096];
         let n = fr.read(&mut buf);
-        if fr.take_error().is_some() {
-            return None;
-        }
+        // Lesefehler: C++ faengt die Ausnahme (UNKNOWN); hier ist n dann 0, VerifyFormat("") scheitert ebenso -> gleiches Ergebnis, kein eigener Zweig
         buf.truncate(n);
         Some(buf)
     })

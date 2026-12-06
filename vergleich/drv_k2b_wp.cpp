@@ -230,6 +230,16 @@ static void read_seeyou(Waypoints &wps, const std::string &data, unsigned origin
   unlink(path.c_str());
 }
 
+// k2e2: Daten mit Kopf "WP\n" werden als WinPilot-Datei gelesen (dort lassen sich Start-/Zielpunkt-Flags setzen)
+static void read_fl(Waypoints &wps, const std::string &data) {
+  if (data.compare(0, 3, "WP\n") != 0) { read_seeyou(wps, data, 1); return; }
+  std::string path = write_tmp("sy.dat", data.substr(3));
+  WaypointFactory factory((WaypointOrigin)1);
+  NullProgress progress;
+  try { ReadWaypointFile(Path(path.c_str()), WaypointFileType::WINPILOT, wps, factory, progress); } catch (...) {}
+  unlink(path.c_str());
+}
+
 static std::string dt(std::istringstream &in) {
   std::string sx, dx; in >> sx >> dx;
   Waypoints wps;
@@ -247,7 +257,7 @@ static std::string fl(std::istringstream &in) {
   unsigned ftype, sortmode, uniq, tindex;
   in >> sx >> nx >> dist >> dir >> ftype >> lon >> lat >> sortmode >> uniq >> tindex;
   Waypoints wps;
-  read_seeyou(wps, unhex(sx), 1);
+  read_fl(wps, unhex(sx));
   wps.Optimise();
   WaypointFilter filter;
   filter.Clear();

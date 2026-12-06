@@ -277,6 +277,18 @@ fn read_seeyou(wps: &mut Waypoints, data: &[u8], origin: u32) {
     let _ = parse_see_you(&factory, wps, &mut reader);
 }
 
+/// k2e2: Daten mit Kopf "WP\n" werden als WinPilot-Datei gelesen (Start-/Zielpunkt-Flags)
+fn read_fl(wps: &mut Waypoints, data: &[u8]) {
+    if !data.starts_with(b"WP\n") {
+        read_seeyou(wps, data, 1);
+        return;
+    }
+    let factory = WaypointFactory::new(origin_from(1), None);
+    let mut src = SliceSource::new(&data[3..]);
+    let mut reader = BufferedReader::new(&mut src);
+    let _ = read_waypoint_file(&mut reader, WaypointFileType::WinPilot, wps, factory);
+}
+
 fn dt(it: &mut std::str::SplitWhitespace) -> String {
     let sx = unhex(it.next().unwrap());
     let d = unhex(it.next().unwrap());
@@ -300,7 +312,7 @@ fn fl(it: &mut std::str::SplitWhitespace) -> String {
     let uniq: u32 = it.next().unwrap().parse().unwrap();
     let tindex: u32 = it.next().unwrap().parse().unwrap();
     let mut wps = Waypoints::new();
-    read_seeyou(&mut wps, &sx, 1);
+    read_fl(&mut wps, &sx);
     wps.optimise();
     let mut filter = WaypointFilter::default();
     filter.clear();
