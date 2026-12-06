@@ -3,7 +3,6 @@
 
 //! Waypoint/WaypointReaderFS.cpp
 
-use crate::bytes::*;
 use crate::factory::WaypointFactory;
 use crate::reader_base::WaypointLineParser;
 use crate::string_converter::{ConvertError, StringConverter};
@@ -140,14 +139,14 @@ impl WaypointLineParser for WaypointReaderFS<'_> {
             return Ok(false);
         }
         let mut w = self.factory.create(location);
-        w.name = to_string(&self.string_converter.convert(&line[..8])?);
+        w.name = self.string_converter.convert(&line[..8])?;
         if parse_altitude(&line[if utm { 32 } else { 41 }..], &mut w.elevation) {
             w.has_elevation = true;
         } else {
             self.factory.fallback_elevation(&mut w);
         }
         if len > if utm { 38 } else { 47 } {
-            w.comment = to_string(&self.string_converter.convert(&line[if utm { 38 } else { 47 }..])?);
+            w.comment = self.string_converter.convert(&line[if utm { 38 } else { 47 }..])?;
         }
         waypoints.append_new(w);
         Ok(true)

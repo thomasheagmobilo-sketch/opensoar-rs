@@ -11,6 +11,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "computer"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_contest",
+ "engine_glide",
+ "engine_route",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "terrain_core",
+]
+
+[[package]]
 name = "dateileser"
 version = "0.1.0"
 dependencies = [
@@ -152,6 +168,20 @@ dependencies = [
 [[package]]
 name = "rtree_rs"
 version = "0.1.0"
+
+[[package]]
+name = "taskdateien"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "dateileser",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "igc",
+ "math_core",
+ "profile_core",
+]
 
 [[package]]
 name = "terrain_core"

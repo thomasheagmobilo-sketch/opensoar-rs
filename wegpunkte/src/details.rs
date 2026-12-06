@@ -4,15 +4,15 @@
 //! Waypoint/WaypointDetailsReader.cpp (ReadFile; ReadFileFromProfile braucht Profil/Karte und entfällt)
 
 use crate::buffered_reader::BufferedReader;
-use crate::bytes::{cstr, starts_with_ignore_case, to_string};
+use crate::bytes::{cstr, starts_with_ignore_case};
 use crate::string_converter::{ConvertError, StringConverter};
 use engine_trace_wp::waypoint::Waypoints;
 
 struct Builder {
     name: Vec<u8>,
-    details: String,
-    files_external: Vec<String>,
-    files_embed: Vec<String>,
+    details: Vec<u8>,
+    files_external: Vec<Vec<u8>>,
+    files_embed: Vec<Vec<u8>>,
 }
 
 impl Builder {
@@ -24,8 +24,7 @@ impl Builder {
 
     /// Commit: emplace_front + reverse = Reihenfolge des Auftretens
     fn commit(&mut self, waypoints: &Waypoints) {
-        let name = String::from_utf8_lossy(&self.name).into_owned();
-        let wp = match waypoints.lookup_name(&name) {
+        let wp = match waypoints.lookup_name(&self.name) {
             Some(w) => w,
             None => return,
         };
@@ -43,7 +42,7 @@ fn after_prefix_ignore_case<'a>(line: &'a [u8], prefix: &[u8]) -> Option<&'a [u8
 /// WaypointDetails::ReadFile
 pub fn read_file(reader: &mut BufferedReader, waypoints: &mut Waypoints) -> Result<(), ConvertError> {
     let mut conv = StringConverter::default();
-    let mut builder = Builder { name: Vec::new(), details: String::new(), files_external: Vec::new(), files_embed: Vec::new() };
+    let mut builder = Builder { name: Vec::new(), details: Vec::new(), files_external: Vec::new(), files_embed: Vec::new() };
     let mut in_details = false;
 
     while let Some(raw) = reader.read_line() {
@@ -67,15 +66,15 @@ pub fn read_file(reader: &mut BufferedReader, waypoints: &mut Waypoints) -> Resu
             builder.name = name;
             in_details = true;
         } else if let Some(filename) = after_prefix_ignore_case(line, b"image=") {
-            let s = to_string(&conv.convert(filename)?);
+            let s = conv.convert(filename)?;
             builder.files_embed.push(s);
         } else if let Some(filename) = after_prefix_ignore_case(line, b"file=") {
-            let s = to_string(&conv.convert(filename)?);
+            let s = conv.convert(filename)?;
             builder.files_external.push(s);
         } else if !line.is_empty() {
-            let s = to_string(&conv.convert(line)?);
-            builder.details.push_str(&s);
-            builder.details.push('\n');
+            let s = conv.convert(line)?;
+            builder.details.extend_from_slice(&s);
+            builder.details.push(b'\n');
         }
     }
 

@@ -20,7 +20,7 @@ fn at(s: &[u8], i: usize) -> u8 {
 fn parse_string(
     conv: &mut StringConverter,
     src: &[u8],
-    dest: &mut String,
+    dest: &mut Vec<u8>,
     len: usize,
 ) -> Result<bool, ConvertError> {
     if src.is_empty() {
@@ -34,7 +34,7 @@ fn parse_string(
     if let Some(i) = src.iter().position(|&c| c == b'\t') {
         src = &src[..i];
     }
-    *dest = to_string(&conv.convert(src)?);
+    *dest = conv.convert(src)?;
     Ok(true)
 }
 

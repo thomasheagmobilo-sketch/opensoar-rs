@@ -72,13 +72,13 @@ fn dumpwp(w: &Waypoint) -> String {
         "{{{}:{}:{}:{}:{}:{}:",
         w.id,
         w.original_id,
-        tohex(w.name.as_bytes()),
-        tohex(w.shortname.as_bytes()),
-        tohex(w.comment.as_bytes()),
-        tohex(w.details.as_bytes())
+        tohex(&w.name),
+        tohex(&w.shortname),
+        tohex(&w.comment),
+        tohex(&w.details)
     ));
-    let list = |l: &Vec<String>| -> String {
-        if l.is_empty() { "-".to_string() } else { l.iter().map(|s| tohex(s.as_bytes())).collect::<Vec<_>>().join(",") }
+    let list = |l: &Vec<Vec<u8>>| -> String {
+        if l.is_empty() { "-".to_string() } else { l.iter().map(|s| tohex(s)).collect::<Vec<_>>().join(",") }
     };
     o.push_str(&list(&w.files_embed));
     o.push(':');
@@ -172,9 +172,9 @@ fn make_wp(it: &mut std::str::SplitWhitespace) -> Waypoint {
     w.has_elevation = a[3].parse::<i32>().unwrap() != 0;
     w.type_ = WaypointType::from_index(a[4].parse().unwrap());
     w.origin = origin_from(a[5].parse().unwrap());
-    w.name = String::from_utf8(unhex(a[6])).unwrap();
-    w.shortname = String::from_utf8(unhex(a[7])).unwrap();
-    w.comment = String::from_utf8(unhex(a[8])).unwrap();
+    w.name = unhex(a[6]);
+    w.shortname = unhex(a[7]);
+    w.comment = unhex(a[8]);
     let f: i32 = a[9].parse().unwrap();
     w.flags.turn_point = f & 1 != 0;
     w.flags.home = f & 2 != 0;
@@ -193,7 +193,7 @@ fn make_wp(it: &mut std::str::SplitWhitespace) -> Waypoint {
     if fr >= 0 {
         w.radio_frequency = RadioFrequency::from_kilo_hertz(fr as u32);
     }
-    w.details = String::from_utf8(unhex(a[13])).unwrap();
+    w.details = unhex(a[13]);
     w.original_id = a[14].parse().unwrap();
     w.id = 0;
     w

@@ -61,7 +61,7 @@ impl WaypointLineParser for WaypointReaderOzi<'_> {
         let mut rest = line;
         let mut number = 0u32;
         parse_unsigned_to_prefix(next_column(&mut rest), &mut number);
-        let name = to_string(&self.string_converter.convert(next_column(&mut rest))?);
+        let name = self.string_converter.convert(next_column(&mut rest))?;
         let mut location = GeoPoint::zero();
         if !parse_angle(static_string_40(next_column(&mut rest)), &mut location.latitude) {
             return Ok(false);
@@ -73,7 +73,7 @@ impl WaypointLineParser for WaypointReaderOzi<'_> {
         for _ in 0..6 {
             next_column(&mut rest); // Datum, Symbol, Status, Anzeige, Vorder-, Hintergrundfarbe
         }
-        let comment = to_string(&self.string_converter.convert(next_column(&mut rest))?);
+        let comment = self.string_converter.convert(next_column(&mut rest))?;
         for _ in 0..3 {
             next_column(&mut rest); // Pfeilrichtung, Garmin-Format, Nähe
         }

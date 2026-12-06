@@ -27,8 +27,8 @@ fn write_altitude(w: &mut Vec<u8>, altitude: f64) {
 }
 
 /// Freitextfelder ohne Anführungszeichen, CR und LF
-fn write_cup_string(w: &mut Vec<u8>, value: &str) {
-    for &ch in value.as_bytes() {
+fn write_cup_string(w: &mut Vec<u8>, value: &[u8]) {
+    for &ch in value {
         if ch != b'"' && ch != b'\r' && ch != b'\n' {
             w.push(ch);
         }

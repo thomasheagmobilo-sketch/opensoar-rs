@@ -90,7 +90,7 @@ fn compare_direction(waypoint: &Waypoint, angle: Angle, location: GeoPoint) -> b
 }
 
 fn compare_name(waypoint: &Waypoint, name: &[u8]) -> bool {
-    string_is_equal_ignore_case_n(waypoint.name.as_bytes(), name, name.len())
+    string_is_equal_ignore_case_n(&waypoint.name, name, name.len())
 }
 
 impl WaypointFilter {

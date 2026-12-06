@@ -58,9 +58,9 @@ impl WaypointList {
     }
 
     pub fn sort_by_name(&mut self) {
-        let key: Vec<String> = self.items.iter().map(|i| i.waypoint.0.borrow().name.clone()).collect();
+        let key: Vec<Vec<u8>> = self.items.iter().map(|i| i.waypoint.0.borrow().name.clone()).collect();
         let mut idx: Vec<u32> = (0..self.items.len() as u32).collect();
-        sort_by(&mut idx[..], |&a, &b| key[a as usize].as_bytes() < key[b as usize].as_bytes());
+        sort_by(&mut idx[..], |&a, &b| key[a as usize] < key[b as usize]);
         permute(&mut self.items, &idx);
     }
 

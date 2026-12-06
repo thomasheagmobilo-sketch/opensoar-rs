@@ -196,7 +196,7 @@ pub fn parse_see_you(
         if params_num == 0 || params[I_NAME].is_empty() {
             continue;
         }
-        w.name = to_string(&string_converter.convert(&params[I_NAME])?);
+        w.name = string_converter.convert(&params[I_NAME])?;
 
         if params_num > I_ELEVATION
             && !params[I_ELEVATION].is_empty()
@@ -216,7 +216,7 @@ pub fn parse_see_you(
         if params_num <= I_SHORTNAME {
             continue;
         }
-        w.shortname = to_string(&string_converter.convert(&params[I_SHORTNAME])?);
+        w.shortname = string_converter.convert(&params[I_SHORTNAME])?;
 
         if w.is_landable() {
             if params_num > i_frequency && !params[i_frequency].is_empty() {
@@ -250,16 +250,16 @@ pub fn parse_see_you(
         }
 
         if params_num > i_description {
-            w.comment = to_string(&string_converter.convert(&params[i_description])?);
+            w.comment = string_converter.convert(&params[i_description])?;
         }
 
         if params_num > I_USERDATA {
-            w.details = to_string(&string_converter.convert(&params[I_USERDATA])?);
+            w.details = string_converter.convert(&params[I_USERDATA])?;
         }
 
         if params_num > I_PICS && !params[I_PICS].is_empty() {
             for piece in split_all(&params[I_PICS], b';') {
-                let s = to_string(&string_converter.convert(piece)?);
+                let s = string_converter.convert(piece)?;
                 w.files_embed.insert(0, s);
             }
         }

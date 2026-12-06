@@ -198,12 +198,12 @@ impl WaypointLineParser for WaypointReaderWinPilot<'_> {
             self.factory.fallback_elevation(&mut w);
         }
         parse_flags(next_column(&mut rest), &mut w);
-        w.name = to_string(&self.string_converter.convert(next_column(&mut rest))?);
+        w.name = self.string_converter.convert(next_column(&mut rest))?;
         if w.name.is_empty() {
             return Ok(false);
         }
         let comment = next_column(&mut rest);
-        w.comment = to_string(&self.string_converter.convert(comment)?);
+        w.comment = self.string_converter.convert(comment)?;
         parse_runway_direction(comment, &mut w.runway);
         waypoints.append_new(w);
         Ok(true)

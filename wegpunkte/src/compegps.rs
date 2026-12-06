@@ -174,7 +174,7 @@ impl WaypointLineParser for WaypointReaderCompeGPS<'_> {
             None => return Ok(false),
         };
         let mut w = self.factory.create(location);
-        w.name = to_string(&self.string_converter.convert(&line[name..name + name_length])?);
+        w.name = self.string_converter.convert(&line[name..name + name_length])?;
         if parse_altitude(line, &mut pos, &mut w.elevation) {
             w.has_elevation = true;
         } else {
@@ -184,7 +184,7 @@ impl WaypointLineParser for WaypointReaderCompeGPS<'_> {
             pos += 1;
         }
         let rest = if pos < line.len() { &line[pos..] } else { &line[line.len()..] };
-        w.comment = to_string(&self.string_converter.convert(rest)?);
+        w.comment = self.string_converter.convert(rest)?;
         waypoints.append_new(w);
         Ok(true)
     }
