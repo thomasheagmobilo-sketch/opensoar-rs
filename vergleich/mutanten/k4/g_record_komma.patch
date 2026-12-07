@@ -1,0 +1,13 @@
+diff --git a/igc/src/g_record.rs b/igc/src/g_record.rs
+index 7d830bc..f93fbda 100644
+--- a/igc/src/g_record.rs
++++ b/igc/src/g_record.rs
+@@ -87,7 +87,7 @@ impl GRecord {
+ 
+     fn append_igc_string(md5: &mut Md5, s: &[u8], ignore_comma: bool) {
+         for &ch in s {
+-            if ignore_comma && ch == b',' {
++            if !ignore_comma && ch == b',' {
+                 continue;
+             }
+             if is_valid_igc_char(ch) {

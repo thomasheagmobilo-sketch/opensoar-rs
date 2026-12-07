@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..b899706 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -690,7 +690,7 @@ impl TrackingGlue {
+             }
+             ClientEvent::Wave { time_of_day_ms, a, b } => {
+                 let n = self.skylines_data.waves.len();
+-                if n >= 64 {
++                if n >= 65 {
+                     for _ in 0..(n - 63) {
+                         self.skylines_data.waves.pop_front();
+                     }
