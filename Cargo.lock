@@ -262,3 +262,18 @@ dependencies = [
  "profile_core",
  "terrain_core",
 ]
+
+[[package]]
+name = "wiedergabe"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "device_drivers",
+ "engine_glide",
+ "engine_task",
+ "geo_core",
+ "igc",
+ "math_core",
+ "nmea",
+ "profile_core",
+]

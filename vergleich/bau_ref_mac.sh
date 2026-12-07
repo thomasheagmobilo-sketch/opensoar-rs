@@ -49,6 +49,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_k2b_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k2b (k2e: echtes zzip, kein zip_stub)
   case $n in drv_k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac   # k2d: Task-Dateileser (private Member ggf. lesen)
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
+  case $n in drv_k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber (ref/k3_stub: Uhr, Timer, Blackboard), unsigned char wie Android arm64
   case $n in drv_k1_*|drv_karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1
   case $n in drv_karte2_*|drv_karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas (ref/rec) statt Memory-Canvas; Quellen direkt im Treiber
   [ $n = drv_k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1c: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber), wie bau_drv.sh
