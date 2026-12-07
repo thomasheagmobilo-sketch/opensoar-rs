@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..5215860 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -159,7 +159,7 @@ impl<P: Port> Port for DumpPort<P> {
+ 
+     fn stop_rx_thread(&mut self) -> bool {
+         if self.check_enabled() {
+-            self.log.push("StopRxThread".to_string());
++            self.log.push("StartRxThread".to_string());
+         }
+         self.port.stop_rx_thread()
+     }

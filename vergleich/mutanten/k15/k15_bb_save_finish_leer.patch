@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_blackboard.rs	2026-12-07 21:09:49.341746048 +0100
++++ b/computer/src/glide_computer_blackboard.rs	2026-12-07 21:09:49.342826676 +0100
+@@ -51,7 +51,7 @@
+ 
+     pub fn save_finish(&mut self) {
+         // JMW save calculated data at finish
+-        self.finish_derived_info = self.calculated_info.clone();
++        let _ = &self.calculated_info;
+     }
+ 
+     pub fn restore_finish(&mut self) {

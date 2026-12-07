@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -121,7 +121,7 @@
+         x0 += calculated.wind.bearing.fastsine() * calculated.wind.norm;
+         y0 += calculated.wind.bearing.fastcosine() * calculated.wind.norm;
+ 
+-        attitude.heading = Angle::from_xy(y0, x0).as_bearing();
++        attitude.heading = Angle::from_xy(y0, x0);
+     } else {
+         attitude.heading = basic.track;
+     }

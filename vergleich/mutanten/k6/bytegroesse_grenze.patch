@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/byte_size.rs b/einheiten/src/byte_size.rs
+index c0ffa72..91b93ce 100644
+--- a/einheiten/src/byte_size.rs
++++ b/einheiten/src/byte_size.rs
+@@ -11,7 +11,7 @@ pub fn format_byte_size(size: usize, bytes: u64, simple: bool) -> Vec<u8> {
+ 
+     let mut value = bytes as f64;
+     let mut i = 0usize;
+-    while value >= 1024. && i < UNITS.len() - 1 {
++    while value > 1024. && i < UNITS.len() - 1 {
+         i += 1;
+         value /= 1024.;
+     }

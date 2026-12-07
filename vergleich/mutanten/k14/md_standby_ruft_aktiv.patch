@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..b90550d 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -137,7 +137,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_standby_frequency(&mut self, frequency: RadioFrequency, name: &[u8], env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_standby_frequency(frequency, name, env);
++            d.put_active_frequency(frequency, name, env);
+         }
+     }
+ 
