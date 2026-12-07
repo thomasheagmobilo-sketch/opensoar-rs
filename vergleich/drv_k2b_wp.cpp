@@ -3,6 +3,15 @@
 // Treiber für das Crate wegpunkte (Welle k2b): ruft das ORIGINAL-C++ src/Waypoint (+ io/BufferedCsvReader, StringConverter).
 // Eine Eingabezeile = ein Fall, eine Ausgabezeile. Zeichenketten als "x"+Hex ("x" allein = leer), Zahlen als Hex der Bits.
 #include "Waypoint/WaypointReader.hpp"
+#include <cstdlib>
+#include <new>
+
+// BufferedReader (DynamicFifoBuffer, new[]) liefert nichtinitialisierten Speicher; ParseLocationUTM liest bei einer abgeschnittenen
+// Zeile ("W NAME 3") hinter das Zeilenende (Original-UB). Damit die Referenz nicht vom Heap-Zustand des Laeufers abhaengt
+// (GitHub macOS meldete dort n2 statt n1), sind alle new[]-Puffer mit 0 belegt (Rust: vec![0; n]), wie in drv_devdrv2.
+void *operator new[](std::size_t n) { void *p = std::calloc(n ? n : 1, 1); if (!p) throw std::bad_alloc(); return p; }
+void operator delete[](void *p) noexcept { std::free(p); }
+void operator delete[](void *p, std::size_t) noexcept { std::free(p); }
 #include "Waypoint/WaypointFileType.hpp"
 #include "Waypoint/Factory.hpp"
 #include "Waypoint/CupParser.hpp"

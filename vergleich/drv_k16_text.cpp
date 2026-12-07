@@ -8,6 +8,11 @@
 #include "Task/TypeStrings.cpp"
 #include "Task/ValidationErrorStrings.cpp"
 
+// Der Aufruf geht ueber einen volatilen Funktionszeiger: Die Quelle liegt per #include im selben Uebersetzungsblock wie main;
+// der NDK-Clang 19 leitet dort fuer getTaskValidationErrors (schreibt in einen statischen Puffer) faelschlich memory(none) ab
+// und streicht den Aufruf (Ausgabe leer). In der App liegt die Funktion in einer eigenen Datei, dort wird sie wirklich aufgerufen.
+static const char *(*volatile get_errors)(TaskValidationErrorSet) = &getTaskValidationErrors;
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
@@ -20,7 +25,7 @@ int main() {
     } else if (f[0] == "val") {
       TaskValidationErrorSet s;
       for (unsigned i = 0; i < (unsigned)TaskValidationErrorType::COUNT; ++i) if (n & (1u << i)) s.Add((TaskValidationErrorType)i);
-      printf("V "); HX(getTaskValidationErrors(s));
+      printf("V "); HX(get_errors(s));
     }
     printf("\n");
   }

@@ -6,7 +6,7 @@ jobs:
     docker:
       - image: rust:latest
     resource_class: arm.medium.gen2
-    parallelism: 2
+    parallelism: 4
     steps:
       - checkout
       - restore_cache:
