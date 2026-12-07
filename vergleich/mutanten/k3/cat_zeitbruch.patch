@@ -1,0 +1,12 @@
+diff --git a/wiedergabe/src/catmull_rom.rs b/wiedergabe/src/catmull_rom.rs
+index 27be57e..e9baf5a 100644
+--- a/wiedergabe/src/catmull_rom.rs
++++ b/wiedergabe/src/catmull_rom.rs
+@@ -126,6 +126,6 @@ impl CatmullRomInterpolator {
+     /// `GetTimeFraction(time, limit_range)`: das Original ruft nur mit `limit_range = false` auf
+     /// (`Interpolate`); der Zweig mit Begrenzung auf [0, 1] hat keinen Aufrufer und entfällt.
+     fn get_time_fraction(&self, time: TimeStamp) -> f64 {
+-        (time - self.p[1].time) / (self.p[2].time - self.p[1].time)
++        (time - self.p[1].time) / (self.p[3].time - self.p[1].time)
+     }
+ }

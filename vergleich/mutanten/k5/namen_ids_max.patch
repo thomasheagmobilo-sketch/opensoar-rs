@@ -1,0 +1,12 @@
+diff --git a/flarm/src/name_database.rs b/flarm/src/name_database.rs
+--- a/flarm/src/name_database.rs
++++ b/flarm/src/name_database.rs
+@@ -53,7 +53,7 @@
+         let name = c_str(name);
+         let mut out = Vec::new();
+         for r in self.data.iter() {
+-            if out.len() as u32 == max {
++            if out.len() as u32 + 1 == max {
+                 break;
+             }
+             if string_is_equal(r.name.as_bytes(), name) {

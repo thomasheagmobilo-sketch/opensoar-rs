@@ -193,19 +193,25 @@ impl RasterTileCache {
         if start.y.wrapping_add(height) > ov.y {
             height = ov.y - start.y;
         }
-        let skip = 1u32 << OVERVIEW_BITS;
-        let mut dest = start.y.wrapping_mul(dest_pitch).wrapping_add(start.x) as usize;
-        let raw = self.overview.data.raw_mut();
-        let mut y = 0u32;
-        for _ in 0..height {
-            let src = &m.rows[y as usize];
-            let mut s = 0usize;
-            for x in 0..width as usize {
-                raw[dest + x] = TerrainHeight::new(src[s] as i16);
-                s += skip as usize;
+        let skip = 1usize << OVERVIEW_BITS;
+        let dest = start.y.wrapping_mul(dest_pitch).wrapping_add(start.x) as usize;
+        let (width, height) = (width as usize, height as usize);
+        if width == 0 || height == 0 {
+            return;
+        }
+        // tempo3: Quelle ist ein Block; je Zielzeile eine Quellzeile (jede skip-te), daraus jeder
+        // skip-te Wert. Prüfungen einmal vorab (zu kurze Matrix/zu kleiner Puffer: Panik wie bisher).
+        let cols = m.numcols as usize;
+        let last = (width - 1) * skip;
+        assert!(last < cols);
+        assert!((height - 1) * skip * cols + last < m.data.len());
+        let pitch = dest_pitch as usize;
+        let raw = &mut self.overview.data.raw_mut()[dest..];
+        assert!(raw.len() >= (height - 1) * pitch + width);
+        for (drow, srow) in raw.chunks_mut(pitch).zip(m.data.chunks(skip * cols)).take(height) {
+            for (d, c) in drow[..width].iter_mut().zip(srow[..=last].chunks(skip)) {
+                *d = TerrainHeight::new(c[0] as i16);
             }
-            y += skip;
-            dest += dest_pitch as usize;
         }
     }
 
@@ -433,5 +439,82 @@ impl RasterTileCache {
             return Err(CacheError("Premature end of file".to_string()));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Lcg(u64);
+    impl Lcg {
+        fn step(&mut self) -> u64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            self.0 >> 11
+        }
+    }
+
+    /// Wie RasterTileCache.cpp (PutOverviewTile + CopyOverviewRow) mit Einzelindizes.
+    fn ov_einzeln(ov: &mut [i16], ovx: u32, ovy: u32, start: RasterLocation, rows: u32, cols: u32, data: &[i32]) {
+        let (sx, sy) = (to_overview(start.x), to_overview(start.y));
+        if sx >= ovx || sy >= ovy {
+            return;
+        }
+        let width = to_overview_ceil(cols).min(ovx - sx);
+        let height = to_overview_ceil(rows).min(ovy - sy);
+        let skip = 1usize << OVERVIEW_BITS;
+        for i in 0..height as usize {
+            for x in 0..width as usize {
+                let v = data[i * skip * cols as usize + x * skip];
+                ov[(sy as usize + i) * ovx as usize + sx as usize + x] = v as i16;
+            }
+        }
+    }
+
+    /// Zufallsvergleich mit Rändern: Kachelbreiten/-höhen, die kein Vielfaches von 16 sind,
+    /// 1 und 0, Kacheln am rechten/unteren Rand der Übersicht (Kürzung) und ganz außerhalb.
+    #[test]
+    fn put_overview_tile_gleich_einzeln() {
+        let mut g = Lcg(3);
+        let masse = [0u32, 1, 2, 15, 16, 17, 31, 32, 33, 47, 48, 49, 100, 129, 256];
+        let mut faelle = 0;
+        for runde in 0..600 {
+            let size = RasterLocation::new(1 + (g.step() % 700) as u32, 1 + (g.step() % 700) as u32);
+            let mut c = RasterTileCache::new();
+            c.set_size(size, (256, 256), RasterLocation::new(4, 4));
+            let ov = c.overview.get_size();
+            let n = ov.x as usize * ov.y as usize;
+            for (i, h) in c.overview.data.raw_mut().iter_mut().enumerate() {
+                *h = TerrainHeight::new(-(i as i16) - 9);
+            }
+            let mut soll: Vec<i16> = c.overview.data.raw()[..n].iter().map(|h| h.get_value()).collect();
+            for _ in 0..4 {
+                let cols = masse[(g.step() % masse.len() as u64) as usize];
+                let rows = masse[(g.step() % masse.len() as u64) as usize];
+                // Start meist im Bild, manchmal dahinter
+                let start = RasterLocation::new((g.step() % (size.x as u64 + 40)) as u32, (g.step() % (size.y as u64 + 40)) as u32);
+                let data: Vec<i32> = (0..rows * cols).map(|_| (g.step() >> 3) as i32).collect();
+                let end = RasterLocation::new(start.x + cols, start.y + rows);
+                let idx = (g.step() % 16) as u32;
+                c.put_overview_tile(idx, start, end, &HeightMatrixIn { numrows: rows, numcols: cols, data: &data });
+                ov_einzeln(&mut soll, ov.x, ov.y, start, rows, cols, &data);
+                let t = c.tiles.get_linear(idx as usize);
+                assert_eq!((t.start, t.end), (start, end));
+                faelle += 1;
+            }
+            let ist: Vec<i16> = c.overview.data.raw()[..n].iter().map(|h| h.get_value()).collect();
+            assert_eq!(ist, soll, "runde={runde}");
+        }
+        assert_eq!(faelle, 2400);
+    }
+
+    /// Block kürzer als numrows*numcols verlangt: Panik.
+    #[test]
+    #[should_panic]
+    fn put_overview_tile_block_zu_kurz() {
+        let mut c = RasterTileCache::new();
+        c.set_size(RasterLocation::new(64, 64), (32, 32), RasterLocation::new(2, 2));
+        let data = vec![1i32; 32 * 16];
+        c.put_overview_tile(0, RasterLocation::new(0, 0), RasterLocation::new(32, 32), &HeightMatrixIn { numrows: 32, numcols: 32, data: &data });
     }
 }

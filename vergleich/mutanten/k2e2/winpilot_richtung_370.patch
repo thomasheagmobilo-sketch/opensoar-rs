@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/winpilot.rs b/wegpunkte/src/winpilot.rs
+--- a/wegpunkte/src/winpilot.rs
++++ b/wegpunkte/src/winpilot.rs
+@@ -101,7 +101,7 @@
+     };
+     let mut a1 = a1_ * 10;
+     let mut a2 = a2_ * 10;
+-    if a1 > 360 || a2 > 360 {
++    if a1 > 370 || a2 > 370 {
+         return false;
+     }
+     if a1 == 360 {

@@ -1,0 +1,16 @@
+# k5-Gegenversuche (N=2000): Rust-Seite des Crates flarm
+hexid_basis10 k5_flarm rot
+hexid_24bit k5_flarm rot
+net_zeilenlaenge k5_flarmnet rot
+net_latin1_bit7 k5_flarmnet rot
+net_feldgrenze k5_flarmnet rot
+alter_60s_grenze k5_flarm rot
+alarm_gleichstand k5_flarm rot
+steig30s_fenster k5_flarm rot
+freundesfarbe_team k5_flarm rot
+namenssuche_letzter k5_flarm rot
+namen_ids_max k5_flarm rot
+zeitdifferenz_ticks k5_flarm rot
+profil_schluessel_blau k5_flarm rot
+nah_bereich_4000 k5_flarm rot
+pol_roughspeed_saettigt k5_flarm rot
