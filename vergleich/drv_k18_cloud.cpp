@@ -81,13 +81,19 @@ AllocatedSocketAddress mkaddr(const std::string &t) {
   auto p = split(t, '-');
   if (p[0] == "a4") {
     sockaddr_in sin; memset(&sin, 0, sizeof sin);
-    sin.sin_len = sizeof sin; sin.sin_family = AF_INET;
+#ifdef __APPLE__
+    sin.sin_len = sizeof sin;
+#endif
+    sin.sin_family = AF_INET;
     std::string b = unhex(p[1]); memcpy(&sin.sin_addr, b.data(), 4);
     sin.sin_port = htons((uint16_t)atoi(p[2].c_str()));
     a = SocketAddress((const sockaddr *)&sin, sizeof sin);
   } else if (p[0] == "a6") {
     sockaddr_in6 sin; memset(&sin, 0, sizeof sin);
-    sin.sin6_len = sizeof sin; sin.sin6_family = AF_INET6;
+#ifdef __APPLE__
+    sin.sin6_len = sizeof sin;
+#endif
+    sin.sin6_family = AF_INET6;
     std::string b = unhex(p[1]); memcpy(&sin.sin6_addr, b.data(), 16);
     sin.sin6_port = htons((uint16_t)atoi(p[2].c_str()));
     a = SocketAddress((const sockaddr *)&sin, sizeof sin);
