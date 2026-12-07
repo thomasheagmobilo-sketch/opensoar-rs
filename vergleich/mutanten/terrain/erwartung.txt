@@ -1,0 +1,17 @@
+# Terrain-Gegenversuche (Welle tol2): Rust-Seite von terrain_core; <name> <modul> rot
+tile_einsetzen_plus1 terrain rot
+getheight_rand_y terrain rot
+interp_rundung_statt_abschneiden terrain rot
+scan_schritt_x_rundung terrain rot
+hm_halbe_zeile terrain rot
+geo_raster_rundet terrain rot
+# tempo2 (DDA-Weg, Zeilen-Slices): gleicher Fehlersinn wie die Vorgaenger, auf den neuen Code gezogen
+dda_uebertrag_verschoben terrain rot
+dda_startrest_negativ terrain rot
+ovtile_start_versetzt terrain rot
+# tempo3 (Blockmatrix, narrow_into, chunks-Schleife): tile_einsetzen_plus1 und ovtile_start_versetzt trafen die
+# Schleifen von tempo2 (m.rows, step_by) und passten nicht mehr (git apply --check rot) -> gleicher Fehlersinn auf den
+# neuen Code gezogen. Neu: tdata_letzte_zeile_fehlt (tdata), ovtile_zeile_15_statt_16 und ovtile_letzte_zeile_fehlt (ovtile, Rand).
+tdata_letzte_zeile_fehlt terrain rot
+ovtile_zeile_15_statt_16 terrain rot
+ovtile_letzte_zeile_fehlt terrain rot

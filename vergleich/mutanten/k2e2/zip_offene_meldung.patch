@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/zzip.rs b/wegpunkte/src/zzip.rs
+--- a/wegpunkte/src/zzip.rs
++++ b/wegpunkte/src/zzip.rs
+@@ -314,7 +314,7 @@
+         match archive.file_open(filename) {
+             Some(file) => Ok(Self { file, error: None }),
+             None => {
+-                let mut m = b"Failed to open '".to_vec();
++                let mut m = b"Failed to open ".to_vec();
+                 m.extend_from_slice(filename);
+                 m.extend_from_slice(b"' from ZIP file");
+                 Err(IoError::runtime(&m))
