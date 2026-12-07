@@ -60,6 +60,8 @@ def main():
         for p in sorted(os.listdir(d)):
             if p.endswith(".patch") and p[:-6] not in gesehen:
                 fehler.append(f"{w}: {p} steht nicht in erwartung.txt")
+    if len(liste) > 256:   # GitHub-Matrix: hoechstens 256 Jobs, sonst bricht der Lauf still ohne Ergebnisse ab (07.12.)
+        fehler.append(f"{len(liste)} Mutanten > 256 (GitHub-Matrixgrenze); Lauf per workflow_dispatch mit Eingabe welle=<ordner> teilen")
     for m in fehler:
         print(f"::error::{m}", file=sys.stderr)
     print("mutanten=" + json.dumps(liste, separators=(",", ":")))

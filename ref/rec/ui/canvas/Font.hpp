@@ -19,6 +19,8 @@ public:
     ascent_height = h * 4 / 5;
     capital_height = h * 7 / 10;
   }
+  /** k10: Font::Load(FontDescription) fuer das ORIGINAL ChartLook.cpp (FontDescription der Nicht-GDI-Fassung) */
+  template<class D> void Load(const D &d) noexcept { Set(d.GetHeight(), d.IsBold(), d.IsItalic()); }
   bool IsDefined() const noexcept { return defined; }
   bool IsBold() const noexcept { return bold; }
   bool IsItalic() const noexcept { return italic; }

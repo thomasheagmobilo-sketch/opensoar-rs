@@ -23,11 +23,13 @@ name = "computer"
 version = "0.1.0"
 dependencies = [
  "basis_core",
+ "engine_airspace",
  "engine_contest",
  "engine_glide",
  "engine_route",
  "engine_task",
  "engine_trace_wp",
+ "fluglogger",
  "geo_core",
  "math_core",
  "nmea",
@@ -186,6 +188,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "kreuzschnitt"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "canvas_core",
+ "computer",
+ "engine_airspace",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "projection_core",
+ "terrain_core",
+]
+
+[[package]]
 name = "luftraumleser"
 version = "0.1.0"
 dependencies = [
@@ -271,6 +289,20 @@ version = "0.1.0"
 dependencies = [
  "geo_core",
  "math_core",
+]
+
+[[package]]
+name = "ueberwachung"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "engine_airspace",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "nmea",
 ]
 
 [[package]]

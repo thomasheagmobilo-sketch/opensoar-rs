@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -253,7 +253,7 @@
+ }
+ 
+ fn compute_netto_vario(basic: &mut MoreData, vario: &VarioInfo) {
+-    if basic.netto_vario_available.is_valid() {
++    if !basic.netto_vario_available.is_valid() {
+         return;
+     }
+ 
