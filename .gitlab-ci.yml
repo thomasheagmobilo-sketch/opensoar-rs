@@ -1,3 +1,12 @@
+# 06.12.2026: GitLab-Freiminuten aufgebraucht -> Pruefungen laufen vollstaendig auf GitHub Actions
+# (oeffentliches GitHub-Repo, rust.yml deckt dieselben 17 Crates ab).
+# Keine Pipeline startet automatisch; nur von Hand ueber die Weboberflaeche (Run pipeline).
+# Rueckwechsel moeglich, falls die GitLab-Open-Source-Foerderung bewilligt wird.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - when: never
+
 # OpenSoar-Rust auf GitLab (05.12.): erst EIN Auftrag (frisches Konto, keine vielen parallelen Knoten).
 # Gleiche 17 Crates wie .circleci/config.yml; GitHub rust.yml bleibt die Hauptpruefung.
 test-x86:
