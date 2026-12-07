@@ -1,0 +1,13 @@
+diff --git a/math_core/src/fast_math.rs b/math_core/src/fast_math.rs
+index cb4d7d3..044e5cf 100644
+--- a/math_core/src/fast_math.rs
++++ b/math_core/src/fast_math.rs
+@@ -22,7 +22,7 @@ pub fn isqrt4(val: u32) -> u32 {
+     let mut g: u32 = 0;
+     let mut val = val;
+ 
+-    if val >= 0x40000000 {
++    if val > 0x40000000 {
+         g = 0x8000;
+         val -= 0x40000000;
+     }

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/track_line_renderer.rs b/renderer_core/src/track_line_renderer.rs
+index 8593f74..6ad1857 100644
+--- a/renderer_core/src/track_line_renderer.rs
++++ b/renderer_core/src/track_line_renderer.rs
+@@ -85,7 +85,7 @@ impl<'a> TrackLineRenderer<'a> {
+     /// `Draw(canvas, screen_angle, track_angle, pos)`
+     pub fn draw_simple<C: Canvas>(&self, canvas: &mut C, screen_angle: Angle, track_angle: Angle, pos: PixelPoint) {
+         let (x, y) = (track_angle - screen_angle).sin_cos();
+-        let end = PixelPoint::new(pos.x.wrapping_add(iround(x * 400.0)), pos.y.wrapping_sub(iround(y * 400.0)));
++        let end = PixelPoint::new(pos.x.wrapping_add(iround(x * 399.0)), pos.y.wrapping_sub(iround(y * 400.0)));
+         canvas.select_pen(self.look.track_line_pen);
+         canvas.draw_line(pos, end);
+     }

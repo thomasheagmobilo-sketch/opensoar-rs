@@ -1,0 +1,24 @@
+# k8-Gegenversuche (N=2000): klang, Atmosphaere, TeamCode, Plane
+deadband_obergrenze k8_klang rot
+deadband_untergrenze k8_klang rot
+steigwert_obergrenze k8_klang rot
+periode_stille_gerundet k8_klang rot
+frequenz_ohne_umlauf k8_klang rot
+phasenakku_maske k8_klang rot
+sinus_amplitude k8_klang rot
+mischer_untergrenze k8_klang rot
+mischer_ueberlauf_saettigend k8_klang rot
+lautstaerke_unter100 k8_klang rot
+lautstaerke_ueber100 k8_klang rot
+luftdichte_konstante k8_atmo rot
+druckhoehe_vorzeichen k8_atmo rot
+taupunkt_konstante k8_atmo rot
+wolkenbasis_vorzeichen k8_atmo rot
+team_abstand_rundung k8_team rot
+team_basis_ziffer k8_team rot
+plane_default_handicap k8_plane rot
+plane_default_vmax k8_plane rot
+plane_leermasse_aus_trockenmasse k8_plane rot
+plane_schreiben_feldname k8_plane rot
+plane_lesen_erster_gewinnt k8_plane rot
+plane_vmax_untergrenze k8_plane rot

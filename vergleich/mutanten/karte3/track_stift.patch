@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/track_line_renderer.rs b/renderer_core/src/track_line_renderer.rs
+index 8593f74..907e19a 100644
+--- a/renderer_core/src/track_line_renderer.rs
++++ b/renderer_core/src/track_line_renderer.rs
+@@ -64,7 +64,7 @@ pub struct TrackLineLook {
+ 
+ impl TrackLineLook {
+     pub fn initialise() -> Self {
+-        Self { track_line_pen: Pen::solid(3, Color::gray()) }
++        Self { track_line_pen: Pen::solid(4, Color::gray()) }
+     }
+ }
+ 
