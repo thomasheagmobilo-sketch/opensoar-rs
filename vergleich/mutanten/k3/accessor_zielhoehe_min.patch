@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/task_accessor.rs b/wiedergabe/src/task_accessor.rs
+index 9034b62..671256c 100644
+--- a/wiedergabe/src/task_accessor.rs
++++ b/wiedergabe/src/task_accessor.rs
+@@ -86,7 +86,7 @@ impl<'a> TaskAccessor<'a> {
+         if let Some(point) = self.active_point() {
+             let elevation = TaskPointExt::get_elevation(point.as_ref());
+             // std::max(floor_alt, elevation): erster Wert gewinnt bei Gleichheit
+-            return if self.floor_alt < elevation { elevation } else { self.floor_alt };
++            return if self.floor_alt < elevation { self.floor_alt } else { elevation };
+         }
+         self.floor_alt
+     }

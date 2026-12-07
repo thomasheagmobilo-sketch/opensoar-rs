@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/replay.rs b/wiedergabe/src/replay.rs
+index b5bfd2f..d56b010 100644
+--- a/wiedergabe/src/replay.rs
++++ b/wiedergabe/src/replay.rs
+@@ -170,7 +170,7 @@ impl Replay {
+                 let elapsed = self.clock.elapsed(now);
+                 self.clock.update(now);
+                 // duration<int64, nano> * double -> duration<double, nano> -> duration<double>
+-                self.virtual_time += (elapsed as f64 * self.time_scale) / 1e9;
++                self.virtual_time += elapsed as f64 / 1e9;
+             } else {
+                 self.clock.update(now);
+                 self.virtual_time += 1.0;

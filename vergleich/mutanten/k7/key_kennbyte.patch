@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/key.rs b/verfolgung/src/key.rs
+index c0ed1f4..0f76d07 100644
+--- a/verfolgung/src/key.rs
++++ b/verfolgung/src/key.rs
+@@ -24,7 +24,7 @@ pub fn generate_key(mac: Option<[u8; 6]>, urandom: Option<u64>, rand1: i32, rand
+     if let Some(key) = urandom {
+         return replace_highest_byte64(key, 0x02);
+     }
+-    replace_highest_byte64(((rand1 as u64) << 32) | rand2 as u64, 0x03)
++    replace_highest_byte64(((rand1 as u64) << 32) | rand2 as u64, 0x02)
+ }
+ 
+ #[cfg(test)]

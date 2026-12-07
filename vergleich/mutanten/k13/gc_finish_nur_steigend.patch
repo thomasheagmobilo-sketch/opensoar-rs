@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.879200530 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.879742488 +0100
+@@ -290,7 +290,7 @@
+             &settings,
+         );
+ 
+-        if !last_finished && self.bb.calculated_info.ordered_task_stats.task_finished {
++        if self.bb.calculated_info.ordered_task_stats.task_finished {
+             self.on_finish_task();
+         }
+ 

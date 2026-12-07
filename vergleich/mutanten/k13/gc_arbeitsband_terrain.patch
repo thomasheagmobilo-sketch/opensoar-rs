@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.796120393 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.796862518 +0100
+@@ -520,7 +520,7 @@
+             calculated.common_stats.height_min_working = calculated
+                 .common_stats
+                 .height_min_working
+-                .max(calculated.terrain.get_terrain_base_fallback() + settings.task.safety_height_arrival);
++                .max(calculated.terrain.get_terrain_base_fallback());
+         }
+         calculated.common_stats.height_max_working =
+             calculated.common_stats.height_min_working.max(fs.get_max_working_height());
