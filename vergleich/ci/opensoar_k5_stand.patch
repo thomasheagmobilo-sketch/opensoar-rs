@@ -44,16 +44,3 @@ index 1a9c44c636..a94ab543ef 100644
    }
  
    return count;
-diff --git a/src/FLARM/List.hpp b/src/FLARM/List.hpp
-index da06a0ed14..837b86c1bc 100644
---- a/src/FLARM/List.hpp
-+++ b/src/FLARM/List.hpp
-@@ -20,7 +20,7 @@
-  * FLARM.
-  */
- struct TrafficList {
--  static constexpr size_t MAX_COUNT = 25;
-+  static constexpr size_t MAX_COUNT = 50;  // 25 FLARM + 25 OGN
- 
-   /**
-    * Time stamp of the latest modification to this object.
