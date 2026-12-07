@@ -1,0 +1,12 @@
+diff --git a/computer/src/stats_computer.rs b/computer/src/stats_computer.rs
+--- a/computer/src/stats_computer.rs
++++ b/computer/src/stats_computer.rs
+@@ -84,7 +84,7 @@
+                 );
+             }
+ 
+-            if calculated.task_stats.task_valid && calculated.task_stats.inst_speed_slow >= 0.0 {
++            if calculated.task_stats.task_valid && calculated.task_stats.inst_speed_slow > 0.0 {
+                 self.flightstats
+                     .add_task_speed(calculated.flight.flight_time, calculated.task_stats.inst_speed_slow);
+             }

@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -95,7 +95,7 @@
+     }
+ 
+     let v = last.location.distance_bearing(&basic.location);
+-    if v.distance >= 1.0 {
++    if v.distance >= 1.1 {
+         basic.track = v.bearing;
+         basic.track_available = basic.location_available;
+     }

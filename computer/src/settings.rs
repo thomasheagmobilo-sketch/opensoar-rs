@@ -3,9 +3,13 @@
 
 //! Computer/Settings.hpp, Computer/WaveSettings.hpp, Computer/Wind/Settings.hpp (Teilmenge für k1).
 //! NICHT übersetzt (gehört zu k2/anderen Rechnern): airspace, plane, task, contest, logger, weglide,
-//! weather, radio, transponder, team_code-Einstellungen, poi, utc_offset, set_system_time_from_gps.
+//! weather, radio, transponder, team_code-Einstellungen, poi, set_system_time_from_gps.
+//! Ab k11 enthalten: utc_offset, airspace (Airspace/AirspaceComputerSettings), logger.
 
+use basis_core::time::rough_time::RoughTimeDelta;
 use basis_core::{AtmosphericPressure, Temperature};
+use engine_airspace::warning_config::AirspaceWarningConfig;
+use fluglogger::settings::LoggerSettings;
 use engine_glide::glide_solvers::glide_polar::GlidePolar;
 use geo_core::SpeedVector;
 use nmea::validity::Validity;
@@ -178,6 +182,24 @@ pub const AE_90_SECONDS: u8 = 90;
 pub const AE_2_MINUTES: u8 = 120;
 pub const AE_3_MINUTES: u8 = 180;
 
+/// Airspace/AirspaceComputerSettings.{hpp,cpp}
+#[derive(Clone, Copy, Debug)]
+pub struct AirspaceComputerSettings {
+    pub enable_warnings: bool,
+    pub warnings: AirspaceWarningConfig,
+}
+
+impl AirspaceComputerSettings {
+    pub fn zeroed() -> Self {
+        Self { enable_warnings: false, warnings: AirspaceWarningConfig::default() }
+    }
+
+    pub fn set_defaults(&mut self) {
+        self.enable_warnings = true;
+        self.warnings.set_defaults();
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ComputerSettings {
     pub wind: WindSettings,
@@ -190,6 +212,9 @@ pub struct ComputerSettings {
     pub forecast_temperature: Temperature,
     pub pressure: AtmosphericPressure,
     pub pressure_available: Validity,
+    pub utc_offset: RoughTimeDelta,
+    pub airspace: AirspaceComputerSettings,
+    pub logger: LoggerSettings,
 }
 
 impl ComputerSettings {
@@ -214,6 +239,9 @@ impl ComputerSettings {
             forecast_temperature: Temperature::from_kelvin(0.0),
             pressure: AtmosphericPressure::pascal(0.0),
             pressure_available: Validity::default(),
+            utc_offset: RoughTimeDelta::from_minutes(0),
+            airspace: AirspaceComputerSettings::zeroed(),
+            logger: LoggerSettings::zeroed(),
         }
     }
 
@@ -227,6 +255,10 @@ impl ComputerSettings {
         self.forecast_temperature = Temperature::from_celsius(25.0);
         self.pressure = AtmosphericPressure::standard();
         self.pressure_available.clear();
+        // utc_offset = GetTimeZoneOffset() (Zeitzone des Rechners): vom Aufrufer zu setzen, hier 0 (UTC)
+        self.utc_offset = RoughTimeDelta::from_minutes(0);
+        self.airspace.set_defaults();
+        self.logger.set_defaults();
         self.stf_switch.set_defaults();
     }
 }

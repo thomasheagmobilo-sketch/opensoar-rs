@@ -23,3 +23,15 @@ pub mod circling_computer;
 pub mod thermal_band_computer;
 pub mod lift_database_computer;
 pub mod wind;
+
+pub mod basic_computer;
+
+pub mod aircraft;
+pub mod condition_monitor;
+pub mod events;
+
+pub mod flight_statistics;
+pub mod log_computer;
+pub mod stats_computer;
+
+pub mod warning_computer;

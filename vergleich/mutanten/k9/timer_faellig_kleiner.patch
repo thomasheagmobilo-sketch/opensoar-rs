@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -184,7 +184,7 @@
+     /// Zeit um `ns` vorrücken; dabei fällige Timer des RateLimiters auslösen.
+     pub fn advance(&mut self, ns: i64, all: &mut AllMonitors) {
+         let target = self.now_ns + ns;
+-        while all.limiter.timer.pending && all.limiter.timer.due_ns <= target {
++        while all.limiter.timer.pending && all.limiter.timer.due_ns < target {
+             self.now_ns = self.now_ns.max(all.limiter.timer.due_ns);
+             all.limiter.timer.pending = false;
+             // RateLimiter::OnTimer
