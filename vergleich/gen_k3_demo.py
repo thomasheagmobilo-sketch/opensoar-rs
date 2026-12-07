@@ -24,3 +24,6 @@ for k in range(M):
     nsteps=random.choice([5,50,200,500,800,1200]); nidle=random.choice([0,1,2])
     pf=random.choice([0,0,1,2,4,6,8,10,15,17,19,31]); sf=random.choice([1.0,0.5,2.0,5.0,20.0]); mode=random.choice([0,0,0,1,2])
     print(f"{head} {h(nav)} {h(sl)} {h(sb)} {tv} {h(ta)} {h(wb)} {h(wn)} {nsteps} {nidle} {pf} {h(sf)} {mode} {random.choice([0,1,3,10,50,99999])} {random.choice([0,1,2,3])}")
+# k3f (07.12.2026) Pflichtfall: Eingabe, bei der GitHub (macos-15) in der C++-Referenz eine Abweichung zeigte, solange der Heap-Speicher
+# nicht genullt war (TaskAutoPilot.cpp:205 liest solution_remaining.v_opt im ersten Schritt vor jeder Loesung). Fester Text, nicht aus dem Zufall.
+print("demo 3fe0000000000000 3fe999999999999a 0000000000000000 4 1800 0000000000000000 0 0 0 4 3fc4892475c7df50 3fec666845911bcd 40c3880000000000 7 3fc48322235bce28 3fec6dea749b7160 408f400000000000 5 3fc4ac21c5f0a098 3fec669c46131664 408f400000000000 2 3fc498810c3d1f06 3fec559a471f95c3 408f400000000000 4 4072c00000000000 3fcd8271b6d915d9 3feb84b5ae12014c 0 0000000000000000 0000000000000000 4020000000000000 50 1 1 4000000000000000 0 0 0")

@@ -475,3 +475,15 @@ io/BufferedCsvReader.cpp
 json/Parse.cxx
 json/Boost.cxx
 Waypoint/Factory.cpp
+FLARM/Calculations.cpp
+FLARM/Computer.cpp
+FLARM/Details.cpp
+FLARM/FlarmNetDatabase.cpp
+FLARM/FlarmNetReader.cpp
+FLARM/FlarmNetRecord.cpp
+FLARM/Friends.cpp
+FLARM/Global.cpp
+FLARM/NameDatabase.cpp
+FLARM/NameFile.cpp
+FLARM/TrafficDatabases.cpp
+Profile/FlarmProfile.cpp

@@ -124,6 +124,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "flarm"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "profile_core",
+ "wegpunkte",
+]
+
+[[package]]
 name = "fluglogger"
 version = "0.1.0"
 dependencies = [

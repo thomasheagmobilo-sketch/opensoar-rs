@@ -15,6 +15,7 @@ case $1 in devdrv|devdrv2|devdrv3|devdrv4|devdrv5|devdrv6|devdrv7|devdrv8|devdrv
 [ -n "${NOASSERT:-}" ] && FLD="-I$R/ref/noassert $FLD"
 case $1 in k1_*|karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac
 case $1 in karte2_*|karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas
+case $1 in k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber wie bau_ref_mac.sh
 case $1 in k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber, Uhr/Timer/Blackboard aus ref/k3_stub; unsigned char wie Android arm64
 [ $1 = k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1b: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber)   # k1: private Member lesen, Release-Asserts wie Android
 # geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)

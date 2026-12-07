@@ -19,6 +19,7 @@ while read f; do o=$O/$(echo ${f#$S/} | tr '/' '_').o; FLO=$FL; case "$f:$CXX" i
   case "$f" in */Task/PolylineDecoder.cpp|*/Task/XCTrackTask*.cpp) FLO="$FLO -include $R/ref/k2d_fast32.h";; esac   # k2d: int_fast32_t = int64_t wie Android arm64 (Apple: int32_t)
   case "$f" in */Device/Driver/EW.cpp) FLO="$FLO -funsigned-char";; esac   # w8d: EW.cpp druckt IDString[i] (char) mit %02X; Android arm64 hat unsigned char, Apple arm64 signed -> Mac-Bau wie Android   # w8c: virtuelle Uhr (ref/vt/time/TimeoutClock.hpp) fuer alle Geraete-Quellen
   case "$f" in */Engine/Route/*.cpp|*/Engine/Task/AbstractTask.cpp|*/Device/Driver/*|*/Device/Driver.cpp|*/Engine/Task/Unordered/*.cpp|*/Math/Filter.cpp|*/Math/Angle.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # Release wie Android: assert(!force_full_update) in AbstractTask::Update feuert sonst bei AbortTask. NDEBUG ginge nicht (Layout-Unterschied, ODR), darum assert.h-Ersatz (30.11.)
+  case "$f" in $S/FLARM/*|$S/Profile/FlarmProfile.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # k5: Release wie Android (assert in Computer/NameDatabase/ColorDatabase feuert sonst bei Pflichtfaellen)
   case "$f" in $S/Computer/*|$S/NMEA/Derived.cpp|$S/NMEA/ThermalLocator.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # k1: Release wie Android (StateClock/FlyingComputer/Wind-Asserts feuern bei Pflichtfaellen wie Zeitsprung rueckwaerts)
   case "$f" in */Terrain/*.cpp) FLO="$FLO -I$S/Terrain";; esac   # w9a: jasper-Kopf <jasper/jas_seq.h> aus Terrain/
   case "$f" in */Terrain/HeightMatrix.cpp) FLO="$FLO -DENABLE_OPENGL";; esac   # w9a: Variante mit GeoBounds statt WindowProjection
@@ -49,6 +50,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_k2b_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k2b (k2e: echtes zzip, kein zip_stub)
   case $n in drv_k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac   # k2d: Task-Dateileser (private Member ggf. lesen)
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
+  case $n in drv_k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber (private Member lesen, assert aus)
   case $n in drv_k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber (ref/k3_stub: Uhr, Timer, Blackboard), unsigned char wie Android arm64
   case $n in drv_k1_*|drv_karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1
   case $n in drv_karte2_*|drv_karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas (ref/rec) statt Memory-Canvas; Quellen direkt im Treiber

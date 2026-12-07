@@ -25,3 +25,5 @@ autopilot_max_turn k3_demo rot
 accessor_zielhoehe_min k3_demo rot
 # Autopilot: RAND_MAX um 1 zu gross
 autopilot_zufall_randmax k3_demo rot
+# k3f: v_opt im ersten Schritt ist 0 (nicht >0) -> Rueckfall auf VBestLD; Mutant ">= 0" nimmt TAS 0 (so rechnete die CI-Referenz mit Heap-Resten)
+autopilot_vopt_null k3_demo rot
