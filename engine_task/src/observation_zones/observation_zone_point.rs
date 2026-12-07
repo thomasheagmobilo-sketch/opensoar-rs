@@ -12,7 +12,13 @@ thread_local! {
     static RAND_STATE: Cell<u64> = const { Cell::new(1) };
 }
 
-fn rand() -> i32 {
+/// Setzt den Zustand der Zufallsfolge (Projektfestlegung: Kongruenzfolge wie der rand()-Ersatz der Prüftreiber).
+pub fn set_rand_state(seed: u64) {
+    RAND_STATE.with(|state| state.set(seed));
+}
+
+/// `rand()` des Originals (CylinderZone.cpp, TaskAutoPilot.cpp): eine gemeinsame Folge für alle Aufrufer.
+pub fn rand() -> i32 {
     RAND_STATE.with(|state| {
         let next = state
             .get()

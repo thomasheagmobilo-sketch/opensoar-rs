@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/airspace_preview.rs b/kreuzschnitt/src/airspace_preview.rs
+--- a/kreuzschnitt/src/airspace_preview.rs
++++ b/kreuzschnitt/src/airspace_preview.rs
+@@ -25,7 +25,7 @@
+     }
+     gl.enable(GL_BLEND);
+     gl.blend_func(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+-    canvas.select_brush(Brush::new(class_look.fill_color.with_alpha(48)));
++    canvas.select_brush(Brush::new(class_look.fill_color.with_alpha(49)));
+     canvas.select_null_pen();
+     true
+ }
