@@ -61,6 +61,19 @@ static void PR(const GeoPoint &p) { D(p.longitude.Native()); SP(); D(p.latitude.
 static void DV(const Validity &v) { U((unsigned long long)v.last.count()); }
 static void DT(TimeStamp t) { D(t.ToDuration().count()); }
 
+/* k3f (07.12.2026): Heap wie die Treiberregel "jedes Objekt in definiertem Zustand" (AGENTS.md): jedes ::new liefert genullten Speicher.
+   Grund: Das Original liest unbelegten Speicher. TaskAutoPilot.cpp:205 prueft `stat.solution_remaining.v_opt > 0` im ersten Schritt, bevor
+   je eine Loesung berechnet wurde (GlideResult.hpp:46 v_opt ohne Anfangswert, GlideResult.hpp:131 `GlideResult() = default`,
+   GlideResult::Reset :284 setzt nur validity); die Statistik liegt im per `new` angelegten OrderedTask. Lokal (frische Seiten) 0, auf
+   GitHub macos-15 Heap-Reste (0x0000001a00000007) -> true_airspeed ~0, Kurs pi: eine Abweichung in k3_demo. Rust startet mit v_opt 0.0. */
+static void *k3_zero_alloc(std::size_t n) { void *p = std::calloc(n ? n : 1, 1); if (!p) throw std::bad_alloc(); return p; }
+void *operator new(std::size_t n) { return k3_zero_alloc(n); }
+void *operator new[](std::size_t n) { return k3_zero_alloc(n); }
+void operator delete(void *p) noexcept { std::free(p); }
+void operator delete[](void *p) noexcept { std::free(p); }
+void operator delete(void *p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void *p, std::size_t) noexcept { std::free(p); }
+
 template <class T> static T *zeroed() {
   void *p = ::operator new(sizeof(T)); std::memset(p, 0, sizeof(T)); return new (p) T();
 }
