@@ -1,0 +1,11 @@
+--- a/computer/src/contest_computer.rs	2026-12-07 08:10:13.245510955 +0100
++++ b/computer/src/contest_computer.rs	2026-12-07 08:10:13.245650913 +0100
+@@ -21,7 +21,7 @@
+ 
+ /// Die Traces des TraceComputers in der Reihenfolge full, contest (triangle), sprint
+ pub fn contest_traces(trace: &TraceComputer) -> ContestTraces<'_> {
+-    ContestTraces { full: &trace.full, triangle: &trace.contest, sprint: &trace.sprint }
++    ContestTraces { full: &trace.full, triangle: &trace.full, sprint: &trace.sprint }
+ }
+ 
+ impl ContestComputer {

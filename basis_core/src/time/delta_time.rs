@@ -16,6 +16,11 @@ impl DeltaTime {
         result
     }
 
+    /// Lesezugriff auf den letzten Zeitstempel (Differenztest k12).
+    pub fn last_time(&self) -> TimeStamp {
+        self.last_time
+    }
+
     pub fn reset(&mut self) {
         self.last_time = TimeStamp::undefined();
     }

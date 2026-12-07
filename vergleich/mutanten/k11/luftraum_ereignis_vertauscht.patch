@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/airspace_enter.rs b/computer/src/condition_monitor/airspace_enter.rs
+--- a/computer/src/condition_monitor/airspace_enter.rs
++++ b/computer/src/condition_monitor/airspace_enter.rs
+@@ -98,7 +98,7 @@
+ 
+         let inside = collect_inside_airspaces(warnings);
+         if contains_new_item(&inside, &self.last_inside) {
+-            events.push(Event::Gce(Gce::AirspaceEnter));
++            events.push(Event::Gce(Gce::AirspaceNear));
+         }
+ 
+         self.last_serial = serial;

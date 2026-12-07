@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/geo_point.rs b/einheiten/src/geo_point.rs
+index 534c2cd..5adad91 100644
+--- a/einheiten/src/geo_point.rs
++++ b/einheiten/src/geo_point.rs
+@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
+ const DEG: &str = "\u{b0}";
+ 
+ fn format_one(angle: Angle, buf: &mut [u8], size: usize, format: CoordinateFormat, signs: (u8, u8), lon: bool) -> bool {
+-    let sign = if angle.is_negative() { signs.0 } else { signs.1 };
++    let sign = if angle.degrees_value() < 0.0 { signs.0 } else { signs.1 };
+     let mut m = angle.absolute_degrees();
+     let (dd_fmt, ddd_fmt) = if lon { ("%03d", "%09.5f") } else { ("%02d", "%08.5f") };
+     match format {

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..104448f 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -73,7 +73,7 @@ fn send_declaration(port: &mut dyn Port, declaration: &Declaration, env: &mut dy
+     let mut d = vec![0u8; 352];
+     d[0] = 0x02; // syn
+     d[1] = 0xCA; // cmd
+-    d[5..24].copy_from_slice(&copy_string_space_padded(&declaration.pilot_name, 19));
++    d[5..24].copy_from_slice(&copy_string_space_padded(&declaration.aircraft_type, 19));
+     d[24..36].copy_from_slice(&copy_string_space_padded(&declaration.aircraft_type, 12));
+     d[36..44].copy_from_slice(&copy_string_space_padded(&declaration.aircraft_registration, 8));
+     d[44..48].copy_from_slice(&copy_string_space_padded(&declaration.competition_id, 4));

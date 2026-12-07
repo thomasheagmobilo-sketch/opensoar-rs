@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/export_import.rs b/verfolgung/src/export_import.rs
+index 2a9bf4c..ea6ac73 100644
+--- a/verfolgung/src/export_import.rs
++++ b/verfolgung/src/export_import.rs
+@@ -10,7 +10,7 @@ use crate::protocol::{be32, put32};
+ 
+ /// ExportAngle: int(Grad*1e6), abgeschnitten; Rueckgabe sind die Big-Endian-Bytes.
+ pub fn export_angle(src: Angle) -> u32 {
+-    (src.degrees_value() * 1000000.0) as i32 as u32
++    (src.degrees_value() * 1000000.0).round() as i32 as u32
+ }
+ 
+ /// ExportGeoPoint: normalisiert zuerst; schreibt latitude, longitude (je 4 Byte BE) ab `o`.

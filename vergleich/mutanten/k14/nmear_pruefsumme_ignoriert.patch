@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..d43f27b 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -97,7 +97,7 @@ impl<'a> PortNmeaReader<'a> {
+         let calculated = nmea::checksum::nmea_checksum(&src[start..asterisk]);
+         let cs = [src[asterisk + 1], src[asterisk + 2], 0u8];
+         let (v, endptr) = strtoul(&cs, 0, 16);
+-        if endptr != 2 || (v as u8) != calculated {
++        if endptr != 2 {
+             self.buffer.clear();
+             return None;
+         }

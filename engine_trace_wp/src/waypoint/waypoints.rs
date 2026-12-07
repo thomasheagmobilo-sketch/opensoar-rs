@@ -33,8 +33,8 @@ pub struct WaypointNameTree {
 }
 
 impl WaypointNameTree {
-    pub fn get(&self, name: &str) -> Option<WaypointPtr> {
-        if name.len() >= NORMALIZE_BUFFER_SIZE {
+    pub fn get<S: AsRef<[u8]> + ?Sized>(&self, name: &S) -> Option<WaypointPtr> {
+        if name.as_ref().len() >= NORMALIZE_BUFFER_SIZE {
             return None;
         }
         let n = normalize_search_string(name);
@@ -212,7 +212,7 @@ impl Waypoints {
         Some(self.waypoint_tree.get(&found.0).clone())
     }
 
-    pub fn lookup_name(&self, name: &str) -> Option<WaypointPtr> {
+    pub fn lookup_name<S: AsRef<[u8]> + ?Sized>(&self, name: &S) -> Option<WaypointPtr> {
         self.name_tree.get(name)
     }
 
@@ -366,7 +366,7 @@ impl Waypoints {
         let mut to_point = Waypoint::new(location);
         to_point.elevation = terrain_alt;
         to_point.has_elevation = true;
-        to_point.name = "(takeoff)".to_string();
+        to_point.name = b"(takeoff)".to_vec();
         to_point.type_ = WaypointType::Outlanding;
         to_point
     }

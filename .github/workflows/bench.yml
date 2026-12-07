@@ -1,0 +1,135 @@
+# Tempo-Messung C++-Referenz gegen Rust auf Linux-arm64-Laeufern (ubuntu-24.04-arm), statt auf dem belasteten Mac.
+# Ein Bau-Auftrag (C++-Referenztreiber und Rust --release), danach 3 unabhaengige Messauftraege mit denselben Binaerdateien.
+# Die Tabelle nennt je Auftrag das CPU-Modell (lscpu). Geteilte Laeufer: Faktoren nahe 1 nicht ueberbewerten (berichte/bench1.md).
+name: Bench C++/Rust
+
+on:
+  push:
+    branches: ['welle/bench*', 'welle/tempo*']
+  workflow_dispatch:
+    inputs:
+      modul:
+        description: 'Modul'
+        required: false
+        default: 'terrain'
+      runden:
+        description: 'Wiederholungen (Prozesse je Art und Seite)'
+        required: false
+        default: '31'
+
+env:
+  OPENSOAR_COMMIT: acfb7099d7dd4199ee7d0462d01214f3fe834665
+  FMT_SHA256: ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e
+  BOOST_SHA256: af57be25cb4c4f4b413ed692fe378affb4352ea50fbe294a11ef548f4d527d89
+  CARGO_TERM_COLOR: never
+  MODUL: ${{ github.event.inputs.modul || 'terrain' }}
+
+jobs:
+  bau:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/quellen
+        with:
+          opensoar-commit: ${{ env.OPENSOAR_COMMIT }}
+          fmt-sha256: ${{ env.FMT_SHA256 }}
+          boost-sha256: ${{ env.BOOST_SHA256 }}
+
+      - name: Werkzeuge (clang, libc++, perf)
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang libc++-dev libc++abi-dev || true
+          clang++ --version | head -1
+
+      - name: Zwischenspeicher C++-Objekte
+        uses: actions/cache@v4
+        with:
+          path: ref/objt_bench
+          key: objt-bench-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_terrain.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}
+
+      - name: C++-Referenz bauen (Flags wie im Vergleich, -O2, libc++)
+        run: |
+          [ -d ref/objt_bench ] && find ref/objt_bench -type f -exec touch {} +
+          export OSRC=$PWD/opensoar OSDEP=$PWD/deps
+          export CXX="clang++ -stdlib=libc++" AR=ar
+          export OBJ_DIR=$PWD/ref/objt_bench OUT_DIR=$PWD/ref/bench_bin
+          mkdir -p "$OUT_DIR"
+          ONLY_LIB=1 ./vergleich/bau_ref_mac.sh > bau_ref.log 2>&1 || true
+          grep -E 'Objekte|FAIL' bau_ref.log | tail -20
+          if grep -E 'FAIL: [1-9]' bau_ref.log; then echo "::error::C++-Bibliothek fehlgeschlagen"; exit 1; fi
+          ./vergleich/bau_drv.sh "$MODUL"
+          test -x "$OUT_DIR/drv_$MODUL"
+
+      - name: Rust bauen (release, nur der Treiber)
+        run: |
+          PKG=$(dirname "$(dirname "$(dirname "$(ls */src/bin/drv_$MODUL.rs | head -1)")")")
+          echo "Crate: $PKG"
+          cargo build --release -p "$PKG" --bin "drv_$MODUL"
+          test -x "target/release/drv_$MODUL"
+
+      - name: Binaerdateien sammeln
+        run: |
+          mkdir -p stage/ref stage/rs
+          cp "ref/bench_bin/drv_$MODUL" stage/ref/; cp "target/release/drv_$MODUL" stage/rs/
+          tar -C stage -cf bench_bin.tar ref rs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-bin
+          path: bench_bin.tar
+          retention-days: 3
+
+  messen:
+    needs: bau
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: [1, 2, 3]   # drei unabhaengige Rechner, gleicher Lauf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench-bin
+      - name: perf (falls verfuegbar)
+        run: |
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libc++1 libc++abi1 linux-tools-common linux-tools-generic || true
+          sudo sysctl -w kernel.perf_event_paranoid=1 || true
+          command -v perf || echo "perf nicht installiert"
+      - name: Messen
+        run: |
+          B=$RUNNER_TEMP/bin; mkdir -p "$B"; tar -C "$B" -xf bench_bin.tar
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Vendor' || true
+          export REF_DIR=$B/ref RS_DIR=$B/rs OUT=$PWD/bench_out JOB=lauf${{ matrix.lauf }} TMPDIR=$RUNNER_TEMP
+          ./vergleich/bench.sh "$MODUL" "${{ github.event.inputs.runden || 31 }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.lauf }}
+          path: bench_out/
+          retention-days: 14
+
+  tabelle:
+    needs: messen
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'bench-[123]'
+          path: alle
+          merge-multiple: true
+      - name: Gesamttabelle (Rust/C++ je Art und Rechner)
+        run: |
+          python3 -I - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, csv
+          rows = []
+          for f in sorted(glob.glob("alle/bench_*.tsv")):
+              rows += list(csv.DictReader(open(f), delimiter="\t"))
+          print("### Faktor Rust/C++ je Rechner\n")
+          print("| Job | CPU | Art | C++ ns | Rust ns | Faktor | Pruefsumme gleich |\n|---|---|---|---|---|---|---|")
+          for r in rows:
+              print(f"| {r['job']} | {r['cpu']} | {r['art']} | {r['cpp_med_ns']} | {r['rust_med_ns']} | {r['faktor_rust_cpp']} | {r['pruefsumme_gleich']} |")
+          PY

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/track_line_renderer.rs b/renderer_core/src/track_line_renderer.rs
+index 8593f74..c6a7e36 100644
+--- a/renderer_core/src/track_line_renderer.rs
++++ b/renderer_core/src/track_line_renderer.rs
+@@ -114,7 +114,7 @@ impl<'a> TrackLineRenderer<'a> {
+             return;
+         }
+         if display_ground_track == DisplayGroundTrack::Auto
+-            && (basic.track - basic.heading).as_delta().absolute() < Angle::degrees(5.0)
++            && (basic.track - basic.heading).as_delta().absolute() < Angle::degrees(6.0)
+         {
+             return;
+         }

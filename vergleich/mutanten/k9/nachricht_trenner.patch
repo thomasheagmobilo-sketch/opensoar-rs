@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/operation.rs b/ueberwachung/src/operation.rs
+--- a/ueberwachung/src/operation.rs
++++ b/ueberwachung/src/operation.rs
+@@ -65,7 +65,7 @@
+ pub struct ExceptionPtr(pub Vec<ExceptionKind>);
+ 
+ const FALLBACK: &str = "Unknown exception";
+-const SEPARATOR: &str = "; ";
++const SEPARATOR: &str = ";";
+ 
+ fn append_nested_message(result: &mut String, chain: &[ExceptionKind], i: usize) {
+     // Aufrufer rufen nur mit Std/Wrap bei Index i auf; rethrow_if_nested wirkt nur mit Nachfolger
