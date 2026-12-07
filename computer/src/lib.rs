@@ -9,6 +9,7 @@ pub mod cu_computer;
 pub mod glide_ratio_calculator;
 pub mod glide_ratio_computer;
 pub mod ground_speed_computer;
+pub mod plane;
 pub mod settings;
 pub mod state;
 pub mod state_clock;

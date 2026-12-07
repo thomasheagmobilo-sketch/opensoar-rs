@@ -4,7 +4,7 @@
 //! NMEA-Zustandsstrukturen, die die Rechner in `src/Computer` lesen und schreiben:
 //! NMEA/MoreData, Derived (TerrainInfo, TeamInfo, AirspaceWarningsInfo, DerivedInfo), VarioInfo,
 //! ClimbInfo, ClimbHistory, CirclingInfo, FlyingState, LiftDatabase, ThermalLocator (Info/Source),
-//! TeamCode (nur Clear/IsDefined) sowie Computer/WaveResult.hpp.
+//! TeamCode (aus basis_core::team_code) sowie Computer/WaveResult.hpp.
 //! Entspricht dem C++-Aufbau; `zeroed()` ist das Gegenstück zu `memset(0)`, `reset()` zu `Reset()`.
 
 use basis_core::atmosphere::pressure::AtmosphericPressure;
@@ -523,25 +523,8 @@ impl WaveResult {
     }
 }
 
-// ---------------------------------------------------------------- TeamCode (nur Clear/IsDefined)
-#[derive(Clone, Copy, Debug)]
-pub struct TeamCode {
-    pub code: [u8; 10],
-}
-
-impl TeamCode {
-    pub fn zeroed() -> Self {
-        Self { code: [0; 10] }
-    }
-
-    pub fn clear(&mut self) {
-        self.code[0] = 0;
-    }
-
-    pub fn is_defined(&self) -> bool {
-        self.code[0] != 0
-    }
-}
+// ---------------------------------------------------------------- TeamCode (Umsetzung in basis_core::team_code)
+pub use basis_core::team_code::TeamCode;
 
 // ---------------------------------------------------------------- Derived.hpp
 #[derive(Clone, Copy, Debug)]

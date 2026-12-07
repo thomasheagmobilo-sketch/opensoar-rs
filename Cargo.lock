@@ -31,6 +31,7 @@ dependencies = [
  "geo_core",
  "math_core",
  "nmea",
+ "profile_core",
  "terrain_core",
 ]
 
@@ -174,6 +175,13 @@ version = "0.1.0"
 dependencies = [
  "basis_core",
  "geo_core",
+ "math_core",
+]
+
+[[package]]
+name = "klang"
+version = "0.1.0"
+dependencies = [
  "math_core",
 ]
 

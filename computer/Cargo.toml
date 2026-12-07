@@ -14,3 +14,4 @@ engine_contest = { path = "../engine_contest" }
 engine_route = { path = "../engine_route" }
 engine_trace_wp = { path = "../engine_trace_wp" }
 terrain_core = { path = "../terrain_core" }
+profile_core = { path = "../profile_core" }

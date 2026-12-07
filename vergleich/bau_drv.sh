@@ -17,6 +17,7 @@ case $1 in k7_*) FLD="-I$R/ref/k7_stub -I$R/ref/noassert $FL -fno-access-control
 case $1 in k1_*|karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac
 case $1 in karte2_*|karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas
 case $1 in k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber wie bau_ref_mac.sh
+case $1 in k8_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k8: Audio-/TeamCode-/Plane-Quellen direkt im Treiber; unsigned char wie Android arm64; tchar.h aus unix/
 case $1 in k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber, Uhr/Timer/Blackboard aus ref/k3_stub; unsigned char wie Android arm64
 case $1 in k6_*) FLD="$FL -fno-access-control -funsigned-char";; esac   # k6: Formatter/Units, unsigned char wie Android arm64
 [ $1 = k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1b: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber)   # k1: private Member lesen, Release-Asserts wie Android

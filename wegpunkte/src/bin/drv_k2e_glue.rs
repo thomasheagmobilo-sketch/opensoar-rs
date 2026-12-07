@@ -232,7 +232,7 @@ fn op_home(it: &mut std::str::SplitWhitespace, last: &mut LastUsedWaypoints) -> 
         home_elevation_available: hea != 0,
         home_elevation: h2d(hel),
     };
-    let mut team = TeamCodeSettings { team_code_reference_waypoint: tref };
+    let mut team = TeamCodeSettings::with_reference_waypoint(tref);
     let nlu: u32 = it.next().unwrap().parse().unwrap();
     for _ in 0..nlu {
         let id: u32 = it.next().unwrap().parse().unwrap();

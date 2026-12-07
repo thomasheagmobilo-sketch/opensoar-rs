@@ -51,6 +51,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   case $n in drv_k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac   # k2d: Task-Dateileser (private Member ggf. lesen)
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
   case $n in drv_k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber (private Member lesen, assert aus)
+  case $n in drv_k8_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k8: Audio-/TeamCode-/Plane-Quellen direkt im Treiber; unsigned char wie Android arm64; tchar.h aus unix/
   case $n in drv_k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber (ref/k3_stub: Uhr, Timer, Blackboard), unsigned char wie Android arm64
   case $n in drv_k7_*) FLD="-I$R/ref/k7_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k7: Tracking-Quellen direkt im Treiber, Netz/Ereignisse aus ref/k7_stub; unsigned char wie Android arm64
   case $n in drv_k1_*|drv_karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1

@@ -5,6 +5,7 @@
 //! Wegpunkt-Glue-Funktionen sie berühren.
 
 use engine_trace_wp::waypoint::Waypoint;
+use basis_core::team_code::TeamCode;
 use geo_core::GeoPoint;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -37,7 +38,45 @@ impl PlacesOfInterestSettings {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// StaticString<4> (team_flarm_callsign): höchstens 3 Zeichen plus NUL.
+const CALLSIGN_CAPACITY: usize = 4;
+
+/// TeamCode/Settings.hpp. `team_flarm_id` ist der Rohwert der FlarmId (0 = undefiniert, wie
+/// flarm::id::UNDEFINED); das Crate flarm hängt von wegpunkte ab, nicht umgekehrt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct TeamCodeSettings {
     pub team_code_reference_waypoint: i32,
+    pub team_flarm_callsign: [u8; CALLSIGN_CAPACITY],
+    pub team_code: TeamCode,
+    pub team_flarm_id: u32,
+}
+
+impl TeamCodeSettings {
+    /// Nur der Wegpunkt-Bezug (für die Wegpunkt-Glue-Funktionen); Rest wie null-initialisiert.
+    pub fn with_reference_waypoint(team_code_reference_waypoint: i32) -> Self {
+        Self { team_code_reference_waypoint, ..Self::default() }
+    }
+
+    /// SetDefaults()
+    pub fn set_defaults(&mut self) {
+        self.team_code_reference_waypoint = -1;
+        self.team_flarm_callsign[0] = 0;
+        self.team_flarm_id = 0;
+    }
+
+    /// TrackFlarm(FlarmId id, const char *name): `name` None entspricht nullptr.
+    pub fn track_flarm(&mut self, id: u32, name: Option<&[u8]>) {
+        // Verfolgung starten
+        self.team_flarm_id = id;
+        self.team_code.clear();
+        match name {
+            // die ersten Zeichen des Namens übernehmen (StaticString-Zuweisung: abgeschnitten, Rest bleibt)
+            Some(n) => {
+                let len = n.iter().position(|&b| b == 0).unwrap_or(n.len()).min(CALLSIGN_CAPACITY - 1);
+                self.team_flarm_callsign[..len].copy_from_slice(&n[..len]);
+                self.team_flarm_callsign[len] = 0;
+            }
+            None => self.team_flarm_callsign[0] = 0,
+        }
+    }
 }
