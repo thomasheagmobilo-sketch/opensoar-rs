@@ -1,0 +1,29 @@
+# Gegenversuche Welle k3 (wiedergabe): <name> <modul> rot|gleich
+# CatmullRom: Koeffizient c1 (Konstantglied)
+cat_koeffizient k3_replay rot
+# CatmullRom: Zeitbruch u ueber falsches Segment
+cat_zeitbruch k3_replay rot
+# CatmullRom::update: gleiche Zeit wird nicht mehr verworfen (Segmentgrenze)
+cat_update_gleichzeit k3_replay rot
+# AircraftSim: Integrationsreihenfolge (Position vor Kurs/Geschwindigkeit)
+sim_reihenfolge k3_replay rot
+# AircraftSim: Windversatz ohne Gegenrichtung
+sim_wind_richtung k3_replay rot
+# IGC: ias/tas vertauscht
+igc_ias_tas_tausch k3_replay rot
+# Replay: Zeitsprung (Mitternacht) Schwelle < zu <=
+replay_zeitsprung k3_replay rot
+# Replay: Zeitskalierung entfaellt
+replay_zeitskala k3_replay rot
+# NMEA: ReadUntilRMC wartet auf falschen Satz
+nmea_rmc_bedingung k3_replay rot
+# Autopilot: Rauschen im Steigflug nicht halbiert
+autopilot_climb_rauschen k3_demo rot
+# Autopilot: Drehratenbegrenzung asymmetrisch
+autopilot_max_turn k3_demo rot
+# TaskAccessor::get_target_height: Minimum statt Maximum
+accessor_zielhoehe_min k3_demo rot
+# Autopilot: RAND_MAX um 1 zu gross
+autopilot_zufall_randmax k3_demo rot
+# k3f: v_opt im ersten Schritt ist 0 (nicht >0) -> Rueckfall auf VBestLD; Mutant ">= 0" nimmt TAS 0 (so rechnete die CI-Referenz mit Heap-Resten)
+autopilot_vopt_null k3_demo rot

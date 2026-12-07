@@ -1,0 +1,84 @@
+# k19-Gegenversuche (N=2000): NOAADownloader, PCMet Images/Overlays, RaspCache/Configured
+k19_no_url_laenge_256 k19_noaa rot
+k19_no_url_metar_ohne_schraegstrich k19_noaa rot
+k19_no_url_taf_endung k19_noaa rot
+k19_no_url_nul_nicht_abschneiden k19_noaa gleich die URL wird nur als C-String gelesen (Treiber und Netz-Merkmal), Bytes hinter dem NUL sind nicht sichtbar
+k19_no_strtoul_ueberlauf_null k19_noaa rot
+k19_no_strtoul_vorzeichen_ignoriert k19_noaa rot
+k19_no_pdt_trenner_datum k19_noaa rot
+k19_no_pdt_minute_pflicht k19_noaa rot
+k19_no_pdd_minute_modulo k19_noaa rot
+k19_no_pdd_stunde_aus_hunderter k19_noaa rot
+k19_no_timegm_tag_ohne_minus_eins k19_noaa gleich timegm wird nur in der Differenz jetzt minus Zeitstempel benutzt, die Verschiebung um einen Tag hebt sich auf
+k19_no_timegm_monat_ohne_normalisierung k19_noaa rot
+k19_no_metar_alter_25h k19_noaa rot
+k19_no_taf_alter_49h k19_noaa rot
+k19_no_metar_ob_leerzeichen_bleiben k19_noaa rot
+k19_no_metar_zeilenende_nur_lf k19_noaa rot
+k19_no_metar_zeitstempel_leer_erlaubt k19_noaa gleich an einem NUL liefert parse_decoded_date_time ohnehin false (strtoul ohne Ziffer), gleiche Fehlermeldung
+k19_no_metar_text_ohne_zeilenumbruch k19_noaa gleich die Schleife nach '/' laeuft an NUL nicht an, die zweite Pruefung liefert denselben Fehlertext
+k19_no_metar_fehlertext_alt k19_noaa rot
+k19_no_strip_right_grenze k19_noaa rot
+k19_no_taf_leerer_rest_erlaubt k19_noaa rot
+k19_no_taf_nul_nicht_abschneiden k19_noaa gleich alle folgenden Schleifen und strtoul stoppen am ersten NUL, der Rest nach dem NUL wird nie gelesen
+k19_no_taf_zeilenende_nicht_suchen k19_noaa rot
+k19_pc_seite_url_type_name k19_pcmet rot
+k19_pc_seite_url_nicht_kuerzen k19_pcmet rot
+k19_pc_img_start_verschoben k19_pcmet rot
+k19_pc_img_ende_apostroph k19_pcmet rot
+k19_pc_img_erstes_statt_letztes_slash k19_pcmet rot
+k19_pc_img_leerer_name_erlaubt k19_pcmet rot
+k19_pc_img_body_nul_ignoriert k19_pcmet rot
+k19_pc_img_download_url_nicht_kuerzen k19_pcmet rot
+k19_pc_img_immer_laden k19_pcmet rot
+k19_pc_img_nie_laden k19_pcmet rot
+k19_pc_exists_nur_stat k19_pcmet rot
+k19_pc_exists_nie k19_pcmet rot
+k19_pc_fnmatch_gross_klein k19_pcmet rot
+k19_pc_fnmatch_stern_mindestens_eins k19_pcmet rot
+k19_pc_visit_ordner_zulassen k19_pcmet rot
+k19_pc_visit_versteckte_zulassen k19_pcmet gleich das Muster beginnt immer mit nb_cosde_ome_ (kein Stern am Anfang), ein Name mit Punkt am Anfang passt nie
+k19_pc_latest_aelteste k19_pcmet rot
+k19_pc_latest_zukunft_zulassen k19_pcmet rot
+k19_pc_latest_gleichstand_ersetzt k19_pcmet gleich alle Dateien im Cache haben verschiedene mtime (Versatz mindestens 5 s, alle verschieden), Gleichstand tritt nie auf
+k19_pc_latest_zeit_unbekannt_als_ende k19_pcmet gleich nach is_file-Pruefung in visit_specific_files liefert get_last_modification immer Some (unwrap_or wird nie benutzt)
+k19_pc_label_ohne_h k19_pcmet rot
+k19_pc_label_stufe_ohne_m k19_pcmet rot
+k19_pc_muster_stufe_5_stellen k19_pcmet rot
+k19_pc_muster_schritt_2_stellen k19_pcmet rot
+k19_pc_muster_endung k19_pcmet rot
+k19_pc_collect_schritte_bis_5 k19_pcmet rot
+k19_pc_collect_schritte_ab_3 k19_pcmet rot
+k19_pc_collect_stufe k19_pcmet rot
+k19_pc_collect_nur_ein_gebiet k19_pcmet rot
+k19_pc_ovl_lauf_alle_2_stunden k19_pcmet rot
+k19_pc_ovl_lauf_name_100 k19_pcmet rot
+k19_pc_ovl_url_3_stellen k19_pcmet rot
+k19_pc_ovl_pfad_mit_ftp_schraegstrich k19_pcmet rot
+k19_pc_ovl_vortag_bei_gleicher_stunde k19_pcmet rot
+k19_pc_ovl_nie_vortag k19_pcmet rot
+k19_pc_ovl_vortag_richtung k19_pcmet rot
+k19_pc_ovl_gueltig_24_grenze k19_pcmet rot
+k19_pc_ovl_gueltig_ohne_tagwechsel k19_pcmet rot
+k19_pc_ovl_ftp_zugang_vertauscht k19_pcmet rot
+k19_pc_img_zugang_vertauscht k19_pcmet rot
+k19_rc_viertelstunde_10 k19_rasp rot
+k19_rc_viertelstunde_stunde_3 k19_rasp rot
+k19_rc_settime_unplausibel_zulassen k19_rasp rot
+k19_rc_settime_unplausibel_behalten k19_rasp rot
+k19_rc_gettime_null_gueltig k19_rasp rot
+k19_rc_reload_jetzt_unplausibel k19_rasp rot
+k19_rc_reload_gleiche_zeit_neu_laden k19_rasp rot
+k19_rc_reload_last_time_nicht_merken k19_rasp rot
+k19_rc_reload_last_time_nach_nearest k19_rasp rot
+k19_rc_reload_ohne_zeit_karte_behalten k19_rasp rot
+k19_rc_reload_karte_zu_frueh_loeschen k19_rasp gleich get_nearest_time liefert nur MAX, wenn ein Parameter keine Zeit hat; ein Parameter entsteht aber nur aus einem Dateinamen mit Zeit, der Zweig ist unerreichbar
+k19_rc_reload_keine_zeit_trotzdem_laden k19_rasp gleich derselbe unerreichbare Zweig (Parameter ohne Zeit gibt es nicht)
+k19_rc_reload_zip_fehler_verschluckt k19_rasp rot
+k19_rc_reload_ohne_projektion k19_rasp rot
+k19_rc_reload_fehler_nicht_melden k19_rasp rot
+k19_rc_reload_namen_ohne_zeit k19_rasp rot
+k19_rc_inside_ohne_karte_wahr k19_rasp rot
+k19_rc_label_immer_name k19_rasp rot
+k19_rc_cfg_leeres_profil_gilt k19_rasp rot
+k19_rc_cfg_ohne_profil_leer k19_rasp rot

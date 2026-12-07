@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..7166726 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -162,6 +162,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+     pub fn notify_calculated_update(&mut self, basic: &D::Basic, calculated: &D::Derived) {
+         for d in &mut self.devices {
+             d.on_calculated_update(basic, calculated);
++            d.on_calculated_update(basic, calculated);
+         }
+     }
+ 

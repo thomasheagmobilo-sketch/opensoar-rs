@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/flight_parser.rs b/fluglogger/src/flight_parser.rs
+index 23fe09a..253c4c6 100644
+--- a/fluglogger/src/flight_parser.rs
++++ b/fluglogger/src/flight_parser.rs
+@@ -62,7 +62,7 @@ impl<R: LineSource> FlightParser<R> {
+                 if flight.date.is_plausible() {
+                     // we have a start date/time
+                     let duration = dt.difference(&BrokenDateTime::from_date_time(flight.date, flight.start_time));
+-                    if (0..=14 * 3600).contains(&duration) {
++                    if (0..=14 * 3601).contains(&duration) {
+                         // landing entry is likely belonging to start entry
+                         flight.end_time = dt.time;
+                     } else {

@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:01.999238521 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:01.999458813 +0100
+@@ -81,7 +81,7 @@
+ }
+ 
+ fn compare_direction(waypoint: &Waypoint, angle: Angle, location: GeoPoint) -> bool {
+-    if angle.is_negative() {
++    if false {
+         return true;
+     }
+     let bearing = location.bearing(&waypoint.location);

@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -143,7 +143,7 @@
+         TaskFactoryType::FAI_GENERAL => b"FAIGeneral",
+         TaskFactoryType::FAI_TRIANGLE => b"FAITriangle",
+         TaskFactoryType::FAI_OR => b"FAIOR",
+-        TaskFactoryType::FAI_GOAL => b"FAIGoal",
++        TaskFactoryType::FAI_GOAL => b"FAIgoal",
+         TaskFactoryType::RACING => b"RT",
+         TaskFactoryType::AAT => b"AAT",
+         TaskFactoryType::MAT => b"MAT",

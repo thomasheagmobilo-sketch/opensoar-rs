@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/progress_reader.rs b/wegpunkte/src/progress_reader.rs
+--- a/wegpunkte/src/progress_reader.rs
++++ b/wegpunkte/src/progress_reader.rs
+@@ -30,7 +30,7 @@
+         let nbytes = self.next.read(dest);
+         self.position += nbytes as u64;
+         if nbytes > 0 && self.total > 0 {
+-            let p = 1024u64.wrapping_mul(self.position) / self.total;
++            let p = 1000u64.wrapping_mul(self.position) / self.total;
+             self.listener.set_progress_position(p as u32);
+         }
+         nbytes

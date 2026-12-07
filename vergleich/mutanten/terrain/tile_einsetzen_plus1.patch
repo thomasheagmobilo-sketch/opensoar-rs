@@ -1,0 +1,15 @@
+diff --git a/terrain_core/src/tile.rs b/terrain_core/src/tile.rs
+index 7df552d..73fe517 100644
+--- a/terrain_core/src/tile.rs
++++ b/terrain_core/src/tile.rs
+@@ -30,8 +30,8 @@ impl<'a> HeightMatrixIn<'a> {
+ #[inline(never)]
+ pub fn narrow_into(dst: &mut [TerrainHeight], src: &[i32]) {
+     assert_eq!(dst.len(), src.len());
+-    for (d, &s) in dst.iter_mut().zip(src) {
+-        *d = TerrainHeight::new(s as i16);
++    for (k, (d, &s)) in dst.iter_mut().zip(src).enumerate() {
++        *d = TerrainHeight::new((s as i16).wrapping_add((k == 37) as i16));
+     }
+ }
+ 
