@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crate: [geo_core, math_core, basis_core, engine_glide, engine_task, engine_trace_wp, engine_contest, igc, rtree_rs, nmea, engine_airspace, terrain_core, profile_core, engine_route, device_drivers, topography_core, weather_core, flarm, einheiten, klang]
+        crate: [geo_core, math_core, basis_core, engine_glide, engine_task, engine_trace_wp, engine_contest, igc, rtree_rs, nmea, engine_airspace, terrain_core, profile_core, engine_route, device_drivers, topography_core, weather_core, flarm, einheiten, klang, ueberwachung]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -54,7 +54,7 @@ jobs:
           key: rest-${{ hashFiles('Cargo.lock') }}
       - name: Testen (Rest)
         run: |
-          M="geo_core math_core basis_core engine_glide engine_task engine_trace_wp engine_contest igc rtree_rs nmea engine_airspace terrain_core profile_core engine_route device_drivers topography_core weather_core flarm einheiten klang"
+          M="geo_core math_core basis_core engine_glide engine_task engine_trace_wp engine_contest igc rtree_rs nmea engine_airspace terrain_core profile_core engine_route device_drivers topography_core weather_core flarm einheiten klang ueberwachung"
           ALLE=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(" ".join(p["name"] for p in json.load(sys.stdin)["packages"]))')
           R=""; for p in $ALLE; do case " $M " in *" $p "*) ;; *) R="$R -p $p";; esac; done
           echo "Rest-Crates:$R" | tee -a "$GITHUB_STEP_SUMMARY"
