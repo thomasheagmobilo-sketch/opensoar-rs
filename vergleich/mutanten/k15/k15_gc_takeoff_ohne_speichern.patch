@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.384173993 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.384510118 +0100
+@@ -443,7 +443,6 @@
+         self.air_data_computer.reset_flight(&mut self.bb.calculated_info, false);
+ 
+         // save stats in case we never finish
+-        self.bb.save_finish();
+     }
+ 
+     fn on_landing(&mut self) {

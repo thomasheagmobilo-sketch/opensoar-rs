@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/aircraft_sim.rs b/wiedergabe/src/aircraft_sim.rs
+index 86506ad..175292a 100644
+--- a/wiedergabe/src/aircraft_sim.rs
++++ b/wiedergabe/src/aircraft_sim.rs
+@@ -62,7 +62,7 @@ impl AircraftSim {
+ 
+     fn get_end_point(&self, heading: Angle, timestep: FloatDuration) -> GeoPoint {
+         let reference = GeoVector::new(self.state.true_airspeed * timestep, heading).end_point(&self.state.location);
+-        GeoVector::new(self.state.wind.norm * timestep, self.state.wind.bearing + Angle::half_circle())
++        GeoVector::new(self.state.wind.norm * timestep, self.state.wind.bearing)
+             .end_point(&reference)
+     }
+ 

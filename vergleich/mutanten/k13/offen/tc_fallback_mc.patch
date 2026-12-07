@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:27.972135089 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:27.972950007 +0100
+@@ -116,7 +116,7 @@
+             self.last_state = current_as;
+             self.valid_last_state = true;
+ 
+-            let fallback_mc = if calculated.climb.last_thermal.is_defined() && calculated.climb.last_thermal_average_smooth > 0.0 {
++            let fallback_mc = if calculated.climb.last_thermal.is_defined() && calculated.climb.last_thermal_average_smooth >= 0.0 {
+                 calculated.climb.last_thermal_average_smooth
+             } else {
+                 0.0

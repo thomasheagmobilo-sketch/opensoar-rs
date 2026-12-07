@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -582,7 +582,7 @@
+             client_key,
+             AGeoPoint { location: import_geo_point(t, 8), altitude: be16(t, 24) as f64 },
+             AGeoPoint { location: import_geo_point(t, 16), altitude: be16(t, 26) as f64 },
+-            be16(t, 28) as f64 / 256.0,
++            be16(t, 28) as f64 / 255.0,
+             0,
+         );
+         th.time = time;

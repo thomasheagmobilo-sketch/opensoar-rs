@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/dda.rs b/terrain_core/src/dda.rs
+index 7b746ab..8f5adbc 100644
+--- a/terrain_core/src/dda.rs
++++ b/terrain_core/src/dda.rs
+@@ -54,7 +54,7 @@ impl Dda {
+         } else {
+             (0, 0, 1, 1)
+         };
+-        Dda { fast, sq: 0, r: 0, base_s, rem, n: nu, sgn, i: 0, d, nn: n }
++        Dda { fast, sq: 0, r: if d < 0 { 1 } else { 0 }, base_s, rem, n: nu, sgn, i: 0, d, nn: n }
+     }
+ 
+     /// Wert für den aktuellen Index `i`, danach `i + 1`.

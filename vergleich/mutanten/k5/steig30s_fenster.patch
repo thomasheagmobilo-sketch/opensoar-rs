@@ -1,0 +1,12 @@
+diff --git a/flarm/src/calculations.rs b/flarm/src/calculations.rs
+--- a/flarm/src/calculations.rs
++++ b/flarm/src/calculations.rs
+@@ -15,7 +15,7 @@
+ impl FlarmCalculations {
+     pub fn average_30s(&mut self, id: u32, time: TimeStamp, altitude: f64) -> f64 {
+         let item = self.average_calculator_map.entry(id).or_insert_with(ClimbAverageCalculator::zeroed);
+-        item.get_average(time, altitude, 30.0)
++        item.get_average(time, altitude, 31.0)
+     }
+ 
+     pub fn clean_up(&mut self, now: TimeStamp) {
