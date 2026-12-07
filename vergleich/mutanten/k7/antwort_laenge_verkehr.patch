@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/client.rs b/verfolgung/src/client.rs
+index 44c2193..aea49b7 100644
+--- a/verfolgung/src/client.rs
++++ b/verfolgung/src/client.rs
+@@ -61,7 +61,7 @@ fn on_traffic_received(data: &[u8], length: usize, out: &mut Vec<ClientEvent>) {
+         return;
+     }
+     let n = data[19] as usize;
+-    if length != TRAFFIC_RESPONSE_SIZE + n * TRAFFIC_SIZE {
++    if length < TRAFFIC_RESPONSE_SIZE + n * TRAFFIC_SIZE {
+         return;
+     }
+     for i in 0..n {
