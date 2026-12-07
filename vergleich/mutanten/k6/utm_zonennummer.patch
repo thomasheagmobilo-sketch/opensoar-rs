@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/geo_point.rs b/einheiten/src/geo_point.rs
+index 534c2cd..03b1306 100644
+--- a/einheiten/src/geo_point.rs
++++ b/einheiten/src/geo_point.rs
+@@ -74,7 +74,7 @@ fn format_utm(location: GeoPoint, buf: &mut [u8], size: usize, separator: u8) {
+         size,
+         "%u%c%c%.0f%c%.0f",
+         &[
+-            Arg::u(utm.zone_number as u64),
++            Arg::u(utm.zone_number as u64 + 1),
+             Arg::c(utm.zone_letter as u32 as u8),
+             Arg::c(separator),
+             Arg::f(utm.easting),

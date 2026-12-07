@@ -89,6 +89,11 @@ impl TaskManager {
         &mut self.ordered_task
     }
 
+    /// `TaskManager::SetTaskAdvance` (k9: Ueberwachung/TaskAdvanceMonitor)
+    pub fn set_task_advance(&mut self) -> &mut crate::ordered::task_advance::SmartTaskAdvance {
+        self.ordered_task.set_task_advance()
+    }
+
     pub fn get_goto_task(&self) -> &GotoTask {
         &self.goto_task
     }
