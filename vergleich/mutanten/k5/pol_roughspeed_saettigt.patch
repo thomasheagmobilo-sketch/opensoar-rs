@@ -1,0 +1,12 @@
+diff --git a/basis_core/src/rough/rough_speed.rs b/basis_core/src/rough/rough_speed.rs
+--- a/basis_core/src/rough/rough_speed.rs
++++ b/basis_core/src/rough/rough_speed.rs
+@@ -10,7 +10,7 @@
+ /// arm64 (Android, Mac-Referenz) wandelt mit fcvtzs in int32 (saettigend, NaN = 0) und kuerzt auf 16 Bit.
+ /// Rust `as u16` saettigte dagegen auf 0..65535, darum der Umweg ueber i32.
+ fn import(x: f64) -> u16 {
+-    (x * 512.0) as i32 as u16
++    (x * 512.0) as u16
+ }
+ 
+ impl RoughSpeed {

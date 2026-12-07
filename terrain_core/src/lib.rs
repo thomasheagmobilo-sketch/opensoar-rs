@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod buffer;
+pub mod dda;
 pub mod height_matrix;
 pub mod intersection;
 pub mod libcxx_sort;
