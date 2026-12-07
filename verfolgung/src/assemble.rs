@@ -196,48 +196,56 @@ mod tests {
     // assert(key != 0) / assert(basic.time_available) des Originals (dort per -DNDEBUG bzw. ref/noassert
     // ausgeschaltet); hier als debug_assert! erhalten und in der Pruefung mit Debug-Assertions ausgeloest.
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn ping_ohne_schluessel() {
         make_ping(0, 1);
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn ack_ohne_schluessel() {
         make_ack(0, 1, 0);
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn fix_ohne_schluessel() {
         make_fix(0, 0, 0, GeoPoint::new(Angle::zero(), Angle::zero()), Angle::zero(), 0.0, 0.0, 0, 0.0, 0);
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn tofix_ohne_schluessel() {
         to_fix(0, &NmeaInfo::zeroed());
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn tofix_ohne_zeit() {
         to_fix(1, &NmeaInfo::zeroed());
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn thermalanfrage_ohne_schluessel() {
         make_thermal_request(0);
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn verkehrsanfrage_ohne_schluessel() {
         make_traffic_request(0, false, false, false);
     }
 
     #[test]
+    #[cfg(debug_assertions)]
     #[should_panic]
     fn namensanfrage_ohne_schluessel() {
         make_user_name_request(0, 1);
