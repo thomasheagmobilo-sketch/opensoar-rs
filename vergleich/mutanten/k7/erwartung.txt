@@ -1,0 +1,59 @@
+# Gegenversuche Welle k7 (verfolgung): <name> <modul> rot|gleich [Begruendung]
+# CRC16: Startwert
+crc_startwert k7_skylines rot
+# CRC16 beim Empfang: Feld nicht auf 0 gesetzt
+crc_feld_nicht_null k7_skylines rot
+# Big-Endian-Winkel ohne Vorzeichen
+be_vorzeichen k7_skylines rot
+# Winkelexport rundet statt abzuschneiden
+export_runden k7_skylines rot
+# ms seit Mitternacht gerundet
+fix_ms_runden k7_skylines rot
+# Variometer-Skalierung
+fix_vario_skala k7_skylines rot
+# Geschwindigkeit gerundet
+fix_geschw_skala k7_skylines rot
+# Schluessel: Verschiebung der ersten Ziehung
+key_rand_stufe k7_skylines rot
+# Schluessel: Kennbyte
+key_kennbyte k7_skylines rot
+# Warteschlange: Mindestabstand
+queue_mindestabstand k7_skylines rot
+# Warteschlange: Ringgroesse
+queue_groesse k7_skylines rot
+# Verkehrsantwort: Laengenpruefung nur nach unten
+antwort_laenge_verkehr k7_skylines rot
+# Namensantwort: Laengenpruefung nur nach unten
+antwort_laenge_name k7_skylines rot
+# URL-Kodierung mit Kleinbuchstaben
+url_hex_klein k7_lt24 rot
+# URL-Kodierung: Tilde wird kodiert
+url_tilde k7_lt24 rot
+# Session-ID: Zufallsmaske
+session_maske k7_lt24 rot
+# Fehlerantwort: Restlaenge
+nok_text k7_lt24 rot
+# Thermik: Zeit nicht in Big-Endian
+glue_thermik_zeit_be k7_glue rot
+# Positions-URL: Kuerzung (aequivalent, unerreichbar)
+url_kuerzung k7_lt24 gleich Position-URL max. 7+255 (Client.hpp:44 StaticString<256> server) + Kopf ca. 800 Zeichen (auch bei lat/lon 1e308, %.6f) < 2047; Puffer 2048 laut Client.cpp:99, Kuerzung nie erreichbar
+# Start-URL: Kuerzung 2048
+url_kuerzung_start k7_lt24 rot
+# Login-URL: Kuerzung 1024
+url_kuerzung_login k7_lt24 rot
+# SkyLines: Pakete je Tick
+glue_pro_tick k7_glue rot
+# Wolken-Fix: Sendeintervall
+glue_wolken_intervall k7_glue rot
+# Thermik: Mindestdauer
+glue_thermik_dauer k7_glue rot
+# Wellen: Grenze 64
+glue_wellen_grenze k7_glue rot
+# Thermik-Liste: Grenze 64
+glue_thermik_grenze k7_glue rot
+# SkyLines-Sendeintervall um 1 s verfaelscht
+glue_intervall_skylines k7_glue rot
+# LiveTrack24-Sendeintervall: > statt >=
+glue_intervall_lt24 k7_glue rot
+# SkyLines-Schluessel aus Einstellungen verfaelscht
+glue_schluessel_nicht_gesetzt k7_glue rot

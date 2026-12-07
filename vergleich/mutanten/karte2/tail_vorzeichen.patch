@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/wind_arrow_renderer.rs b/renderer_core/src/wind_arrow_renderer.rs
+index ab3e0ee..da9a3f2 100644
+--- a/renderer_core/src/wind_arrow_renderer.rs
++++ b/renderer_core/src/wind_arrow_renderer.rs
+@@ -88,7 +88,7 @@ impl<'a> WindArrowRenderer<'a> {
+         // Draw arrow
+         let neg_offset = offset.wrapping_neg();
+         let mut arrow = [
+-            BulkPixelPoint::new(0, neg_offset.wrapping_add(tail_length as i32)),
++            BulkPixelPoint::new(0, neg_offset.wrapping_sub(tail_length as i32)),
+             BulkPixelPoint::new(
+                 (width as i32).wrapping_neg(),
+                 neg_offset.wrapping_sub(tail_length.wrapping_add(length) as i32),

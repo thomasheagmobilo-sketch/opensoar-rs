@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/projection.rs b/projection_core/src/projection.rs
+index 339fbe7..c3a89a4 100644
+--- a/projection_core/src/projection.rs
++++ b/projection_core/src/projection.rs
+@@ -111,7 +111,7 @@ impl Projection {
+         // Plausibilitätsgrenze nahe der Pole (std::max/std::min mit genau der Auswahlregel der
+         // C++-Standardbibliothek: max(a,b) = (a<b)?b:a, min(a,b) = (b<a)?b:a)
+         let lo = Angle::degrees(-80.0);
+-        let hi = Angle::degrees(80.0);
++        let hi = Angle::degrees(79.0);
+         let m = if lo < g.latitude { g.latitude } else { lo };
+         let latitude = if m < hi { m } else { hi };
+ 

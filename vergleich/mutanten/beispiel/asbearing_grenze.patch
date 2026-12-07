@@ -1,0 +1,13 @@
+diff --git a/math_core/src/angle.rs b/math_core/src/angle.rs
+index 848b0fd..ad19f57 100644
+--- a/math_core/src/angle.rs
++++ b/math_core/src/angle.rs
+@@ -198,7 +198,7 @@ impl Angle {
+         while retval < 0.0 {
+             retval += M_2PI;
+         }
+-        while retval >= M_2PI {
++        while retval > M_2PI {
+             retval -= M_2PI;
+         }
+         Self(retval)
