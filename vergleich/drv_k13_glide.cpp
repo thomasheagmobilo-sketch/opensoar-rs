@@ -139,11 +139,7 @@ static void build_map(RasterMap &map, unsigned sx, unsigned sy, unsigned tsx, un
   map.UpdateProjection();
 }
 
-#include <execinfo.h>
-#include <signal.h>
-static void k13_segv(int) { void *b[30]; int n = backtrace(b, 30); backtrace_symbols_fd(b, n, 2); _exit(139); }
 int main() {
-  if (getenv("K13DBG")) signal(SIGSEGV, k13_segv);
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
