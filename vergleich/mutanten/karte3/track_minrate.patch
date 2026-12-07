@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/track_line_renderer.rs b/renderer_core/src/track_line_renderer.rs
+index 8593f74..04df4cd 100644
+--- a/renderer_core/src/track_line_renderer.rs
++++ b/renderer_core/src/track_line_renderer.rs
+@@ -15,7 +15,7 @@ use projection_core::window_projection::WindowProjection;
+ 
+ const ARC_STEPS: u32 = 10;
+ const ARC_SWEEP_DEG: f64 = 135.0;
+-const MIN_RATE_DEG: f64 = 1.0;
++const MIN_RATE_DEG: f64 = 1.5;
+ 
+ /// `DisplayGroundTrack`
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]

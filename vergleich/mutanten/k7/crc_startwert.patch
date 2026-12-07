@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/assemble.rs b/verfolgung/src/assemble.rs
+index 89c1553..82fe00a 100644
+--- a/verfolgung/src/assemble.rs
++++ b/verfolgung/src/assemble.rs
+@@ -16,7 +16,7 @@ use crate::protocol::*;
+ /// Setzt das CRC-Feld: CRC16-CCITT ueber das ganze Paket bei crc=0.
+ fn finish(p: &mut [u8]) {
+     put16(p, 4, 0);
+-    let crc = update_crc16_ccitt(p, 0);
++    let crc = update_crc16_ccitt(p, 1);
+     put16(p, 4, crc);
+ }
+ 

@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/export_import.rs b/verfolgung/src/export_import.rs
+index 2a9bf4c..9df8f18 100644
+--- a/verfolgung/src/export_import.rs
++++ b/verfolgung/src/export_import.rs
+@@ -21,7 +21,7 @@ pub fn export_geo_point(out: &mut [u8], o: usize, mut src: GeoPoint) {
+ }
+ 
+ pub fn import_angle(src_be: &[u8], o: usize) -> Angle {
+-    Angle::degrees(be32(src_be, o) as i32 as f64 / 1000000.0)
++    Angle::degrees(be32(src_be, o) as f64 / 1000000.0)
+ }
+ 
+ /// ImportGeoPoint(SkyLinesTracking::GeoPoint) mit Offsets latitude `o`, longitude `o+4`.
