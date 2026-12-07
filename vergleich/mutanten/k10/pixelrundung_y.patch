@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/chart_renderer.rs b/kreuzschnitt/src/chart_renderer.rs
+--- a/kreuzschnitt/src/chart_renderer.rs
++++ b/kreuzschnitt/src/chart_renderer.rs
+@@ -133,7 +133,7 @@
+     }
+ 
+     pub fn screen_y(&self, v: f64) -> i32 {
+-        self.rc_chart.bottom.wrapping_sub(self.y.screen_offset(v))
++        self.rc_chart.bottom.wrapping_sub(((v - self.y.min) * self.y.scale).round() as i32)
+     }
+ 
+     pub fn to_screen(&self, x: f64, y: f64) -> PixelPoint {

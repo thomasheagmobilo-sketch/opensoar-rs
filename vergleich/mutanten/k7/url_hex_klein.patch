@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..de01616 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -53,7 +53,7 @@ pub fn escape(s: &[u8]) -> Vec<u8> {
+         if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~') {
+             out.push(c);
+         } else {
+-            out.extend_from_slice(format!("%{:02X}", c).as_bytes());
++            out.extend_from_slice(format!("%{:02x}", c).as_bytes());
+         }
+     }
+     out

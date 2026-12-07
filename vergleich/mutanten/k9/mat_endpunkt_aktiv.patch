@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -344,7 +344,7 @@
+     /// Is the current task point the finish point?
+     fn finish_is_current(w: &World) -> bool {
+         let task = w.tm.get_ordered_task();
+-        task.get_active_index().wrapping_add(1) == task.task_size()
++        task.get_active_index().wrapping_add(2) == task.task_size()
+     }
+ 
+     fn find_mat_turnpoint(w: &World) -> Option<TaskWaypointPtr> {

@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.744719318 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.745243360 +0100
+@@ -440,7 +440,7 @@
+             let traffic = &self.bb.gps_info.flarm.traffic;
+             let found = traffic.find_traffic(settings.team_flarm_id).map(|i| &traffic.array[i]);
+             match found {
+-                Some(t) if t.location_available => {
++                Some(t) => {
+                     // Set Teammate location to FLARM contact location
+                     team.teammate_location = t.location;
+                     team.teammate_vector = location.distance_bearing(&t.location);
