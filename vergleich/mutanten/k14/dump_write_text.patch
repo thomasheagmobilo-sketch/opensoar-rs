@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..eb7bca5 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -126,7 +126,7 @@ impl<P: Port> Port for DumpPort<P> {
+             }
+         };
+         if enabled {
+-            self.log.push(format!("Write({})={}", src.len(), nbytes));
++            self.log.push(format!("Write({})=={}", src.len(), nbytes));
+             self.hex_dump("W ", &src[..nbytes]);
+         }
+         Ok(nbytes)

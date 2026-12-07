@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..2de5f0b 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -302,7 +302,7 @@ impl SkyLinesGlue {
+             let ms = (basic.time.to_duration() * 1000.0) as u32;
+             let p = send_thermal(
+                 self.cloud_client.key,
+-                ms.to_be(),
++                ms,
+                 calculated.circling_info.climb_start_location,
+                 math_core::util::iround(calculated.circling_info.climb_start_altitude),
+                 calculated.circling_info.cruise_start_location,

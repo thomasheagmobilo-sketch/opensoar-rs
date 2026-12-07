@@ -1,0 +1,9 @@
+[package]
+name = "projection_core"
+version = "0.1.0"
+license = "GPL-2.0-or-later"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }

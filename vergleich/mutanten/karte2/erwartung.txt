@@ -1,0 +1,10 @@
+tail_vorzeichen karte2_wind rot
+metrik_cw_plus1 karte2_wind rot
+metrik_fett_cw_minus1 karte2_wind rot
+alphablend_weg karte2_wind rot
+schaft_solid karte2_wind rot
+polster_plus1 karte2_cv rot
+schatten_versatz karte2_wind rot
+eimer_kapazitaet karte2_cv rot
+rundeck_vpt karte2_cv rot
+in_sicht_oben karte2_cv rot

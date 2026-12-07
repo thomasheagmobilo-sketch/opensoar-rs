@@ -1,0 +1,29 @@
+# k9-Gegenversuche (N=2000): Monitor, Operation
+sperre_30s_grenze k9_monitor rot
+sperre_30s_zu_lang k9_monitor rot
+sperre_nach_verlassen_nicht_zurueck k9_monitor rot
+begrenzer_periode_kleiner_gleich k9_monitor gleich bei elapsed == period ist schedule += period - elapsed = 0, also derselbe Zeitpunkt wie im else-Zweig (RateLimiter.cpp Trigger)
+begrenzer_erster_aufruf k9_monitor rot
+begrenzer_verzoegerung_nicht_abgezogen k9_monitor rot
+timer_faellig_kleiner k9_monitor rot
+wind_aenderung_statt_modified k9_monitor rot
+advance_nur_neuer_zustand k9_monitor rot
+advance_index_groesser k9_monitor rot
+advance_arm_taste k9_monitor rot
+constraints_startindex k9_monitor rot
+constraints_gueltige_geschwindigkeit k9_monitor rot
+mat_radius k9_monitor rot
+mat_radius_in_rasterung k9_monitor gleich Suchradius wird als ganzzahliger Flachbereich gerundet (Waypoints::GetNearestIf: ProjectRangeInteger, Original Waypoints.cpp:156); 1580 und 1609.344 ergeben denselben Bereich, gemessen: Zweiteilung der Abstandsgrenze liefert bei beiden dist=0.97094 (T)
+mat_endpunkt_aktiv k9_monitor rot
+mat_gleicher_punkt_erneut k9_monitor rot
+luftraum_ohne_aenderung_pruefen k9_monitor rot
+luftraum_inside_vertauscht k9_monitor rot
+luftraum_ack_ohne_wiederkehr k9_monitor rot
+luftraum_inaktive_warnung k9_monitor rot
+ereignisreihenfolge_ton_zuerst k9_monitor rot
+sub_skalierung_erst_teilen k9_operation rot
+sub_bereich_saettigend k9_operation rot
+sub_skalierung_gerundet k9_operation rot
+nocancel_abbruch_durchgereicht k9_operation rot
+nachricht_trenner k9_operation rot
+schlafzeit_millisekunden k9_operation rot
