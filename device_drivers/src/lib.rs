@@ -49,6 +49,7 @@ pub mod lx_eos_download;
 pub mod crc8;
 pub mod cai_gps_nav;
 pub mod dump_port;
+pub mod multiple_devices;
 pub mod nano_declare;
 pub mod nano_logger;
 pub mod nmea_reader;

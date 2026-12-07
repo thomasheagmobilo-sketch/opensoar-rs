@@ -1,3 +1,4 @@
+# k14 offen: Mutanten ohne Wirkung am Ausgang, mit Begruendung (<name> <modul> gleich <Begruendung>)
 eos_dl_ohne_check k14_eos gleich Os::check meldet nur einen Schreibfehler der Zieldatei; derselbe Fehler bricht spaeter bei commit() mit gleichem Ergebnis (Ok(false)) ab, im Pruefaufbau (Temp-Datei) tritt er nicht auf.
 nano_decl_kuerzung_254 k14_nano gleich Unerreichbar: Eintraege der Deklaration sind auf <= 64 Zeichen begrenzt, Wendepunktzeilen auf 128 Byte (format_igc_task_turn_point(128,..)); so lang wird eine Zeile nie, die Kuerzung auf 255 greift nie.
 nmear_shift_ohne_vorabpruefung k14_nmear gleich Bei head == 0 kopiert copy_within(0..tail, 0) auf sich selbst und tail -= 0: Zustand unveraendert, nicht beobachtbar.

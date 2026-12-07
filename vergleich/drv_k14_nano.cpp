@@ -9,9 +9,14 @@
 #include <cstdint>
 #include <string_view>
 #include <concepts>
+#ifdef __APPLE__
+#define K14_WAR_APPLE 1
+#endif
 #undef __APPLE__   // Android-Maßstab: NMEAChecksum(const char *) läuft bis zum NUL (nicht der Mac-Umweg bis '*')
 #include "NMEA/Checksum.hpp"
+#ifdef K14_WAR_APPLE   // nur auf dem Mac wieder setzen (Linux/NDK kennt __sincos nicht)
 #define __APPLE__ 1
+#endif
 #include "k14_harness.hpp"
 #include <unistd.h>
 #include "Device/Port/Port.hpp"

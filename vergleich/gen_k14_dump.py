@@ -42,10 +42,16 @@ def port():
     if r < 0.6: return "0"
     if r < 0.75: return "%d" % R.choice([1, 2, 5])
     if r < 0.85: return "0:0:%d" % R.randrange(1, 5)
+    if r < 0.93: return "0:0:0:0:1:%d" % R.randrange(1, 6)   # Lesefehler beim n-ten Read
     return "0:0:0:%d:%d" % (R.randrange(0, 5), R.randrange(2))
 out = []
-for _ in range(N):
+while len(out) < N:
     cs = [cmd() for _ in range(R.randrange(1, 9))]
     if R.random() < 0.3: cs.insert(R.randrange(len(cs) + 1), R.choice(["d0", "ef", "et0", "et3600000"]))
     out.append("dp %s %s 9600 %s %s" % (port(), R.choice(["0"] * 12 + [str(R.randrange(1, 6))]), script(), " ".join(cs)))
+    if R.random() < 0.05:   # Abbruch-Reihe: dieselbe Zeile mit Abbruch nach 1..12 Abfragen
+        t = out[-1].split(" ")
+        for c in range(1, 13):
+            t[2] = str(c); out.append(" ".join(t))
+out = out[:N]
 print("\n".join(out))

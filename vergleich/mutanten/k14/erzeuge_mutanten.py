@@ -5,6 +5,7 @@ import subprocess, os, sys
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 D = "device_drivers/src/"
 E, EL, ED = D + "lx_eos_declare.rs", D, D + "lx_eos_download.rs"
+MD = D + "multiple_devices.rs"
 ND, NL, NR, DP, CG, VV = D + "nano_declare.rs", D + "nano_logger.rs", D + "nmea_reader.rs", D + "dump_port.rs", D + "cai_gps_nav.rs", D + "vega_volatile.rs"
 # (name, modul, datei, alt, neu, erwartung, begruendung)
 M = [
@@ -105,9 +106,32 @@ M = [
  ("vega_gelaende_gerundet", "k14_klein", VV, "iround_c(terrain_altitude)", "terrain_altitude as i32", "rot", ""),
  ("vega_feldreihenfolge", "k14_klein", VV, "self.mc, self.stf, self.circling as u32, self.terrain_altitude, self.qnh", "self.mc, self.stf, self.terrain_altitude, self.circling as u32, self.qnh", "rot", ""),
  ("vega_qnh_standard", "k14_klein", VV, "qnh: 10133", "qnh: 10132", "rot", ""),
+ # --- MultipleDevices (Verteillogik)
+ ("md_hasvega_alle", "k14_md", MD, "self.devices.iter().any(|d| d.is_vega())", "self.devices.iter().all(|d| d.is_vega())", "rot", ""),
+ ("md_vegawrite_an_alle", "k14_md", MD, "            if d.is_vega() {\n                d.write_nmea(text, env);\n            }", "            d.write_nmea(text, env);", "rot", ""),
+ ("md_tick_rueckwaerts", "k14_md", MD, "for d in &mut self.devices {\n            d.on_sys_ticker();", "for d in self.devices.iter_mut().rev() {\n            d.on_sys_ticker();", "rot", ""),
+ ("md_remove_nur_erster", "k14_md", MD, "self.listeners.retain(|(i, _)| *i != id);", "if let Some(p) = self.listeners.iter().position(|(i, _)| *i == id) {\n            self.listeners.remove(p);\n        }", "rot", ""),
+ ("md_add_vorne", "k14_md", MD, "self.listeners.push((id, listener));", "self.listeners.insert(0, (id, listener));", "rot", ""),
+ ("md_dispatcher_index", "k14_md", MD, "d.set_dispatcher(i);", "d.set_dispatcher(i + 1);", "rot", ""),
+ ("md_numdev_fuenf", "k14_md", MD, "pub const NUMDEV: usize = 6;", "pub const NUMDEV: usize = 5;", "rot", ""),
+ ("md_ballast_vertauscht", "k14_md", MD, "d.put_ballast(fraction, overload, env);", "d.put_ballast(overload, fraction, env);", "rot", ""),
+ ("md_standby_ruft_aktiv", "k14_md", MD, "d.put_standby_frequency(frequency, name, env);", "d.put_active_frequency(frequency, name, env);", "rot", ""),
+ ("md_close_tut_nichts", "k14_md", MD, "            d.close();", "            let _ = &d;", "rot", ""),
+ ("md_autoreopen_ist_open", "k14_md", MD, "d.auto_reopen(env);", "d.open(env);", "rot", ""),
+ ("md_porterror_text_leer", "k14_md", MD, "l.port_error(msg);", "l.port_error(\"\");", "rot", ""),
+ ("md_state_nur_erster", "k14_md", MD, "pub fn port_state_changed(&mut self) {\n        for (_, l) in &mut self.listeners {", "pub fn port_state_changed(&mut self) {\n        for (_, l) in self.listeners.iter_mut().take(1) {", "rot", ""),
+ ("md_sensorupdate_fehlt", "k14_md", MD, "            d.on_sensor_update(basic);", "            let _ = (&d, basic);", "rot", ""),
+ ("md_pilotevent_nur_vega", "k14_md", MD, "d.put_pilot_event(env);", "if d.is_vega() {\n                d.put_pilot_event(env);\n            }", "rot", ""),
+ ("md_volume_plus_eins", "k14_md", MD, "d.put_volume(volume, env);", "d.put_volume(volume.wrapping_add(1), env);", "rot", ""),
+ ("md_qnh_als_pascal", "k14_md", MD, "d.put_qnh(pres, env);", "d.put_qnh(AtmosphericPressure::pascal(pres.value), env);", "rot", ""),
+ ("md_transponder_null", "k14_md", MD, "d.put_transponder_code(code, env);", "d.put_transponder_code(TransponderCode::null(), env);", "rot", ""),
+ ("md_macready_negiert", "k14_md", MD, "d.put_mac_cready(mac_cready, env);", "d.put_mac_cready(-mac_cready, env);", "rot", ""),
+ ("md_bugs_an_mc", "k14_md", MD, "d.put_bugs(bugs, env);", "d.put_mac_cready(bugs, env);", "rot", ""),
+ ("md_calcupdate_basic_zweimal", "k14_md", MD, "d.on_calculated_update(basic, calculated);", "d.on_calculated_update(basic, calculated);\n            d.on_calculated_update(basic, calculated);", "rot", ""),
 ]
 def sh(*a, **k): return subprocess.run(a, cwd=R, check=True, capture_output=True, text=True, **k)
-out, erw, bad = [], ["# k14-Gegenversuche (N=2000): Treiber-Rest (Nano, LX Eos/Era, CaiGpsNav, Vega-Volatile, NMEAReader, DumpPort)"], 0
+out, erw, erw_offen, bad = [], ["# k14-Gegenversuche (N=2000): Treiber-Rest (Nano, LX Eos/Era, CaiGpsNav, Vega-Volatile, NMEAReader, DumpPort, MultipleDevices)"], ["# k14 offen: Mutanten ohne Wirkung am Ausgang, mit Begruendung (<name> <modul> gleich <Begruendung>)"], 0
+os.makedirs(os.path.join(R, "vergleich/mutanten/k14/offen"), exist_ok=True)
 for name, mod, f, alt, neu, e, why in M:
     p = os.path.join(R, f); s = open(p, encoding="utf-8").read()
     if s.count(alt) != 1:
@@ -115,9 +139,11 @@ for name, mod, f, alt, neu, e, why in M:
     open(p, "w", encoding="utf-8").write(s.replace(alt, neu))
     d = sh("git", "diff", "--", f).stdout
     sh("git", "checkout", "--", f)
-    pf = os.path.join(R, "vergleich/mutanten/k14", name + ".patch"); open(pf, "w").write(d)
+    sub = "offen/" if e == "gleich" else ""
+    pf = os.path.join(R, "vergleich/mutanten/k14", sub + name + ".patch"); open(pf, "w").write(d)
     sh("git", "apply", "--check", pf)
-    erw.append(f"{name} {mod} {e}" + (f" {why}" if why else ""))
+    (erw_offen if e == "gleich" else erw).append(f"{name} {mod} {e}" + (f" {why}" if why else ""))
 if bad: sys.exit(1)
 open(os.path.join(R, "vergleich/mutanten/k14/erwartung.txt"), "w").write("\n".join(erw) + "\n")
+open(os.path.join(R, "vergleich/mutanten/k14/offen/erwartung.txt"), "w").write("\n".join(erw_offen) + "\n")
 print(len(M), "Patches")

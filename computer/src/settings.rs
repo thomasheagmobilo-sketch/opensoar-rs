@@ -10,7 +10,9 @@ use basis_core::time::rough_time::RoughTimeDelta;
 use basis_core::{AtmosphericPressure, Temperature};
 use engine_airspace::warning_config::AirspaceWarningConfig;
 use fluglogger::settings::LoggerSettings;
+use engine_contest::settings::ContestSettings;
 use engine_glide::glide_solvers::glide_polar::GlidePolar;
+use engine_task::task_behaviour::TaskBehaviour;
 use geo_core::SpeedVector;
 use nmea::validity::Validity;
 
@@ -200,6 +202,28 @@ impl AirspaceComputerSettings {
     }
 }
 
+/// TeamCode/Settings.hpp (ohne `team_flarm_callsign`, das der Rechner nie liest)
+#[derive(Clone, Copy, Debug)]
+pub struct TeamCodeSettings {
+    /// Reference waypoint id for code origin
+    pub team_code_reference_waypoint: i32,
+    pub team_code: basis_core::team_code::TeamCode,
+    /// FlarmId des verfolgten Seglers (0 = nicht definiert)
+    pub team_flarm_id: u32,
+}
+
+impl TeamCodeSettings {
+    pub fn zeroed() -> Self {
+        Self { team_code_reference_waypoint: 0, team_code: basis_core::team_code::TeamCode::zeroed(), team_flarm_id: 0 }
+    }
+
+    pub fn set_defaults(&mut self) {
+        self.team_code_reference_waypoint = -1;
+        self.team_code.clear();
+        self.team_flarm_id = 0;
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ComputerSettings {
     pub wind: WindSettings,
@@ -215,6 +239,10 @@ pub struct ComputerSettings {
     pub utc_offset: RoughTimeDelta,
     pub airspace: AirspaceComputerSettings,
     pub logger: LoggerSettings,
+    /// Ab k13: Task/TaskBehaviour und Contest-Einstellungen (Computer/Settings.hpp `task`, `contest`).
+    pub task: TaskBehaviour,
+    pub contest: ContestSettings,
+    pub team_code: TeamCodeSettings,
 }
 
 impl ComputerSettings {
@@ -242,6 +270,9 @@ impl ComputerSettings {
             utc_offset: RoughTimeDelta::from_minutes(0),
             airspace: AirspaceComputerSettings::zeroed(),
             logger: LoggerSettings::zeroed(),
+            task: TaskBehaviour::default_values(),
+            contest: ContestSettings::default(),
+            team_code: TeamCodeSettings::zeroed(),
         }
     }
 
@@ -260,5 +291,8 @@ impl ComputerSettings {
         self.airspace.set_defaults();
         self.logger.set_defaults();
         self.stf_switch.set_defaults();
+        self.task.set_defaults();
+        self.contest.set_defaults();
+        self.team_code.set_defaults();
     }
 }

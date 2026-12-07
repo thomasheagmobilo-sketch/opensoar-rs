@@ -28,6 +28,7 @@ def text(maxn):
     return bytes(R.choice(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij0123456789 .-_") for _ in range(n))
 def port():
     r = R.random()
+    if 0.8 <= r < 0.86: return "0:0:0:0:1:%d" % R.randrange(1, 40)   # Lesefehler beim n-ten Read
     return "0" if r < 0.8 else R.choice(["0:0:1", "0:0:2", "0:0:5", "7", "0:300", "0:1100", "3:0:0:2", "0:0:0:0:0", "5", "40"])
 def cancel(): return R.choice(["0"] * 14 + [str(R.randrange(1, 60))])
 def ack_segs():
@@ -85,7 +86,7 @@ def reply_segs(msg, p_bad):
     bad_runs = 0
     while R.random() < p_bad * 3 and bad_runs < 5:
         if R.random() < 0.15 and len(msg) > 1:   # abgeschnitten + dauerhaftes Timeout (6 x 500 ms): full_read_single scheitert
-            out += ["T"] + split(msg[:R.randrange(1, len(msg))]) + ["T"] * 7
+            out += ["T"] + split(msg[:R.choice([R.randrange(1, len(msg)), len(msg) - 1])]) + ["T"] * 7
         else:
             out += ["T"] + split(mutate(msg, 1.0)) if R.random() < 0.8 else ["T", "T"]
         bad_runs += 1
@@ -98,7 +99,8 @@ def op_list():
     good_only = R.random() < 0.7
     segs = []
     cnt = bytes([6, n]); cnt += bytes([crc8(cnt)])
-    segs += ["T"] + split(mutate(cnt, 0.12))
+    if R.random() < 0.06: segs += ["T"] + split(cnt[:R.randrange(1, 3)]) + ["T"] * 7   # abgeschnittene Anzahl
+    else: segs += ["T"] + split(mutate(cnt, 0.12))
     for i in range(1, min(n, 128) + 1):
         msg = info(i, good_only)
         segs += reply_segs(msg, 0.0 if good_only else 0.1)
@@ -134,7 +136,13 @@ def op_dl():
     return "ee %s %s 9600 %s edl %d %d %s" % (port(), cancel(), "/".join(segs) if segs else "-", fid, size, ok)
 
 out = []
-for _ in range(N):
+while len(out) < N:
     k = R.random()
-    out.append(op_decl() if k < 0.38 else op_list() if k < 0.68 else op_dl())
+    line = (op_decl() if k < 0.38 else op_list() if k < 0.68 else op_dl())
+    out.append(line)
+    if R.random() < 0.05:   # Abbruch-Reihe: dieselbe Zeile mit Abbruch nach 1..25 Abfragen -> jede Stelle, an der Cancelled durchgereicht wird
+        t = line.split(' ')
+        for c in range(1, 26):
+            t[2] = str(c); out.append(' '.join(t))
+out = out[:N]
 print("\n".join(out))

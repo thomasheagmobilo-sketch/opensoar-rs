@@ -44,6 +44,7 @@ def junk(segs):
 def hx(b): return b.hex() if b else "-"
 def port():
     r = R.random()
+    if 0.8 <= r < 0.86: return "0:0:0:0:1:%d" % R.randrange(1, 40)   # Lesefehler beim n-ten Read
     return "0" if r < 0.8 else R.choice(["0:0:1", "0:0:2", "0:0:5", "7", "0:300", "0:1100", "3:0:0:2", "0:0:0:0:0"])
 def cancel(): return R.choice(["0"] * 14 + [str(R.randrange(1, 40))])
 
@@ -168,7 +169,13 @@ def op_dl():
     return "nn %s %s 9600 %s dl %s %s" % (port(), cancel(), "/".join(segs) if segs else "-", hx(nm), R.choice(["ok"] * 9 + ["bad"]))
 
 out = []
-for _ in range(N):
+while len(out) < N:
     k = R.random()
-    out.append(op_decl() if k < 0.38 else op_list() if k < 0.7 else op_dl())
+    line = (op_decl() if k < 0.38 else op_list() if k < 0.7 else op_dl())
+    out.append(line)
+    if R.random() < 0.05:   # Abbruch-Reihe: dieselbe Zeile mit Abbruch nach 1..25 Abfragen -> jede Stelle, an der Cancelled durchgereicht wird
+        t = line.split(' ')
+        for c in range(1, 26):
+            t[2] = str(c); out.append(' '.join(t))
+out = out[:N]
 print("\n".join(out))

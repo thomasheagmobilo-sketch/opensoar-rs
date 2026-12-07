@@ -49,7 +49,7 @@ static std::vector<Seg> parse_script(const std::string &rx) {
 
 struct SPort : NullPort {
   std::vector<Seg> segs; size_t si = 0; std::string buf; size_t bp = 0;
-  unsigned ws = 0, wadv = 0, waits = 0, wfail = 0, wcnt = 0, baud = 0; int stops = 0, starts = 0, flushes = 0; std::string tx, bd;
+  unsigned ws = 0, wadv = 0, waits = 0, wfail = 0, wcnt = 0, rfail = 0, rcnt = 0, baud = 0; int stops = 0, starts = 0, flushes = 0; std::string tx, bd;
   mutable unsigned gs_calls = 0; unsigned limbo = 0; bool fin_ready = true;   // k14: GetState() liefert die ersten `limbo` Aufrufe LIMBO, danach READY bzw. FAILED
   PortState GetState() const noexcept override { return ++gs_calls <= limbo ? PortState::LIMBO : (fin_ready ? PortState::READY : PortState::FAILED); }
   std::size_t Write(std::span<const std::byte> src) override {
@@ -66,6 +66,7 @@ struct SPort : NullPort {
   bool StopRxThread() override { stops++; return true; }
   bool StartRxThread() override { starts++; return true; }
   std::size_t Read(std::span<std::byte> dest) override {
+    if (rfail && ++rcnt == rfail) throw std::runtime_error("k14 read failed");
     size_t n = std::min(dest.size(), buf.size() - bp);
     std::memcpy(dest.data(), buf.data() + bp, n); bp += n; return n;
   }
@@ -98,7 +99,7 @@ static void k14_setup(SPort &port, SEnv &env, const std::vector<std::string> &t)
   char *e; port.ws = std::strtoul(t[1].c_str(), &e, 10);
   if (*e == ':') { port.wadv = std::strtoul(e + 1, &e, 10);
     if (*e == ':') { port.wfail = std::strtoul(e + 1, &e, 10);
-      if (*e == ':') { port.limbo = std::strtoul(e + 1, &e, 10); if (*e == ':') port.fin_ready = std::strtoul(e + 1, nullptr, 10) != 0; } } }
+      if (*e == ':') { port.limbo = std::strtoul(e + 1, &e, 10); if (*e == ':') { port.fin_ready = std::strtoul(e + 1, &e, 10) != 0; if (*e == ':') port.rfail = std::strtoul(e + 1, nullptr, 10); } } } }
   w8c_vnow_ns() = 1000000000000000LL;
   env.cancel_after = std::atoi(t[2].c_str());
   port.baud = std::strtoul(t[3].c_str(), nullptr, 10);

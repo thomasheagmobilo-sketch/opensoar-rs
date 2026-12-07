@@ -1,0 +1,13 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.690730909 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.691075659 +0100
+@@ -392,8 +392,8 @@
+         self.team_code_ref_id = settings.team_code_reference_waypoint;
+         match self.waypoints.lookup_id(self.team_code_ref_id as u32) {
+             None => {
+-                self.team_code_ref_found = false;
+-                false
++                self.team_code_ref_found = true;
++                true
+             }
+             Some(wp) => {
+                 self.team_code_ref_location = wp.0.borrow().location;

@@ -62,6 +62,11 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1c: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber), wie bau_drv.sh
   case $n in drv_k9_*) FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k9: Operation/Monitor-Quellen direkt im Treiber (ref/k9_stub: Uhr, Timer, UI-Attrappen), unsigned char wie Android arm64
   case $n in drv_k12_*) FLD="-I$R/ref/k12_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k12: wie bau_drv.sh
+<<<<<<< HEAD
+  case $n in drv_k14_*) FLD="-I$R/ref/vt -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$R/vergleich"; [ $n = drv_k14_md ] && { mkdir -p $R/ref/k14_md_stub; cp -p $S/Device/MultipleDevices.cpp $S/Device/MultipleDevices.hpp $R/ref/k14_md_stub/; FLD="-I$R/ref/k14_md_stub -I$S/Device $FLD"; };; esac   # k14: wie bau_drv.sh (virtuelle Uhr ref/vt, Skript-Port k14_harness.hpp, md: wortgleiche Kopie + Attrappen)
+=======
+  case $n in drv_k13_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k13: wie bau_drv.sh (jasper-Kopf aus Terrain/, tchar.h aus unix/)
+>>>>>>> master
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done

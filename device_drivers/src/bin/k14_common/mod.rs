@@ -67,6 +67,8 @@ pub struct SPort {
     pub waits: u32,
     pub wfail: u32,
     pub wcnt: u32,
+    pub rfail: u32,
+    pub rcnt: u32,
     pub baud: u32,
     pub stops: i32,
     pub starts: i32,
@@ -132,6 +134,12 @@ impl Port for SPort {
         true
     }
     fn read(&mut self, dest: &mut [u8]) -> PResult<usize> {
+        if self.rfail != 0 {
+            self.rcnt += 1;
+            if self.rcnt == self.rfail {
+                return Err(runtime("k14 read failed"));
+            }
+        }
         let n = dest.len().min(self.buf.len() - self.bp);
         dest[..n].copy_from_slice(&self.buf[self.bp..self.bp + n]);
         self.bp += n;
@@ -213,7 +221,7 @@ pub fn b(v: bool) -> &'static str {
 }
 
 
-/// Port nach Zeilenfeldern: wp = ws[:adv[:fail[:limbo[:fin]]]], baud, rx-Skript. Setzt auch die Uhr zurück.
+/// Port nach Zeilenfeldern: wp = ws[:adv[:fail[:limbo[:fin[:rfail]]]]], baud, rx-Skript. Setzt auch die Uhr zurück.
 pub fn new_port(wp: &str, baud: &str, rx: &str) -> SPort {
     let f: Vec<&str> = wp.split(':').collect();
     let num = |k: usize| -> u64 { f.get(k).and_then(|x| x.parse().ok()).unwrap_or(0) };
@@ -228,6 +236,8 @@ pub fn new_port(wp: &str, baud: &str, rx: &str) -> SPort {
         waits: 0,
         wfail: num(2) as u32,
         wcnt: 0,
+        rfail: num(5) as u32,
+        rcnt: 0,
         baud: baud.parse().unwrap_or(0),
         stops: 0,
         starts: 0,

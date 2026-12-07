@@ -25,7 +25,13 @@ case $1 in k6_*) FLD="$FL -fno-access-control -funsigned-char";; esac   # k6: Fo
 case $1 in k10_*) FLD="-I$R/ref/k10_stub -I$R/ref/k1_terrain_stub -I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control -funsigned-char -fwrapv -fno-vectorize -fno-slp-vectorize";; esac   # k10: Kreuzschnitt-Quellen direkt im Treiber, Aufzeichnungs-Canvas, Testkarte statt RasterTerrain, Resources aus ref/k10_stub; unsigned char wie Android arm64
 case $1 in k9_*) FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k9: wie bau_ref_mac.sh
 case $1 in k12_*) FLD="-I$R/ref/k12_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k12: GlideComputerAirData u.a. direkt im Treiber, Testkarte statt RasterTerrain
-case $1 in k14_*) FLD="-I$R/ref/vt -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$R/vergleich";; esac   # k14: Treiber-Rest (Nano/Eos/NMEAReader/DumpPort), Skript-Port aus k14_harness.hpp, virtuelle Uhr, unsigned char wie Android arm64
+<<<<<<< HEAD
+[ $1 = k14_md ] && { mkdir -p $R/ref/k14_md_stub; cp -p $S/Device/MultipleDevices.cpp $S/Device/MultipleDevices.hpp $R/ref/k14_md_stub/; }   # k14: wortgleiche Kopie, damit "Descriptor.hpp" die Attrappe trifft
+case $1 in k14_*) FLD="-I$R/ref/vt -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$R/vergleich";; esac
+[ $1 = k14_md ] && FLD="-I$R/ref/k14_md_stub -I$S/Device $FLD"   # k14: Treiber-Rest (Nano/Eos/NMEAReader/DumpPort), Skript-Port aus k14_harness.hpp, virtuelle Uhr, unsigned char wie Android arm64
+=======
+case $1 in k13_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k13: GlideComputer/TaskComputer/RouteComputer u.a. direkt im Treiber, echte RasterMap (synthetische Kacheln), virtuelle PeriodClock
+>>>>>>> master
 # geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)
 NDO=""; if [ $1 = geo ]; then $CXX $FL -DNDEBUG -c $S/Geo/Math.cpp -o $O/Geo_Math_nd.o; NDO=$O/Geo_Math_nd.o; fi
 # profile: util/UTF8.cpp mit NDEBUG (Release: assert(ValidateUTF8) entfaellt; string_view-Fassung von TruncateStringUTF8 mit abgeschnittener Sequenz)
