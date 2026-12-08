@@ -141,7 +141,7 @@ while len(cases) < N:
     elif o < 0.79: cases.append("fn " + enc(r.choice(NES)).hex())
     elif o < 0.83: cases.append(r.choice(["lm", "mm", "am"]) + " " + (enc(r.choice(MODES)).hex() or "-"))
     elif o < 0.87: cases.append("ae %d %s %d" % (r.randrange(0, 80), enc(r.choice(MISC)).hex() or "-", r.choice([0, 1, 5, 2047, 4294967295])))
-    elif o < 0.92: cases.append("ak %d %d %d" % (r.randrange(0, 32), r.choice([0, 1, 65, 269, 383, 384, 385, 5000, 4294967295]), r.choice([0, 1, 2, 65535, 65536, 70000])))
+    elif o < 0.92: cases.append("ak %d %d %d" % (r.randrange(0, 32), r.choice([0, 1, 65, 254, 255, 256, 269, 383, 384, 385, 5000, 4294967295]), r.choice([0, 1, 2, 65535, 65536, 70000])))
     elif o < 0.96: cases.append("ad %d %d %s %d" % (r.randrange(0, 32), r.choice([0, 1, 63, 64, 65, 1000]), enc(r.choice(LABELS)).hex() or "-", r.choice([0, 1, 2, 9999])))
     elif o < 0.98:
         if r.random() < 0.5: cases.append("defs")
