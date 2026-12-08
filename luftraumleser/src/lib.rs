@@ -6,7 +6,9 @@
 //! Airspace/AirspaceVisibility (ohne UI) samt den dafür gebrauchten Hilfen util/StringParser.hxx,
 //! io/StringConverter, RadioFrequency::Parse und util/DecimalParser.
 
+pub mod airspace_glue;
 pub mod airspace_parser;
+pub mod airspace_warning_copy;
 pub mod predicates;
 pub mod radio_parse;
 pub mod string_converter;

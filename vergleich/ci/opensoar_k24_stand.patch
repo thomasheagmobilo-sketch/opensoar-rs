@@ -1,0 +1,39 @@
+diff --git a/src/Language/MOFile.cpp b/src/Language/MOFile.cpp
+index ce7919d8b7..bc28af2dcf 100644
+--- a/src/Language/MOFile.cpp
++++ b/src/Language/MOFile.cpp
+@@ -24,10 +24,24 @@ MOFile::MOFile(std::span<const std::byte> _raw)
+   if (n >= 0x100000)
+     return;
+ 
++  const unsigned original_table_offset =
++    import_uint32(header->original_table_offset);
++  const unsigned translation_table_offset =
++    import_uint32(header->translation_table_offset);
++
++  /* the two string tables must lie completely inside the mapping;
++     otherwise reading the entries below would be an out-of-bounds
++     access */
++  if (original_table_offset > raw.size() ||
++      translation_table_offset > raw.size() ||
++      n > (raw.size() - original_table_offset) / sizeof(mo_table_entry) ||
++      n > (raw.size() - translation_table_offset) / sizeof(mo_table_entry))
++    return;
++
+   strings.ResizeDiscard(n);
+ 
+   const struct mo_table_entry *entry = (const struct mo_table_entry *)
+-    (const void *)(raw.data() + import_uint32(header->original_table_offset));
++    (const void *)(raw.data() + original_table_offset);
+   for (unsigned i = 0; i < n; ++i) {
+     strings[i].original = get_string(entry++);
+     if (strings[i].original == NULL)
+@@ -35,7 +49,7 @@ MOFile::MOFile(std::span<const std::byte> _raw)
+   }
+ 
+   entry = (const struct mo_table_entry *)(const void *)
+-    (raw.data() + import_uint32(header->translation_table_offset));
++    (raw.data() + translation_table_offset);
+   for (unsigned i = 0; i < n; ++i) {
+     strings[i].translation = get_string(entry++);
+     if (strings[i].translation == NULL)

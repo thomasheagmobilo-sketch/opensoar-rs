@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.256872756 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.257171757 +0100
+@@ -152,8 +152,8 @@
+         return;
+     }
+     match settings.stf_switch.stf_mode {
+-        TriState::False => data.set_value(b"Vario"),
+-        TriState::True => data.set_value(b"STF"),
++        TriState::False => data.set_value(b"STF"),
++        TriState::True => data.set_value(b"Vario"),
+         TriState::Unknown => data.set_value(b"Unknown"),
+     }
+ }

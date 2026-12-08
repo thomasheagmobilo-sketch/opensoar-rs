@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.440033681 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.440385932 +0100
+@@ -197,7 +197,6 @@
+     }
+ 
+     pub fn initialise(&mut self) {
+-        self.reset_flight(true);
+     }
+ 
+     /// Arbeitet die seit dem letzten Aufruf vom Task-Manager gemeldeten Ereignisse in Reihenfolge ab.

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.569205156 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.569415656 +0100
+@@ -40,7 +40,7 @@
+                         i += 1;
+                     }
+                     b'n' => {
+-                        out.push(b'\n');
++                        out.push(b'\r');
+                         i += 1;
+                     }
+                     b'\\' => {

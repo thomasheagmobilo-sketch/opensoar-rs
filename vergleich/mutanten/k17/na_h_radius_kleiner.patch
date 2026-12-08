@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.086720089 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.086948423 +0100
+@@ -100,7 +100,7 @@
+ fn find_horizontal(location: &GeoPoint, db: &Airspaces, predicate: impl Fn(&AirspacePtr) -> bool) -> NearestAirspace {
+     let projection = db.get_projection();
+     let mut minimum = NearestAirspace::default();
+-    for i in db.query_within_range(location, 30000.0) {
++    for i in db.query_within_range(location, 20000.0) {
+         let aa = i.get_airspace_ptr();
+         if !predicate(&aa) {
+             continue;

@@ -6,7 +6,7 @@
 //! Der Puffer wird Zustand für Zustand nachgebildet (Anfangskapazität 16384, Verdopplung bis MAX_SIZE
 //! 512 KiB, Shift bei tail == capacity), weil davon abhängt, ab welcher Zeilenlänge das Lesen endet.
 //! Die "Datei" ist ein Byte-Slice; `FileReader::Read` liefert min(Platz, Rest) Bytes (reguläre Datei).
-//! NICHT übersetzt: ReadFull/ReadFromBuffer/Consume (von Profile nicht benutzt), Rewind/Reset.
+//! NICHT übersetzt: ReadFull/ReadFromBuffer (von Profile nicht benutzt; Read/Consume seit k2d als data_mut/consume), Rewind/Reset.
 
 const MAX_SIZE: usize = 512 * 1024;
 
@@ -80,6 +80,16 @@ impl<'a> BufferedReader<'a> {
         self.pos += n;
         self.tail += n;
         true
+    }
+
+    /// `BufferedReader::Read()`: die gepufferten Bytes (head..tail), veränderbar (k2d: ReadCsvRecord)
+    pub fn data_mut(&mut self) -> &mut [u8] {
+        &mut self.data[self.head..self.tail]
+    }
+
+    /// `BufferedReader::Consume(n)` (k2d)
+    pub fn consume(&mut self, n: usize) {
+        self.head += n;
     }
 
     /// ReadBufferedLine: eine Zeile bis '\n' (ein davorstehendes '\r' entfällt)

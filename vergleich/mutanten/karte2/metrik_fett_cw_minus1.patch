@@ -1,0 +1,13 @@
+diff --git a/canvas_core/src/font_metric.rs b/canvas_core/src/font_metric.rs
+index a56bd1b..3f1f518 100644
+--- a/canvas_core/src/font_metric.rs
++++ b/canvas_core/src/font_metric.rs
+@@ -43,7 +43,7 @@ impl Font {
+     /// Rückgabe (Breite, Höhe)
+     pub fn text_size(&self, text: &str) -> (u32, u32) {
+         let cw = if self.bold {
+-            self.height.wrapping_mul(6).wrapping_add(4) / 8
++            self.height.wrapping_mul(6).wrapping_add(3) / 8
+         } else {
+             self.height.wrapping_mul(5).wrapping_add(4) / 8
+         };

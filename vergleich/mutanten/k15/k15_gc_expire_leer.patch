@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.410608062 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.410840312 +0100
+@@ -165,7 +165,7 @@
+ 
+     pub fn expire(&mut self) {
+         let clock = self.bb.gps_info.clock;
+-        self.bb.calculated_info.expire(clock);
++        let _ = clock;
+     }
+ 
+     pub fn clear_airspaces(&mut self) {

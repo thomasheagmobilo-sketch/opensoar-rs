@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -419,7 +419,7 @@
+         s.write32(self.id);
+         s.write_steady(self.stamp);
+         let mut flags = FIX_FLAG_LOCATION;
+-        if self.altitude != -1 {
++        if self.altitude != 0 {
+             flags |= FIX_FLAG_ALTITUDE;
+         }
+         let fix = make_fix(self.key, flags, 0, self.location, Angle::zero(), 0.0, 0.0, self.altitude, 0.0, 0);

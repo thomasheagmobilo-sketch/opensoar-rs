@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.819314319 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.819509528 +0100
+@@ -86,7 +86,7 @@
+         // Rückfall auf gewöhnliches POSIX: O_WRONLY|O_CREAT|O_TRUNC
+         match OpenOptions::new().write(true).create(true).truncate(true).mode(0o666).open(path_of(path)) {
+             // Wie im Original bleibt tmp_path auch im Rückfall gesetzt (Commit benennt dann die fehlende .tmp um -> Fehler)
+-            Ok(f) => Ok(FileOutputStream { file: Some(f), path: path.to_vec(), tmp_path: Some(tmp) }),
++            Ok(f) => Ok(FileOutputStream { file: Some(f), path: path.to_vec(), tmp_path: None }),
+             Err(e) => Err(FileError::Errno { code: errno_of(&e), msg: format!("Failed to create {}", lossy(path)) }),
+         }
+     }

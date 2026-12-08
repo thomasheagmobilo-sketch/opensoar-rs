@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.740217570 +0100
++++ b/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.740323654 +0100
+@@ -30,7 +30,7 @@
+ /// Das Original läuft bis NE_COUNT=132 über ein Feld mit 131 Namen und dem Abschluss nullptr: ein unbekannter
+ /// Name führt dort zu StringIsEqual(data, nullptr), also strcmp mit NULL = Absturz. Hier: -1 (kein Absturz).
+ pub fn find_ne(data: &[u8]) -> i32 {
+-    for (i, n) in TEXT2NE.iter().enumerate() {
++    for (i, n) in TEXT2NE.iter().enumerate().take(TEXT2NE.len() - 1) {
+         if data == n.as_bytes() {
+             return i as i32;
+         }

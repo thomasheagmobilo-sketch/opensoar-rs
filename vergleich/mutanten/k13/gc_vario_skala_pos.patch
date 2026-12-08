@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.834590834 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.835301293 +0100
+@@ -538,7 +538,7 @@
+         let calculated = &mut self.bb.calculated_info;
+         let glide_polar = &self.bb.computer_settings.polar.glide_polar_task;
+         let fs = self.stats_computer.get_flight_stats();
+-        calculated.common_stats.vario_scale_positive = fs.get_vario_scale_positive().max(glide_polar.get_mc());
++        calculated.common_stats.vario_scale_positive = fs.get_vario_scale_positive();
+         calculated.common_stats.vario_scale_negative = fs.get_vario_scale_negative().min(-glide_polar.get_s_best_ld());
+     }
+ }

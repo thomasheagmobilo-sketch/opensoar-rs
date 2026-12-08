@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/proxy_blackboard_listener.rs b/blackboard/src/proxy_blackboard_listener.rs
+index 65d3390..96cf19f 100644
+--- a/blackboard/src/proxy_blackboard_listener.rs
++++ b/blackboard/src/proxy_blackboard_listener.rs
+@@ -25,7 +25,7 @@ impl BlackboardListener for ProxyBlackboardListener {
+         self.next.borrow_mut().on_calculated_update(basic, calculated);
+     }
+     fn on_computer_settings_update(&mut self, settings: &ComputerSettings) {
+-        self.next.borrow_mut().on_computer_settings_update(settings);
++
+     }
+     fn on_ui_settings_update(&mut self, settings: &UiSettings) {
+         self.next.borrow_mut().on_ui_settings_update(settings);

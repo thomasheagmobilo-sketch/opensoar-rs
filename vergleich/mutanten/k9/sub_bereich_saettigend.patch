@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/operation.rs b/ueberwachung/src/operation.rs
+--- a/ueberwachung/src/operation.rs
++++ b/ueberwachung/src/operation.rs
+@@ -331,7 +331,7 @@
+             proxy: ProxyOperationEnvironment::new(other),
+             parent_start: start,
+             // unsigned-Arithmetik wie im Original (Ueberlauf umlaufend)
+-            parent_range: end.wrapping_sub(start),
++            parent_range: end.saturating_sub(start),
+             range: 0,
+         }
+     }

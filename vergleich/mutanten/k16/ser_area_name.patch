@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -31,7 +31,7 @@
+             }
+         }
+         TaskPointType::AST => b"Turn",
+-        TaskPointType::AAT => b"Area",
++        TaskPointType::AAT => b"Arca",
+         TaskPointType::FINISH => b"Finish",
+     }
+ }

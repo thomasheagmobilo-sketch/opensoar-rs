@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.806048122 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.806301373 +0100
+@@ -89,7 +89,7 @@
+             }
+         }
+         match nearest {
+-            Some(a) => Self::new(a, nearest_delta),
++            Some(a) => Self::new(a, nearest_delta.abs()),
+             None => Self::default(),
+         }
+     }

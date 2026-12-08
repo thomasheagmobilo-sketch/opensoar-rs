@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.717332106 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.717690690 +0100
+@@ -361,7 +361,7 @@
+     let mut text = PCMET_FTP.to_vec();
+     text.extend_from_slice(
+         format!(
+-            "/{}_{}_lv_{:06}_p_{:03}_{:04}.tiff",
++            "/{}_{}_lv_{:06}_p_{:03}_{:03}.tiff",
+             TYPE_NAMES[info.type_ as usize], AREA_NAMES[info.area as usize], info.level, info.step, run
+         )
+         .as_bytes(),

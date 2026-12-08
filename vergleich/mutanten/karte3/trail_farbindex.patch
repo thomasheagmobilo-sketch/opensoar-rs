@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/trail_renderer.rs b/renderer_core/src/trail_renderer.rs
+index 834aef3..446ef92 100644
+--- a/renderer_core/src/trail_renderer.rs
++++ b/renderer_core/src/trail_renderer.rs
+@@ -45,7 +45,7 @@ pub struct TrailDerived {
+ 
+ fn get_snail_color_index(vario: f64, min_vario: f64, max_vario: f64) -> usize {
+     let cv = if vario < 0.0 { -vario / min_vario } else { vario / max_vario };
+-    ((((cv + 1.0) / 2.0 * NUMSNAILCOLORS as f64) as i32).clamp(0, NUMSNAILCOLORS as i32 - 1)) as usize
++    ((((cv + 1.1) / 2.0 * NUMSNAILCOLORS as f64) as i32).clamp(0, NUMSNAILCOLORS as i32 - 1)) as usize
+ }
+ 
+ fn get_altitude_color_index(alt: f64, min_alt: f64, max_alt: f64) -> usize {

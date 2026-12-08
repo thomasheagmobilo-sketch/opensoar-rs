@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -140,7 +140,7 @@
+     } else if !basic.location_available.is_valid() {
+         "Fix invalid"
+     } else if !basic.gps_altitude_available.is_valid() {
+-        "2D fix"
++        "2D Fix"
+     } else {
+         "3D fix"
+     }

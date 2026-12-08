@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_queue.rs	2026-12-08 02:22:40.787212184 +0100
++++ b/eingabe/src/input_queue.rs	2026-12-08 02:22:40.787322726 +0100
+@@ -56,7 +56,7 @@
+         let copy = self.gce_queue;
+         self.gce_queue = [-1; MAX_GCE_QUEUE];
+         for &id in copy.iter() {
+-            if id != -1 {
++            if id > 0 {
+                 gce_real(id as u32);
+             }
+         }

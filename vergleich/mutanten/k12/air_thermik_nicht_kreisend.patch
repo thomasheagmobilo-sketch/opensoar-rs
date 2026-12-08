@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.158193452 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.158383160 +0100
+@@ -172,7 +172,7 @@
+         if calculated.circling_info.circling {
+             Self::current_thermal(basic, &calculated.circling_info, &mut calculated.climb.current_thermal);
+         } else {
+-            calculated.climb.current_thermal = calculated.climb.last_thermal;
++            calculated.climb.current_thermal.clear();
+         }
+ 
+         {

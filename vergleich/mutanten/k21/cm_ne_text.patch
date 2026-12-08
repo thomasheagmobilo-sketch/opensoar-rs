@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.620911073 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.621055073 +0100
+@@ -132,7 +132,7 @@
+                         config.n2event[key as usize] = self.event_id as i16;
+                     } else {
+                         // der Text steht im Original auch hier so ("GCE")
+-                        log(logs, &[b"Invalid GCE data: ", &self.data, b" at ", &ln]);
++                        log(logs, &[b"Invalid NE data: ", &self.data, b" at ", &ln]);
+                     }
+                 }
+                 b"label" => {}

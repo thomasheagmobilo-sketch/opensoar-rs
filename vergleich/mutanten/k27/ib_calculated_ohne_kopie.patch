@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/interface_blackboard.rs b/blackboard/src/interface_blackboard.rs
+index c68393c..97a4780 100644
+--- a/blackboard/src/interface_blackboard.rs
++++ b/blackboard/src/interface_blackboard.rs
+@@ -36,7 +36,7 @@ impl InterfaceBlackboard {
+     }
+ 
+     pub fn read_blackboard_calculated(&mut self, derived_info: &DerivedInfo) {
+-        self.live.calculated_info = derived_info.clone();
++
+     }
+ 
+     pub fn read_blackboard_basic(&mut self, nmea_info: &MoreData) {

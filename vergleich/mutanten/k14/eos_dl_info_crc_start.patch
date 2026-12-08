@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..e75a700 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -119,7 +119,7 @@ fn get_flight_info(port: &mut dyn Port, index: u8, env: &mut dyn Env) -> PResult
+     let mut info = [0u8; 94];
+     info[0] = 0x06;
+     port.full_read_single(&mut info[1..], env, COMMUNICATION_TIMEOUT)?;
+-    if update_crc8(&info, 0xFF) != 0 {
++    if update_crc8(&info, 0xFE) != 0 {
+         return Err(runtime("Bad CRC"));
+     }
+     // Flight ID for downloading is the index (1 = newest), not the ID from this message

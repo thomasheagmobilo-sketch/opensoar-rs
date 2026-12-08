@@ -1,0 +1,11 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.076716112 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.076953863 +0100
+@@ -125,7 +125,7 @@
+             }
+             let remaining = clock.remaining_signed();
+             if remaining <= 0 {
+-                return Err(timeout("Timeout"));
++                return Err(timeout("Time out"));
+             }
+             advance_clock(remaining);
+         }

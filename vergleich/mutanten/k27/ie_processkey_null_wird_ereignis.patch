@@ -1,0 +1,17 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..6e4b91a 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -217,11 +217,8 @@ impl<H: InputHost> InputEvents<H> {
+             return true;
+         }
+         let event_id = self.key_to_event(mode, self.overlay_mode, key_code);
+-        if event_id == 0 {
+-            return false;
+-        }
+         self.process_event(event_id);
+-        true
++        event_id != 0
+     }
+ 
+     /// `processKey()`

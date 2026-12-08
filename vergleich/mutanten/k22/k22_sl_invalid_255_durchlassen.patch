@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.772461085 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.772663085 +0100
+@@ -108,7 +108,7 @@
+             return None;
+         }
+         let r = (diff_busy.wrapping_mul(100) / total) as u8;
+-        if r == INVALID { None } else { Some(r) }
++        Some(r)
+     }
+ 
+     /// Wie `cpu`, liest aber selbst (`read_string(path, 256)`).

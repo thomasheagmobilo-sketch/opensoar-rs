@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..ed35fbd 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -335,7 +335,6 @@ impl<H: InputHost> InputEvents<H> {
+                 self.host.load_flarm_databases();
+                 if misc == b"show" {
+                     self.host.show_traffic_radar();
+-                    return;
+                 }
+                 if !self.host.get_traffic_widget() {
+                     return;

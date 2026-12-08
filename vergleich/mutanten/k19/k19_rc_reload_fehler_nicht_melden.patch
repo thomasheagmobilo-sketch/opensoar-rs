@@ -1,0 +1,10 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.935267048 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.935538883 +0100
+@@ -121,7 +121,6 @@
+         let mut new_map = match terrain.load_overview(&new_name) {
+             Ok(m) => m,
+             Err(()) => {
+-                terrain.log_load_error();
+                 return Ok(());
+             }
+         };

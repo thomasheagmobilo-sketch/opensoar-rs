@@ -1,0 +1,13 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.307013371 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.307171829 +0100
+@@ -252,9 +252,7 @@
+             }
+         } else if name == b"sha256" {
+             // Fehler: der Hash bleibt, wie er war (die Ausnahme tritt vor dem Zuweisen auf)
+-            if let Some(h) = parse_hex_string32(value) {
+-                file.sha256_hash = h;
+-            }
++            file.sha256_hash = parse_hex_string32(value).unwrap_or([0; 32]);
+         }
+     }
+ 

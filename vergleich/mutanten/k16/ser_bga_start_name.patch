@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -91,7 +91,7 @@
+         Shape::DAEC_KEYHOLE => node.set_attribute(b"type", b"Keyhole"),
+         Shape::BGAFIXEDCOURSE => node.set_attribute(b"type", b"BGAFixedCourse"),
+         Shape::BGAENHANCEDOPTION => node.set_attribute(b"type", b"BGAEnhancedOption"),
+-        Shape::BGA_START => node.set_attribute(b"type", b"BGAStartSector"),
++        Shape::BGA_START => node.set_attribute(b"type", b"BGAStart"),
+         Shape::ANNULAR_SECTOR => {
+             let z = any.downcast_ref::<AnnularSectorZone>().expect("Ring");
+             node.set_attribute(b"type", b"Sector");

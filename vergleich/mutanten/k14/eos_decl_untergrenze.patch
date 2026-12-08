@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..21a80bd 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -45,7 +45,7 @@ fn float_le(deg: f64) -> [u8; 4] {
+ /// LXEosDevice::Declare (ohne `home`, im Original unbenutzt). Jede Ausnahme wird zu `false`.
+ pub fn declare(port: &mut dyn Port, declaration: &Declaration, env: &mut dyn Env) -> bool {
+     // Declaration can have maximum 12 items, including takeoff and landing
+-    if declaration.size() < 2 || declaration.size() > 10 {
++    if declaration.size() < 1 || declaration.size() > 10 {
+         return false;
+     }
+     port.stop_rx_thread();

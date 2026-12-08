@@ -1,0 +1,15 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -25,10 +25,8 @@
+ 
+ /// InfoBoxContentAlternateName::Update
+ pub fn update_alternate_name(data: &mut InfoBoxData, mut index: u32, alternates: Option<&AlternateList>, basic: &MoreData) {
+-    let Some(alternates) = alternates else {
+-        data.set_invalid();
+-        return;
+-    };
++    let empty = AlternateList::new();
++    let alternates = alternates.unwrap_or(&empty);
+     let sel = select(alternates, &mut index);
+     let alternate = point(alternates, sel);
+ 

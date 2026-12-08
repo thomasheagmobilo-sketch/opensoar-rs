@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.506948179 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.507141847 +0100
+@@ -41,7 +41,6 @@
+         self.steady = false;
+         self.last = x;
+         self.clock.update(now);
+-        self.v = 0.0;
+     }
+ 
+     pub fn mouse_move(&mut self, x: i32, now: i64) {

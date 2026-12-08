@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..61b9d81 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -14,7 +14,6 @@ const ACK: u8 = 0x06;
+ 
+ /// LXEosDevice::WriteAndWaitForACK
+ pub fn write_and_wait_for_ack(port: &mut dyn Port, message: &[u8], env: &mut dyn Env) -> PResult<()> {
+-    port.full_flush(env, 50 * MS, 200 * MS)?;
+     port.full_write(message, env, COMMUNICATION_TIMEOUT)?;
+     port.wait_for_byte(ACK, env, COMMUNICATION_TIMEOUT)
+ }

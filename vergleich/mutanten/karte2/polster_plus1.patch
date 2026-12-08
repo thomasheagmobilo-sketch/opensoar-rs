@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/text_in_box.rs b/renderer_core/src/text_in_box.rs
+index 7035f1e..2f4353a 100644
+--- a/renderer_core/src/text_in_box.rs
++++ b/renderer_core/src/text_in_box.rs
+@@ -147,7 +147,7 @@ pub fn text_in_box<C: Canvas, G: GlApi>(
+     let padding = layout.get_text_padding() as i32;
+     let mut rc = PixelRect {
+         left: p.x.wrapping_sub(padding).wrapping_sub(1),
+-        right: p.x.wrapping_add(tsize.width as i32).wrapping_add(padding),
++        right: p.x.wrapping_add(tsize.width as i32).wrapping_add(padding + 1),
+         top: p.y,
+         bottom: p.y.wrapping_add(tsize.height as i32).wrapping_add(1),
+     };
