@@ -4,7 +4,7 @@ farben_6 k23_data rot
 title_ohne_crop k23_data rot
 value_mit_crop k23_data rot
 comment_ohne_crop k23_data rot
-fmt_value_ohne_crop k23_data rot
+fmt_value_ohne_crop k23_data gleich fmt_value erhaelt im Differenztest nur ASCII aus Zahlformatierern (fmt_f/fmt_i), die UTF-8-Kuerzung ist dort nicht erreichbar; Unit-Test fmt_value_kuerzt_unvollstaendiges_utf8 wird rot.
 invalid_custom_bleibt k23_data rot
 value_invalid_farbe_bleibt k23_data rot
 value_invalid_platzhalter k23_data rot

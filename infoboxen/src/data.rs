@@ -238,3 +238,21 @@ impl InfoBoxData {
         self.comment.assign(&uu::format_user_vertical_speed(v, true, include_sign));
     }
 }
+
+#[cfg(test)]
+mod tests_utf8 {
+    use super::*;
+
+    /// fmt_value bekommt im Differenztest nur ASCII aus Zahlformatierern; die UTF-8-Kürzung
+    /// (CropIncompleteUTF8 nach vformat_to_n) wird deshalb hier direkt geprüft.
+    #[test]
+    fn fmt_value_kuerzt_unvollstaendiges_utf8() {
+        let mut d = InfoBoxData::default();
+        // 30 ASCII-Bytes + "ä" (2 Bytes) -> Abschneiden auf 31 Bytes trennt das "ä".
+        let mut s = vec![b'a'; 30];
+        s.extend_from_slice("äb".as_bytes());
+        d.fmt_value(&s);
+        assert_eq!(d.value.get(), &s[..30]);
+        assert!(core::str::from_utf8(d.value.get()).is_ok());
+    }
+}
