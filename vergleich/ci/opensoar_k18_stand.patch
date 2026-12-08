@@ -1,0 +1,13 @@
+diff --git a/src/Cloud/Thermal.cpp b/src/Cloud/Thermal.cpp
+index 77e967de87..0a73241245 100644
+--- a/src/Cloud/Thermal.cpp
++++ b/src/Cloud/Thermal.cpp
+@@ -92,7 +92,7 @@ CloudThermal
+ CloudThermal::Load(Deserialiser &s)
+ {
+   s.Read8();
+-  const unsigned client_key = s.Read64();
++  const uint64_t client_key = s.Read64();
+ 
+   std::chrono::steady_clock::time_point time;
+   s >> time;

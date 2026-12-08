@@ -1,0 +1,11 @@
+--- a/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.845092241 +0100
++++ b/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.845228200 +0100
+@@ -88,7 +88,7 @@
+                 break;
+             }
+         }
+-        if !self.eof || self.head == self.tail {
++        if true {
+             return None;
+         }
+         // letzte Zeile ohne Zeilenende: terminieren

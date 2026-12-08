@@ -1,0 +1,11 @@
+--- a/infoboxen/src/infobox_settings.rs
++++ b/infoboxen/src/infobox_settings.rs
+@@ -48,7 +48,7 @@
+ 
+ impl PanelName {
+     pub fn set(&mut self, s: &str) {
+-        let mut end = s.len().min(NAME_CAPACITY - 1);
++        let mut end = s.len().min(NAME_CAPACITY);
+         while !s.is_char_boundary(end) {
+             end -= 1;
+         }

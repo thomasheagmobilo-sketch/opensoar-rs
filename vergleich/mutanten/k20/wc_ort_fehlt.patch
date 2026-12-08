@@ -1,0 +1,10 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.964529033 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.964735909 +0100
+@@ -111,7 +111,6 @@
+             checked_append(&mut self.ids_inside, MAX_IDS, id);
+         } else if as_.is_warning() {
+             checked_append(&mut self.ids_warning, MAX_IDS, id);
+-            checked_append(&mut self.locations, MAX_LOCATIONS, as_.get_solution().location);
+         }
+ 
+         if !as_.is_ack_expired() {

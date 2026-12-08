@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -140,7 +140,7 @@
+                 b.append(")")?;
+             }
+         } else if concise {
+-            b.append("Info Hide")?;
++            b.append("Info Hid")?;
+         } else {
+             b.append("Map (Full screen)")?;
+         }

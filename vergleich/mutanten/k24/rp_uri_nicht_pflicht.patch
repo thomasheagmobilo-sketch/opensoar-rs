@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.212445611 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.212525153 +0100
+@@ -62,7 +62,7 @@
+     }
+ 
+     pub fn is_valid(&self) -> bool {
+-        !self.name.is_empty() && !self.uri.is_empty()
++        !self.name.is_empty()
+     }
+ 
+     pub fn has_hash(&self) -> bool {

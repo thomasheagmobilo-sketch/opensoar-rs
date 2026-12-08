@@ -1,0 +1,10 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -225,7 +225,6 @@
+     /// `OpenLayout()`
+     pub fn open_layout(&mut self, layout: &PageLayout) {
+         self.leave_page();
+-        self.ui_state.pages.special_page = *layout;
+         self.load_layout(layout);
+     }
+ 

@@ -1,0 +1,8 @@
+# Gleichbleibende k15-Mutanten (Name Begruendung); erzeuge_mutanten.py legt ihre Patches in offen/ ab
+k15_gc_expire_leer GlideComputer::expire (glide_computer.rs 166-169) ruft expire mit der Uhr des letzten GPS-Satzes auf; Verfallsfenster 3 s bzw. 1 h gegen Werte, die im selben Schritt aktualisiert wurden - im Treiber verfaellt nichts (Pfad wird ausgefuehrt und per Abdeckung belegt, die Wirkung bleibt im Zustandshash unsichtbar).
+k15_gc_contest_incremental_leer Treiber ruft set_contest_incremental nur mit true auf (false loest in Rust einen Assert aus, siehe ContestManager), true ist schon die Voreinstellung (contest_computer.rs 30) - aequivalenter Mutant.
+k15_tc_contest_incremental_leer wie vorher: nur true wird gesetzt, Voreinstellung ist true.
+k15_cc_incremental_leer wie vorher: nur true wird gesetzt, Voreinstellung ist true.
+k15_ev_flarm_kein_verkehr rx waechst im Treiber nur in Schritten +1 modulo 4 (0,1,2,3,0), der Uebergang 1 nach 0 kommt nie vor; last_traffic ist beim Wechsel auf 0 immer 3, daher aendert `> 1` statt `> 0` nichts (aequivalent fuer die erreichbaren Folgen).
+k15_ev_reset_flug_vergessen GlideComputerEvents::reset wird von GlideComputer nicht aufgerufen (nur Rust-API/Unit-Test), im Treiber nicht erreichbar; per Unit-Test events::tests_k15 abgedeckt.
+k15_cc_exhaustive_ergebnis_invertiert Rueckgabewert von ContestComputer::solve_exhaustive wird vom einzigen Aufrufer (task_computer.rs 212) verworfen; der invertierte Wert erreicht keinen Zustand - aequivalent.

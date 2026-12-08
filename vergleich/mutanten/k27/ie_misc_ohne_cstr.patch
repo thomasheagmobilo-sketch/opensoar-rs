@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..3bc9d45 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -313,7 +313,6 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// Aufruf der Ereignisfunktion Nr. `idx` aus TEXT2EVENT
+     fn call_event(&mut self, idx: usize, misc: &[u8]) {
+-        let misc = cstr(misc);
+         let name = TEXT2EVENT[idx].1;
+         match name {
+             "eventLockScreen" => self.host.show_lock_box(),

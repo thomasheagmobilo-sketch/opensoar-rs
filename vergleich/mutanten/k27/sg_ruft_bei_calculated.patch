@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/scope_gps_listener.rs b/blackboard/src/scope_gps_listener.rs
+index 34701ec..ef5f63a 100644
+--- a/blackboard/src/scope_gps_listener.rs
++++ b/blackboard/src/scope_gps_listener.rs
+@@ -18,7 +18,9 @@ impl BlackboardListener for Inner {
+     fn on_gps_update(&mut self, basic: &MoreData) {
+         (self.function)(basic);
+     }
+-    fn on_calculated_update(&mut self, _basic: &MoreData, _calculated: &DerivedInfo) {}
++    fn on_calculated_update(&mut self, basic: &MoreData, _calculated: &DerivedInfo) {
++        (self.function)(basic);
++    }
+     fn on_computer_settings_update(&mut self, _settings: &ComputerSettings) {}
+     fn on_ui_settings_update(&mut self, _settings: &UiSettings) {}
+ }

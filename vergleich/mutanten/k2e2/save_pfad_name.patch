@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/waypoint_glue.rs b/wegpunkte/src/waypoint_glue.rs
+--- a/wegpunkte/src/waypoint_glue.rs
++++ b/wegpunkte/src/waypoint_glue.rs
+@@ -40,7 +40,7 @@
+     file.commit()?;
+     let mut m = b"Waypoint file '".to_vec();
+     m.extend_from_slice(&path);
+-    m.extend_from_slice(b"' saved");
++    m.extend_from_slice(b"' saved.");
+     log.log_format(&m);
+     Ok(())
+ }

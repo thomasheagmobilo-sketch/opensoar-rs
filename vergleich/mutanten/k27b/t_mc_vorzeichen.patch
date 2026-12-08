@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..3b3d149 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -213,7 +213,7 @@ fn mac_cready<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         }
+         b"down" => {
+             let step = h.to_sys_vspeed(h.user_vspeed_step());
+-            h.aufruf(Aufruf::OffsetManualMacCready(-step));
++            h.aufruf(Aufruf::OffsetManualMacCready(step));
+         }
+         b"auto toggle" => {
+             let v = !h.einstellungen().auto_mc;

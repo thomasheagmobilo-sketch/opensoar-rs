@@ -1,0 +1,12 @@
+diff --git a/basis_core/src/team_code.rs b/basis_core/src/team_code.rs
+--- a/basis_core/src/team_code.rs
++++ b/basis_core/src/team_code.rs
+@@ -121,7 +121,7 @@
+ 
+     pub fn update(&mut self, bearing: Angle, range: f64) {
+         convert_bearing_to_team_code(bearing, &mut self.code);
+-        number_to_team_code(uround(range / 100.0), &mut self.code, 2, 0);
++        number_to_team_code((range / 100.0) as u32, &mut self.code, 2, 0);
+     }
+ 
+     /// Update(const char *): StaticString-Zuweisung (abgeschnitten auf 9 Zeichen, Rest des Puffers bleibt).

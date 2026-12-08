@@ -1,0 +1,14 @@
+[package]
+name = "taskdateien"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+profile_core = { path = "../profile_core" }
+igc = { path = "../igc" }
+dateileser = { path = "../dateileser" }
+engine_task = { path = "../engine_task" }
+engine_trace_wp = { path = "../engine_trace_wp" }

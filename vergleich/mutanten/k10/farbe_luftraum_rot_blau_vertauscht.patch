@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/look.rs b/kreuzschnitt/src/look.rs
+--- a/kreuzschnitt/src/look.rs
++++ b/kreuzschnitt/src/look.rs
+@@ -16,7 +16,7 @@
+ 
+ /// `Color(RGB8Color)`
+ pub fn color_of(c: Rgb8) -> Color {
+-    Color::rgb(c.r, c.g, c.b)
++    Color::rgb(c.b, c.g, c.r)
+ }
+ 
+ /// `ChartLook::Style` (Reihenfolge wie im Original)

@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:01.915237293 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:01.915879128 +0100
+@@ -72,7 +72,7 @@
+         TypeFilter::Finish => waypoint.is_finishpoint(),
+         TypeFilter::FaiTriangleLeft => v.is_fai_triangle_point(&to_task(waypoint), false),
+         TypeFilter::FaiTriangleRight => v.is_fai_triangle_point(&to_task(waypoint), true),
+-        TypeFilter::User => waypoint.origin == WaypointOrigin::User,
++        TypeFilter::User => waypoint.origin == WaypointOrigin::Map,
+         TypeFilter::File1 => waypoint.origin == WaypointOrigin::Primary,
+         TypeFilter::File2 => waypoint.origin == WaypointOrigin::Additional,
+         TypeFilter::Map => waypoint.origin == WaypointOrigin::Map,

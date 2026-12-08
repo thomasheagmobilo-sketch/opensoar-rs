@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/task_auto_pilot.rs b/wiedergabe/src/task_auto_pilot.rs
+index 36e2b64..b240421 100644
+--- a/wiedergabe/src/task_auto_pilot.rs
++++ b/wiedergabe/src/task_auto_pilot.rs
+@@ -264,7 +264,7 @@ impl TaskAutoPilot {
+         match self.acstate {
+             AcState::Cruise | AcState::FinalGlide => {
+                 let stat = task.get_leg_stats();
+-                if stat.solution_remaining.v_opt > 0.0 {
++                if stat.solution_remaining.v_opt >= 0.0 {
+                     state.true_airspeed = stat.solution_remaining.v_opt * self.speed_factor;
+                 } else {
+                     state.true_airspeed = glide_polar.get_v_best_ld();

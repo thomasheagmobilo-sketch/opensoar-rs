@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..9cff88e 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -217,9 +217,7 @@ impl DeviceBlackboard {
+             }
+ 
+             basic.expire_wall_clock(now);
+-            if !basic.alive.is_valid() {
+-                modified = true;
+-            }
++            modified = true;
+         }
+ 
+         if modified {

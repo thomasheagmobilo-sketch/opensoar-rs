@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..46b20df 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -4,7 +4,7 @@
+ use crate::port::{Env, PResult, Port, TimeoutClock};
+ use nmea::c_parse::strtoul;
+ 
+-const SIZE: usize = 256;
++const SIZE: usize = 255;
+ 
+ /// util/StaticFifoBuffer.hxx (nur was der Leser braucht): head/tail über festem Feld.
+ struct Fifo {

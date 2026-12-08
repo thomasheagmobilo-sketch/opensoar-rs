@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.811688105 +0100
++++ b/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.812075273 +0100
+@@ -22,10 +22,6 @@
+ 
+ /// UpdateInfoBoxSpeedIndicated
+ pub fn update_speed_indicated(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.airspeed_available.is_valid() {
+-        data.set_invalid();
+-        return;
+-    }
+     data.set_value_from_speed(basic.indicated_airspeed, false);
+ }
+ 

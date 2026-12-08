@@ -1,0 +1,13 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -251,9 +251,7 @@
+             return;
+         }
+         let configured = self.configured_layout();
+-        if self.ui_state.pages.special_page.bottom == configured.bottom {
+-            return;
+-        }
++        
+         self.ui_state.pages.special_page.bottom = configured.bottom;
+         if self.ui_state.pages.special_page == configured {
+             self.ui_state.pages.special_page.set_undefined();

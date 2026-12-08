@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -107,7 +107,7 @@
+ /// UpdateInfoBoxCPULoad; `percent_load` ist das Ergebnis von SystemLoadCPU()
+ pub fn update_cpu_load(data: &mut InfoBoxData, percent_load: Option<u8>) {
+     if let Some(p) = percent_load {
+-        data.set_value_from_percent(p as f64);
++        data.set_value(fmt_i(0, p as i64).as_slice());
+     } else {
+         data.set_invalid();
+     }

@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..625da6b 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -337,9 +337,6 @@ impl<H: InputHost> InputEvents<H> {
+                     self.host.show_traffic_radar();
+                     return;
+                 }
+-                if !self.host.get_traffic_widget() {
+-                    return;
+-                }
+                 match misc {
+                     b"zoom auto toggle" => self.host.traffic_widget("ToggleAutoZoom"),
+                     b"zoom in" => self.host.traffic_widget("ZoomIn"),

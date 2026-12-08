@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..25a48e6 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -95,7 +95,6 @@ pub fn download_flight(
+         env.set_progress_position(100);
+         Ok(())
+     })();
+-    port.start_rx_thread();
+     Ok(r.is_ok())
+ }
+ 

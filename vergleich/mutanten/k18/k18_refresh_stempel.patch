@@ -1,0 +1,10 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -488,7 +488,6 @@
+         if let Some(i) = self.list.iter().position(|c| c.key == key) {
+             let mut c = self.list.remove(i).unwrap();
+             c.address = address;
+-            c.stamp = now;
+             /* Refresh(): nur bei "location != client.location" (+0 gegen -0 bleibt unveraendert, NaN immer) */
+             if location != c.location {
+                 c.location = location;

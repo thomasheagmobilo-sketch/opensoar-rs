@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.183935698 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.184614158 +0100
+@@ -15,7 +15,7 @@
+ 
+ /// snprintf("%s") in char[256]: der Parameter ist ein C-String, das Ergebnis wird auf 255 Bytes gekürzt
+ fn url_mit(prefix: &[u8], code: &[u8], suffix: &[u8]) -> Vec<u8> {
+-    let n = code.iter().position(|&b| b == 0).unwrap_or(code.len());
++    let n = code.len();
+     let mut v = prefix.to_vec();
+     v.extend_from_slice(&code[..n]);
+     v.extend_from_slice(suffix);

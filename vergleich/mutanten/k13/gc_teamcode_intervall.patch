@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.666070018 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.666344810 +0100
+@@ -411,7 +411,7 @@
+ 
+         // Only calculate every 10sec otherwise cancel calculation
+         let now = self.steady_now;
+-        if !self.last_team_code_update.check(now, 10_000 * MS) {
++        if !self.last_team_code_update.check(now, 9_000 * MS) {
+             return;
+         }
+         self.last_team_code_update.update(now);

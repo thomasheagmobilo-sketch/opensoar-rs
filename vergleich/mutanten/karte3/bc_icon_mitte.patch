@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/icon.rs b/renderer_core/src/icon.rs
+index fa1c80e..07966a6 100644
+--- a/renderer_core/src/icon.rs
++++ b/renderer_core/src/icon.rs
+@@ -78,7 +78,7 @@ impl MaskedIcon {
+         let bs = bitmap_size(id);
+         self.size = PixelSize::new(bs.width.wrapping_mul(stretch) >> 10, bs.height.wrapping_mul(stretch) >> 10);
+         if center {
+-            self.origin = PixelPoint::new((self.size.width / 2) as i32, (self.size.height / 2) as i32);
++            self.origin = PixelPoint::new(((self.size.width + 1) / 2) as i32, (self.size.height / 2) as i32);
+         } else {
+             self.origin = PixelPoint::new(0, 0);
+         }

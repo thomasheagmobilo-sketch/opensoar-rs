@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.237112987 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.237617696 +0100
+@@ -312,7 +312,7 @@
+             }
+             start = next.map(|k| st + k + 1);
+         }
+-        true
++        !self.stations.is_empty()
+     }
+ 
+     /// NOAAStore::LoadFromProfile: `stations` ist der Profilwert (`None` = fehlt)

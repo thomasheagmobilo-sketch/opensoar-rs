@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..401a3cd 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -138,7 +138,7 @@ impl VarioBarRenderer<'_> {
+             vario_avg = 5.0;
+         }
+         if vario_avg < -5.0 {
+-            vario_avg = -5.0;
++            vario_avg = -4.9;
+         }
+ 
+         let mut offset_avg = (vario_avg / size_divisor) as i32;

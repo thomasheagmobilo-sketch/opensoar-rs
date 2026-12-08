@@ -1,0 +1,10 @@
+pixel_plus1 karte1_proj rot
+achsen_vertauscht karte1_proj rot
+drehrichtung karte1_proj rot
+rundung_abschneiden karte1_proj rot
+grenze_gleich karte1_proj rot
+div_gleitkomma karte1_proj rot
+breitenklemme karte1_proj rot
+vergleich_kleiner karte1_proj rot
+mitte_schiebung karte1_proj rot
+sichtbar_rand karte1_proj rot

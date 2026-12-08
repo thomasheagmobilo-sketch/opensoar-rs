@@ -46,6 +46,11 @@ pub fn advance_clock(ns: i64) {
     VNOW.fetch_add(ns, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Stand der virtuellen Uhr (ns).
+pub fn clock_now() -> i64 {
+    VNOW.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub fn reset_clock() {
     VNOW.store(CLOCK_BASE, std::sync::atomic::Ordering::Relaxed);
 }
@@ -72,6 +77,14 @@ impl TimeoutClock {
     }
 }
 
+/// Device/Port/State.hpp
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PortState {
+    Ready,
+    Failed,
+    Limbo,
+}
+
 pub trait Port {
     /// virtuell: Write(span) -> Anzahl geschriebener Bytes (darf Fehler werfen)
     fn write(&mut self, src: &[u8]) -> PResult<usize>;
@@ -89,6 +102,22 @@ pub trait Port {
     fn wait_read_raw(&mut self, timeout: i64) -> PResult<()>;
 
     // ---- nicht-virtuelle Helfer des Originals ----
+
+    /// virtuell: GetState(); Vorgabe aus get_state_ready (READY/FAILED), Ports mit LIMBO überschreiben.
+    fn get_state(&self) -> PortState {
+        if self.get_state_ready() { PortState::Ready } else { PortState::Failed }
+    }
+
+    /// Port::WaitConnected (Port.cpp:28)
+    fn wait_connected(&mut self, env: &mut dyn Env) -> PResult<bool> {
+        while self.get_state() == PortState::Limbo {
+            if env.is_cancelled() {
+                return Err(PortError::Cancelled);
+            }
+            env.sleep(200 * MS);
+        }
+        Ok(self.get_state() == PortState::Ready)
+    }
 
     fn write_byte(&mut self, ch: u8) -> PResult<()> {
         self.write(&[ch])?;
