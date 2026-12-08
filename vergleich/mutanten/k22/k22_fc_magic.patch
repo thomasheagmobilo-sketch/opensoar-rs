@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.927514170 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.927704629 +0100
+@@ -13,7 +13,7 @@
+ 
+ use crate::file_io::{delete, directory_create, path_of, FileError, FileOutputStream};
+ 
+-const FILE_CACHE_MAGIC: u32 = 0xab352f8b;
++const FILE_CACHE_MAGIC: u32 = 0xab352f8a;
+ 
+ #[derive(Clone, Copy, PartialEq, Eq)]
+ struct FileInfo {

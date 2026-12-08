@@ -1,0 +1,12 @@
+diff --git a/flarm/src/flarmnet.rs b/flarm/src/flarmnet.rs
+--- a/flarm/src/flarmnet.rs
++++ b/flarm/src/flarmnet.rs
+@@ -123,7 +123,7 @@
+         tmp[0] = line[bytes];
+         tmp[1] = line[bytes + 1];
+         bytes += 2;
+-        let ch = strtoul(&tmp, 0, 16).0 as u8;
++        let ch = (strtoul(&tmp, 0, 16).0 as u8) & 0x7f;
+         if p >= limit {
+             break;
+         }

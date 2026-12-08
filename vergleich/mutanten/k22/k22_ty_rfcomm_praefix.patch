@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.173056592 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.173287676 +0100
+@@ -39,7 +39,7 @@
+         }
+         true
+     } else {
+-        name.starts_with(b"rfcomm")
++        name.starts_with(b"rfcom")
+     }
+ }
+ 

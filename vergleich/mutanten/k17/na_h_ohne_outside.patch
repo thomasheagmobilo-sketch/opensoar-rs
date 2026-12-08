@@ -1,0 +1,10 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.974127992 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.974563160 +0100
+@@ -43,7 +43,6 @@
+         });
+         let pred = |a: &AirspacePtr| {
+             active_airspace_predicate(airspace_warnings, a)
+-                && outside.call(&a.borrow())
+                 && range.as_ref().is_none_or(|r| r.call(&a.borrow()))
+         };
+         find_horizontal(&basic.info.location, airspace_database, pred)

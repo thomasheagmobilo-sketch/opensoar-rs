@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..afffbb7 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -70,7 +70,6 @@ pub fn declare_at(port: &mut dyn Port, declaration: &Declaration, env: &mut dyn
+     let total_size = PREFIX_SIZE + task_size + SUFFIX_SIZE;
+ 
+     env.set_progress_range(total_size);
+-    port.stop_rx_thread();
+     let mut reader = PortNmeaReader::new(port, env);
+ 
+     if !begin_declaration(&mut reader, declaration, total_size, now)? {

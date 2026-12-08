@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.012574279 +0100
++++ b/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.012752405 +0100
+@@ -29,7 +29,7 @@
+             return Err(FileError::Runtime(format!("File empty: {}", lossy(path))));
+         }
+         /* file is too large */
+-        if m.size() > 1024 * 1024 * 1024 {
++        if m.size() > 1024 * 1024 * 1024 + 1 {
+             return Err(FileError::Runtime(format!("File too large: {}", lossy(path))));
+         }
+         if !m.is_file() {

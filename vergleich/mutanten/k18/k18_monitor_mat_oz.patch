@@ -1,0 +1,10 @@
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -356,7 +356,6 @@
+             /* task must be started already, but not finished */
+             || !stats.start.has_started() || stats.task_finished
+             /* not inside an existing observation zone */
+-            || stats.inside_oz
+             /* valid GPS fix required to calculate nearest turn point */
+             || !w.basic.location_available.is_valid()
+             /* we must be heading finish, and here we may insert new points */

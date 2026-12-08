@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -37,7 +37,7 @@
+ }
+ 
+ fn serialise_geo_point(node: &mut dyn WritableDataNode, data: &GeoPoint) {
+-    node.set_attribute_angle(b"longitude", data.longitude);
++    node.set_attribute_angle(b"longitude", data.latitude);
+     node.set_attribute_angle(b"latitude", data.latitude);
+ }
+ 

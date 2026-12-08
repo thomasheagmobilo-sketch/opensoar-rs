@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/label_block.rs b/renderer_core/src/label_block.rs
+index 5c61acb..2f3458b 100644
+--- a/renderer_core/src/label_block.rs
++++ b/renderer_core/src/label_block.rs
+@@ -5,7 +5,7 @@
+ use projection_core::dim::PixelRect;
+ 
+ const SCREEN_HEIGHT: u32 = 4096;
+-const BUCKET_SIZE: usize = 64;
++const BUCKET_SIZE: usize = 65;
+ const BUCKET_SHIFT: u32 = 7;
+ const BUCKET_HEIGHT: u32 = 1 << BUCKET_SHIFT;
+ const BUCKET_COUNT: u32 = SCREEN_HEIGHT / BUCKET_HEIGHT;

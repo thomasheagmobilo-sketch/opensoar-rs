@@ -1,0 +1,12 @@
+diff --git a/klang/src/audio_algorithms.rs b/klang/src/audio_algorithms.rs
+--- a/klang/src/audio_algorithms.rs
++++ b/klang/src/audio_algorithms.rs
+@@ -31,7 +31,7 @@
+         return;
+     }
+     for (i, d) in dest.iter_mut().enumerate().take(num_frames) {
+-        *d = d.wrapping_add(clip(src_reader(i).wrapping_mul(vol_percent as i32) / 100));
++        *d = d.saturating_add(clip(src_reader(i).wrapping_mul(vol_percent as i32) / 100));
+     }
+ }
+ 

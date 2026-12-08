@@ -1,0 +1,11 @@
+--- a/basis_core/src/units/units_store.rs
++++ b/basis_core/src/units/units_store.rs
+@@ -60,7 +60,7 @@
+ pub fn equals_preset_units(config: UnitSetting) -> u32 {
+     for (i, preset) in PRESETS.iter().enumerate() {
+         if config == preset.units {
+-            return (i + 1) as u32;
++            return i as u32;
+         }
+     }
+     0

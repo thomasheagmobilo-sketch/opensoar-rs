@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/flight_logger.rs b/fluglogger/src/flight_logger.rs
+index be18494..ba704b6 100644
+--- a/fluglogger/src/flight_logger.rs
++++ b/fluglogger/src/flight_logger.rs
+@@ -87,7 +87,7 @@ impl FlightLogger {
+             }
+         }
+ 
+-        if self.seen_flying && flight.on_ground {
++        if self.seen_flying && !flight.on_ground {
+             /* store preliminary landing time */
+             self.landing_time = basic.date_time_utc;
+ 

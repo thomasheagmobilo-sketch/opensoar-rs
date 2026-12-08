@@ -22,8 +22,10 @@
 #include "../ref/zip_stub/io/ZipLineReader.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <numeric>
+#include <set>
 #include <vector>
 #include <cstring>
 #include <iostream>
@@ -66,6 +68,40 @@ static int32_t genval(uint64_t seed, int mode, uint64_t x, uint64_t y) {
   if (mode == 0) return (int32_t)((h >> 32) % 4000);
   uint64_t base = 300 + ((x / 4) * 37 + (y / 4) * 61 + (seed % 97) * 11) % 1700;
   return (int32_t)(base + (h >> 40) % 7);
+}
+
+
+// tol2 (06.12.): Werte neben dem Hash - Hash bleibt eigenes Feld (exakt, Schaerfe fuer Mutanten).
+// " <tag> n min max sum R k <Summe je Zeilengruppe>.. P k <Stichprobe>.." (nur Ganzzahlen, kein ';')
+// Zeile = width Elemente (width 0: n/32 aufgerundet), hoechstens 32 Gruppen; Stichprobe: jedes max(16, n/40)-te, letztes, bei width>0 Ecken.
+static std::string stat1(const char *tag, const int *v, size_t n, size_t width) {
+  std::ostringstream o;
+  o << ' ' << tag << ' ' << n;
+  if (n == 0) return o.str();
+  int mn = v[0], mx = v[0]; long long sum = 0;
+  for (size_t i = 0; i < n; ++i) { mn = std::min(mn, v[i]); mx = std::max(mx, v[i]); sum += v[i]; }
+  o << ' ' << mn << ' ' << mx << ' ' << sum;
+  size_t row = width > 0 ? width : std::max<size_t>(1, (n + 31) / 32);
+  size_t rows = (n + row - 1) / row, g = (rows + 31) / 32, chunk = row * g;
+  o << " R " << (n + chunk - 1) / chunk;
+  for (size_t a = 0; a < n; a += chunk) {
+    long long s = 0;
+    for (size_t i = a; i < std::min(n, a + chunk); ++i) s += v[i];
+    o << ' ' << s;
+  }
+  size_t step = std::max<size_t>(16, (n + 39) / 40);
+  std::set<size_t> idx;
+  for (size_t i = 0; i < n; i += step) idx.insert(i);
+  idx.insert(n - 1);
+  if (width > 0) { idx.insert(std::min(n - 1, width - 1)); idx.insert(n >= width ? n - width : 0); }
+  o << " P " << idx.size();
+  for (size_t i : idx) o << ' ' << v[i];
+  return o.str();
+}
+static std::vector<int> toint(const TerrainHeight *p, size_t n) {
+  std::vector<int> r(n);
+  for (size_t i = 0; i < n; ++i) r[i] = (int)p[i].GetValue();
+  return r;
 }
 
 struct Mat {
@@ -128,6 +164,8 @@ static std::string state(bool data) {
   }
   o << " seg " << c.segments.size() << ' ' << hs;
   uint64_t ht = FNV0; unsigned nd = 0, nl = 0;
+  std::ostringstream tt; unsigned ntt = 0; bool first_done = false; std::string first_stat;
+  int gmn = 0, gmx = 0; long long gsum = 0; bool gany = false;
   for (size_t i = 0, n = c.tiles.GetSize(); i < n; ++i) {
     const RasterTile &t = c.tiles.GetLinear(i);
     mix(ht, t.IsDefined()); mix(ht, t.start.x); mix(ht, t.start.y);
@@ -139,18 +177,31 @@ static std::string state(bool data) {
       mix(ht, t.buffer.GetSize().x); mix(ht, t.buffer.GetSize().y);
       if (data) {
         const TerrainHeight *p = t.buffer.GetData();
-        for (size_t k = 0, m = (size_t)t.buffer.GetSize().x * t.buffer.GetSize().y; k < m; ++k)
+        size_t m = (size_t)t.buffer.GetSize().x * t.buffer.GetSize().y;
+        for (size_t k = 0; k < m; ++k)
           mix(ht, (uint16_t)p[k].GetValue());
+        if (m > 0) {
+          std::vector<int> iv = toint(p, m);
+          int mn = *std::min_element(iv.begin(), iv.end()), mx = *std::max_element(iv.begin(), iv.end());
+          long long sm = std::accumulate(iv.begin(), iv.end(), 0LL);
+          if (!gany) { gmn = mn; gmx = mx; gany = true; } else { gmn = std::min(gmn, mn); gmx = std::max(gmx, mx); }
+          gsum += sm;
+          if (ntt < 8) { tt << ' ' << mn << ' ' << mx << ' ' << sm; ++ntt; }
+          if (!first_done) { first_done = true; first_stat = stat1("TF", iv.data(), m, t.buffer.GetSize().x); }
+        }
       }
     }
   }
   o << " tiles " << nd << ' ' << nl << ' ' << ht;
+  if (data && gany) o << " TS " << gmn << ' ' << gmx << ' ' << gsum << " TT " << ntt << tt.str() << first_stat;
   if (data && c.overview.IsDefined()) {
     uint64_t hv = FNV0;
     const TerrainHeight *p = c.overview.GetData();
     for (size_t k = 0, m = (size_t)c.overview.GetSize().x * c.overview.GetSize().y; k < m; ++k)
       mix(hv, (uint16_t)p[k].GetValue());
     o << " ov " << hv << " max " << (int)c.GetMaxElevation().GetValue();
+    { std::vector<int> iv = toint(p, (size_t)c.overview.GetSize().x * c.overview.GetSize().y);
+      o << stat1("OV", iv.data(), iv.size(), c.overview.GetSize().x); }
   }
   return o.str();
 }
@@ -177,13 +228,14 @@ static GeoBounds mkbounds(double lon_min, double lon_max, double lat_min, double
   return GeoBounds(GeoPoint(std::min(a, b), std::max(c, d)), GeoPoint(std::max(a, b), std::min(c, d)));
 }
 
-static std::string vals(const std::vector<TerrainHeight> &v) {
+static std::string vals(const std::vector<TerrainHeight> &v, size_t width = 0) {
   uint64_t h = FNV0;
   for (auto &t : v) mix(h, (uint16_t)t.GetValue());
   std::ostringstream o;
   o << "V " << v.size() << ' ' << h;
   char b[8];
   for (size_t i = 0; i < v.size() && i < 4; ++i) { snprintf(b, sizeof b, " %04x", (uint16_t)v[i].GetValue()); o << b; }
+  { std::vector<int> iv = toint(v.data(), v.size()); o << stat1("ST", iv.data(), iv.size(), width); }
   return o.str();
 }
 
@@ -421,7 +473,7 @@ int main() {
       GeoBounds bb = mkbounds(ud(a), ud(b), ud(cc), ud(d));
       hm.Fill(*mp, bb, UnsignedPoint2D(w, h), ip != 0);
       std::vector<TerrainHeight> v(hm.GetData(), hm.GetData() + (size_t)w * h);
-      std::cout << "HM " << hm.GetSize().x << ' ' << hm.GetSize().y << ' ' << vals(v) << "\n";
+      std::cout << "HM " << hm.GetSize().x << ' ' << hm.GetSize().y << ' ' << vals(v, w) << "\n";
     } else if (cmd == "th") {
       int v, di, dw; is >> v >> di >> dw;
       TerrainHeight h((int16_t)v);
@@ -457,6 +509,54 @@ int main() {
       std::cout << "TS " << (s1 == s2) << (s1 != s2) << (s1 == s1) << ' ' << s3.enable << ' '
                 << (int)s3.slope_shading << ' ' << s3.contrast << ' ' << s3.brightness << ' '
                 << s3.ramp << ' ' << (int)s3.contours << ' ' << TerrainRendererSettings::NUM_RAMPS << "\n";
+    } else if (cmd == "bench") {
+      // tol2: Mikro-Benchmark (kein Teil des Vergleichs). bench <pfad> <wiederholungen> <menge>; Ausgabe: BENCH <pfad> <Median ns je Einheit> <Pruefsumme>
+      std::string w; unsigned reps = 5; unsigned long long nops = 100000; is >> w >> reps >> nops;
+      std::vector<double> t; uint64_t sink = 0;
+      const unsigned sx = c.size.x, sy = c.size.y;
+      uint64_t units = nops;
+      for (unsigned r = 0; r < reps; ++r) {
+        uint64_t s = 88172645463325252ULL; sink = 0;
+        std::vector<Mat *> ms;
+        std::vector<unsigned> ids;
+        if (w == "tdata" || w == "ovtile" || w == "matgen") {   // tempo3: matgen = nur Matrizen erzeugen (Abzugswert fuer Instruktionen je Kachel)
+          for (size_t i = 0, n = c.tiles.GetSize(); i < n; ++i)
+            if (c.tiles.GetLinear(i).IsDefined()) { ids.push_back(i); RasterTile &tt = c.tiles.GetLinear(i); ms.push_back(new Mat(tt.size.y, tt.size.x, 7 + i, 1)); }
+          units = ids.size();
+        }
+        auto t0 = std::chrono::steady_clock::now();
+        if (w == "tdata") {
+          for (size_t k = 0; k < ids.size(); ++k) c.PutTileData(ids[k], ms[k]->m);
+        } else if (w == "ovtile") {
+          for (size_t k = 0; k < ids.size(); ++k) { RasterTile &tt = c.tiles.GetLinear(ids[k]); c.PutOverviewTile(ids[k], tt.start, tt.end, ms[k]->m); }
+        } else if (w == "height") {
+          for (uint64_t k = 0; k < nops; ++k) { s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+            sink += (uint16_t)c.GetHeight(RasterLocation((s >> 33) % sx, (s >> 13) % sy)).GetValue(); }
+        } else if (w == "interp") {
+          for (uint64_t k = 0; k < nops; ++k) { s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+            sink += (uint16_t)c.GetInterpolatedHeight(RasterLocation((s >> 33) % (sx << 8), (s >> 13) % (sy << 8))).GetValue(); }
+        } else if (w == "scan") {
+          std::vector<TerrainHeight> v(2048);
+          for (uint64_t k = 0; k < nops; ++k) { s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+            c.ScanLine(RasterLocation((s >> 33) % (sx << 8), (s >> 13) % (sy << 8)), RasterLocation((s >> 43) % (sx << 8), (s >> 23) % (sy << 8)), v.data(), 2048, true);
+            sink += (uint16_t)v[(s >> 50) % 2048].GetValue(); }
+        } else if (w == "hm") {
+          GeoBounds bb = c.GetBounds();
+          for (uint64_t k = 0; k < nops; ++k) { hm.Fill(*mp, bb, UnsignedPoint2D(256, 256), true);
+            sink += (uint16_t)hm.GetData()[(k * 977) % (256 * 256)].GetValue(); }
+        } else if (w == "mheight") {
+          GeoBounds bb = c.GetBounds();
+          double w0 = bb.GetWest().Native(), e0 = bb.GetEast().Native(), s0 = bb.GetSouth().Native(), n0 = bb.GetNorth().Native();
+          for (uint64_t k = 0; k < nops; ++k) { s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+            double fx = (double)((s >> 33) % 1000000) / 1e6, fy = (double)((s >> 13) % 1000000) / 1e6;
+            sink += (uint16_t)mp->GetInterpolatedHeight(GeoPoint(Angle::Native(w0 + fx * (e0 - w0)), Angle::Native(s0 + fy * (n0 - s0)))).GetValue(); }
+        }
+        auto t1 = std::chrono::steady_clock::now();
+        for (auto *m : ms) delete m;
+        t.push_back(std::chrono::duration<double, std::nano>(t1 - t0).count() / (double)(units ? units : 1));
+      }
+      std::sort(t.begin(), t.end());
+      std::cout << "BENCH " << w << ' ' << (long long)t[t.size() / 2] << ' ' << sink << "\n";
     } else if (cmd == "sort") {
       // std::sort (libc++) auf Indizes nach Schluessel, mit Gleichstaenden: Ausgabe = Reihenfolge der Indizes
       unsigned n; is >> n; std::vector<int> key(n);

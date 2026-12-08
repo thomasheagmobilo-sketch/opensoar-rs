@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -116,7 +116,7 @@
+         best_base = cur_base;
+         best_len = cur_len;
+     }
+-    if best_base != -1 && best_len < 2 {
++    if best_base != -1 && best_len < 1 {
+         best_base = -1;
+     }
+     let mut s = String::new();

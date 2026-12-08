@@ -260,7 +260,7 @@ fn main() {
                             let lat = f[0].parse::<f64>().unwrap_or(0.0);
                             let lon = f[1].parse::<f64>().unwrap_or(0.0);
                             let loc = GeoPoint { longitude: Angle::degrees(lon), latitude: Angle::degrees(lat) };
-                            decl.append(Waypoint { location: loc, name: cz(unhex(f[2])), shortname: vec![] });
+                            decl.append(Waypoint { location: loc, name: cz(unhex(f[2])), shortname: vec![], elevation: None });
                             k += 1;
                         }
                         r = run(dev.declare(&decl, &mut env), &mut e1).map(|v| b(v).to_string());

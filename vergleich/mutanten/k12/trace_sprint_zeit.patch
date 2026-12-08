@@ -1,0 +1,11 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.204755562 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.204901062 +0100
+@@ -51,7 +51,7 @@
+         Self {
+             full: Trace::new(FULL_TRACE_NO_THIN_TIME, NULL_TIME, FULL_TRACE_SIZE),
+             contest: Trace::new(0, NULL_TIME, CONTEST_TRACE_SIZE),
+-            sprint: Trace::new(0, 120 * 60, SPRINT_TRACE_SIZE),
++            sprint: Trace::new(0, 119 * 60, SPRINT_TRACE_SIZE),
+         }
+     }
+ 
