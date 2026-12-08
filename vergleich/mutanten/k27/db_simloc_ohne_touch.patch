@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..1fbaeeb 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -176,7 +176,6 @@ impl DeviceBlackboard {
+ 
+     pub fn set_simulator_location(&mut self, location: GeoPoint, now: TimeStamp) {
+         let basic = &mut self.simulator_data;
+-        self.simulator_flag.touch(basic, now);
+         basic.track = location.bearing(&basic.location).reciprocal();
+         basic.location = location;
+         self.schedule_merge();

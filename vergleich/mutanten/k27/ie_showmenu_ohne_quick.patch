@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..d4cc0a1 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -368,7 +368,6 @@ impl<H: InputHost> InputEvents<H> {
+         if self.host.open_copilot_main_menu() {
+             return;
+         }
+-        self.host.show_quick_menu();
+     }
+ 
+     /// `GetMenu()`: Index des Menüs (= Modus) oder None

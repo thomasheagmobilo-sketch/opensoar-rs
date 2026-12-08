@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.748763716 +0100
++++ b/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.748872716 +0100
+@@ -12,7 +12,7 @@
+     for m in DEFAULT_MODES.iter() {
+         config.append_mode(m);
+     }
+-    config.events.resize(DEFAULT_EVENTS.len() + 1, Event::default());
++    config.events.resize(DEFAULT_EVENTS.len() + 2, Event::default());
+     for (i, (event, misc, next)) in DEFAULT_EVENTS.iter().enumerate() {
+         config.events[i + 1] = Event { event: *event, misc: misc.to_vec(), next: *next };
+     }

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/trail_renderer.rs b/renderer_core/src/trail_renderer.rs
+index 834aef3..4bcffcd 100644
+--- a/renderer_core/src/trail_renderer.rs
++++ b/renderer_core/src/trail_renderer.rs
+@@ -144,7 +144,7 @@ impl<'a> TrailRenderer<'a> {
+         }
+         let (value_min, value_max) = get_min_max(settings.type_, &self.trace);
+         let scaled_trail = settings.scaling_enabled && projection.get_map_scale() <= 6000.0;
+-        let bounds: GeoBounds = projection.get_screen_bounds().scale(4.0);
++        let bounds: GeoBounds = projection.get_screen_bounds().scale(3.0);
+ 
+         let mut last_point = PixelPoint::new(0, 0);
+         let mut last_valid = false;

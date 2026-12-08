@@ -1,0 +1,10 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -659,7 +659,6 @@
+         self.clients.save(s);
+         s.write8(1);
+         self.thermals.save(s);
+-        s.write8(0);
+     }
+ 
+     pub fn load(&mut self, d: &mut Deserialiser) -> Res<()> {

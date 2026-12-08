@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/console_operation.rs b/ueberwachung/src/console_operation.rs
+index 5f05815..87cb46c 100644
+--- a/ueberwachung/src/console_operation.rs
++++ b/ueberwachung/src/console_operation.rs
+@@ -30,7 +30,7 @@ impl ProgressListener for ConsoleOperationEnvironment {
+     fn set_progress_position(&mut self, position: u32) {
+         // `position * 100 / range` in unsigned (umlaufend); range == 0 ist im Original undefiniert (hier Panik).
+         let percent = position.wrapping_mul(100) / self.range;
+-        let _ = self.out.write_all(format!("{percent:4}%\n").as_bytes());
++        let _ = self.out.write_all(format!("{percent:3}%\n").as_bytes());
+     }
+ }
+ 

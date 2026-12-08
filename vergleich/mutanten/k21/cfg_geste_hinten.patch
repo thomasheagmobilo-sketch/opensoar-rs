@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.689008071 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.689153155 +0100
+@@ -97,7 +97,7 @@
+     }
+ 
+     pub fn add(&mut self, key: &[u8], value: u32) {
+-        self.map.entry(key.to_vec()).or_default().insert(0, value);
++        self.map.entry(key.to_vec()).or_default().push(value);
+     }
+ 
+     /// Remove(key): alle Werte genau dieses Schlüssels

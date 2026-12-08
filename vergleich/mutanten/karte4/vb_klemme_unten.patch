@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..e4a2f90 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -115,7 +115,7 @@ impl VarioBarRenderer<'_> {
+             vario_gross = 5.0;
+         }
+         if vario_gross < -5.0 {
+-            vario_gross = -5.0;
++            vario_gross = -4.9;
+         }
+ 
+         let mut offset = (vario_gross / size_divisor) as i32;

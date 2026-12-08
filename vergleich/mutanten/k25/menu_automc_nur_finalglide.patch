@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..e72faf4 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -234,7 +234,7 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+             AdvanceState::TurnDisarmed => return Some("Arm\nTurn"),
+         }
+     } else if name == b"CheckAutoMc" {
+-        let final_glide_auto = s.auto_mc && s.auto_mc_mode != AutoMcMode::ClimbAverage;
++        let final_glide_auto = s.auto_mc && s.auto_mc_mode == AutoMcMode::FinalGlide;
+         *invalid |= !s.task_valid && final_glide_auto;
+         return Some("");
+     } else if name == b"TaskAbortToggleActionName" {

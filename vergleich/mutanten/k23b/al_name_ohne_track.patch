@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -38,7 +38,7 @@
+         data.set_invalid();
+         return;
+     };
+-    if !basic.track_available.is_valid() {
++    if false {
+         data.set_invalid();
+         return;
+     }

@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..5374bc3 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -200,7 +200,7 @@ impl Client {
+             track.as_bearing().degrees_value() as u32,
+             timestamp_us / 1_000_000
+         );
+-        clip(cat(&[b"http://", &self.server, head.as_bytes()]), 2048)
++        clip(cat(&[b"http://", &self.server, head.as_bytes()]), 2047)
+     }
+ 
+     pub fn end_tracking_url(&self, session: SessionId, packet_id: u32) -> Vec<u8> {

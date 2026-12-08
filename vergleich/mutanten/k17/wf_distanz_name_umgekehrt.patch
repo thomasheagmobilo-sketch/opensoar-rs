@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:02.118934387 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:02.119900473 +0100
+@@ -109,7 +109,7 @@
+ 
+     pub fn matches(&self, waypoint: &Waypoint, location: GeoPoint, v: &FAITrianglePointValidator) -> bool {
+         compare_type(waypoint, self.type_index, v)
+-            && (self.distance <= 0.0 || compare_name(waypoint, &self.name))
++            && (self.distance > 0.0 || compare_name(waypoint, &self.name))
+             && compare_direction(waypoint, self.direction, location)
+     }
+ }

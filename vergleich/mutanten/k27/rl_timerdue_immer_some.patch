@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..e0b156d 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -72,7 +72,7 @@ impl RateLimitedBlackboardListener {
+     }
+ 
+     pub fn timer_due(&self) -> Option<i64> {
+-        if self.limiter.timer_pending { Some(self.limiter.timer_due_ns) } else { None }
++        Some(self.limiter.timer_due_ns)
+     }
+ 
+     /// `RateLimiter::OnTimer()`: `clock.Update(); Run();`

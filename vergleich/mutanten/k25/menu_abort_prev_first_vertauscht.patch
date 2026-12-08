@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..1ca571a 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -175,7 +175,7 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+             return Some(if s.next_is_last { "Furthest Landpoint" } else { "Next Landpoint" });
+         } else if name == b"WaypointPrevious" || name == b"WaypointPreviousArm" {
+             *invalid |= !s.active_has_previous;
+-            return Some(if s.previous_is_first { "Closest Landpoint" } else { "Previous Landpoint" });
++            return Some(if s.previous_is_first { "Previous Landpoint" } else { "Closest Landpoint" });
+         }
+     } else {
+         // ordered task mode

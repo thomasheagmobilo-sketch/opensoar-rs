@@ -1,0 +1,12 @@
+diff --git a/klang/src/audio_algorithms.rs b/klang/src/audio_algorithms.rs
+--- a/klang/src/audio_algorithms.rs
++++ b/klang/src/audio_algorithms.rs
+@@ -5,7 +5,7 @@
+ /// Clip(): int32 auf int16 sättigen.
+ pub const fn clip(value: i32) -> i16 {
+     if value < i16::MIN as i32 {
+-        i16::MIN
++        i16::MIN + 1
+     } else if value > i16::MAX as i32 {
+         i16::MAX
+     } else {

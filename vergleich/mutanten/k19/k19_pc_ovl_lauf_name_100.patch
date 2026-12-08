@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.708858249 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.709200625 +0100
+@@ -355,7 +355,7 @@
+     settings: &PcmetSettings,
+ ) -> Result<Overlay, &'static str> {
+     let run_hour = (now_utc.time.hour as u32 / 3) * 3;
+-    let run = (now_utc.time.hour as u32 / 3) * 300;
++    let run = (now_utc.time.hour as u32 / 3) * 100;
+ 
+     let mut url = StaticString::<256>::new();
+     let mut text = PCMET_FTP.to_vec();

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.124969544 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.125230294 +0100
+@@ -129,7 +129,7 @@
+             return None;
+         }
+         let strlen = self.raw[offset..].iter().position(|&c| c == 0).unwrap_or(size - offset);
+-        if strlen != length {
++        if false && strlen != length {
+             return None; // invalid string
+         }
+         Some((offset, length))

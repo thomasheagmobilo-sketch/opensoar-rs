@@ -1,0 +1,12 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:27.894679290 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:27.895454082 +0100
+@@ -104,8 +104,7 @@
+ 
+         task.set_task_behaviour(&settings_computer.task);
+ 
+-        if force
+-            || (self.last_location_available.is_valid()
++        if (self.last_location_available.is_valid()
+                 && basic.location_available.modified(&self.last_location_available))
+         {
+             let current_as = to_aircraft_state(basic, calculated);

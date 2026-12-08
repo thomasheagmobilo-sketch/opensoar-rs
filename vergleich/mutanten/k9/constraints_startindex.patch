@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -272,7 +272,7 @@
+         let c = &w.calculated;
+         c.flight.flying
+             && c.ordered_task_stats.task_valid
+-            && c.ordered_task_stats.active_index == 0
++            && c.ordered_task_stats.active_index <= 1
+             && c.ordered_task_stats.inside_oz
+     }
+ 

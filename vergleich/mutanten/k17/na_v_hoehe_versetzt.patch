@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.836624497 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.836957123 +0100
+@@ -62,7 +62,7 @@
+             return Self::default();
+         }
+         let altitude = AltitudeState {
+-            altitude: basic.nav_altitude,
++            altitude: basic.nav_altitude + 1.0,
+             working_band_fraction: 0.0,
+             altitude_agl: calculated.terrain.altitude_agl,
+         };

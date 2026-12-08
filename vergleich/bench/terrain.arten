@@ -1,0 +1,10 @@
+# art  zaehler(nops)  wiederholungen_im_Prozess  einheiten_je_Prozess(fuer Instruktionen je Einheit)  [abzugs_art fuer Instruktionen]
+# tempo3: tdata/ovtile mit 51 statt 9 Wiederholungen (Streuung der Prozesszahl je Einheit kleiner) und Abzug matgen (nur Matrizen erzeugen): Instr-Spalte = gemessener Kern.
+# Die Zeitspalte ist weiter der Median der Wiederholungen im Prozess, je Kachel.
+tdata 1 51 64 matgen
+ovtile 1 51 64 matgen
+height 3000000 1 3000000
+interp 3000000 1 3000000
+scan 5000 1 5000
+hm 40 1 40
+mheight 1000000 1 1000000

@@ -46,16 +46,18 @@ pub struct Waypoint {
     pub flat_location: FlatGeoPoint,
     pub elevation: f64,
     pub has_elevation: bool,
-    pub shortname: String,
-    pub name: String,
-    pub comment: String,
-    pub details: String,
+    pub shortname: Vec<u8>,
+    pub name: Vec<u8>,
+    pub comment: Vec<u8>,
+    pub details: Vec<u8>,
     pub id: u32,
     pub original_id: u32,
     pub flags: WaypointFlags,
     pub waypoint_type: WaypointType,
     /// Index von `WaypointOrigin` (nur durchgereicht, damit `Waypoints::Append` das `watched`-Flag wie das Original setzt)
     pub origin: u8,
+    /// Funkfrequenz in kHz (0 = nicht definiert), entspricht `RadioFrequency::GetKiloHertz()` des Originals
+    pub radio_khz: u32,
 }
 
 pub type WaypointPtr = Rc<Waypoint>;
@@ -67,15 +69,16 @@ impl Waypoint {
             flat_location: FlatGeoPoint::new(0, 0),
             elevation: 0.0,
             has_elevation: false,
-            shortname: String::new(),
-            name: String::new(),
-            comment: String::new(),
-            details: String::new(),
+            shortname: Vec::new(),
+            name: Vec::new(),
+            comment: Vec::new(),
+            details: Vec::new(),
             id: 0,
             original_id: 0,
             flags: WaypointFlags::default(),
             waypoint_type: WaypointType::NORMAL,
             origin: 0,
+            radio_khz: 0,
         }
     }
 

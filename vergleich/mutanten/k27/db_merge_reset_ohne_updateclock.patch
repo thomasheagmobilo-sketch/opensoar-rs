@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..31bd01b 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -36,7 +36,6 @@ pub struct DeviceBlackboard {
+ /// `NMEAInfo::Reset()` einschließlich `UpdateClock()`.
+ fn reset_at(info: &mut NmeaInfo, now: TimeStamp) {
+     info.reset();
+-    info.update_clock(now);
+ }
+ 
+ /// `WrapClock::Normalise(NMEAInfo &)`

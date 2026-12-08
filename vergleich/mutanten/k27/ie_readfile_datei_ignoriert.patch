@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..5069d82 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -98,7 +98,7 @@ impl<H: InputHost> InputEvents<H> {
+         self.queues.clear_queues();
+         load_defaults(&mut self.config);
+         if let Some(data) = file {
+-            parse_input_file(&mut self.config, data, logs)?;
++            let _ = (data, &logs);
+         }
+         Ok(())
+     }

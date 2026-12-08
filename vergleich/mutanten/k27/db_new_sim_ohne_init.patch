@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..0181944 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -68,7 +68,6 @@ impl DeviceBlackboard {
+         let replay_data = gps_info.info.clone();
+ 
+         let simulator_flag = Simulator;
+-        simulator_flag.init(&mut simulator_data);
+ 
+         Self {
+             gps_info,

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -62,7 +62,7 @@
+     let sel = select(alternates, &mut index);
+     let alternate = point(alternates, sel);
+ 
+-    data.fmt_title(format!("Altn {} GR", index.wrapping_add(1)).as_bytes());
++    data.fmt_title(format!("Altn {}GR", index.wrapping_add(1)).as_bytes());
+ 
+     let Some(alternate) = alternate else {
+         data.set_invalid();

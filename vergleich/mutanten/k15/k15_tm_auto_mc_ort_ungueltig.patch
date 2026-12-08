@@ -1,0 +1,13 @@
+--- a/engine_task/src/task_manager.rs	2026-12-07 21:09:49.471341054 +0100
++++ b/engine_task/src/task_manager.rs	2026-12-07 21:09:49.471439180 +0100
+@@ -506,10 +506,6 @@
+     }
+ 
+     pub fn update_auto_mc(&mut self, state_now: &AircraftState, fallback_mc: f64) -> bool {
+-        if !state_now.location.is_valid() {
+-            return false;
+-        }
+-
+         let used = match self.active_task {
+             ActiveTask::None => false,
+             ActiveTask::Ordered => {

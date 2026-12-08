@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/simulator.rs b/blackboard/src/simulator.rs
+index 3cbe806..38fcc2c 100644
+--- a/blackboard/src/simulator.rs
++++ b/blackboard/src/simulator.rs
+@@ -36,7 +36,7 @@ impl Simulator {
+         basic.gps_altitude_available.update(basic.clock);
+ 
+         basic.time_available.update(basic.clock);
+-        basic.time = TimeStamp::new(basic.time.value + 1.0);
++        basic.time = TimeStamp::new(basic.time.value + 2.0);
+         basic.date_time_utc = basic.date_time_utc.add_seconds(1);
+     }
+ 

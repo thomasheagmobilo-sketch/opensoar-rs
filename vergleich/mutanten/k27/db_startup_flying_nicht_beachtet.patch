@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..c911276 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -138,10 +138,6 @@ impl DeviceBlackboard {
+ 
+     /// Sets the location and altitude to loc and alt. Called at startup when no gps data available yet.
+     pub fn set_startup_location(&mut self, loc: GeoPoint, alt: f64, now: TimeStamp) {
+-        if self.calculated_info.flight.flying {
+-            return;
+-        }
+-
+         for i in self.per_device_data.iter_mut() {
+             if !i.location_available.is_valid() {
+                 i.set_fake_location(loc, alt);

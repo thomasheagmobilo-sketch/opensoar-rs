@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..4e5fbcb 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -149,7 +149,7 @@ fn get_flight_log_block(port: &mut dyn Port, flight_id: u16, block_id: u16, env:
+     let mut header = [0x06u8, 0, 0, 0, 0];
+     port.full_read_single(&mut header[1..], env, COMMUNICATION_TIMEOUT)?;
+     // Check that received ID matches the requested one
+-    if le16(&header[3..5]) != block_id {
++    if le16(&header[3..5]) != block_id.wrapping_add(1) {
+         return Err(runtime("Bad ID"));
+     }
+     let mut block = vec![0u8; le16(&header[1..3]) as usize];

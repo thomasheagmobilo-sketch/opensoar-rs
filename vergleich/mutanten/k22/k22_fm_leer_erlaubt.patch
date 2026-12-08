@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.019644052 +0100
++++ b/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.019811595 +0100
+@@ -25,7 +25,7 @@
+             .map_err(|e| FileError::Errno { code: errno_of(&e), msg: format!("Failed to open '{}'", lossy(path)) })?;
+         let m = file.metadata().map_err(|e| FileError::Errno { code: errno_of(&e), msg: format!("Failed to stat {}", lossy(path)) })?;
+         /* mapping empty files can't be useful, let's make this a failure */
+-        if m.size() == 0 {
++        if m.size() == 1 << 62 {
+             return Err(FileError::Runtime(format!("File empty: {}", lossy(path))));
+         }
+         /* file is too large */

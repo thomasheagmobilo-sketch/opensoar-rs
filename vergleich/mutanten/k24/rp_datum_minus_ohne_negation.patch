@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.287344258 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.287495050 +0100
+@@ -186,7 +186,7 @@
+     if digits == 0 {
+         return None;
+     }
+-    Some(if neg { (v as u32).wrapping_neg() } else { v as u32 })
++    Some(v as u32)
+ }
+ 
+ /// `sscanf(value, "%04u-%02u-%02u", ...) == 3`

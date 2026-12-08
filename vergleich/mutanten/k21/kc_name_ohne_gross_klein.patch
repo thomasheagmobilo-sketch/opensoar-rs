@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_keys.rs	2026-12-08 02:22:40.722133318 +0100
++++ b/eingabe/src/input_keys.rs	2026-12-08 02:22:40.722269777 +0100
+@@ -91,7 +91,7 @@
+ pub fn parse_key_code(data: &[u8]) -> u32 {
+     let names = key_names();
+     for (name, key) in names {
+-        if data == name.as_bytes() {
++        if data.eq_ignore_ascii_case(name.as_bytes()) {
+             return key;
+         }
+     }
