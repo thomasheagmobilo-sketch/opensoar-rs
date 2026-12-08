@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.460839389 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.461381016 +0100
+@@ -171,7 +171,7 @@
+     let www = &settings.www_credentials;
+     let response = net.get(&url, www.username.c_str(), www.password.c_str())?;
+     // response.body.c_str(): am ersten NUL ist Schluss
+-    let body = cstr(&response);
++    let body = &response[..];
+ 
+     const IMG_NEEDLE: &[u8] = b"<img name=\"bild\" src=\"/";
+     let Some(img) = body.windows(IMG_NEEDLE.len()).position(|w| w == IMG_NEEDLE) else {

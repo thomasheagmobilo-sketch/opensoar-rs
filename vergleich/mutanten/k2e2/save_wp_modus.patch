@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/waypoint_glue.rs b/wegpunkte/src/waypoint_glue.rs
+--- a/wegpunkte/src/waypoint_glue.rs
++++ b/wegpunkte/src/waypoint_glue.rs
+@@ -48,7 +48,7 @@
+ /// WaypointGlue::SaveWaypoint
+ pub fn save_waypoint(wp: &Waypoint) -> Result<(), IoError> {
+     let path = local_path(b"user.cup");
+-    let mut file = FileOutputStream::new(&path, Mode::AppendOrCreate)?;
++    let mut file = FileOutputStream::new(&path, Mode::Create)?;
+     {
+         let mut writer = BufferedOutputStream::new(&mut file);
+         let mut buf = Vec::new();

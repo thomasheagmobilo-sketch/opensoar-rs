@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/projection.rs b/projection_core/src/projection.rs
+index 339fbe7..3d1a09f 100644
+--- a/projection_core/src/projection.rs
++++ b/projection_core/src/projection.rs
+@@ -160,7 +160,7 @@ impl Projection {
+ 
+     /// `GeoToScreenDistance`: `uround(scale * x)`
+     pub fn geo_to_screen_distance(&self, x: f64) -> u32 {
+-        uround(self.scale * x)
++        (self.scale * x) as u32
+     }
+ 
+     pub fn get_screen_angle(&self) -> Angle {

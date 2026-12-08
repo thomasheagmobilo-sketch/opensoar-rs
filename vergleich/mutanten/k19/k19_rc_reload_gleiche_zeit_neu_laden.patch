@@ -1,0 +1,12 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.854720865 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.854832824 +0100
+@@ -101,9 +101,6 @@
+             effective_time = to_quarter_hours(time_local);
+         }
+ 
+-        if effective_time == self.last_time {
+-            return Ok(());
+-        }
+         self.last_time = effective_time;
+ 
+         effective_time = self.store.get_nearest_time(self.parameter as usize, effective_time as usize);

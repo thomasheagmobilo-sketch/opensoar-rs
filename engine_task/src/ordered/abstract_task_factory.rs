@@ -287,7 +287,8 @@ impl<'a> TaskFactory<'a> {
         p
     }
 
-    fn create_finish_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_finish_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
         let p = OrderedTaskPoint::new(
             TaskPointType::FINISH,
             oz,
@@ -299,11 +300,13 @@ impl<'a> TaskFactory<'a> {
         p
     }
 
-    fn create_aat_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_aat_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
         OrderedTaskPoint::new_aat(oz, wp, self.task.get_task_behaviour())
     }
 
-    fn create_ast_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_ast_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
         OrderedTaskPoint::new_ast(oz, wp, self.task.get_task_behaviour(), false)
     }
 

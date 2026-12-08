@@ -1,0 +1,12 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.447664936 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.448486355 +0100
+@@ -187,9 +187,6 @@
+     // SplitLast(src, '/').second
+     // src beginnt mit dem Schrägstrich der Nadel, `rposition` findet also immer einen
+     let name = &src[src.iter().rposition(|&c| c == b'/').unwrap_or(src.len() - 1) + 1..];
+-    if name.is_empty() {
+-        return Err("Malformed IMG tag in pc_met HTML");
+-    }
+     let cache_path = net.make_cache_directory();
+     let path = build_path(&cache_path, name);
+     if !file_exists(&path) {

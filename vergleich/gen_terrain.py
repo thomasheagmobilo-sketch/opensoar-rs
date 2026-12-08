@@ -608,3 +608,29 @@ for _ in range(60):
         sx += rnd.choice([0, g['sx'], g['sx'] + 40]); sy += rnd.choice([0, 0, g['sy'] + 40])
         ex, ey = sx + 16, sy + 16
         print("ovtile %d %d %d %d %d %d %d %d %d" % (i, sx, sy, ex, ey, 16, 16, seedv(), 0))
+
+
+# --- tempo2: ScanLine/Schrittfolge i*d/n (DDA statt Division): grosse Skalen (Ueberlauf-Rueckfallweg),
+# negative Richtungen (x0 > x1, y0 > y1), gleiche Zeile/Spalte, Rasterbreite 1; eigener Zufallsstrom
+rnd = random.Random(20261206)
+for _ in range(30):
+    g = geometry([64, 128, 256], 40, 200, 1500)
+    print("save")
+    emit_setup(g)
+    defined = emit_overview(g, 0.0)
+    emit_load_all(g, defined, 2)
+    fx, fy = g['sx'] << 8, g['sy'] << 8
+    for _ in range(60):
+        x0, y0 = rnd.randint(0, fx - 1), rnd.randint(0, fy - 1)
+        x1, y1 = rnd.randint(0, fx - 1), rnd.randint(0, fy - 1)
+        r = rnd.random()
+        if r < 0.12:
+            y1 = y0
+        elif r < 0.24:
+            x1 = x0
+        elif r < 0.30:
+            x0, x1 = max(x0, x1), min(x0, x1)   # sicher fallend in x
+        elif r < 0.36:
+            y0, y1 = max(y0, y1), min(y0, y1)   # sicher fallend in y
+        n = rnd.choice([2, 3, 255, 256, 257, 1000, 2047, 2048, 2049, 4000, 8000, 20000, rnd.randint(2, 30000)])
+        print("scan %d %d %d %d %d %d" % (x0, y0, x1, y1, n, rnd.randint(0, 1)))

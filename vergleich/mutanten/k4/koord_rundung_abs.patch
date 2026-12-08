@@ -1,0 +1,13 @@
+diff --git a/igc/src/generator.rs b/igc/src/generator.rs
+index 992e55e..2bad1e2 100644
+--- a/igc/src/generator.rs
++++ b/igc/src/generator.rs
+@@ -39,7 +39,7 @@ pub fn format_igc_task_timestamp(date_time: &BrokenDateTime, number_of_turnpoint
+ /// `FormatIGCLocation`: hängt die Position an `buffer` an.
+ pub fn format_igc_location(buffer: &mut Vec<u8>, location: &GeoPoint) {
+     let latitude_suffix = if location.latitude.is_negative() { 'S' } else { 'N' };
+-    let latitude = uround((location.latitude.degrees_value() * 60000.0).abs());
++    let latitude = (location.latitude.degrees_value() * 60000.0).abs() as u32;
+ 
+     let longitude_suffix = if location.longitude.is_negative() { 'W' } else { 'E' };
+     let longitude = uround((location.longitude.degrees_value() * 60000.0).abs());

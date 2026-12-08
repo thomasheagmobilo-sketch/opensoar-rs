@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.873820299 +0100
++++ b/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.873989091 +0100
+@@ -47,7 +47,7 @@
+     let mut outcomes = Vec::with_capacity(sources.len());
+     for s in sources {
+         let r = parse_source(airspaces, s);
+-        if let Some(Ok(())) = r {
++        if r.is_some() {
+             airspace_ok = true;
+         }
+         outcomes.push(r);

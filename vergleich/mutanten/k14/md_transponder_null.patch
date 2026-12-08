@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..69fd452 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -143,7 +143,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_transponder_code(&mut self, code: TransponderCode, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_transponder_code(code, env);
++            d.put_transponder_code(TransponderCode::null(), env);
+         }
+     }
+ 

@@ -1,0 +1,12 @@
+diff --git a/flarm/src/list.rs b/flarm/src/list.rs
+--- a/flarm/src/list.rs
++++ b/flarm/src/list.rs
+@@ -60,7 +60,7 @@
+                 Some(a) => {
+                     let o = &l.array[a];
+                     if (t.alarm_level as u32) > (o.alarm_level as u32)
+-                        || (t.alarm_level == o.alarm_level && t.distance < o.distance)
++                        || (t.alarm_level == o.alarm_level && t.distance <= o.distance)
+                     {
+                         alert = Some(i);
+                     }

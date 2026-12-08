@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/buffer.rs b/terrain_core/src/buffer.rs
+index 26b1ac4..5d44452 100644
+--- a/terrain_core/src/buffer.rs
++++ b/terrain_core/src/buffer.rs
+@@ -173,7 +173,7 @@ impl RasterBuffer {
+             .wrapping_add(v(t10).wrapping_mul(ix).wrapping_mul(ky))
+             .wrapping_add(v(t01).wrapping_mul(kx).wrapping_mul(iy))
+             .wrapping_add(v(t11).wrapping_mul(ix).wrapping_mul(iy));
+-        TerrainHeight::new((sum >> 16) as i16)
++        TerrainHeight::new((sum.wrapping_add(0x8000) >> 16) as i16)
+     }
+ 
+     pub fn get_interpolated(&self, p: RasterLocation) -> TerrainHeight {

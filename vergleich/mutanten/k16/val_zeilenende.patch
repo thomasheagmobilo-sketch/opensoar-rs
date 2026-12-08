@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/validation_strings.rs b/taskdateien/src/validation_strings.rs
+--- a/taskdateien/src/validation_strings.rs
++++ b/taskdateien/src/validation_strings.rs
+@@ -37,7 +37,7 @@
+         }
+         if err.len() + current.len() + 1 < limit {
+             err.push_str(current);
+-            err.push('\n');
++            err.push(' ');
+         }
+     }
+     err

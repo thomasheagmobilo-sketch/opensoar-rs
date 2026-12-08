@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.876668926 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.876943552 +0100
+@@ -111,8 +111,6 @@
+             return Ok(());
+         }
+ 
+-        self.map = None;
+-
+         let _archive = self.store.open_archive::<A>()?;
+ 
+         let name = self.store.get_item_info(self.parameter as usize).name.c_str().to_vec();
