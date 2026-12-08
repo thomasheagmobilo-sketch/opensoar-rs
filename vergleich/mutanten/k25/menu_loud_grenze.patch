@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..fccef1d 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -354,7 +354,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= !vario_enabled || volume <= 1;
+         None
+     } else if name == b"CheckAudioLoud" {
+-        *invalid |= !vario_enabled || volume >= 100;
++        *invalid |= !vario_enabled || volume > 100;
+         None
+     } else if name == b"LoggerActive" {
+         lit(if s.have_logger && s.logger_active { "Stop" } else { "Start" })

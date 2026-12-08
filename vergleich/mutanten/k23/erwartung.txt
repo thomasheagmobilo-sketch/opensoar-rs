@@ -130,3 +130,7 @@ en_rpm_exponent_schwelle k23_th rot
 en_rpm_exponent_klein k23_th rot
 en_rpm_einheit_fehlt k23_th rot
 en_rpm_ohne_umrechnung k23_th rot
+# k23b Gruppe Task (k23_task, N=2000)
+# k23b Gruppe Weather (Wind)
+# k23-Gegenversuche: Contest
+# k23-Gegenversuche: Team

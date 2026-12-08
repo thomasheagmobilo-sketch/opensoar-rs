@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..17a7ee0 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -67,7 +67,7 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+     }
+ 
+     let text_padding_x = layout.get_text_padding() as i32;
+-    let height = font.capital_height().wrapping_add(layout.get_text_padding()) as i32;
++    let height = font.ascent_height().wrapping_add(layout.get_text_padding()) as i32;
+ 
+     let mut x = rc.left;
+     look.map_scale_left_icon.draw(log, gl, PixelPoint::new(x, rc.bottom.wrapping_sub(height)));

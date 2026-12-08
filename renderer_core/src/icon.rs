@@ -24,6 +24,14 @@ pub const IDB_TARGET: ResourceId = ResourceId(225);
 pub const IDB_TARGET_HD: ResourceId = ResourceId(226);
 pub const IDB_TARGET_UHD: ResourceId = ResourceId(227);
 
+// Kartenmaßstab-Pfeile (Nummern aus output/UNIX/include/MakeResource.hpp, wie ref/karte4_stub/Resources.hpp)
+pub const IDB_MAPSCALE_LEFT: ResourceId = ResourceId(181);
+pub const IDB_MAPSCALE_LEFT_HD: ResourceId = ResourceId(182);
+pub const IDB_MAPSCALE_LEFT_UHD: ResourceId = ResourceId(183);
+pub const IDB_MAPSCALE_RIGHT: ResourceId = ResourceId(184);
+pub const IDB_MAPSCALE_RIGHT_HD: ResourceId = ResourceId(185);
+pub const IDB_MAPSCALE_RIGHT_UHD: ResourceId = ResourceId(186);
+
 /// `Bitmap::Load` (Stummel): Größe aus der Nummer.
 pub fn bitmap_size(id: ResourceId) -> PixelSize {
     PixelSize::new(16 + id.0.wrapping_mul(37) % 48, 12 + id.0.wrapping_mul(53) % 40)

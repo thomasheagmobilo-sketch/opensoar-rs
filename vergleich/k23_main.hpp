@@ -10,7 +10,7 @@ int main() {
     s.vertical_speed_unit = (Unit)a[4]; s.wind_speed_unit = (Unit)a[5]; s.task_speed_unit = (Unit)a[6]; s.pressure_unit = (Unit)a[7];
     s.wing_loading_unit = (Unit)a[8]; s.mass_unit = (Unit)a[9]; s.rotation_unit = (Unit)a[10];
     Units::SetConfig(s);
-    k23_basic = k23_zeroed<MoreData>(); k23_calculated = k23_zeroed<DerivedInfo>(); k23_settings = k23_zeroed<ComputerSettings>();
+    k23_basic = k23_zeroed<MoreData>(); k23_calculated = k23_zeroed<DerivedInfo>(); k23_settings = k23_zeroed<ComputerSettings>(); k23_map = k23_zeroed<MapSettings>(); k23_now = 0;
     std::string key, hv;
     while (is >> key >> hv) {
       if (!k23_apply(key, std::strtoull(hv.c_str(), nullptr, 16))) { std::printf("FEHLER Schluessel %s\n", key.c_str()); return 1; }

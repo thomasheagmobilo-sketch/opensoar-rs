@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..7950259 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -173,7 +173,7 @@ impl FinalGlideBarRenderer<'_> {
+                 let y = -(clipping_arrow[i].y as i32);
+                 set(&mut clipping_arrow[i].y, y);
+             }
+-            clipping_arrow_offset = -clipping_arrow_offset;
++            clipping_arrow_offset = clipping_arrow_offset;
+             dy_glidebar = -1;
+         }
+ 

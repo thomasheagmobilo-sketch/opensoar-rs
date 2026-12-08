@@ -14,6 +14,7 @@ nmea = { path = "../nmea" }
 computer = { path = "../computer" }
 engine_glide = { path = "../engine_glide" }
 engine_task = { path = "../engine_task" }
+engine_contest = { path = "../engine_contest" }
 engine_airspace = { path = "../engine_airspace" }
 terrain_core = { path = "../terrain_core" }
 kreuzschnitt = { path = "../kreuzschnitt" }

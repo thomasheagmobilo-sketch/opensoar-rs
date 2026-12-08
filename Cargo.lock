@@ -66,7 +66,9 @@ dependencies = [
 name = "eingabe"
 version = "0.1.0"
 dependencies = [
+ "basis_core",
  "dateileser",
+ "einheiten",
  "profile_core",
 ]
 
@@ -198,6 +200,7 @@ dependencies = [
  "computer",
  "einheiten",
  "engine_airspace",
+ "engine_contest",
  "engine_glide",
  "engine_task",
  "geo_core",
@@ -260,6 +263,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "oberflaeche"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+]
+
+[[package]]
 name = "profile_core"
 version = "0.1.0"
 dependencies = [
@@ -281,6 +294,7 @@ version = "0.1.0"
 dependencies = [
  "basis_core",
  "canvas_core",
+ "einheiten",
  "engine_trace_wp",
  "geo_core",
  "math_core",

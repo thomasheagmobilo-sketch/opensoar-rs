@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..27d0586 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -328,7 +328,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= s.movement_detected;
+         None
+     } else if name == b"CheckWaypointFile" {
+-        *invalid |= s.waypoints_empty;
++        *invalid |= !s.waypoints_empty;
+         None
+     } else if name == b"CheckLogger" {
+         *invalid |= s.gps_replay;

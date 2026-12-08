@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..7ece378 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -192,7 +192,7 @@ impl FinalGlideBarRenderer<'_> {
+             dy_glidebar0 = (text_size.height as i32).wrapping_add(2);
+         } else {
+             set(&mut glide_bar0[1].y, -layout.scale_int(9));
+-            for i in [1usize, 2, 3] {
++            for i in [1usize, 2] {
+                 let y = -(clipping_arrow0[i].y as i32);
+                 set(&mut clipping_arrow0[i].y, y);
+             }

@@ -23,7 +23,8 @@ pub struct Platform {
 impl Platform {
     pub const ANDROID: Self = Self { android_or_apple: true, kobo: false };
     pub const LINUX: Self = Self { android_or_apple: false, kobo: false };
-    pub const KOBO: Self = Self { android_or_apple: true, kobo: true };
+    /// Kobo baut nur mit `-DKOBO` (build/targets.mk), also weder `ANDROID` noch `__APPLE__`
+    pub const KOBO: Self = Self { android_or_apple: false, kobo: true };
 }
 
 /// `DisplayOrientation::DEFAULT`

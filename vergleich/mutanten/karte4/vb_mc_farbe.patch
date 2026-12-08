@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..ac94430 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -29,7 +29,7 @@ impl VarioBarLook {
+         let alpha = ALPHA_OVERLAY;
+         let red = Color::rgb(0xff, 0x00, 0x00);
+         let green = Color::rgb(0x00, 0xff, 0x00);
+-        let gray = Color::rgb(0x80, 0x80, 0x80);
++        let gray = Color::rgb(0x80, 0x80, 0x81);
+         Self {
+             brush_sink: Brush::new(red.with_alpha(alpha)),
+             brush_sink_avg: Brush::new(light_color(red).with_alpha(alpha)),

@@ -56,6 +56,8 @@ pub struct Waypoint {
     pub waypoint_type: WaypointType,
     /// Index von `WaypointOrigin` (nur durchgereicht, damit `Waypoints::Append` das `watched`-Flag wie das Original setzt)
     pub origin: u8,
+    /// Funkfrequenz in kHz (0 = nicht definiert), entspricht `RadioFrequency::GetKiloHertz()` des Originals
+    pub radio_khz: u32,
 }
 
 pub type WaypointPtr = Rc<Waypoint>;
@@ -76,6 +78,7 @@ impl Waypoint {
             flags: WaypointFlags::default(),
             waypoint_type: WaypointType::NORMAL,
             origin: 0,
+            radio_khz: 0,
         }
     }
 

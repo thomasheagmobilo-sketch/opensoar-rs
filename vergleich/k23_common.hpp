@@ -21,6 +21,8 @@
 MoreData *k23_basic;
 DerivedInfo *k23_calculated;
 ComputerSettings *k23_settings;
+MapSettings *k23_map;
+std::time_t k23_now;
 static inline double K23D(uint64_t u) { double d; std::memcpy(&d, &u, 8); return d; }
 static inline void K23V(Validity &v, uint64_t on) { v.last = decltype(v.last)(on ? 1 : 0); }
 template <class T> static T *k23_zeroed() { void *p = ::operator new(sizeof(T)); std::memset(p, 0, sizeof(T)); return new (p) T(); }

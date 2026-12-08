@@ -8,12 +8,15 @@
 
 use basis_core::time::rough_time::RoughTimeDelta;
 use basis_core::{AtmosphericPressure, Temperature};
+use engine_airspace::radio_frequency::RadioFrequency;
 use engine_airspace::warning_config::AirspaceWarningConfig;
+use nmea::ext::{TransponderCode, TransponderMode};
 use fluglogger::settings::LoggerSettings;
 use engine_contest::settings::ContestSettings;
 use engine_glide::glide_solvers::glide_polar::GlidePolar;
 use engine_task::task_behaviour::TaskBehaviour;
-use geo_core::SpeedVector;
+use geo_core::{GeoPoint, SpeedVector};
+use math_core::Angle;
 use nmea::validity::Validity;
 
 #[derive(Clone, Copy, Debug)]
@@ -202,11 +205,13 @@ impl AirspaceComputerSettings {
     }
 }
 
-/// TeamCode/Settings.hpp (ohne `team_flarm_callsign`, das der Rechner nie liest)
+/// TeamCode/Settings.hpp (`team_flarm_callsign` liest nur der InfoBox-Text, der Rechner nie)
 #[derive(Clone, Copy, Debug)]
 pub struct TeamCodeSettings {
     /// Reference waypoint id for code origin
     pub team_code_reference_waypoint: i32,
+    /// StaticString<4>: höchstens 3 Zeichen plus NUL
+    pub team_flarm_callsign: [u8; 4],
     pub team_code: basis_core::team_code::TeamCode,
     /// FlarmId des verfolgten Seglers (0 = nicht definiert)
     pub team_flarm_id: u32,
@@ -214,13 +219,98 @@ pub struct TeamCodeSettings {
 
 impl TeamCodeSettings {
     pub fn zeroed() -> Self {
-        Self { team_code_reference_waypoint: 0, team_code: basis_core::team_code::TeamCode::zeroed(), team_flarm_id: 0 }
+        Self { team_code_reference_waypoint: 0, team_flarm_callsign: [0; 4], team_code: basis_core::team_code::TeamCode::zeroed(), team_flarm_id: 0 }
     }
 
     pub fn set_defaults(&mut self) {
         self.team_code_reference_waypoint = -1;
+        self.team_flarm_callsign[0] = 0;
         self.team_code.clear();
         self.team_flarm_id = 0;
+    }
+}
+
+/// Computer/Settings.hpp `RadioSettings` (Funkgerät-Fernsteuerung); Namen als StaticString<32> (Bytes bis zum ersten NUL)
+#[derive(Clone, Copy, Debug)]
+pub struct RadioSettings {
+    pub active_frequency: RadioFrequency,
+    pub standby_frequency: RadioFrequency,
+    pub active_name: [u8; 32],
+    pub standby_name: [u8; 32],
+}
+
+impl RadioSettings {
+    pub fn zeroed() -> Self {
+        Self {
+            active_frequency: RadioFrequency::null(),
+            standby_frequency: RadioFrequency::null(),
+            active_name: [0; 32],
+            standby_name: [0; 32],
+        }
+    }
+
+    pub fn set_defaults(&mut self) {
+        self.active_frequency.clear();
+        self.standby_frequency.clear();
+        self.active_name[0] = 0;
+        self.standby_name[0] = 0;
+    }
+}
+
+/// Computer/Settings.hpp `TransponderSettings` (Transponder-Fernsteuerung)
+#[derive(Clone, Copy, Debug)]
+pub struct TransponderSettings {
+    pub transponder_code: TransponderCode,
+    pub transponder_mode: TransponderMode,
+}
+
+impl TransponderSettings {
+    pub fn zeroed() -> Self {
+        Self { transponder_code: TransponderCode::new(0), transponder_mode: TransponderMode::null() }
+    }
+
+    pub fn set_defaults(&mut self) {
+        self.transponder_code.clear();
+        self.transponder_mode.clear();
+    }
+}
+
+/// Computer/Settings.hpp `PlacesOfInterestSettings` (Heimatplatz, ATC-Bezug; Ausweichplätze nicht hier)
+#[derive(Clone, Copy, Debug)]
+pub struct PlacesOfInterestSettings {
+    pub home_waypoint: i32,
+    pub home_location_available: bool,
+    pub home_location: GeoPoint,
+    /// Bezugsort und Missweisung der "ATC-Radial"-InfoBox
+    pub atc_reference: GeoPoint,
+    pub magnetic_declination: Angle,
+    pub home_elevation_available: bool,
+    pub home_elevation: f64,
+}
+
+impl PlacesOfInterestSettings {
+    pub fn zeroed() -> Self {
+        Self {
+            home_waypoint: 0,
+            home_location_available: false,
+            home_location: GeoPoint::zero(),
+            atc_reference: GeoPoint::zero(),
+            magnetic_declination: Angle::zero(),
+            home_elevation_available: false,
+            home_elevation: 0.0,
+        }
+    }
+
+    pub fn clear_home(&mut self) {
+        self.home_waypoint = -1;
+        self.home_location_available = false;
+        self.home_elevation_available = false;
+    }
+
+    pub fn set_defaults(&mut self) {
+        self.clear_home();
+        self.atc_reference.set_invalid();
+        self.magnetic_declination = Angle::zero();
     }
 }
 
@@ -243,6 +333,9 @@ pub struct ComputerSettings {
     pub task: TaskBehaviour,
     pub contest: ContestSettings,
     pub team_code: TeamCodeSettings,
+    pub poi: PlacesOfInterestSettings,
+    pub radio: RadioSettings,
+    pub transponder: TransponderSettings,
 }
 
 impl ComputerSettings {
@@ -273,6 +366,9 @@ impl ComputerSettings {
             task: TaskBehaviour::default_values(),
             contest: ContestSettings::default(),
             team_code: TeamCodeSettings::zeroed(),
+            poi: PlacesOfInterestSettings::zeroed(),
+            radio: RadioSettings::zeroed(),
+            transponder: TransponderSettings::zeroed(),
         }
     }
 
@@ -294,5 +390,8 @@ impl ComputerSettings {
         self.task.set_defaults();
         self.contest.set_defaults();
         self.team_code.set_defaults();
+        self.poi.set_defaults();
+        self.radio.set_defaults();
+        self.transponder.set_defaults();
     }
 }

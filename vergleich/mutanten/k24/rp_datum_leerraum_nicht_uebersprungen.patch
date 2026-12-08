@@ -1,0 +1,12 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.291095188 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.291172188 +0100
+@@ -165,9 +165,6 @@
+ 
+ /// `%0Nu` von sscanf: Leerraum überspringen, optionales Vorzeichen (zählt zur Breite), Ziffern bis zur Breite.
+ fn scan_unsigned(s: &[u8], pos: &mut usize, width: usize) -> Option<u32> {
+-    while *pos < s.len() && matches!(s[*pos], b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
+-        *pos += 1;
+-    }
+     let mut left = width;
+     let mut neg = false;
+     if *pos < s.len() && (s[*pos] == b'+' || s[*pos] == b'-') {

@@ -12,4 +12,6 @@ pub mod input_lookup;
 pub mod input_parser;
 pub mod input_queue;
 pub mod line_splitter;
+pub mod menu;
+pub mod menu_data;
 pub mod tabellen;
