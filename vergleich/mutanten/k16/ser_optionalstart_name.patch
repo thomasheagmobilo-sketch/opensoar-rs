@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -25,7 +25,7 @@
+         TaskPointType::UNORDERED => unreachable!("UNORDERED hat keinen Namen"),
+         TaskPointType::START => {
+             if mode_optional_start {
+-                b"OptionalStart"
++                b"Optionalstart"
+             } else {
+                 b"Start"
+             }

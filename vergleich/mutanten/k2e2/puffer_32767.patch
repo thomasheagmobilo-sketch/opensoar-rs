@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/file_output_stream.rs b/wegpunkte/src/file_output_stream.rs
+--- a/wegpunkte/src/file_output_stream.rs
++++ b/wegpunkte/src/file_output_stream.rs
+@@ -137,7 +137,7 @@
+     buffer: Vec<u8>,
+ }
+ 
+-const BUFFER_SIZE: usize = 32768;
++const BUFFER_SIZE: usize = 32767;
+ 
+ impl<'a> BufferedOutputStream<'a> {
+     pub fn new(os: &'a mut FileOutputStream) -> Self {

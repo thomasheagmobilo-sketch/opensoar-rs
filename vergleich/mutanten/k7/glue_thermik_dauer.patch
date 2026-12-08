@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..72dfb20 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -286,7 +286,7 @@ impl SkyLinesGlue {
+         if self.last_climb_time > basic.time {
+             self.last_climb_time = TimeStamp::undefined();
+         }
+-        const MIN_CLIMB_DURATION: f64 = 30.0;
++        const MIN_CLIMB_DURATION: f64 = 29.0;
+         const MIN_HEIGHT_GAIN: f64 = 100.0;
+         if !calculated.circling_info.circling
+             && calculated.circling_info.climb_start_time.is_defined()

@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 12:58:13.120685974 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 12:58:13.208757383 +0100
+@@ -119,7 +119,7 @@
+             let fallback_mc = if calculated.climb.last_thermal.is_defined() && calculated.climb.last_thermal_average_smooth > 0.0 {
+                 calculated.climb.last_thermal_average_smooth
+             } else {
+-                0.0
++                1.0
+             };
+             if task.update_auto_mc(&current_as, fallback_mc) {
+                 calculated.provide_auto_mac_cready(basic.clock, task.get_glide_polar().get_mc());

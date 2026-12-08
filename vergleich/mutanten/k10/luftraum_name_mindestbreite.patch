@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/airspace_xs.rs b/kreuzschnitt/src/airspace_xs.rs
+--- a/kreuzschnitt/src/airspace_xs.rs
++++ b/kreuzschnitt/src/airspace_xs.rs
+@@ -96,7 +96,7 @@
+         max_x = max_x.wrapping_sub(pad);
+ 
+         let name = a.get_name();
+-        if !name.is_empty() && min_x < max_x {
++        if !name.is_empty() && min_x <= max_x {
+             self.canvas.set_background_transparent();
+             self.canvas.set_text_color(Color::black());
+             let max_width = max_x.wrapping_sub(min_x) as u32;

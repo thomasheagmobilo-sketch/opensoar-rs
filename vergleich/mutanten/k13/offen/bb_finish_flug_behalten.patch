@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_blackboard.rs	2026-12-07 13:08:28.209358658 +0100
++++ b/computer/src/glide_computer_blackboard.rs	2026-12-07 13:08:28.210267867 +0100
+@@ -59,7 +59,7 @@
+         self.calculated_info = self.finish_derived_info.clone();
+         /* retain some of the data to avoid confusing some of our subsystems
+         (e.g. spurious takeoff/landing detection) */
+-        self.calculated_info.flight = flight;
++        let _ = flight;
+     }
+ 
+     /// Retrieves GPS data from the DeviceBlackboard

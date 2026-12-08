@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.111531945 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.111873737 +0100
+@@ -114,7 +114,7 @@
+     if e == pos || buf[e] != b'.' {
+         return false;
+     }
+-    dt.date.year = t as u16;
++    dt.date.year = t.min(65535) as u16;
+     let p = e + 1;
+     let (t, e) = strtoul(buf, p);
+     if e == p || buf[e] != b'.' {

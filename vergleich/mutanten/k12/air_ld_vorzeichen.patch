@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.149002897 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.149182355 +0100
+@@ -241,7 +241,7 @@
+             vario_info.ld_vario = update_gr(
+                 vario_info.ld_vario,
+                 basic.indicated_airspeed,
+-                -basic.total_energy_vario,
++                basic.total_energy_vario,
+                 LOW_PASS_FILTER_VARIO_LD_ALPHA,
+             );
+         } else {

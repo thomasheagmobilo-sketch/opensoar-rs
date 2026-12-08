@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/map.rs b/terrain_core/src/map.rs
+index 2490cd8..aa36b49 100644
+--- a/terrain_core/src/map.rs
++++ b/terrain_core/src/map.rs
+@@ -74,7 +74,7 @@ impl RasterMap {
+     }
+ 
+     pub fn get_height(&self, location: &GeoPoint) -> TerrainHeight {
+-        let pt = self.projection.project_coarse(location);
++        let pt = self.projection.project_coarse_round(location);
+         self.cache.get_height(pt.to_unsigned())
+     }
+ 

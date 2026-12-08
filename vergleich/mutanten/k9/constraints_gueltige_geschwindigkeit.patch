@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -280,8 +280,7 @@
+         if Self::in_start_sector(w) {
+             let settings = w.tm.get_ordered_task().get_ordered_task_settings().clone();
+             let gs = w.basic.ground_speed;
+-            if w.basic.ground_speed_available.is_valid()
+-                && !settings.start_constraints.check_speed(gs, None)
++            if !settings.start_constraints.check_speed(gs, None)
+                 && self.max_start_speed_clock.check_update_at(w.now_ns, 30 * SECOND_NS)
+             {
+                 let msg = fmt255(format!(

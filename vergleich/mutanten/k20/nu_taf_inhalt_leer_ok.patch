@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.152534138 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.153074556 +0100
+@@ -243,9 +243,6 @@
+         return Err("Malformed TAF text");
+     }
+     p += 1;
+-    if buf[p] == 0 {
+-        return Err("Malformed TAF text");
+-    }
+     let n = c_len(&buf, p);
+     taf.content.set_ascii(&buf[p..p + n]);
+     strip_right(&mut taf.content);

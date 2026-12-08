@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.091729162 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.092171746 +0100
+@@ -162,7 +162,8 @@
+     while n > 0 && cur[n - 1] <= 0x20 {
+         n -= 1;
+     }
+-    s.set_ascii(&cur[..n]);
++    let _ = n;
++    s.set_ascii(&cur);
+ }
+ 
+ /// NOAADownloader::DownloadMETAR ab dem Antworttext; `Err` entspricht einer geworfenen Ausnahme

@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.073328006 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.073595465 +0100
+@@ -204,9 +204,6 @@
+     };
+     buf[ob_pos] = 0;
+     let mut ob = ob_pos + 4;
+-    while buf[ob] == b' ' {
+-        ob += 1;
+-    }
+     let mut q = ob;
+     while buf[q] != b'\n' && buf[q] != b'\r' && buf[q] != 0 {
+         q += 1;

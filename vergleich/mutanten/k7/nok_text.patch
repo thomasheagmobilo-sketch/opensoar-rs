@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..f4ed6cd 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -221,7 +221,7 @@ impl Client {
+             return Ok(());
+         }
+         if let Some(rest) = body.strip_prefix(b"NOK : ") {
+-            if !rest.is_empty() {
++            if rest.len() > 1 {
+                 return Err(cat(&[b"Error from server: ", rest]));
+             }
+         }

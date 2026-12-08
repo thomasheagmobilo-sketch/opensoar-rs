@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:27.956315038 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:27.957002163 +0100
+@@ -162,7 +162,7 @@
+ 
+         if calculated.task_stats.current_leg.vector_remaining.is_valid() {
+             let v = calculated.task_stats.current_leg.vector_remaining;
+-            calculated.auto_zoom_distance = v.distance;
++            calculated.auto_zoom_distance = v.distance * 0.5;
+         }
+     }
+ 

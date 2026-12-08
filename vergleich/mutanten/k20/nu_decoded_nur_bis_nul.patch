@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.101468261 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.101771928 +0100
+@@ -217,7 +217,7 @@
+     let n = c_len(&buf, ob);
+     metar.content.set_ascii(&buf[ob..ob + n]);
+     // SetASCII(std::string): der ganze (geänderte) Text, nicht nur bis zum ersten NUL
+-    metar.decoded.set_ascii(&buf[..body.len()]);
++    metar.decoded.set_ascii(&buf[..c_len(&buf, 0)]);
+     strip_right(&mut metar.content);
+     strip_right(&mut metar.decoded);
+     Ok(metar)

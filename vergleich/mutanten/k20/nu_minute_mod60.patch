@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.122932547 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.123318214 +0100
+@@ -133,7 +133,7 @@
+         return false;
+     }
+     dt.time.second = 0;
+-    let minute = t % 100;
++    let minute = t % 60;
+     dt.time.minute = minute as u8;
+     dt.time.hour = (t.wrapping_sub(minute) / 100) as u8;
+     *dest = dt;

@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.136113236 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.136526361 +0100
+@@ -144,7 +144,7 @@
+ /// des Bereichs werden mathematisch übernommen (BrokenDateTime::ToTimePoint)
+ fn gm_seconds(dt: &BrokenDateTime) -> i64 {
+     let m0 = dt.date.month as i64 - 1;
+-    let y = dt.date.year as i64 + m0.div_euclid(12);
++    let y = dt.date.year as i64;
+     let m = m0.rem_euclid(12) + 1;
+     let days = days_from_civil(y, m, 1) + (dt.date.day as i64 - 1);
+     days * 86400 + dt.time.hour as i64 * 3600 + dt.time.minute as i64 * 60 + dt.time.second as i64

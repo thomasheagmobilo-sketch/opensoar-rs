@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.077784972 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.078054806 +0100
+@@ -197,7 +197,7 @@
+ 
+     // "\nob:" suchen (strstr: nur bis zum ersten NUL)
+     let hay_end = p + c_len(&buf, p);
+-    let needle = b"\nob:";
++    let needle = b"ob:";
+     let ob_pos = match buf[p..hay_end].windows(4).position(|w| w == needle) {
+         Some(k) => p + k,
+         None => return Err("Malformed METAR text"),

@@ -1,0 +1,15 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.168276539 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.168680498 +0100
+@@ -182,10 +182,9 @@
+     while buf[p] != b'/' && buf[p] != 0 {
+         p += 1;
+     }
+-    if buf[p] == 0 {
+-        return Err("Malformed METAR text");
++    if buf[p] != 0 {
++        p += 1;
+     }
+-    p += 1;
+ 
+     let mut metar = Metar::default();
+     if buf[p] == 0 || !parse_decoded_date_time(&buf, p, &mut metar.last_update) {

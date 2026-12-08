@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.086696237 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.086964196 +0100
+@@ -159,7 +159,7 @@
+ fn strip_right<const N: usize>(s: &mut crate::static_string::StaticString<N>) {
+     let cur = s.c_str().to_vec();
+     let mut n = cur.len();
+-    while n > 0 && cur[n - 1] <= 0x20 {
++    while n > 0 && cur[n - 1] == b' ' {
+         n -= 1;
+     }
+     s.set_ascii(&cur[..n]);

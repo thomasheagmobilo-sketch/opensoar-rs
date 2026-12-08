@@ -1,0 +1,12 @@
+diff --git a/flarm/src/flarmnet.rs b/flarm/src/flarmnet.rs
+--- a/flarm/src/flarmnet.rs
++++ b/flarm/src/flarmnet.rs
+@@ -114,7 +114,7 @@
+ /// LoadString(bytes, length, res, res_size): `length` Bytes, je zwei Hex-Zeichen, Latin-1 -> UTF-8
+ fn load_string<const N: usize>(line: &[u8], off: usize, length: usize, dest: &mut StaticString<N>) {
+     let end = off + length * 2;
+-    let limit = N - 2;
++    let limit = N - 1;
+     let mut p = 0usize;
+     let mut bytes = off;
+     let mut tmp = [0u8; 3];

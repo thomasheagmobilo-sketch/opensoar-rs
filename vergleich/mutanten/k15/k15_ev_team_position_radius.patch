@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.504591475 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.504845559 +0100
+@@ -167,7 +167,7 @@
+         if self.enable_team {
+             // Hysteresis for GlideComputerEvent
+             // If (closer than 100m to the teammates last position and "event" not reset)
+-            if calculated.team.teammate_vector.distance < 100.0 && !self.last_teammate_in_sector {
++            if calculated.team.teammate_vector.distance < 200.0 && !self.last_teammate_in_sector {
+                 self.last_teammate_in_sector = true;
+                 // Raise GCE_TEAM_POS_REACHED event
+                 events.push(Event::Gce(Gce::TeamPosReached));
