@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.412850963 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.412976547 +0100
+@@ -114,7 +114,7 @@
+     /// Voraussetzung wie im Original: nach `start` (Punkte nicht leer).
+     pub fn update(&mut self, p: PixelPoint) -> bool {
+         if let Some(last) = self.points.last_mut() {
+-            *last = p;
++            let _ = last;
+         }
+         if !self.base.update(p) {
+             return false;

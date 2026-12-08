@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -155,7 +155,7 @@
+                 name.append(saved);
+             } else if count > 1 {
+                 // `AppendFormat(": %s #%d", _("Task"), i + 1)`
+-                name.append(format!(": Task #{}", i + 1).as_bytes());
++                name.append(format!(": Task #{}", i).as_bytes());
+             }
+             let task_name = if name.0.is_empty() { file.path.clone() } else { name.0 };
+             self.store.push(TaskStoreItem::new(&file.path, &task_name, i as u32));

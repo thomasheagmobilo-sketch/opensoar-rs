@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..c2365fd 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -166,7 +166,7 @@ impl FinalGlideBarRenderer<'_> {
+ 
+         if altitude_difference <= 0 {
+             set(&mut glide_bar[1].y, layout.scale_int(9));
+-            dy_glidebar = (text_size.height as i32).wrapping_add(2);
++            dy_glidebar = (text_size.height as i32).wrapping_add(1);
+         } else {
+             set(&mut glide_bar[1].y, -layout.scale_int(9));
+             for i in [1usize, 3, 4, 5] {

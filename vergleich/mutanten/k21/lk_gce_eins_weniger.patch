@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.735723643 +0100
++++ b/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.735826851 +0100
+@@ -18,7 +18,7 @@
+ 
+ /// findGCE(): Index oder -1
+ pub fn find_gce(data: &[u8]) -> i32 {
+-    for (i, n) in TEXT2GCE.iter().enumerate().take(GCE_COUNT) {
++    for (i, n) in TEXT2GCE.iter().enumerate().take(GCE_COUNT - 1) {
+         if data == n.as_bytes() {
+             return i as i32;
+         }

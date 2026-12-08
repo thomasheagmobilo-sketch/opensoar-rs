@@ -1,0 +1,12 @@
+diff --git a/verfolgung/src/client.rs b/verfolgung/src/client.rs
+index 44c2193..a01a624 100644
+--- a/verfolgung/src/client.rs
++++ b/verfolgung/src/client.rs
+@@ -139,7 +139,6 @@ pub fn on_datagram_received(data: &[u8]) -> Vec<ClientEvent> {
+     }
+     let received_crc = be16(data, 4);
+     let mut copy = data.to_vec();
+-    put16(&mut copy, 4, 0);
+     if received_crc != update_crc16_ccitt(&copy, 0) {
+         return out;
+     }

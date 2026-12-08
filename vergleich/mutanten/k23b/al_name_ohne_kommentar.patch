@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -43,8 +43,6 @@
+         return;
+     }
+ 
+-    data.set_comment(&alternate.waypoint.name);
+-
+     // Set Value
+     let value = alternate.solution.vector.bearing - basic.track;
+     data.set_value_from_bearing_difference(value);

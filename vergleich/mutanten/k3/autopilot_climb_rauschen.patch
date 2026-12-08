@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/task_auto_pilot.rs b/wiedergabe/src/task_auto_pilot.rs
+index 36e2b64..8e1eb73 100644
+--- a/wiedergabe/src/task_auto_pilot.rs
++++ b/wiedergabe/src/task_auto_pilot.rs
+@@ -179,7 +179,7 @@ impl TaskAutoPilot {
+     }
+ 
+     fn get_heading_deviation(&mut self, parms: &AutopilotParameters) -> Angle {
+-        let noise_mag = if self.acstate == AcState::Climb { parms.bearing_noise / 2.0 } else { parms.bearing_noise };
++        let noise_mag = if self.acstate == AcState::Climb { parms.bearing_noise } else { parms.bearing_noise };
+         // rand() / RAND_MAX in double (RAND_MAX = 2147483647)
+         let r = 2.0 * (cpp_rand() as f64) / 2147483647.0 - 1.0;
+         let deviation = self.heading_filter.update(noise_mag * r);

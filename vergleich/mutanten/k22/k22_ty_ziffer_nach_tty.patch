@@ -1,0 +1,13 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.158792629 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.158957046 +0100
+@@ -34,9 +34,7 @@
+             return false;
+         }
+         // "/dev/tty0", ...
+-        if at(0).is_ascii_digit() {
+-            return false;
+-        }
++        
+         true
+     } else {
+         name.starts_with(b"rfcomm")

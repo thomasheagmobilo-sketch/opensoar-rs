@@ -1,0 +1,10 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.231113060 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.231388686 +0100
+@@ -328,7 +328,6 @@
+         let mut buffer = Vec::new();
+         for i in &self.stations {
+             buffer.extend_from_slice(i.get_code_t());
+-            buffer.push(b',');
+         }
+         buffer
+     }

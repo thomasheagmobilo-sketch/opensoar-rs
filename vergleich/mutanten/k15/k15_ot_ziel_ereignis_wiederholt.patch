@@ -1,0 +1,11 @@
+--- a/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.478042239 +0100
++++ b/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.478169864 +0100
+@@ -1381,7 +1381,7 @@
+             if self.base.stats.start.get_started_time() > last_started_time {
+                 ev.borrow_mut().task_start();
+             }
+-            if self.base.stats.task_finished && !last_finished {
++            if self.base.stats.task_finished {
+                 ev.borrow_mut().task_finish();
+             }
+         }

@@ -1,0 +1,10 @@
+--- a/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.928214931 +0100
++++ b/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.928375432 +0100
+@@ -53,7 +53,6 @@
+         outcomes.push(r);
+     }
+     if airspace_ok {
+-        airspaces.optimise();
+         airspaces.set_flight_levels(press);
+     } else {
+         airspaces.clear();

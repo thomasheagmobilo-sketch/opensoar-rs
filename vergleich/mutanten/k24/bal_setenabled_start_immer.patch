@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.571280454 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.571389455 +0100
+@@ -33,7 +33,7 @@
+     }
+ 
+     pub fn set_enabled(&mut self, enabled: bool, now: i64) {
+-        if enabled && !self.is_enabled() {
++        if enabled {
+             self.start(now);
+         } else if !enabled && self.is_enabled() {
+             self.stop();

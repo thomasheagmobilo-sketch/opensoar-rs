@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..12f0890 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -222,7 +222,7 @@ fn draw_mirrored_polygon<C: Canvas>(
+     let mut dst = vec![BulkPixelPoint::default(); 2 * n];
+     dst[..n].copy_from_slice(src);
+     for i in 0..n {
+-        dst[2 * n - i - 1].x = dst[i].x.wrapping_neg();
++        dst[2 * n - i - 1].x = dst[i].x;
+         dst[2 * n - i - 1].y = dst[i].y;
+     }
+     let _rotate_shift = RotateShift::new(log, pos, angle, layout.scale_double(0.5) as f32);

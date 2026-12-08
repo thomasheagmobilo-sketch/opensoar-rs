@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.085065399 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.085334400 +0100
+@@ -43,7 +43,7 @@
+         }
+         let magic = self.word(0);
+         if magic == 0x950412de {
+-            self.native_byte_order = true;
++            self.native_byte_order = false;
+         } else if magic == 0xde120495 {
+             self.native_byte_order = false;
+         } else {

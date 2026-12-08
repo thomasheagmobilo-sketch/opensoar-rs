@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/cross_section.rs b/kreuzschnitt/src/cross_section.rs
+--- a/kreuzschnitt/src/cross_section.rs
++++ b/kreuzschnitt/src/cross_section.rs
+@@ -115,7 +115,7 @@
+         let point_diff = self.vec.end_point(&self.start) - self.start;
+         let mut out = [TerrainHeight::INVALID; NUM_SLICES];
+         for (i, slot) in out.iter_mut().enumerate() {
+-            let factor = i as f64 / (NUM_SLICES - 1) as f64;
++            let factor = i as f64 / NUM_SLICES as f64;
+             let slice_point = self.start + point_diff * factor;
+             *slot = terrain.get_height(&slice_point);
+         }

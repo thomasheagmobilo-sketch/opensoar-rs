@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.915190214 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.915336714 +0100
+@@ -27,7 +27,6 @@
+     }
+ 
+     pub fn set_path(&mut self, path: &[u8]) {
+-        self.final_path = path.to_vec();
+     }
+ 
+     pub fn temporary_path(&self) -> &[u8] {

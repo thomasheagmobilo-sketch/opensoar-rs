@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.379615745 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.380122039 +0100
+@@ -259,9 +259,6 @@
+     if alter(now_unix, &taf.last_update) > 48 * 3600 {
+         return Err("TAF is too old");
+     }
+-    while buf[p] != b'\n' && buf[p] != 0 {
+-        p += 1;
+-    }
+     if buf[p] == 0 {
+         return Err("Malformed TAF text");
+     }

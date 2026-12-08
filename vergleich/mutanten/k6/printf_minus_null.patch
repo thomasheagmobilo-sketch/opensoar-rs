@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/cfmt.rs b/einheiten/src/cfmt.rs
+index cfe55d3..765c803 100644
+--- a/einheiten/src/cfmt.rs
++++ b/einheiten/src/cfmt.rs
+@@ -73,7 +73,7 @@ fn sign_of(neg: bool, sp: &Spec) -> &'static [u8] {
+ 
+ /// `%f`: nicht endliche Werte als `nan`/`inf` (Vorzeichen nach Vorzeichenbit), nie mit Nullen aufgefüllt.
+ fn conv_f(out: &mut Vec<u8>, v: f64, sp: &Spec) {
+-    let neg = v.is_sign_negative();
++    let neg = v < 0.0;
+     let sign = sign_of(neg, sp);
+     if v.is_nan() {
+         pad(out, b"nan", sign, sp, false);

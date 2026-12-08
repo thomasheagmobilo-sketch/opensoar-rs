@@ -1,0 +1,12 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.605446829 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.605702455 +0100
+@@ -70,9 +70,6 @@
+         let mut nearest_delta = 100000.0_f64;
+         for i in airspace_database.query_inside(&basic.info.location) {
+             let airspace = i.get_airspace_ptr();
+-            if !active_airspace_predicate(airspace_warnings, &airspace) {
+-                continue;
+-            }
+             /* check delta below */
+             let base = airspace.borrow().get_base().get_altitude(&altitude);
+             let base_delta = base - altitude.altitude;

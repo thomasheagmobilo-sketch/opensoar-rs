@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..5f0b250 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -155,7 +155,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn notify_sensor_update(&mut self, basic: &D::Basic) {
+         for d in &mut self.devices {
+-            d.on_sensor_update(basic);
++            let _ = (&d, basic);
+         }
+     }
+ 

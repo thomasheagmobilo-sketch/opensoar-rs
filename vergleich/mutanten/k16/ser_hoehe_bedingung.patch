@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -45,7 +45,7 @@
+     node.set_attribute(b"name", &data.name);
+     node.set_attribute_u32(b"id", data.id);
+     node.set_attribute(b"comment", &data.comment);
+-    if data.has_elevation {
++    if !data.has_elevation {
+         node.set_attribute_f64(b"altitude", data.elevation);
+     }
+     let mut loc = node.append_child(b"Location");

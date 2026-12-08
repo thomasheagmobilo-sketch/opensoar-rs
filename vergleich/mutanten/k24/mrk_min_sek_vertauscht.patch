@@ -1,0 +1,12 @@
+--- a/oberflaeche/src/markers.rs	2026-12-08 05:55:49.604516867 +0100
++++ b/oberflaeche/src/markers.rs	2026-12-08 05:55:49.604824535 +0100
+@@ -17,8 +17,8 @@
+         time.date.month,
+         time.date.year,
+         time.time.hour,
+-        time.time.minute,
+         time.time.second,
++        time.time.minute,
+         loc.longitude.degrees_value(),
+         loc.latitude.degrees_value()
+     )

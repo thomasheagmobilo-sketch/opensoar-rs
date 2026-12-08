@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..fa3fb48 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -482,7 +482,7 @@ impl Lt24Glue {
+             return Ok(());
+         }
+         // PeriodClock::CheckUpdate
+-        let due = now_ns >= self.clock_last_ns + (self.settings.interval as i64) * 1_000_000_000;
++        let due = now_ns > self.clock_last_ns + (self.settings.interval as i64) * 1_000_000_000;
+         if due {
+             self.clock_last_ns = now_ns;
+         }

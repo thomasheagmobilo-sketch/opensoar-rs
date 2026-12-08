@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..81fbc7c 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -124,7 +124,7 @@ fn send_obs_zone(port: &mut dyn Port, tp_nr: usize, declaration: &Declaration, e
+         0 // Symmetric
+     };
+     d[4] = 1; // bAutoNext
+-    d[5] = (tp.shape == Shape::Line) as u8;
++    d[5] = (tp.shape == Shape::Cylinder) as u8;
+     let a1;
+     let (mut a2, mut r2) = ([0u8; 4], 0u32);
+     match tp.shape {

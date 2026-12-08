@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -57,7 +57,7 @@
+             if basic.battery_level_available.is_valid() {
+                 let mut s = b"AC Off; ".to_vec();
+                 s.extend_from_slice(&fmt_i(0, basic.battery_level as i32 as i64));
+-                s.push(b'%');
++                s.push(b' ');
+                 data.fmt_comment(&s);
+             } else {
+                 data.set_comment(b"AC Off");

@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.212357319 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.212619528 +0100
+@@ -85,7 +85,7 @@
+     dt.date.year = t as u16;
+     let p = e + 1;
+     let (t, e) = strtoul10(buf, p);
+-    if p == e || buf[e] != b'/' {
++    if p == e || buf[e] != b'-' {
+         return pos;
+     }
+     dt.date.month = t as u8;

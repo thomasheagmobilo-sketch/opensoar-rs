@@ -1,0 +1,12 @@
+diff --git a/klang/src/vario_synthesiser.rs b/klang/src/vario_synthesiser.rs
+--- a/klang/src/vario_synthesiser.rs
++++ b/klang/src/vario_synthesiser.rs
+@@ -82,7 +82,7 @@
+     }
+ 
+     fn in_dead_band(&self, ivario: i32) -> bool {
+-        ivario >= self.min_dead && ivario <= self.max_dead
++        ivario >= self.min_dead && ivario < self.max_dead
+     }
+ 
+     fn vario_to_frequency(&self, ivario: i32) -> u32 {

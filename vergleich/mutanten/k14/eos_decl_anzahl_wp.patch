@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..03b4572 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -78,7 +78,7 @@ fn send_declaration(port: &mut dyn Port, declaration: &Declaration, env: &mut dy
+     d[36..44].copy_from_slice(&copy_string_space_padded(&declaration.aircraft_registration, 8));
+     d[44..48].copy_from_slice(&copy_string_space_padded(&declaration.competition_id, 4));
+     d[48] = 0; // Klasse Standard
+-    d[134] = (n - 2) as u8; // num_of_tp
++    d[134] = (n - 1) as u8; // num_of_tp
+     let (prg, lon, lat, name) = (135usize, 147usize, 195usize, 243usize);
+     let mut set = |i: usize, p: u8, la: [u8; 4], lo: [u8; 4], nm: Vec<u8>| {
+         d[prg + i] = p;

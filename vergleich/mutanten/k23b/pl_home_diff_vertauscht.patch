@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -21,7 +21,7 @@
+     data.set_value_from_distance(vector_home.distance);
+ 
+     if basic.track_available.is_valid() {
+-        data.set_comment_from_bearing_difference(vector_home.bearing - basic.track);
++        data.set_comment_from_bearing_difference(basic.track - vector_home.bearing);
+     } else {
+         data.set_comment_invalid();
+     }

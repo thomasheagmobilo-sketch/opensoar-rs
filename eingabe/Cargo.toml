@@ -1,0 +1,8 @@
+[package]
+name = "eingabe"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+profile_core = { path = "../profile_core" }
+dateileser = { path = "../dateileser" }
