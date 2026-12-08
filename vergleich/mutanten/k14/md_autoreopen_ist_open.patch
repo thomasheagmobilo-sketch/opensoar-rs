@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..f2fa979 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -83,7 +83,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn auto_reopen(&mut self, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.auto_reopen(env);
++            d.open(env);
+         }
+     }
+ 

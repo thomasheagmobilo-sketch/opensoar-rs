@@ -1,0 +1,12 @@
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -272,8 +272,7 @@
+         let c = &w.calculated;
+         c.flight.flying
+             && c.ordered_task_stats.task_valid
+-            && c.ordered_task_stats.active_index == 0
+-            && c.ordered_task_stats.inside_oz
++                        && c.ordered_task_stats.inside_oz
+     }
+ 
+     pub fn check(&mut self, w: &mut World) {

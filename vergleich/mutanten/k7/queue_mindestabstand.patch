@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/queue.rs b/verfolgung/src/queue.rs
+index e1a86ca..4cbe931 100644
+--- a/verfolgung/src/queue.rs
++++ b/verfolgung/src/queue.rs
+@@ -5,7 +5,7 @@
+ 
+ use crate::protocol::{FIX_SIZE, FixPacket, be32};
+ 
+-const MIN_PERIOD_MS: u32 = 25000;
++const MIN_PERIOD_MS: u32 = 24999;
+ const SIZE: usize = 256;
+ 
+ /// OverwritingRingBuffer<FixPacket, 256>: haelt hoechstens 255 Eintraege.

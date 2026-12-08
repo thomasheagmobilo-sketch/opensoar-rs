@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.815050587 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.815217630 +0100
+@@ -169,7 +169,7 @@
+ ) -> Result<Vec<u8>, &'static str> {
+     let url = image_page_url(type_, area);
+     let www = &settings.www_credentials;
+-    let response = net.get(&url, www.username.c_str(), www.password.c_str())?;
++    let response = net.get(&url, www.password.c_str(), www.username.c_str())?;
+     // response.body.c_str(): am ersten NUL ist Schluss
+     let body = cstr(&response);
+ 

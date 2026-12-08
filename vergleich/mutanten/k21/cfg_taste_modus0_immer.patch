@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.711969377 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.712106252 +0100
+@@ -215,7 +215,7 @@
+             return 0;
+         }
+         let k = key_code as usize;
+-        if mode > 0 && self.key2event[mode][k] != 0 {
++        if mode >= 0 && self.key2event[mode][k] != 0 {
+             return self.key2event[mode][k] as u32;
+         }
+         self.key2event[0][k] as u32

@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.283281993 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.283403910 +0100
+@@ -173,7 +173,6 @@
+     if *pos < s.len() && (s[*pos] == b'+' || s[*pos] == b'-') {
+         neg = s[*pos] == b'-';
+         *pos += 1;
+-        left -= 1;
+     }
+     let mut v: u64 = 0;
+     let mut digits = 0;

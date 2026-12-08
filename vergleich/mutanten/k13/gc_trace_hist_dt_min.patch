@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.704818709 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.705076251 +0100
+@@ -317,7 +317,7 @@
+ 
+         // update basic trace history
+         if basic.time_available.is_valid() {
+-            let dt = self.trace_history_time.update(basic.time, 0.5, 30.0);
++            let dt = self.trace_history_time.update(basic.time, 1.0, 30.0);
+             if dt > 0.0 {
+                 self.bb.calculated_info.trace_history.append(&engine_glide::navigation::MoreData {
+                     brutto_vario: basic.brutto_vario,

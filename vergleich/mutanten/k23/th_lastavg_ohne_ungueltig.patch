@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.120921985 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.121178570 +0100
+@@ -37,10 +37,6 @@
+ /// UpdateInfoBoxThermalLastAvg
+ pub fn update_thermal_last_avg(data: &mut InfoBoxData, calc: &DerivedInfo) {
+     let t = &calc.climb.last_thermal;
+-    if !t.is_defined() {
+-        data.set_invalid();
+-        return;
+-    }
+     set_vspeed(data, t.lift_rate);
+ }
+ 

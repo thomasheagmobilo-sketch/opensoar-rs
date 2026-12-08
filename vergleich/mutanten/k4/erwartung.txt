@@ -1,0 +1,19 @@
+# k4-Gegenversuche (lokal gemessen 07.12.2026, N=1000): Rust-Seite von fluglogger/igc
+# g_record_l_zeile k4_logger gleich  (entfernt: Der IgcWriter reicht nie eine G-Zeile an append_record_to_buffer, 'G' => false ist dort nicht erreichbar, Mutant gleichwertig)
+dateiname_zaehler_98 k4_logger rot
+dateiname_zaehler_a k4_flight rot
+f_intervall_270 k4_logger rot
+f_intervall_30 k4_logger rot
+f_satellitenwechsel k4_logger rot
+f_schlechtes_signal k4_logger rot
+g_record_komma k4_logger rot
+hoehe_negativ_grenze k4_logger rot
+hoehe_obergrenze k4_logger rot
+koord_rundung_abs k4_logger rot
+koord_suffix_sued k4_logger rot
+lande_erkennung k4_flight rot
+parser_14h k4_flight rot
+start_erkennung k4_flight rot
+vorstart_puffer_60 k4_logger rot
+zeitsprung_300 k4_flight rot
+zeitsprung_halbsekunde k4_flight rot

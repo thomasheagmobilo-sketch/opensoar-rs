@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.191453786 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.191737912 +0100
+@@ -282,7 +282,7 @@
+ pub fn update_store<F: NoaaFetcher>(store: &mut NoaaStore, fetcher: &mut F, now: i64) -> bool {
+     let mut result = true;
+     for i in store.stations.iter_mut() {
+-        result = update_item(i, fetcher, now) && result;
++        result = result && update_item(i, fetcher, now);
+     }
+     result
+ }

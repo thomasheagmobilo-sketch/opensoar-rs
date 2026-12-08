@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.977051665 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.977342708 +0100
+@@ -139,7 +139,7 @@
+     local_path: impl FnOnce(&[u8]) -> Vec<u8>,
+ ) -> RaspStore {
+     // `AllocatedPath` mit leerem Text ist `nullptr` (`path == nullptr` im Original)
+-    let path = match configured.filter(|p| !p.is_empty()) {
++    let path = match configured {
+         Some(p) => p,
+         // wenn kein Pfad eingestellt ist, wird xcsoar-rasp.dat versucht (XCSoar < 7.29)
+         None => local_path(RASP_FILENAME),

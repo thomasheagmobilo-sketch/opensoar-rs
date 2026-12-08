@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.226318620 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.226499245 +0100
+@@ -227,8 +227,6 @@
+                 return false;
+             }
+             file.name = value.to_vec();
+-        } else if file.is_empty() {
+-            // ignore
+         } else if name == b"uri" {
+             file.uri = value.to_vec();
+         } else if name == b"description" {

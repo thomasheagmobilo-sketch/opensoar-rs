@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.441451052 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.441881595 +0100
+@@ -196,7 +196,7 @@
+     }
+     pub fn set_value_from_voltage(&mut self, dd: f64) {
+         self.fmt_value(&fmt_f(2, 1, dd));
+-        self.set_value_unit(Unit::Volt);
++        self.set_value_unit(Unit::Percent);
+     }
+ 
+     // ---- Units.cpp
