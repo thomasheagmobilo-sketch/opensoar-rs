@@ -1,0 +1,11 @@
+diff --git a/taskdateien/src/default_task.rs b/taskdateien/src/default_task.rs
+--- a/taskdateien/src/default_task.rs
++++ b/taskdateien/src/default_task.rs
+@@ -23,7 +23,6 @@
+         return task;
+     }
+     let mut task = OrderedTask::new(task_behaviour);
+-    task.set_factory(task_behaviour.task_type_default);
+     task
+ }
+ 

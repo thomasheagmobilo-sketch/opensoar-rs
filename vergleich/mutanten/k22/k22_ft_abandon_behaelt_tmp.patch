@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.909231944 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.909372945 +0100
+@@ -46,7 +46,6 @@
+     }
+ 
+     pub fn abandon(&mut self) {
+-        self.temporary_path = None;
+     }
+ }
+ 

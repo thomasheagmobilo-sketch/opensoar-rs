@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..a427e35 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -142,7 +142,7 @@ fn send_obs_zone(port: &mut dyn Port, tp_nr: usize, declaration: &Declaration, e
+     // fA21 bleibt 0
+     d[18..22].copy_from_slice(&tp.radius.to_le_bytes());
+     d[22..26].copy_from_slice(&r2.to_le_bytes());
+-    d[26..30].copy_from_slice(&(tp.waypoint.elevation.unwrap_or(0.0) as f32).to_le_bytes());
++    d[25..29].copy_from_slice(&(tp.waypoint.elevation.unwrap_or(0.0) as f32).to_le_bytes());
+     // CRC über alle Bytes (mit SYN und CMD), Startwert 0x44
+     d[30] = update_crc8(&d[..30], 0x44);
+     write_and_wait_for_ack(port, &d, env)

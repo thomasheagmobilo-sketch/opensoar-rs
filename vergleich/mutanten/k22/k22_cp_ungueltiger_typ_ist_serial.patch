@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.358183400 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.358479610 +0100
+@@ -120,7 +120,7 @@
+         Some(UsbSerial) => return err("Android USB serial not available"),
+         None => {}
+     }
+-    let Some(path) = path else { return err("No port path configured") };
++    let path = path.unwrap_or("x");
+     be.tty_open(path, cfg.baud_rate).map(Some)
+ }
+ 

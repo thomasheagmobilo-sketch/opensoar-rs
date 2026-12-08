@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.121876926 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.122103676 +0100
+@@ -30,7 +30,7 @@
+             return false;
+         }
+         // Pseudo-Terminal-Slaves
+-        if ((b'a'..=b'e').contains(&at(0)) || (b'p'..=b'z').contains(&at(0))) && is_lower_hex(at(1)) && at(2) == 0 {
++        if ((b'a'..=b'e').contains(&at(0)) || (b'p'..=b'y').contains(&at(0))) && is_lower_hex(at(1)) && at(2) == 0 {
+             return false;
+         }
+         // "/dev/tty0", ...

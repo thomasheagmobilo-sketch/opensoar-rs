@@ -1,0 +1,24 @@
+# 08.12.2026: Tempovergleich externer Rechner ohne Zwischenspeicher (Thomas' Auftrag).
+# Gleiche 17 Pakete wie .circleci/config.yml, je Rechnertyp ein Auftrag, Zeiten in die Zusammenfassung.
+name: Kaltmessung
+on:
+  push:
+    branches: ['welle/kaltmess']
+jobs:
+  kalt:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeugkette (nicht gemessen)
+        run: rustup show active-toolchain || rustup show; cargo --version
+      - name: Bauen und Testen kalt
+        shell: bash
+        run: |
+          P=""; for p in geo_core math_core basis_core engine_glide engine_task engine_trace_wp engine_contest igc rtree_rs nmea engine_airspace terrain_core profile_core engine_route device_drivers topography_core weather_core; do P="$P -p $p"; done
+          K=$(getconf _NPROCESSORS_ONLN); a=$(date +%s); cargo fetch -q; b=$(date +%s)
+          cargo build --release $P; c=$(date +%s); cargo test --release $P; d=$(date +%s)
+          echo "| ${{ matrix.os }} | $(uname -m) | $K Kerne | holen $((b-a)) s | bauen $((c-b)) s | testen $((d-c)) s | gesamt $((d-a)) s |" | tee -a "$GITHUB_STEP_SUMMARY"

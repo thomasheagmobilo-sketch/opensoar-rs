@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/vega_volatile.rs b/device_drivers/src/vega_volatile.rs
+index cb0f429..2bb9477 100644
+--- a/device_drivers/src/vega_volatile.rs
++++ b/device_drivers/src/vega_volatile.rs
+@@ -26,7 +26,7 @@ impl Default for VolatileData {
+ impl VolatileData {
+     /// CopyFrom(calculated): `v_stf` = calculated.V_stf [m/s], `terrain_altitude` [m].
+     pub fn copy_from(&mut self, v_stf: f64, terrain_altitude: f64, circling: bool) {
+-        self.stf = uround_c(v_stf * 10.0);
++        self.stf = uround_c(v_stf * 100.0);
+         self.terrain_altitude = iround_c(terrain_altitude);
+         self.circling = circling;
+     }

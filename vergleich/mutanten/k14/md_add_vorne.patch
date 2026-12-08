@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..f256d10 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -167,7 +167,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     /// AddPortListener: hängt hinten an (die assert gegen Doppeleintrag entfällt im Release wie in der Referenz).
+     pub fn add_port_listener(&mut self, id: usize, listener: Box<dyn PortListener>) {
+-        self.listeners.push((id, listener));
++        self.listeners.insert(0, (id, listener));
+     }
+ 
+     /// RemovePortListener: std::list::remove entfernt ALLE Einträge mit dieser Kennung.

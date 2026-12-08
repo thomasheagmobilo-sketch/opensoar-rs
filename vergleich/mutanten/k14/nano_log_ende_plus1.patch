@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..472682c 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -150,7 +150,7 @@ fn get_logbook_contents(reader: &mut PortNmeaReader, list: &mut RecordedFlightLi
+     reader.flush();
+     {
+         let (port, env) = reader.port_env();
+-        request_logbook_contents(port, start, start.wrapping_add(n), env)?;
++        request_logbook_contents(port, start, start.wrapping_add(n + 1), env)?;
+     }
+     read_logbook_contents(reader, list, n, timeout)
+ }

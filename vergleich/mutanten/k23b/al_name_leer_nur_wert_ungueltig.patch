@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -35,7 +35,7 @@
+     data.fmt_title(format!("Altn {}", index.wrapping_add(1)).as_bytes());
+ 
+     let Some(alternate) = alternate else {
+-        data.set_invalid();
++        data.set_value_invalid();
+         return;
+     };
+     if !basic.track_available.is_valid() {

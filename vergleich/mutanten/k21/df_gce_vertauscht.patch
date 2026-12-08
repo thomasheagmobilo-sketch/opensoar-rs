@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.763550044 +0100
++++ b/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.763662752 +0100
+@@ -23,7 +23,7 @@
+         config.set_key_event(*mode as usize, key & DEFAULT_KEY_MASK, *event as u32);
+     }
+     for (_mode, key, event) in DEFAULT_GC2EVENT.iter() {
+-        config.gc2event[*key as usize] = *event as i16;
++        config.gc2event[*key as usize] = (*event as i16).wrapping_add(1);
+     }
+     for (_mode, key, event) in DEFAULT_N2EVENT.iter() {
+         config.n2event[*key as usize] = *event as i16;

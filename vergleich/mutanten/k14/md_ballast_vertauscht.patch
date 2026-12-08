@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..c95af8d 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -113,7 +113,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_ballast(&mut self, fraction: f64, overload: f64, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_ballast(fraction, overload, env);
++            d.put_ballast(overload, fraction, env);
+         }
+     }
+ 

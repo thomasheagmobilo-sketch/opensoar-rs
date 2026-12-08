@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.490095410 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.490284036 +0100
+@@ -79,7 +79,7 @@
+         }
+ 
+         let ts = to_float_seconds(t);
+-        let x = self.last + (self.v * ts - self.v * ts * ts / (2.0 * self.stopping_time)) as i32;
++        let x = self.last + (self.v * ts - self.v * ts * ts / self.stopping_time) as i32;
+         if x == self.end {
+             self.steady = true;
+         }

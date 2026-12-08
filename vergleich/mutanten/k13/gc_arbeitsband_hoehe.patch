@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.819574700 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.819954200 +0100
+@@ -528,7 +528,7 @@
+         calculated.common_stats.height_fraction_working = 1.0; // fallback;
+ 
+         if basic.nav_altitude_available() {
+-            calculated.common_stats.height_max_working = calculated.common_stats.height_max_working.max(basic.nav_altitude);
++            calculated.common_stats.height_max_working = basic.nav_altitude;
+             calculated.common_stats.height_fraction_working =
+                 calculated.calculate_working_fraction(basic.nav_altitude, settings.task.safety_height_arrival);
+         }

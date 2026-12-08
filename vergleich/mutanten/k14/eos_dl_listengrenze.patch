@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..4bfb068 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -42,7 +42,7 @@ pub fn read_flight_list(port: &mut dyn Port, flight_list: &mut RecordedFlightLis
+         let mut flight_count = get_number_of_flights(port, env)? as usize;
+         // Maximum number of flights to be obtained is limited by length of the list
+         if flight_count > RecordedFlightList::CAPACITY {
+-            flight_count = RecordedFlightList::CAPACITY;
++            flight_count = RecordedFlightList::CAPACITY - 1;
+         }
+         env.set_progress_range(flight_count as u32 + 1);
+         env.set_progress_position(1);

@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/list.rs	2026-12-07 22:36:02.315614879 +0100
++++ b/wegpunkte/src/list.rs	2026-12-07 22:36:02.316061630 +0100
+@@ -91,7 +91,7 @@
+                 list.items.push(WaypointListItem::new(wp.clone()));
+             }
+         };
+-        if self.filter.distance > 0.0 {
++        if self.filter.distance >= 0.0 {
+             waypoints.visit_within_range(&self.location, self.filter.distance, &mut add);
+         } else {
+             let prefix = String::from_utf8_lossy(&self.filter.name).into_owned();

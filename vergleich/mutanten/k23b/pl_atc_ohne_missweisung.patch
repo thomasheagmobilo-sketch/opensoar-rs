@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -89,7 +89,7 @@
+ 
+     let vector = GeoVector::from_points(reference, &basic.location);
+ 
+-    let mag_bearing = vector.bearing - declination;
++    let mag_bearing = vector.bearing;
+     data.set_value_angle(mag_bearing, b"");
+ 
+     data.comment.assign(&format_distance(vector.distance, Unit::NauticalMiles, true, 1));

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.472344869 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.472781662 +0100
+@@ -222,7 +222,7 @@
+         self.set_value_unit(current().task_speed_unit);
+     }
+     pub fn set_comment_from_distance(&mut self, v: f64) {
+-        let (s, _) = uu::format_user_distance_smart_unit(v, true, 0.0, 100.0);
++        let (s, _) = uu::format_user_distance_smart_unit(v, false, 0.0, 100.0);
+         self.comment.assign(&s);
+     }
+     pub fn set_comment_from_alternate_altitude(&mut self, v: f64) {

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.535571425 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.535865051 +0100
+@@ -90,7 +90,7 @@
+     if zero_width == 0 {
+         v.to_string().into_bytes()
+     } else {
+-        sprintf(&format!("%0{}d", zero_width), &[Arg::i(v)])
++        sprintf(&format!("%{}d", zero_width), &[Arg::i(v)])
+     }
+ }
+ 

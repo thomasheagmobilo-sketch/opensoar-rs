@@ -1,0 +1,12 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.084818514 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.085053140 +0100
+@@ -120,9 +120,6 @@
+     pub fn wait_read(&mut self, timeout_ns: i64) -> PResult<()> {
+         let clock = TimeoutClock::new(timeout_ns);
+         while self.buffer.is_empty() {
+-            if self.running {
+-                return Err(PortError::Cancelled);
+-            }
+             let remaining = clock.remaining_signed();
+             if remaining <= 0 {
+                 return Err(timeout("Timeout"));

@@ -107,6 +107,18 @@ impl<'a> Scanner<'a> {
         Ok((neg, value))
     }
 
+    /// Literal im Formatstring: muss genau übereinstimmen (kein Leerraum-Überspringen).
+    pub fn expect(&mut self, c: u8) -> Result<(), ScanFail> {
+        match self.peek() {
+            Some(x) if x == c => {
+                self.pos += 1;
+                Ok(())
+            }
+            Some(_) => Err(ScanFail::Match),
+            None => Err(ScanFail::Eof),
+        }
+    }
+
     /// `%c`: ein beliebiges Zeichen (ohne Leerraum-Überspringen).
     pub fn read_char(&mut self) -> Result<u8, ScanFail> {
         match self.peek() {

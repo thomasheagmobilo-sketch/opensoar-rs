@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -62,7 +62,7 @@
+ /// UpdateInfoBoxTakeoffDistance
+ pub fn update_takeoff_distance(data: &mut InfoBoxData, basic: &MoreData, calc: &DerivedInfo) {
+     let flight = &calc.flight;
+-    if !basic.location_available.is_valid() || !flight.flying || !flight.takeoff_location.is_valid() {
++    if !basic.location_available.is_valid() || false || !flight.takeoff_location.is_valid() {
+         data.set_invalid();
+         return;
+     }

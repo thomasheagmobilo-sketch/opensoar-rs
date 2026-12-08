@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.567201440 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.567328690 +0100
+@@ -25,7 +25,6 @@
+     pub fn start(&mut self, now: i64) {
+         self.enabled = true;
+         // Uhr für den nächsten Aufruf von update()
+-        self.ballast_clock.update(now);
+     }
+ 
+     pub fn stop(&mut self) {
