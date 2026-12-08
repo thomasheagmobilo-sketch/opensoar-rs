@@ -34,4 +34,4 @@
 #include <initializer_list>
 #undef __APPLE__
 #include "drv_k26_settings.cpp"
-extern "C" char *libintl_gettext(const char *s) { return const_cast<char *>(s); }   // Linux-Koepfe leiten gettext auf libintl; ohne Uebersetzung unveraendert
+extern "C" __attribute__((weak)) char *libintl_gettext(const char *s) { return const_cast<char *>(s); }   // Linux-Koepfe leiten gettext auf libintl; ohne Uebersetzung unveraendert

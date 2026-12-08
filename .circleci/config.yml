@@ -13,6 +13,9 @@ jobs:
           keys:
             - cargo-arm64-{{ checksum "Cargo.lock" }}
       - run:
+          name: Kaltmessung ohne Zwischenspeicher (nur Zweig welle/kaltmess, 08.12.)
+          command: if [ "$CIRCLE_BRANCH" = welle/kaltmess ]; then rm -rf target ~/.cargo/registry ~/.cargo/git; echo KALT; fi
+      - run:
           name: Pakete dieses Knotens
           command: |
             # 07.12.: parallelism 2 – Pakete reihum auf die Knoten verteilt (Stufe 2 von 2-4-8)
@@ -24,6 +27,9 @@ jobs:
       - run:
           name: Testen
           command: cargo test --release $PAKETE
+      - run:
+          name: Zeit je Knoten (Kaltmessung)
+          command: echo "Knoten $CIRCLE_NODE_INDEX/$CIRCLE_NODE_TOTAL $(nproc) Kerne $(uname -m)"
       - save_cache:
           key: cargo-arm64-{{ checksum "Cargo.lock" }}
           paths:
