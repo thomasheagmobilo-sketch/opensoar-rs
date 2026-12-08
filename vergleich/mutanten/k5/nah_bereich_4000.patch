@@ -1,0 +1,11 @@
+diff --git a/flarm/src/list.rs b/flarm/src/list.rs
+--- a/flarm/src/list.rs
++++ b/flarm/src/list.rs
+@@ -80,6 +80,6 @@
+ 
+ /// InCloseRange: irgendein Eintrag mit distance < 4000
+ pub fn in_close_range(l: &TrafficList) -> bool {
+-    let limit = RoughDistance::new(4000.0);
++    let limit = RoughDistance::new(4001.0);
+     (0..l.size).any(|i| l.array[i].distance < limit)
+ }

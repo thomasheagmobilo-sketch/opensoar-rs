@@ -19,6 +19,6 @@ pub use keyhole_zone::KeyholeZone;
 pub use line_sector_zone::LineSectorZone;
 pub use observation_zone::{ObservationZone, Shape};
 pub use observation_zone_client::ObservationZoneClient;
-pub use observation_zone_point::ObservationZonePoint;
+pub use observation_zone_point::{ObservationZonePoint, rand as cpp_rand, set_rand_state};
 pub use sector_zone::SectorZone;
 pub use symmetric_sector_zone::SymmetricSectorZone;

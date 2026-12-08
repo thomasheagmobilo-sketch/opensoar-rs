@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.379132791 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.379887377 +0100
+@@ -112,7 +112,7 @@
+     }
+     pub fn set_value_invalid(&mut self) {
+         self.set_value_color(0);
+-        self.set_value(b"---");
++        self.set_value(b"--");
+         self.set_value_unit(Unit::Undefined);
+     }
+     pub fn set_comment_invalid(&mut self) {

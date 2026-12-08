@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -171,7 +171,7 @@
+     };
+     data.set_comment(text);
+ 
+-    let mut s = fmt_i(0, current_index.wrapping_add(1) as i64);
++    let mut s = fmt_i(0, current_index as i64);
+     s.extend_from_slice(b" / ");
+     s.extend_from_slice(&fmt_i(0, n_pages as i64));
+     data.fmt_value(&s);

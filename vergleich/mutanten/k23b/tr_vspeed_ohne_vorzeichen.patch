@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -12,7 +12,7 @@
+     if var.is_empty() {
+         return;
+     }
+-    data.set_comment_from_vertical_speed(var.last(), true);
++    data.set_comment_from_vertical_speed(var.last(), false);
+     data.set_custom(validity.to_integer() as u64);
+ }
+ 

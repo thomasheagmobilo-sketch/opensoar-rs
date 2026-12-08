@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -152,7 +152,7 @@
+     data.set_comment(gps_status(basic).as_bytes());
+ 
+     if !basic.alive.is_valid() {
+-        data.set_comment(b"No GPS");
++        data.set_comment(b"No Gps");
+     } else if gps.satellites_used_available.is_valid() {
+         data.fmt_value(&fmt_i(0, gps.satellites_used as i64));
+     } else {

@@ -6,17 +6,24 @@ jobs:
     docker:
       - image: rust:latest
     resource_class: arm.medium.gen2
+    parallelism: 4
     steps:
       - checkout
       - restore_cache:
           keys:
             - cargo-arm64-{{ checksum "Cargo.lock" }}
       - run:
+          name: Pakete dieses Knotens
+          command: |
+            # 07.12.: parallelism 2 – Pakete reihum auf die Knoten verteilt (Stufe 2 von 2-4-8)
+            i=0; P=""; for p in geo_core math_core basis_core engine_glide engine_task engine_trace_wp engine_contest igc rtree_rs nmea engine_airspace terrain_core profile_core engine_route device_drivers topography_core weather_core; do [ $((i % CIRCLE_NODE_TOTAL)) -eq $CIRCLE_NODE_INDEX ] && P="$P -p $p"; i=$((i+1)); done
+            echo "export PAKETE='$P'" >> $BASH_ENV; echo "Knoten $CIRCLE_NODE_INDEX/$CIRCLE_NODE_TOTAL:$P"
+      - run:
           name: Bauen
-          command: uname -m && cargo build --release -p geo_core -p math_core -p basis_core -p engine_glide -p engine_task -p engine_trace_wp -p engine_contest -p igc -p rtree_rs -p nmea -p engine_airspace -p terrain_core -p profile_core -p engine_route -p device_drivers -p topography_core -p weather_core
+          command: uname -m && cargo build --release $PAKETE
       - run:
           name: Testen
-          command: cargo test --release -p geo_core -p math_core -p basis_core -p engine_glide -p engine_task -p engine_trace_wp -p engine_contest -p igc -p rtree_rs -p nmea -p engine_airspace -p terrain_core -p profile_core -p engine_route -p device_drivers -p topography_core -p weather_core
+          command: cargo test --release $PAKETE
       - save_cache:
           key: cargo-arm64-{{ checksum "Cargo.lock" }}
           paths:

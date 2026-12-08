@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -265,7 +265,7 @@
+     // dry mass split into empty and crew masses; entry kept for backward compatibility
+     kv_write(&mut out, b"PolarDryMass", &f(plane.dry_mass_obsolete));
+     kv_write(&mut out, b"PlaneEmptyMass", &f(plane.empty_mass));
+-    kv_write(&mut out, b"MaxBallast", &f(plane.max_ballast));
++    kv_write(&mut out, b"MaxBallas", &f(plane.max_ballast));
+     kv_write(&mut out, b"DumpTime", &f(plane.dump_time as f64));
+     kv_write(&mut out, b"MaxSpeed", &f(plane.max_speed));
+     kv_write(&mut out, b"WingArea", &f(plane.wing_area));

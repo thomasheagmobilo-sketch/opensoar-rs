@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.739855002 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.740258045 +0100
+@@ -376,7 +376,7 @@
+     net.download_to_file(url.c_str(), &path, ftp.username.c_str(), ftp.password.c_str())?;
+ 
+     let mut run_time = BrokenDateTime::from_date_time(now_utc.date, BrokenTime::new(run_hour, 0, 0));
+-    if run_hour < now_utc.time.hour as u32 {
++    if run_hour <= now_utc.time.hour as u32 {
+         run_time.date.decrement_day();
+     }
+ 

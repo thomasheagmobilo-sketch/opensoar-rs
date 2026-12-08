@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..92a1084 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -177,7 +177,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     /// PortListener::PortStateChanged
+     pub fn port_state_changed(&mut self) {
+-        for (_, l) in &mut self.listeners {
++        for (_, l) in self.listeners.iter_mut().take(1) {
+             l.port_state_changed();
+         }
+     }

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/vega_volatile.rs b/device_drivers/src/vega_volatile.rs
+index cb0f429..3bb0568 100644
+--- a/device_drivers/src/vega_volatile.rs
++++ b/device_drivers/src/vega_volatile.rs
+@@ -19,7 +19,7 @@ pub struct VolatileData {
+ 
+ impl Default for VolatileData {
+     fn default() -> Self {
+-        Self { mc: 0, qnh: 10133, terrain_altitude: 0, stf: 0, circling: false }
++        Self { mc: 0, qnh: 10132, terrain_altitude: 0, stf: 0, circling: false }
+     }
+ }
+ 

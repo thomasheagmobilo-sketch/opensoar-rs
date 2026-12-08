@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/f_record.rs b/fluglogger/src/f_record.rs
+index c6d4864..e2e4c5a 100644
+--- a/fluglogger/src/f_record.rs
++++ b/fluglogger/src/f_record.rs
+@@ -35,7 +35,7 @@ impl LoggerFRecord {
+ 
+     fn check_satellites_changed(&self, gps: &GpsState) -> bool {
+         gps.satellite_ids_available.is_valid() != self.satellite_ids_available
+-            || (self.satellite_ids_available && gps.satellite_ids != self.satellite_ids)
++            || (self.satellite_ids_available && gps.satellite_ids == self.satellite_ids)
+     }
+ 
+     /// `true`, wenn der IGCWriter einen neuen F-Record schreiben soll.

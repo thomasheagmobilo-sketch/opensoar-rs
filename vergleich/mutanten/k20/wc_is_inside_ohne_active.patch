@@ -1,0 +1,10 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.995588043 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.995682168 +0100
+@@ -143,6 +143,6 @@
+     }
+ 
+     pub fn is_inside(&self, as_: &AirspacePtr) -> bool {
+-        as_.borrow().is_active() && self.ids_inside.contains(&id_of(as_))
++        self.ids_inside.contains(&id_of(as_))
+     }
+ }

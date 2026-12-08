@@ -1,0 +1,15 @@
+diff --git a/wiedergabe/src/aircraft_sim.rs b/wiedergabe/src/aircraft_sim.rs
+index 86506ad..cfe2b26 100644
+--- a/wiedergabe/src/aircraft_sim.rs
++++ b/wiedergabe/src/aircraft_sim.rs
+@@ -68,9 +68,9 @@ impl AircraftSim {
+ 
+     fn integrate(&mut self, heading: Angle, timestep: FloatDuration) {
+         let v = self.get_end_point(heading, timestep);
++        self.state.location = v;
+         self.state.track = self.state.location.bearing(&v);
+         self.state.ground_speed = v.distance_s(&self.state.location) / timestep;
+-        self.state.location = v;
+         self.state.altitude += self.state.vario * timestep;
+         self.state.time += timestep;
+     }

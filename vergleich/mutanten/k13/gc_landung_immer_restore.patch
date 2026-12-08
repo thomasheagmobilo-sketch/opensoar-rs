@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.643394628 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.643522712 +0100
+@@ -481,7 +481,7 @@
+     fn on_landing(&mut self) {
+         // JMWX  restore data calculated at finish so
+         // user can review flight as at finish line
+-        if self.bb.calculated_info.ordered_task_stats.task_finished {
++        if true {
+             self.bb.restore_finish();
+         }
+     }

@@ -1,0 +1,11 @@
+--- a/computer/src/route_computer.rs	2026-12-07 13:08:28.032915545 +0100
++++ b/computer/src/route_computer.rs	2026-12-07 13:08:28.033475670 +0100
+@@ -22,7 +22,7 @@
+ use crate::state::{DerivedInfo, MoreData};
+ 
+ /// `RouteComputer::PERIOD` (5 s)
+-const PERIOD: f64 = 5.0;
++const PERIOD: f64 = 6.0;
+ 
+ pub struct RouteComputer<'a> {
+     protected_route_planner: ProtectedRoutePlanner<'a>,

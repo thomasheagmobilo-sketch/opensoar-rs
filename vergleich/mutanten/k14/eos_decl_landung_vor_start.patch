@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..eacbebf 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -87,7 +87,7 @@ fn send_declaration(port: &mut dyn Port, declaration: &Declaration, env: &mut dy
+         d[name + 9 * i..name + 9 * i + 9].copy_from_slice(&nm);
+     };
+     // Takeoff
+-    set(0, 3, [0; 4], [0; 4], copy_string_space_padded(b"TAKEOFF", 9));
++    set(0, 2, [0; 4], [0; 4], copy_string_space_padded(b"TAKEOFF", 9));
+     for i in 1..=n {
+         let loc = declaration.get_location(i - 1);
+         set(

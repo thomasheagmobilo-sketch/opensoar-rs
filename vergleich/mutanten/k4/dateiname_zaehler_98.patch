@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/logger_impl.rs b/fluglogger/src/logger_impl.rs
+index a050f4a..e5745f7 100644
+--- a/fluglogger/src/logger_impl.rs
++++ b/fluglogger/src/logger_impl.rs
+@@ -300,7 +300,7 @@ impl LoggerImpl {
+         };
+ 
+         let mut i = 1u32;
+-        while i < 99 {
++        while i < 98 {
+             let name = format_igc_filename_long(&today, b"XCS", logger_id, i);
+             self.filename = env.logs_path.join(OsStr::from_bytes(&name));
+             if !file_exists(&self.filename) {

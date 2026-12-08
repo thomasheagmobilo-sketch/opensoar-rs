@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -379,7 +379,7 @@
+ 
+     // set VMax from settings but assure the range [VMin, VMax] is reasonable
+     if plane.max_speed > 0.0 {
+-        let v_max = clamp(plane.max_speed, gp.get_v_min() + 10.0, 75.0);
++        let v_max = clamp(plane.max_speed, gp.get_v_min() + 11.0, 75.0);
+         gp.set_v_max(v_max, true);
+     }
+ 

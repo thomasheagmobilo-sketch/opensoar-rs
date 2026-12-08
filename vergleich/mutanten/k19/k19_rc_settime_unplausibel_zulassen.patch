@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.837125482 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.837238191 +0100
+@@ -80,7 +80,7 @@
+ 
+     /// SetTime(t)
+     pub fn set_time(&mut self, t: BrokenTime) {
+-        self.time = if t.is_plausible() { to_quarter_hours(t) } else { 0 };
++        self.time = to_quarter_hours(t);
+     }
+ 
+     /// GetTime()
