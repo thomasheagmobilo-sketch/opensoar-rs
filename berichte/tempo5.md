@@ -46,3 +46,9 @@ Rust ist nirgends belastbar langsamer. Kern unverändert, `toleranz/` unverände
 - Wegsuche (`troute`/`aroute`) auf `terrain_core` hat weder Differenztest noch Benchmark.
 - `SyntheticRasterMap` als Doppelung: `route` könnte auf `terrain_core` umgestellt werden.
 - Keine Instruktionsmessung unter Linux (`perf`); dafür `bench.yml` mit MODUL `reach` bzw. `terrain`.
+
+## Nachtrag: Mutantenordner
+
+`vergleich/mutanten/tempo5/` (5 Mutanten). Lokal auf dem Mac, je 2000 Faelle: reach_tiefe_3 106, reach_boden_verfeinerung 290,
+sicht_schritte_31 184, boden_verfeinerung_grob 287 Abweichungen (rot); reach_ohne_sichtschnitt 0 (gleich, Begruendung in erwartung.txt).
+Grundstand reach und terrain 0. Der CI-Massstab (Android) ist fuer diese Mutanten lokal nicht gelaufen.
