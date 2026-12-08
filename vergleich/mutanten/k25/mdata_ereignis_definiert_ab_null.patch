@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu_data.rs b/eingabe/src/menu_data.rs
+index 79846e1..47b3b29 100644
+--- a/eingabe/src/menu_data.rs
++++ b/eingabe/src/menu_data.rs
+@@ -17,7 +17,7 @@ impl MenuItem {
+ 
+     /// `IsDefined`: Ereignis größer 0.
+     pub fn is_defined(&self) -> bool {
+-        self.event > 0
++        self.event >= 0
+     }
+ 
+     /// `IsDynamic`: Beschriftung enthält "$(" (`strstr`; endet an einem NUL).

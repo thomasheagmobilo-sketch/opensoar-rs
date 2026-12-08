@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -356,7 +356,7 @@
+             if landscape {
+                 rc.left = make_left_column(w, h, &mut pos[0..n], rc.left, rc.top, rc.bottom);
+                 rc.left = make_left_column(w, h, &mut pos[n..2 * n], rc.left, rc.top, rc.bottom);
+-                rc.right = make_right_column(w, h, &mut pos[2 * n..3 * n], rc.right, rc.top, rc.bottom);
++                rc.left = make_left_column(w, h, &mut pos[2 * n..3 * n], rc.left, rc.top, rc.bottom);
+             } else {
+                 rc.top = make_top_row(w, h, &mut pos[0..n], rc.left, rc.right, rc.top);
+                 rc.top = make_top_row(w, h, &mut pos[n..2 * n], rc.left, rc.right, rc.top);

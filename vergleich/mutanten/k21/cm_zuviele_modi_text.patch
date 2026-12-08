@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.593191422 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.593370756 +0100
+@@ -90,7 +90,7 @@
+             }
+             let mode_id = config.make_mode(token);
+             if mode_id < 0 {
+-                log(logs, &[b"Too many modes: ", token, b" at ", &ln]);
++                log(logs, &[b"Too many mode: ", token, b" at ", &ln]);
+                 continue;
+             }
+             let mode_id = mode_id as usize;

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.236277989 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.236359323 +0100
+@@ -234,7 +234,7 @@
+         } else if name == b"description" {
+             file.description = value.to_vec();
+         } else if name == b"area" {
+-            file.area = value[..value.len().min(7)].to_vec();
++            file.area = value[..value.len().min(6)].to_vec();
+         } else if name == b"type" {
+             match value {
+                 b"airspace" => file.file_type = FileType::Airspace,

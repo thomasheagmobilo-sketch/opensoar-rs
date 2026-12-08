@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..aa32478 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -80,7 +80,7 @@ pub fn download_flight(
+             bos.extend_from_slice(&block);
+             bos.check().map_err(|e| runtime(&e))?;
+             // Make sure that bytes remaining cannot underflow
+-            if block.len() as u64 > bytes_remaining as u64 {
++            if block.len() as u64 >= bytes_remaining as u64 {
+                 return Err(runtime("Oversize read"));
+             }
+             bytes_remaining -= block.len() as u32;

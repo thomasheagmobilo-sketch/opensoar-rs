@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..9ff257e 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -254,7 +254,7 @@ impl VarioBarRenderer<'_> {
+         }
+ 
+         // draw MC arrow
+-        canvas.select_pen(look.pen_mc);
++        canvas.select_pen(look.pen_sink);
+         canvas.select_brush(look.brush_mc);
+         canvas.draw_polygon(&mc_arrow);
+ 

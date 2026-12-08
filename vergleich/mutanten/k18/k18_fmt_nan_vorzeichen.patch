@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -683,7 +683,7 @@
+ /// fmt "{:f}" fuer double: sechs Nachkommastellen, "nan"/"-nan"/"inf"/"-inf" wie {fmt}.
+ pub fn fmt_f(x: f64) -> String {
+     if x.is_nan() {
+-        return if x.is_sign_negative() { "-nan".to_string() } else { "nan".to_string() };
++        return if x.is_sign_negative() { "nan".to_string() } else { "-nan".to_string() };
+     }
+     if x.is_infinite() {
+         return if x < 0.0 { "-inf".to_string() } else { "inf".to_string() };

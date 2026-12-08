@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -73,7 +73,7 @@
+ 
+ /// UpdateInfoBoxTeamDistance
+ pub fn update_team_distance(data: &mut InfoBoxData, settings: &TeamCodeSettings, calc: &DerivedInfo) {
+-    if calc.team.teammate_available {
++    if true {
+         data.set_value_from_distance(calc.team.teammate_vector.distance);
+     } else {
+         data.set_value_invalid();

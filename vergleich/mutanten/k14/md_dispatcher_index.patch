@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..4a101aa 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -53,7 +53,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+         let mut devices = Vec::with_capacity(NUMDEV);
+         for i in 0..NUMDEV {
+             let mut d = make(i);
+-            d.set_dispatcher(i);
++            d.set_dispatcher(i + 1);
+             devices.push(d);
+         }
+         Self { devices, listeners: Vec::new() }

@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/projection.rs b/projection_core/src/projection.rs
+index 339fbe7..3106ddb 100644
+--- a/projection_core/src/projection.rs
++++ b/projection_core/src/projection.rs
+@@ -131,7 +131,7 @@ impl Projection {
+ 
+         PixelPoint::new(
+             self.screen_origin.x.wrapping_sub(p.x),
+-            self.screen_origin.y.wrapping_add(p.y),
++            self.screen_origin.y.wrapping_add(p.y + 1),
+         )
+     }
+ 

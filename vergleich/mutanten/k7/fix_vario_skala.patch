@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/assemble.rs b/verfolgung/src/assemble.rs
+index 89c1553..4aa8b9a 100644
+--- a/verfolgung/src/assemble.rs
++++ b/verfolgung/src/assemble.rs
+@@ -105,7 +105,7 @@ pub fn to_fix(key: u64, basic: &NmeaInfo) -> FixPacket {
+     }
+     if basic.total_energy_vario_available.is_valid() {
+         flags |= FIX_FLAG_VARIO;
+-        put16(&mut p, 44, (basic.total_energy_vario * 256.0) as i32 as u16);
++        put16(&mut p, 44, (basic.total_energy_vario * 255.0) as i32 as u16);
+     } else if basic.netto_vario_available.is_valid() {
+         flags |= FIX_FLAG_VARIO;
+         put16(&mut p, 44, (basic.netto_vario * 256.0) as i32 as u16);

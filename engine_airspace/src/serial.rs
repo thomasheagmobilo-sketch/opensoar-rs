@@ -8,6 +8,11 @@ pub struct Serial {
 }
 
 impl Serial {
+    /// Nur Pruefhilfe (Differenztest k11): der Zaehlerstand.
+    pub const fn value(&self) -> u32 {
+        self.value
+    }
+
     pub fn increment(&mut self) {
         self.value = self.value.wrapping_add(1);
     }

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..df5d507 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -157,7 +157,7 @@ fn get_flight_log_block(port: &mut dyn Port, flight_id: u16, block_id: u16, env:
+     let mut crc_byte = [0u8; 1];
+     port.wait_and_read(&mut crc_byte, env, COMMUNICATION_TIMEOUT)?;
+     // Message has 3 parts: header, block, and CRC byte; CRC over all of it must be 0x00
+-    let crc = update_crc8(&header, 0xFF);
++    let crc = update_crc8(&header[1..], 0xFF);
+     let crc = update_crc8(&block, crc);
+     if update_crc8(&crc_byte, crc) != 0 {
+         return Err(runtime("Bad CRC"));

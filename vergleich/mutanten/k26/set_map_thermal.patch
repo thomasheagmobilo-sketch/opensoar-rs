@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -170,7 +170,7 @@
+             show_flarm_on_map: true,
+             show_flarm_alarm_level: true,
+             fade_traffic: true,
+-            show_thermal_profile: true,
++            show_thermal_profile: false,
+             final_glide_bar_mc0_enabled: true,
+             final_glide_bar_display_mode: FINAL_GLIDE_BAR_ON,
+             vario_bar_enabled: false,

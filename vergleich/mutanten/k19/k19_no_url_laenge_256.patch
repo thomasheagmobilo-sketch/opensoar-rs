@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.150112229 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.150613855 +0100
+@@ -11,7 +11,7 @@
+ use basis_core::BrokenDateTime;
+ 
+ /// URL-Puffer `char url[256]` des Originals (snprintf kürzt auf 255 Bytes)
+-const URL_MAX: usize = 255;
++const URL_MAX: usize = 256;
+ 
+ /// snprintf("%s") in char[256]: der Parameter ist ein C-String, das Ergebnis wird auf 255 Bytes gekürzt
+ fn url_mit(prefix: &[u8], code: &[u8], suffix: &[u8]) -> Vec<u8> {

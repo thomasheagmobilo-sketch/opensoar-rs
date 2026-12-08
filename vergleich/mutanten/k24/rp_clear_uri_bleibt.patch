@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.331847253 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.332042128 +0100
+@@ -72,7 +72,6 @@
+     /// Wie das Original: `description` bleibt unverändert.
+     pub fn clear(&mut self) {
+         self.name.clear();
+-        self.uri.clear();
+         self.area.clear();
+         self.file_type = FileType::Unknown;
+         self.update_date = BrokenDate::invalid();

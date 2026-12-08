@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.583093981 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.583268482 +0100
+@@ -32,7 +32,7 @@
+     let mut out = Vec::new();
+     let mut i = 0;
+     while i < old.len() {
+-        if out.len() < 2045 {
++        if out.len() < 2046 {
+             if old[i] == b'\\' {
+                 match at(i + 1) {
+                     b'r' => {

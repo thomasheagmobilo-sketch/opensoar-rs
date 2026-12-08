@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/engine.rs	2026-12-08 04:11:15.375081880 +0100
++++ b/infoboxen/src/content/engine.rs	2026-12-08 04:11:15.375292006 +0100
+@@ -64,10 +64,6 @@
+ 
+ /// UpdateInfoBoxContentEGT
+ pub fn update_egt(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.engine.egt_temperature_available.is_valid() {
+-        data.set_invalid();
+-        return;
+-    }
+     data.fmt_value(&fmt_f(3, 0, basic.engine.egt_temperature.to_user()));
+     data.set_value_unit(current().temperature_unit);
+ }

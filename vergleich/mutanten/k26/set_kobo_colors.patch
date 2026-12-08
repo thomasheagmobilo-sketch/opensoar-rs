@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -175,7 +175,7 @@
+             dark_mode: DARK_MODE_AUTO,
+             menu_accent: MENU_ACCENT_CYAN,
+             format: FormatSettings::defaults(),
+-            map: MapSettings::defaults_with(!platform.kobo),
++            map: MapSettings::defaults_with(true),
+             info_boxes: InfoBoxSettings::new(),
+             vario: VarioSettings::defaults(),
+             traffic: TrafficSettings::defaults(),

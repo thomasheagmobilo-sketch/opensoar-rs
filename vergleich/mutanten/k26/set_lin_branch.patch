@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -249,7 +249,7 @@
+     /// `SystemSettings::SetDefaults()`
+     pub fn defaults(platform: Platform) -> Self {
+         let mut devices: [DeviceConfig; NUMDEV] = std::array::from_fn(|_| DeviceConfig::cleared());
+-        if platform.android_or_apple {
++        if !platform.android_or_apple {
+             devices[0].port_type = PORT_TYPE_INTERNAL;
+         } else {
+             devices[0].port_type = PORT_TYPE_SERIAL;

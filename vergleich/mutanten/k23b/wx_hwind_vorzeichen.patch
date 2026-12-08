@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -82,7 +82,7 @@
+         data.set_invalid();
+         return;
+     }
+-    data.fmt_value(&fmt_f(2, 0, to_user_wind_speed(calc.head_wind)));
++    data.fmt_value(&fmt_f(2, 0, to_user_wind_speed(-calc.head_wind)));
+     data.set_value_unit(current().wind_speed_unit);
+ }
+ 

@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/terrain_xs.rs b/kreuzschnitt/src/terrain_xs.rs
+--- a/kreuzschnitt/src/terrain_xs.rs
++++ b/kreuzschnitt/src/terrain_xs.rs
+@@ -41,7 +41,7 @@
+             }
+ 
+             if ty != TerrainType::Unknown {
+-                let h = (e.get_value_or_0() as f64).max(hmin);
++                let h = (e.get_value_or_0() as f64);
+                 if j == 0 {
+                     points.push(sp(chart, distance, hmin));
+                     points.push(sp(chart, distance, h));

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/contest.rs
++++ b/infoboxen/src/content/contest.rs
+@@ -29,7 +29,7 @@
+ 
+ /// `FmtComment("{:.1f} pts", score)`
+ fn comment_points(data: &mut InfoBoxData, score: f64) {
+-    let mut s = fmt_f(0, 1, score);
++    let mut s = fmt_f(0, 0, score);
+     s.extend_from_slice(b" pts");
+     data.fmt_comment(&s);
+ }

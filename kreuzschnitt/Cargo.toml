@@ -1,0 +1,21 @@
+[package]
+name = "kreuzschnitt"
+version = "0.1.0"
+license = "GPL-2.0-or-later"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+nmea = { path = "../nmea" }
+engine_glide = { path = "../engine_glide" }
+engine_airspace = { path = "../engine_airspace" }
+terrain_core = { path = "../terrain_core" }
+computer = { path = "../computer" }
+canvas_core = { path = "../canvas_core" }
+projection_core = { path = "../projection_core" }
+
+[[bin]]
+name = "drv_k10_xs"
+path = "src/bin/drv_k10_xs.rs"

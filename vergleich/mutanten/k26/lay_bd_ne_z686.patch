@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -683,7 +683,7 @@
+         }
+         G::TopLeft8 | G::TopLeft4 => {
+             if landscape {
+-                if i != 3 && i != 7 {
++                if i != 4 && i != 7 {
+                     border |= BORDER_BOTTOM;
+                 }
+                 border |= BORDER_RIGHT;

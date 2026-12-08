@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.891349636 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.891484303 +0100
+@@ -14,7 +14,7 @@
+ 
+ fn make_temporary_path(path: &[u8]) -> Vec<u8> {
+     let mut v = path.to_vec();
+-    v.extend_from_slice(b".tmp");
++    v.extend_from_slice(b".temp");
+     v
+ }
+ 

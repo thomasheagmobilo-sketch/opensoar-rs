@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..cd12ec1 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -88,7 +88,7 @@ pub fn zoom<H: KartenHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         }
+         _ => {
+             let (zoom, end) = strtod(misc, 0);
+-            if end == 0 {
++            if end != misc.len() || end == 0 {
+                 return;
+             }
+             let v = h.to_sys_distance(zoom);

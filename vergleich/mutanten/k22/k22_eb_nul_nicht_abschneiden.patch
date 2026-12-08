@@ -1,0 +1,13 @@
+--- a/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.731813120 +0100
++++ b/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.731953079 +0100
+@@ -38,9 +38,7 @@
+         }
+         i += 1;
+     }
+-    if let Some(p) = buf.iter().position(|&c| c == 0) {
+-        buf.truncate(p);
+-    }
++    
+     buf
+ }
+ 

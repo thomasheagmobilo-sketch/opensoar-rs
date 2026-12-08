@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..1aa46bb 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -64,7 +64,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+     }
+ 
+     pub fn tick(&mut self) {
+-        for d in &mut self.devices {
++        for d in self.devices.iter_mut().rev() {
+             d.on_sys_ticker();
+         }
+     }

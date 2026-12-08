@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -27,7 +27,7 @@
+             if mode_optional_start {
+                 b"OptionalStart"
+             } else {
+-                b"Start"
++                b"Begin"
+             }
+         }
+         TaskPointType::AST => b"Turn",

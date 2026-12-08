@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -112,7 +112,7 @@
+                 .and_then(|b| get_task(&self.filename, &b, task_behaviour, waypoints, self.task_index).ok().flatten());
+         }
+         match &mut self.task {
+-            None => self.valid = false,
++            None => {}
+             Some(t) => t.update_geometry(),
+         }
+         self.task.as_ref()

@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.752696896 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.752908730 +0100
+@@ -10,7 +10,7 @@
+ use std::io::Read;
+ use std::path::Path;
+ 
+-const HISTORY_LENGTH: usize = 5;
++const HISTORY_LENGTH: usize = 4;
+ const INVALID: u8 = 255;
+ 
+ #[derive(Clone, Copy, Default)]

@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..c5606db 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -322,7 +322,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= !s.circling;
+         None
+     } else if name == b"CheckVega" {
+-        *invalid |= !s.have_devices || !s.has_vega;
++        *invalid |= !s.have_devices && !s.has_vega;
+         None
+     } else if name == b"CheckReplay" {
+         *invalid |= s.movement_detected;

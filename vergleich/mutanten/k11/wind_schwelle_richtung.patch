@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/wind.rs b/computer/src/condition_monitor/wind.rs
+--- a/computer/src/condition_monitor/wind.rs
++++ b/computer/src/condition_monitor/wind.rs
+@@ -49,7 +49,7 @@
+             return true;
+         }
+ 
+-        self.wind.norm > 5.0 && dir_change > Angle::degrees(45.0)
++        self.wind.norm > 5.0 && dir_change > Angle::degrees(46.0)
+     }
+ 
+     fn notify(&mut self, events: &mut Vec<Event>) {

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..6afe3bc 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -62,7 +62,7 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+     let text_size = canvas.calc_text_size(&buffer);
+ 
+     // check if window too small to bother drawing
+-    if text_size.width.wrapping_mul(3) > (rc.right.wrapping_sub(rc.left)) as u32 {
++    if text_size.width.wrapping_mul(2) > (rc.right.wrapping_sub(rc.left)) as u32 {
+         return;
+     }
+ 

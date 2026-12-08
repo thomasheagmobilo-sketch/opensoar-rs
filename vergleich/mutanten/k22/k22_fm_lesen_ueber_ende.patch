@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.043980423 +0100
++++ b/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.044152799 +0100
+@@ -44,7 +44,7 @@
+ 
+     /// Bytes ab `offset` (höchstens `len`), wie ein Ausschnitt der Abbildung.
+     pub fn read_at(&self, offset: usize, len: usize) -> Vec<u8> {
+-        let end = (offset + len).min(self.size);
++        let end = offset + len;
+         if offset >= end {
+             return Vec::new();
+         }

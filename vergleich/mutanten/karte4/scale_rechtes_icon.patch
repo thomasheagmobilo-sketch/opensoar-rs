@@ -1,0 +1,12 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..688b125 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -89,6 +89,6 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+         &buffer,
+     );
+ 
+-    x = x.wrapping_add(text_padding_x).wrapping_add(text_size.width as i32);
++    x = x.wrapping_add(text_size.width as i32);
+     look.map_scale_right_icon.draw(log, gl, PixelPoint::new(x, rc.bottom.wrapping_sub(height)));
+ }

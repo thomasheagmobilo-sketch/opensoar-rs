@@ -1,0 +1,12 @@
+diff --git a/klang/src/vario_synthesiser.rs b/klang/src/vario_synthesiser.rs
+--- a/klang/src/vario_synthesiser.rs
++++ b/klang/src/vario_synthesiser.rs
+@@ -98,7 +98,7 @@
+     }
+ 
+     pub fn set_vario(&mut self, vario: f64) {
+-        let ivario = ((vario * 100.0) as i32).clamp(MIN_VARIO, MAX_VARIO);
++        let ivario = ((vario * 100.0) as i32).clamp(MIN_VARIO, MAX_VARIO - 1);
+ 
+         if self.dead_band_enabled && self.in_dead_band(ivario) {
+             self.unsafe_set_silence();

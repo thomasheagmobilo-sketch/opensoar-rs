@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.731364049 +0100
++++ b/eingabe/src/input_lookup.rs	2026-12-08 02:22:40.731469882 +0100
+@@ -13,7 +13,7 @@
+ 
+ /// findEvent(): Index in TEXT2EVENT oder None (= nullptr)
+ pub fn find_event(name: &[u8]) -> Option<usize> {
+-    TEXT2EVENT.iter().position(|(n, _)| name == n.as_bytes())
++    TEXT2EVENT.iter().position(|(n, _)| name.eq_ignore_ascii_case(n.as_bytes()))
+ }
+ 
+ /// findGCE(): Index oder -1

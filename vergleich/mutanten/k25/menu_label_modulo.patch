@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..2726162 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -394,7 +394,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"MapLabelsToggleActionName" {
+         const LABELS: [&str; 5] = ["All", "Task & Landables", "Task", "None", "Task & Airfields"];
+         let i = u32::from(s.label_selection);
+-        lit(LABELS[((i + 1) % 5) as usize])
++        lit(LABELS[(i % 5) as usize])
+     } else if name == b"MacCreadyToggleActionName" {
+         lit(if s.auto_mc { "Manual" } else { "Auto" })
+     } else if name == b"AuxInfoToggleActionName" {

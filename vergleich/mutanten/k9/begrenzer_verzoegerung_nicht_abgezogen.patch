@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -115,7 +115,7 @@
+ impl RateLimiter {
+     /// Konstruktor: `period = _period - _delay`
+     pub fn new(period: i64, delay: i64) -> Self {
+-        Self { timer: TimerState::default(), clock: PeriodClock::new(), period: period - delay, delay }
++        Self { timer: TimerState::default(), clock: PeriodClock::new(), period, delay }
+     }
+ 
+     pub fn trigger(&mut self, now: i64) {

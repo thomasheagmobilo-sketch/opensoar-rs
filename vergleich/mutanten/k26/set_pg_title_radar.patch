@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -116,7 +116,7 @@
+         }
+         match self.main {
+             Main::Map => {}
+-            Main::FlarmRadar => return "FLARM radar".to_string(),
++            Main::FlarmRadar => return "FLARM Radar".to_string(),
+             Main::ThermalAssistant => return "Thermal assistant".to_string(),
+             Main::Horizon => return "Horizon".to_string(),
+         }

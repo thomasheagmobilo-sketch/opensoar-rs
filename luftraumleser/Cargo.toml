@@ -11,3 +11,4 @@ basis_core = { path = "../basis_core" }
 profile_core = { path = "../profile_core" }
 engine_airspace = { path = "../engine_airspace" }
 engine_glide = { path = "../engine_glide" }
+engine_task = { path = "../engine_task" }

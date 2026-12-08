@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..e1ec8ee 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -120,7 +120,7 @@ impl VarioBarRenderer<'_> {
+ 
+         let mut offset = (vario_gross / size_divisor) as i32;
+         offset = layout.scale_int(offset);
+-        if vario_gross <= 0.0 {
++        if vario_gross < 0.0 {
+             set(&mut vario_bar[1].y, layout.scale_int(9));
+             dy_variobar = (text_size.height as i32).wrapping_add(2);
+         } else {

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.630210429 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.630366387 +0100
+@@ -135,7 +135,7 @@
+                         log(logs, &[b"Invalid GCE data: ", &self.data, b" at ", &ln]);
+                     }
+                 }
+-                b"label" => {}
++                b"label" => log(logs, &[b"label"]),
+                 _ => log(logs, &[b"Invalid type: ", &self.type_, b" at ", &ln]),
+             }
+         }

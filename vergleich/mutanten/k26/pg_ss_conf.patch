@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -298,7 +298,7 @@
+         if layout.main == main {
+             return; // wird schon gezeigt
+         }
+-        if self.configured_layout().main == main {
++        if self.configured_layout().main != main {
+             self.restore();
+         } else {
+             layout.main = main;

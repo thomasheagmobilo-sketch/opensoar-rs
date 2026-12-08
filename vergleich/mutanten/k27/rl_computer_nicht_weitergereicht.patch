@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..de33b10 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -110,7 +110,7 @@ impl BlackboardListener for RateLimitedBlackboardListener {
+     }
+ 
+     fn on_computer_settings_update(&mut self, settings: &ComputerSettings) {
+-        self.next.borrow_mut().on_computer_settings_update(settings);
++
+     }
+ 
+     fn on_ui_settings_update(&mut self, settings: &UiSettings) {

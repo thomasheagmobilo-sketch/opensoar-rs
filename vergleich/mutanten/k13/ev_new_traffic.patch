@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 13:08:28.359025005 +0100
++++ b/computer/src/events.rs	2026-12-07 13:08:28.359572588 +0100
+@@ -154,7 +154,7 @@
+             }
+             self.last_traffic = flarm.status.rx as u32;
+ 
+-            if flarm.traffic.new_traffic.modified(&self.last_new_traffic) {
++            if flarm.traffic.new_traffic != self.last_new_traffic {
+                 // new traffic has appeared
+                 self.last_new_traffic = flarm.traffic.new_traffic;
+                 events.push(Event::Gce(Gce::FlarmNewTraffic));
