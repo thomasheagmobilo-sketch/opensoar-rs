@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -14,7 +14,7 @@
+ use std::path::Path;
+ 
+ /// Größe von `StaticString<256>` des Originals (Zeichen + Abschlussnull)
+-const NAME_MAX: usize = 256;
++const NAME_MAX: usize = 257;
+ 
+ /// Eine vom Scan gefundene Datei: vollständiger Pfad und Dateiname (`File::Visitor::Visit`)
+ #[derive(Clone, Debug, PartialEq, Eq)]

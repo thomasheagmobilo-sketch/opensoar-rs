@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.834330905 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.834590531 +0100
+@@ -32,7 +32,7 @@
+ 
+     /// Findet den nächsten aktiven Luftraum, in dem man nicht ist, im 50-m-Höhenband (falls Höhe bekannt).
+     pub fn find_horizontal(basic: &MoreData, airspace_warnings: Option<&AirspaceWarningManager>, airspace_database: &Airspaces) -> Self {
+-        if !basic.location_available.is_valid() {
++        if false {
+             /* can't check for airspaces without a GPS fix */
+             return Self::default();
+         }

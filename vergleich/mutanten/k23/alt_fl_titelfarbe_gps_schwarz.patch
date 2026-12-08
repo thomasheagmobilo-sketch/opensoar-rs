@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.672385864 +0100
++++ b/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.672590948 +0100
+@@ -74,7 +74,7 @@
+         data.fmt_comment(&ft_text(iround(alt)));
+     } else if basic.gps_altitude_available.is_valid() && settings.pressure_available.is_valid() {
+         let alt = to_user_unit(settings.pressure.qnh_altitude_to_pressure_altitude(basic.gps_altitude), Unit::Feet);
+-        data.set_title_color(1);
++        data.set_title_color(0);
+         data.fmt_value(&fmt_i(3, iround(alt / 100.0) as i64));
+         data.fmt_comment(&ft_text(iround(alt)));
+     } else if (basic.baro_altitude_available.is_valid() || basic.gps_altitude_available.is_valid())

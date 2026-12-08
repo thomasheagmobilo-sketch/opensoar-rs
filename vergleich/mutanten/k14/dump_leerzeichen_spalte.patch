@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..b5f7c62 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -64,7 +64,7 @@ impl<P: Port> DumpPort<P> {
+     fn hex_dump_line(&mut self, prefix: &str, offset: u32, src: &[u8]) {
+         let mut line = String::new();
+         for (i, &c) in src.iter().enumerate() {
+-            if i & 7 == 0 {
++            if i & 3 == 0 {
+                 line.push(' ');
+             }
+             line.push_str(&format!(" {:02x}", c));

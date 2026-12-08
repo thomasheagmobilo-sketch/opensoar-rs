@@ -573,7 +573,7 @@ fn main() {
                             let la = u64::from_str_radix(f[0], 16).unwrap_or(0);
                             let lo = u64::from_str_radix(f[1], 16).unwrap_or(0);
                             let loc = GeoPoint { longitude: Angle::degrees(f64::from_bits(lo)), latitude: Angle::degrees(f64::from_bits(la)) };
-                            decl.append(Waypoint { location: loc, name: cz(unhex(f[2])), shortname: cz(unhex(f[3])) });
+                            decl.append(Waypoint { location: loc, name: cz(unhex(f[2])), shortname: cz(unhex(f[3])), elevation: None });
                             k += 1;
                         }
                         res = rb(tryr!(dev.declare(&decl, &mut env)));
@@ -613,7 +613,7 @@ fn main() {
                             while f.len() < 4 {
                                 f.push("-");
                             }
-                            decl.append(Waypoint { location: GeoPoint { longitude: Angle::degrees(0.0), latitude: Angle::degrees(0.0) }, name: cz(unhex(f[2])), shortname: cz(unhex(f[3])) });
+                            decl.append(Waypoint { location: GeoPoint { longitude: Angle::degrees(0.0), latitude: Angle::degrees(0.0) }, name: cz(unhex(f[2])), shortname: cz(unhex(f[3])), elevation: None });
                             k += 1;
                         }
                         let i = arg(0).parse::<usize>().unwrap_or(0);

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..39d0bad 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -43,7 +43,7 @@ fn write_decl_string(reader: &mut PortNmeaReader, row: u32, n_rows: u32, prefix:
+ }
+ 
+ fn write_decl_meta(reader: &mut PortNmeaReader, d: &Declaration, total_size: u32) -> PResult<bool> {
+-    Ok(write_decl_string(reader, 1, total_size, b"HFPLTPILOT:", &d.pilot_name)?
++    Ok(write_decl_string(reader, 1, total_size, b"HFPLTPILOT:", &d.copilot_name)?
+         && write_decl_string(reader, 2, total_size, b"HFCM2CREW2:", &d.copilot_name)?
+         && write_decl_string(reader, 3, total_size, b"HFGTYGLIDERTYPE:", &d.aircraft_type)?
+         && write_decl_string(reader, 4, total_size, b"HFGIDGLIDERID:", &d.aircraft_registration)?

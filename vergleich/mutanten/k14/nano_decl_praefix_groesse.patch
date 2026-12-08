@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..10abb5b 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -64,7 +64,7 @@ fn begin_declaration(reader: &mut PortNmeaReader, d: &Declaration, total_size: u
+ 
+ /// Nano::Declare mit vorgegebener Uhrzeit.
+ pub fn declare_at(port: &mut dyn Port, declaration: &Declaration, env: &mut dyn Env, now: &BrokenDateTime) -> PResult<bool> {
+-    const PREFIX_SIZE: u32 = 8;
++    const PREFIX_SIZE: u32 = 9;
+     const SUFFIX_SIZE: u32 = 1;
+     let task_size = declaration.size() as u32;
+     let total_size = PREFIX_SIZE + task_size + SUFFIX_SIZE;

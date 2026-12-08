@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/f_record.rs b/fluglogger/src/f_record.rs
+index c6d4864..53a7d08 100644
+--- a/fluglogger/src/f_record.rs
++++ b/fluglogger/src/f_record.rs
+@@ -30,7 +30,7 @@ impl LoggerFRecord {
+     }
+ 
+     fn is_bad_signal(gps: &GpsState) -> bool {
+-        !gps.satellites_used_available.is_valid() || gps.satellites_used < 3
++        !gps.satellites_used_available.is_valid() || gps.satellites_used < 2
+     }
+ 
+     fn check_satellites_changed(&self, gps: &GpsState) -> bool {

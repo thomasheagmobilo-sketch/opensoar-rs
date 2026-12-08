@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..3470a4e 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -179,7 +179,7 @@ impl<P: Port> Port for DumpPort<P> {
+         let nbytes = self.port.read(dest)?;
+         if enabled {
+             self.log.push(format!("Read({})={}", dest.len(), nbytes));
+-            if nbytes > 0 {
++            if nbytes > 1 {
+                 let d = dest[..nbytes].to_vec();
+                 self.hex_dump("R ", &d);
+             }

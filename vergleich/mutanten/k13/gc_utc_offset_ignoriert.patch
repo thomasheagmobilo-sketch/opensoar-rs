@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.516549130 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.517020505 +0100
+@@ -258,7 +258,7 @@
+             self.bb.calculated_info.date_time_local = if basic.date_time_utc.is_date_plausible() {
+                 /* known date: apply UTC offset to BrokenDateTime, which may
+                 increment/decrement date */
+-                basic.date_time_utc.add_seconds(utc_offset)
++                basic.date_time_utc.add_seconds(0)
+             } else {
+                 /* unknown date: apply UTC offset only to BrokenTime, leave the
+                 BrokenDate part invalid as it was */

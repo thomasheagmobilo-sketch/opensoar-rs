@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -25,7 +25,7 @@
+ pub const CLOUD_MAGIC: u32 = 0x5753f60f;
+ pub const CLOUD_VERSION: u32 = 1;
+ /// MAX_TRAFFIC_AGE und MAX_THERMAL_AGE in ToKML.cpp: 12 Stunden in Nanosekunden.
+-pub const MAX_AGE_NS: i64 = 12 * 3600 * 1_000_000_000;
++pub const MAX_AGE_NS: i64 = 3600 * 12 * 1_000_000_000;
+ 
+ /// Fehler, die das Original als std::runtime_error wirft.
+ #[derive(Clone, Debug, PartialEq, Eq)]

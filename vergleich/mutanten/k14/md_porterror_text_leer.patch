@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..5e8fe79 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -185,7 +185,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+     /// PortListener::PortError
+     pub fn port_error(&mut self, msg: &str) {
+         for (_, l) in &mut self.listeners {
+-            l.port_error(msg);
++            l.port_error("");
+         }
+     }
+ }

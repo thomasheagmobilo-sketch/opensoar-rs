@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -257,7 +257,7 @@
+         return;
+     }
+ 
+-    basic.netto_vario = basic.brutto_vario - vario.sink_rate;
++    basic.netto_vario = basic.brutto_vario + vario.sink_rate;
+ }
+ 
+ fn compute_dynamics(basic: &mut MoreData, calculated: &DerivedInfo) {

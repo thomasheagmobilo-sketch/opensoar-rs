@@ -1,0 +1,12 @@
+diff --git a/klang/src/vario_synthesiser.rs b/klang/src/vario_synthesiser.rs
+--- a/klang/src/vario_synthesiser.rs
++++ b/klang/src/vario_synthesiser.rs
+@@ -117,7 +117,7 @@
+                 ),
+             ) / 1000;
+ 
+-            self.silence_count = (period_ms / 3) as usize;
++            self.silence_count = ((period_ms as f64 / 3.0).round()) as usize;
+             self.audible_count = (period_ms - period_ms / 3) as usize;
+ 
+             // alte "_remaining"-Werte soweit möglich behalten, damit der laufende Ton nicht abgeschnitten wird

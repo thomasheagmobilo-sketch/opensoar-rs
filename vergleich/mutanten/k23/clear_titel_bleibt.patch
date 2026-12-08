@@ -1,0 +1,10 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.391371167 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.391725169 +0100
+@@ -96,7 +96,6 @@
+ 
+ impl InfoBoxData {
+     pub fn clear(&mut self) {
+-        self.title.clear();
+         self.set_invalid();
+     }
+     pub fn set_custom(&mut self, c: u64) {

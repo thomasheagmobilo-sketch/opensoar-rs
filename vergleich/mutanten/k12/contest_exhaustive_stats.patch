@@ -1,0 +1,10 @@
+--- a/computer/src/contest_computer.rs	2026-12-07 08:10:13.251666464 +0100
++++ b/computer/src/contest_computer.rs	2026-12-07 08:10:13.251785756 +0100
+@@ -65,7 +65,6 @@
+         self.contest_manager.set_handicap(settings.handicap);
+         self.contest_manager.set_contest(settings.contest);
+         let result = self.contest_manager.solve_exhaustive(&contest_traces(trace));
+-        *contest_stats = self.contest_manager.get_stats().clone();
+         result
+     }
+ 

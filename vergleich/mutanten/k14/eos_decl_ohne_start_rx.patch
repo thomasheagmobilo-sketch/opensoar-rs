@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..31ac32a 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -64,7 +64,6 @@ pub fn declare(port: &mut dyn Port, declaration: &Declaration, env: &mut dyn Env
+     if r.is_err() {
+         return false;
+     }
+-    port.start_rx_thread();
+     true
+ }
+ 

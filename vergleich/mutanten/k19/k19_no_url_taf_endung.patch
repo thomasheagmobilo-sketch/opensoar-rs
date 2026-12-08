@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.173369835 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.173684920 +0100
+@@ -31,7 +31,7 @@
+ 
+ /// URL von DownloadTAF
+ pub fn taf_url(code: &[u8]) -> Vec<u8> {
+-    url_mit(b"https://tgftp.nws.noaa.gov/data/forecasts/taf/stations/", code, b".TXT")
++    url_mit(b"https://tgftp.nws.noaa.gov/data/forecasts/taf/stations/", code, b".txt")
+ }
+ 
+ fn is_space(c: u8) -> bool {

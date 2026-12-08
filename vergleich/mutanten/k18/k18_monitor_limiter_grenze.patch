@@ -1,0 +1,11 @@
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -124,7 +124,7 @@
+         }
+         let mut schedule = self.delay;
+         let elapsed = self.clock.elapsed(now);
+-        if elapsed >= 0 && elapsed < self.period {
++        if elapsed >= 0 && elapsed <= self.period {
+             schedule += self.period - elapsed;
+         }
+         self.timer = TimerState { pending: true, due_ns: now + schedule };

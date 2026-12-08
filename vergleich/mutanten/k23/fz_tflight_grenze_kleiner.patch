@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/time.rs	2026-12-08 04:11:14.910679620 +0100
++++ b/infoboxen/src/content/time.rs	2026-12-08 04:11:14.910864787 +0100
+@@ -36,7 +36,7 @@
+ 
+ /// UpdateInfoBoxTimeFlight
+ pub fn update_time_flight(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if calc.flight.flight_time <= 0.0 {
++    if calc.flight.flight_time < 0.0 {
+         data.set_invalid();
+         return;
+     }

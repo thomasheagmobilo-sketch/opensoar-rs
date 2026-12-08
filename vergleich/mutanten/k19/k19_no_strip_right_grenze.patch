@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.350612539 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.350832540 +0100
+@@ -162,7 +162,7 @@
+ /// StripRight(char *): strlen, dann Zeichen <= 0x20 (und NUL) am Ende entfernen
+ fn strip_right_cstr(buf: &mut [u8]) {
+     let mut n = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+-    while n > 0 && buf[n - 1] <= 0x20 {
++    while n > 0 && buf[n - 1] < 0x20 {
+         n -= 1;
+     }
+     // der Puffer enthält ein NUL (Aufrufer hängt es an), also ist n < buf.len()

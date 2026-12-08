@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -134,7 +134,7 @@
+     match r {
+         AltitudeReference::AGL => Some(b"AGL"),
+         AltitudeReference::MSL => Some(b"MSL"),
+-        AltitudeReference::STD => None,
++        AltitudeReference::STD => Some(b"STD"),
+     }
+ }
+ 
