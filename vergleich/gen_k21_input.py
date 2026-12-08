@@ -9,13 +9,9 @@ import random, re, sys
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 r = random.Random(21023)
 R = __file__.rsplit("/", 2)[0] if "/" in __file__ else ".."
-G = (R + "/ref/k21_gen/") if "/" in __file__ else "../ref/k21_gen/"
-import os, subprocess
-if not os.path.exists(G + "InputEvents_Text2Event.hpp"): subprocess.check_call([R + "/vergleich/k21_erzeuge.sh"], stdout=subprocess.DEVNULL)
-def names(f): return re.findall(r'"([^"]*)"', open(G + f).read())
-EVENTS = [n for n in re.findall(r'\{ "([A-Za-z0-9_]+)",', open(G + "InputEvents_Text2Event.hpp").read())]
-GCES = names("InputEvents_Text2GCE.hpp")
-NES = names("InputEvents_Text2NE.hpp")
+NAMEN = open(__file__.rsplit("/", 1)[0] + "/k21_namen.txt" if "/" in __file__ else "k21_namen.txt").read().splitlines()
+def teil(k): return [l[2:] for l in NAMEN if l.startswith(k + " ")]
+EVENTS = teil("E"); GCES = teil("G"); NES = teil("N")
 KEYS = ["APP1", "APP2", "APP3", "APP4", "APP5", "APP6", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "LEFT", "RIGHT", "UP", "DOWN", "RETURN", "ESCAPE", "MENU", "TAB",
         "VOLUME_UP", "BUTTON_A", "MEDIA_NEXT"]
 BADKEYS = ["", "f1", "Return", "F13", "F0", "AB", "ESC", "ä", "€", "A" * 300, "a" * 1000, " ", "F1 ", "TAB\t", "1", "z", "~", "\x7f", "\xff", "APP7"]
