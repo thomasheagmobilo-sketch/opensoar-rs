@@ -1,0 +1,5 @@
+# <name> <modul> rot|gleich [Begruendung, Pflicht bei gleich]
+# isqrt4: Schwelle 0x40000000 von >= auf > (gen_math.py liefert den Grenzwert selbst)
+isqrt4_schwelle math rot
+# Angle::as_bearing: obere Grenze 2*pi von >= auf > (gen_math.py liefert 2*pi und -2*pi)
+asbearing_grenze math rot

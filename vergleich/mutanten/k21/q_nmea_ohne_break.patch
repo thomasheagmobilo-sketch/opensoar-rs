@@ -1,0 +1,10 @@
+--- a/eingabe/src/input_queue.rs	2026-12-08 02:22:40.777826245 +0100
++++ b/eingabe/src/input_queue.rs	2026-12-08 02:22:40.777928953 +0100
+@@ -34,7 +34,6 @@
+         for q in self.nmea_queue.iter_mut() {
+             if *q == -1 {
+                 *q = ne_id as i32;
+-                break;
+             }
+         }
+         true

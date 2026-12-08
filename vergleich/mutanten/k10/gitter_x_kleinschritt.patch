@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/chart_renderer.rs b/kreuzschnitt/src/chart_renderer.rs
+--- a/kreuzschnitt/src/chart_renderer.rs
++++ b/kreuzschnitt/src/chart_renderer.rs
+@@ -204,7 +204,7 @@
+         let (y0, y1, y2, y3) = (top, bottom, top.wrapping_add(tick), bottom.wrapping_sub(tick));
+         let y = y1.wrapping_add(pad as i32);
+         let start = ((self.x.min / tic_step) as i32) as f64 * tic_step;
+-        let small_tic_step = tic_step / 5.0;
++        let small_tic_step = tic_step / 4.0;
+ 
+         let mut xval = start;
+         while xval <= self.x.max {

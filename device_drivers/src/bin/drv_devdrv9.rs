@@ -389,7 +389,7 @@ fn main() {
                                 }
                                 let loc = GeoPoint { longitude: Angle::degrees(dbl(f[1])), latitude: Angle::degrees(dbl(f[0])) };
                                 elev.push(if f[2] != "-" { dbl(f[2]) } else { 0.0 });
-                                decl.append(Waypoint { location: loc, name: cz(unhex(f[3])), shortname: vec![] });
+                                decl.append(Waypoint { location: loc, name: cz(unhex(f[3])), shortname: vec![], elevation: None });
                             }
                             b(dev.declare(&decl, &elev, &mut env)?).into()
                         }

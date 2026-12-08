@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/color_ramp.rs b/renderer_core/src/color_ramp.rs
+index 195e844..bf51c68 100644
+--- a/renderer_core/src/color_ramp.rs
++++ b/renderer_core/src/color_ramp.rs
+@@ -23,7 +23,7 @@ fn interpolate(h: i32, c1: &ColorRamp, c2: &ColorRamp, interp_levels: u32) -> Rg
+     }
+     let is: u32 = 1u32 << interp_levels;
+     let f: u32 = ((h - c1.h as i32) as u32).wrapping_mul(is) / ((c2.h as i32 - c1.h as i32) as u32);
+-    let of = is.wrapping_sub(f);
++    let of = is.wrapping_sub(f).wrapping_sub(1);
+     interpolate_colors(c1.color, c2.color, f, of, interp_levels)
+ }
+ 

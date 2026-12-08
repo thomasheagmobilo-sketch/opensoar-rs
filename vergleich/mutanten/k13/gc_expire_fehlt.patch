@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.584649757 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.585098882 +0100
+@@ -268,7 +268,6 @@
+             self.bb.calculated_info.date_time_local = BrokenDateTime::invalid();
+         }
+ 
+-        self.bb.calculated_info.expire(basic.clock);
+ 
+         // Process basic information
+         let terrain = self.terrain.clone();

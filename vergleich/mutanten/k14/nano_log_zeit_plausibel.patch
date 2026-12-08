@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..8468eda 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -95,7 +95,7 @@ fn read_time(line: &mut NmeaInputLine, time: &mut BrokenTime) -> bool {
+     if end == p || end != buffer.len() {
+         return false;
+     }
+-    time.is_plausible()
++    true
+ }
+ 
+ fn request_logbook_contents(port: &mut dyn Port, start: u32, end: u32, env: &mut dyn Env) -> PResult<()> {

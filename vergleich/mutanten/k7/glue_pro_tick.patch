@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..86f3632 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -253,7 +253,7 @@ impl SkyLinesGlue {
+             return;
+         }
+         if let Some(q) = self.queue.as_mut() {
+-            let mut n = 8u32;
++            let mut n = 9u32;
+             while n > 0 {
+                 n -= 1;
+                 let packet = *q.peek();

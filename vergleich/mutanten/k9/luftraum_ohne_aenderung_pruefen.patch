@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -469,7 +469,7 @@
+ 
+     pub fn check(&mut self, w: &mut World) {
+         let latest = w.calculated.airspace_warnings.latest;
+-        if !w.has_widget(Owner::Air) && latest == self.last {
++        if latest == self.last {
+             return;
+         }
+         /* there's a new airspace warning */

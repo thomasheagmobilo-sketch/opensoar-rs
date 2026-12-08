@@ -1,0 +1,13 @@
+[package]
+name = "wegpunkte"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+engine_trace_wp = { path = "../engine_trace_wp" }
+engine_task = { path = "../engine_task" }
+profile_core = { path = "../profile_core" }
+terrain_core = { path = "../terrain_core" }

@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.028484806 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.028720557 +0100
+@@ -48,7 +48,7 @@
+     }
+ 
+     pub fn acknowledge_day(&mut self, airspace: &AirspacePtr, set: bool) {
+-        self.awm.acknowledge_day(airspace, set);
++        self.awm.acknowledge_day(airspace, !set);
+     }
+ 
+     pub fn acknowledge_warning(&mut self, airspace: &AirspacePtr, set: bool) {

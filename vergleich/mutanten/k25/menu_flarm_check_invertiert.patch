@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..03b9e81 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -313,7 +313,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     let volume = s.vario_volume;
+ 
+     if name == b"CheckFLARM" {
+-        *invalid |= !s.flarm_available;
++        *invalid |= s.flarm_available;
+         None
+     } else if name == b"CheckWeather" {
+         *invalid |= !s.have_rasp || s.rasp_items == 0;

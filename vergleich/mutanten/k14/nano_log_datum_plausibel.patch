@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..cfe9a0e 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -72,7 +72,7 @@ fn read_date(line: &mut NmeaInputLine, date: &mut BrokenDate) -> bool {
+     if end == p || end != buffer.len() {
+         return false;
+     }
+-    date.is_plausible()
++    true
+ }
+ 
+ fn read_time(line: &mut NmeaInputLine, time: &mut BrokenTime) -> bool {

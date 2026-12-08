@@ -1,0 +1,11 @@
+--- a/computer/src/route_computer.rs	2026-12-07 13:08:28.158927918 +0100
++++ b/computer/src/route_computer.rs	2026-12-07 13:08:28.159230876 +0100
+@@ -163,7 +163,7 @@
+             return;
+         }
+ 
+-        let do_solve = config.is_reach_enabled() && self.terrain.is_some();
++        let do_solve = config.is_reach_enabled();
+ 
+         let state = to_aircraft_state(basic, calculated);
+         let start = AGeoPoint::new(state.location, state.altitude);

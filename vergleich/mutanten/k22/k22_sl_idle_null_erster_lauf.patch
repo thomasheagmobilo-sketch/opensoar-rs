@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.778778480 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.778986898 +0100
+@@ -98,7 +98,7 @@
+         let last = self.history[0];
+         self.history.copy_within(1.., 0);
+         self.history[HISTORY_LENGTH - 1] = current;
+-        if last.idle == 0 {
++        if last.idle < 0 {
+             return None;
+         }
+         let diff_busy = current.busy.wrapping_sub(last.busy);

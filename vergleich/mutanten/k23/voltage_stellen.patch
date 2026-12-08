@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.431030932 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.431259808 +0100
+@@ -195,7 +195,7 @@
+         self.fmt_comment(&s);
+     }
+     pub fn set_value_from_voltage(&mut self, dd: f64) {
+-        self.fmt_value(&fmt_f(2, 1, dd));
++        self.fmt_value(&fmt_f(2, 2, dd));
+         self.set_value_unit(Unit::Volt);
+     }
+ 

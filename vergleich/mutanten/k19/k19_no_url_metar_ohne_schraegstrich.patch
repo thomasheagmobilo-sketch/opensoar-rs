@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.161988970 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.162322930 +0100
+@@ -26,7 +26,7 @@
+ 
+ /// URL von DownloadMETAR
+ pub fn metar_url(code: &[u8]) -> Vec<u8> {
+-    url_mit(b"https://tgftp.nws.noaa.gov/data/observations/metar/decoded/", code, b".TXT")
++    url_mit(b"https://tgftp.nws.noaa.gov/data/observations/metar/decoded", code, b".TXT")
+ }
+ 
+ /// URL von DownloadTAF

@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 02:51:44.830650537 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 02:51:44.831133997 +0100
+@@ -208,7 +208,7 @@
+     if alter(now_unix, &metar.last_update) > 24 * 3600 {
+         return Err("METAR is too old");
+     }
+-    let Some(mut ob) = strstr(&buf, p, b"\nob:") else {
++    let Some(mut ob) = strstr(&buf, p, b"ob:") else {
+         return Err("Malformed METAR text");
+     };
+     buf[ob] = 0;
