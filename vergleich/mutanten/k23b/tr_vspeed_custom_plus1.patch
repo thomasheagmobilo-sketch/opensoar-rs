@@ -4,8 +4,8 @@
          return;
      }
      data.set_comment_from_vertical_speed(var.last(), true);
--    data.set_custom(validity.to_integer() as u64);
-+    data.set_custom(validity.to_integer() as u64 + 1);
+-    data.set_custom(validity.to_integer());
++    data.set_custom(validity.to_integer() + 1);
  }
  
  /// InfoBoxContentVarioSpark::Update

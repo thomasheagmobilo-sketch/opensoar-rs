@@ -6,6 +6,6 @@
      }
 -    data.set_comment_from_vertical_speed(var.last(), true);
 +    data.set_comment_from_vertical_speed(var.last(), false);
-     data.set_custom(validity.to_integer() as u64);
+     data.set_custom(validity.to_integer());
  }
  

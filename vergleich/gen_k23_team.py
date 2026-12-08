@@ -11,6 +11,8 @@ def word(r, n):
     """Text aus bis zu n Bytes (UTF-8, auch Mehrbyte-Zeichen), mit NUL-Rest; Rueckgabe als little-endian-Zahl"""
     k = r.choice([0, 0, 1, 2, 3, n - 1, n, r.randint(0, n)])
     b = "".join(r.choice(CHARS) for _ in range(k)).encode("utf-8")[:n]
+    # nur ganze UTF-8-Zeichen: das Original bricht bei abgeschnittenem Mehrbyte-Zeichen unter Android/Linux per assert ab (CropIncompleteUTF8)
+    b = b.decode("utf-8", "ignore").encode("utf-8")
     return int.from_bytes(b.ljust(n, b"\0"), "little")
 
 def make(r):
