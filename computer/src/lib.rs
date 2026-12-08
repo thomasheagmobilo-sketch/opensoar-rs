@@ -35,6 +35,7 @@ pub mod log_computer;
 pub mod stats_computer;
 
 pub mod warning_computer;
+pub mod nearest_airspace;
 pub mod glide_computer_air_data;
 pub mod trace_computer;
 pub mod contest_computer;

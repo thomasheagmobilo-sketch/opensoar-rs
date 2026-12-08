@@ -99,7 +99,10 @@ AllocatedSocketAddress mkaddr(const std::string &t) {
     a = SocketAddress((const sockaddr *)&sin, sizeof sin);
   } else {
     sockaddr_in sin; memset(&sin, 0, sizeof sin);
-    sin.sin_len = sizeof sin; sin.sin_family = AF_UNSPEC;
+#ifdef __APPLE__
+    sin.sin_len = sizeof sin;
+#endif
+    sin.sin_family = AF_UNSPEC;
     a = SocketAddress((const sockaddr *)&sin, sizeof sin);
   }
   return a;

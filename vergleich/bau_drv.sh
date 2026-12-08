@@ -6,6 +6,7 @@ FL="-std=c++20 -O2 -ffp-contract=off -w -DUSE_MEMORY_CANVAS -DHAVE_POSIX -DFMT_H
 FLD=$FL; [ $1 = weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"
 [ $1 = contest -o $1 = engine_task -o $1 = devdrv2 -o $1 = devdrv9 -o $1 = k2_xml -o $1 = k2c_luftraum ] && FLD="$FL -fno-access-control"
 case $1 in k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac
+case $1 in k16_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h -I$S/unix";; esac   # k16: Task-Schreiber/-Verwaltung (Serialiser, SaveFile, DefaultTask, TaskStore, TypeStrings, ValidationErrorStrings) direkt im Treiber; windef.h aus unix/
 [ $1 = basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: echte TimeoutClock statt ref/time-Attrappe
 [ $1 = terrain ] && FLD="$FL -fno-access-control -I$S/Terrain -I$R/ref/zip_stub"   # tol2: wie bau_ref_mac.sh
 [ $1 = route ] && FLD="$FL -I$S/Terrain"   # jasper-Kopf wie Bibliothek (JAS_ENABLE_32BIT), siehe bau_ref_mac.sh
@@ -32,6 +33,8 @@ case $1 in k13_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-contr
 case $1 in k18_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k18: Cloud-/net-Quellen direkt im Treiber, Uhren als Attrappe (now() im Treiber), unsigned char wie Android arm64
 [ $1 = k18_units ] && FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char"   # k18_units: wie k6, Release-Asserts aus
 [ $1 = k18_monitor ] && FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char"   # k18_monitor: wie k9
+case $1 in k17_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k17: Airspace/NearestAirspace u.a. direkt im Treiber (wie k13)
+[ $1 = k17_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k17: wie k2b_wp (Terrain-Stub)
 # geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)
 NDO=""; if [ $1 = geo ]; then $CXX $FL -DNDEBUG -c $S/Geo/Math.cpp -o $O/Geo_Math_nd.o; NDO=$O/Geo_Math_nd.o; fi
 # profile: util/UTF8.cpp mit NDEBUG (Release: assert(ValidateUTF8) entfaellt; string_view-Fassung von TruncateStringUTF8 mit abgeschnittener Sequenz)

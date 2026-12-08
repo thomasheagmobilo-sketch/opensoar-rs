@@ -19,6 +19,7 @@ while read f; do o=$O/$(echo ${f#$S/} | tr '/' '_').o; FLO=$FL; case "$f:$CXX" i
   case "$f" in */Task/PolylineDecoder.cpp|*/Task/XCTrackTask*.cpp) FLO="$FLO -include $R/ref/k2d_fast32.h";; esac   # k2d: int_fast32_t = int64_t wie Android arm64 (Apple: int32_t)
   case "$f" in */Device/Driver/EW.cpp) FLO="$FLO -funsigned-char";; esac   # w8d: EW.cpp druckt IDString[i] (char) mit %02X; Android arm64 hat unsigned char, Apple arm64 signed -> Mac-Bau wie Android   # w8c: virtuelle Uhr (ref/vt/time/TimeoutClock.hpp) fuer alle Geraete-Quellen
   case "$f" in */Engine/Route/*.cpp|*/Engine/Task/AbstractTask.cpp|*/Device/Driver/*|*/Device/Driver.cpp|*/Engine/Task/Unordered/*.cpp|*/Math/Filter.cpp|*/Math/Angle.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # Release wie Android: assert(!force_full_update) in AbstractTask::Update feuert sonst bei AbortTask. NDEBUG ginge nicht (Layout-Unterschied, ODR), darum assert.h-Ersatz (30.11.)
+  case "$f" in */Geo/Flat/FlatProjection.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # k17: Release wie Android (assert(IsValid()) in ProjectInteger feuert bei degenerierter Projektion: Luftraeume am Pol/aufeinander)
   case "$f" in $S/FLARM/*|$S/Profile/FlarmProfile.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # k5: Release wie Android (assert in Computer/NameDatabase/ColorDatabase feuert sonst bei Pflichtfaellen)
   case "$f" in $S/Computer/*|$S/NMEA/Derived.cpp|$S/NMEA/ThermalLocator.cpp) FLO="$FLO -I$R/ref/noassert";; esac   # k1: Release wie Android (StateClock/FlyingComputer/Wind-Asserts feuern bei Pflichtfaellen wie Zeitsprung rueckwaerts)
   case "$f" in */Terrain/*.cpp) FLO="$FLO -I$S/Terrain";; esac   # w9a: jasper-Kopf <jasper/jas_seq.h> aus Terrain/
@@ -49,6 +50,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_weather ] && FLD="-I$R/ref/zip_stub $FL -I$S/Terrain -I$S/unix"   # w9w: Namenslisten-Zip, Stil-Tabellen
   [ $n = drv_k2b_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k2b (k2e: echtes zzip, kein zip_stub)
   case $n in drv_k2d_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h";; esac   # k2d: Task-Dateileser (private Member ggf. lesen)
+  case $n in drv_k16_*) FLD="$FLD -fno-access-control -include $R/ref/k2d_fast32.h -I$S/unix";; esac   # k16: wie bau_drv.sh (Task-Schreiber/-Verwaltung direkt im Treiber; windef.h aus unix/)
   [ $n = drv_basis_core ] && FLD="-I$S $FL -fno-access-control"   # 02.12.: prueft die ECHTE TimeoutClock (Original vor ref/time-Attrappe), Zugriff auf PeriodClock::last
   case $n in drv_k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber (private Member lesen, assert aus)
   case $n in drv_k8_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k8: Audio-/TeamCode-/Plane-Quellen direkt im Treiber; unsigned char wie Android arm64; tchar.h aus unix/
@@ -67,6 +69,8 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   [ $n = drv_k18_units ] && FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char"
   [ $n = drv_k18_monitor ] && FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char"
   case $n in drv_k13_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k13: wie bau_drv.sh (jasper-Kopf aus Terrain/, tchar.h aus unix/)
+  case $n in drv_k17_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k17: wie bau_drv.sh
+  [ $n = drv_k17_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k17: wie k2b_wp
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done

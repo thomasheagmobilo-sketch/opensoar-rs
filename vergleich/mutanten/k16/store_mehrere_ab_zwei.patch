@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -153,7 +153,7 @@
+             if !saved.is_empty() {
+                 name.append(b": ");
+                 name.append(saved);
+-            } else if count > 1 {
++            } else if count > 2 {
+                 // `AppendFormat(": %s #%d", _("Task"), i + 1)`
+                 name.append(format!(": Task #{}", i + 1).as_bytes());
+             }

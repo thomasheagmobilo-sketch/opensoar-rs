@@ -16,4 +16,5 @@ engine_trace_wp = { path = "../engine_trace_wp" }
 terrain_core = { path = "../terrain_core" }
 profile_core = { path = "../profile_core" }
 engine_airspace = { path = "../engine_airspace" }
+luftraumleser = { path = "../luftraumleser" }
 fluglogger = { path = "../fluglogger" }
