@@ -16,13 +16,20 @@
 
 static int64_t k18_steady_ns = 0;
 static int64_t k18_system_us = 0;
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+// 08.12.: Keine Neudefinition von std::chrono::*::now() mehr (Android, statische libc++: doppeltes Symbol).
+// Stattdessen abgeleitete Uhren mit eigenem now(); per Makro nur in den unten eingebundenen Originalquellen aktiv.
 namespace std { namespace chrono {
-steady_clock::time_point steady_clock::now() noexcept { return time_point(duration(k18_steady_ns)); }
-system_clock::time_point system_clock::now() noexcept { return time_point(duration(k18_system_us)); }
+struct k18_steady_clock : steady_clock { static time_point now() noexcept { return time_point(duration(k18_steady_ns)); } };
+struct k18_system_clock : system_clock { static time_point now() noexcept { return time_point(duration(k18_system_us)); } };
 }}
 static_assert(std::is_same_v<std::chrono::steady_clock::duration, std::chrono::nanoseconds>);
 static_assert(std::is_same_v<std::chrono::system_clock::duration, std::chrono::microseconds>);
 
+#define steady_clock k18_steady_clock
+#define system_clock k18_system_clock
 #include "Geo/GeoPoint.hpp"
 #include "Math/Angle.hpp"
 
@@ -45,6 +52,8 @@ static_assert(std::is_same_v<std::chrono::system_clock::duration, std::chrono::m
 #include "Cloud/ToKML.cpp"
 #undef main
 
+#undef steady_clock
+#undef system_clock
 #include "io/MemoryReader.hxx"
 
 namespace {
