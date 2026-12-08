@@ -2,10 +2,38 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 // Rust-Treiber zu vergleich/drv_k19_pcmet.cpp (gleiches Zeilenprotokoll).
 use std::io::{self, BufRead, Write};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use basis_core::{BrokenDate, BrokenDateTime, BrokenTime};
 use weather_core::pcmet::{collect_overlays, download_latest_image, download_overlay, PcmetNet, PcmetSettings};
+
+/// mtime setzen wie das C++-Original (utimes mit tv_usec = 0). Unter Linux/Android direkt über utimensat:
+/// `File::set_modified` der Rust-Standardbibliothek liefert auf Android bei statischem Bau (crt-static, CI
+/// "Vergleich Android") still Unsupported (futimens wird dort per dlsym gesucht und fehlt), die Datei behielte
+/// dann die Erzeugungszeit und der Testaufbau wäre falsch (529 Scheinabweichungen im Befehl ovc).
+#[cfg(all(any(target_os = "linux", target_os = "android"), target_pointer_width = "64"))]
+fn set_mtime(_f: &std::fs::File, p: &std::path::Path, secs: i64) {
+    use std::os::unix::ffi::OsStrExt;
+    #[repr(C)]
+    struct Timespec {
+        tv_sec: i64,
+        tv_nsec: i64,
+    }
+    unsafe extern "C" {
+        fn utimensat(dirfd: i32, path: *const std::ffi::c_char, times: *const Timespec, flags: i32) -> i32;
+    }
+    let Ok(c) = std::ffi::CString::new(p.as_os_str().as_bytes()) else { return };
+    let ts = [Timespec { tv_sec: secs, tv_nsec: 0 }, Timespec { tv_sec: secs, tv_nsec: 0 }];
+    // AT_FDCWD = -100 (Linux/Android)
+    let rc = unsafe { utimensat(-100, c.as_ptr(), ts.as_ptr(), 0) };
+    assert!(rc == 0, "utimensat fehlgeschlagen: {}", io::Error::last_os_error());
+}
+
+#[cfg(not(all(any(target_os = "linux", target_os = "android"), target_pointer_width = "64")))]
+fn set_mtime(f: &std::fs::File, _p: &std::path::Path, secs: i64) {
+    let t = if secs >= 0 { UNIX_EPOCH + std::time::Duration::from_secs(secs as u64) } else { UNIX_EPOCH - std::time::Duration::from_secs((-secs) as u64) };
+    let _ = f.set_modified(t);
+}
 
 fn txt(s: &str) -> Vec<u8> {
     if s == "-" {
@@ -117,9 +145,7 @@ impl Cache {
             let _ = std::fs::create_dir(&p);
         } else if let Ok(f) = std::fs::OpenOptions::new().create(true).write(true).truncate(false).open(&p) {
             let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64;
-            let secs = now + off;
-            let t = if secs >= 0 { UNIX_EPOCH + Duration::from_secs(secs as u64) } else { UNIX_EPOCH - Duration::from_secs((-secs) as u64) };
-            let _ = f.set_modified(t);
+            set_mtime(&f, &p, now + off);
         }
         self.made.push(Made { name: name.to_vec(), dir });
     }

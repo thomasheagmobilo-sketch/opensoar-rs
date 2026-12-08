@@ -82,3 +82,4 @@ k19_rc_inside_ohne_karte_wahr k19_rasp rot
 k19_rc_label_immer_name k19_rasp rot
 k19_rc_cfg_leeres_profil_gilt k19_rasp rot
 k19_rc_cfg_ohne_profil_leer k19_rasp rot
+k19_pcdrv_mtime_nicht_setzen k19_pcmet rot Testaufbau: ohne gesetzte mtime behalten Dateien die Erzeugungszeit, Zukunftsdateien (+Versatz) werden von Rust faelschlich gefunden (Android-statisch: File::set_modified liefert still Unsupported)
