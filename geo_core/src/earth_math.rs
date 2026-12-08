@@ -281,9 +281,11 @@ pub fn find_latitude_longitude(loc: &GeoPoint, bearing: Angle, distance: f64) ->
         sigma_p = sigma;
         sigma = distance / (wgs84::POLE_RADIUS * a) + delta_sigma;
 
-        if (sigma - sigma_p).abs() <= 1e-7 {
-            break;
+        // C++: while (fabs(sigma - sigmaP) > 1e-7); bei NaN ist der Vergleich falsch -> Schleife endet
+        if (sigma - sigma_p).abs() > 1e-7 {
+            continue;
         }
+        break;
     }
 
     let tmp = sin_u1 * sin_sigma - cos_u1 * cos_sigma * cos_alpha1;

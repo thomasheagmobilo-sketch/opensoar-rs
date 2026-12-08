@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/igc_filename.rs b/einheiten/src/igc_filename.rs
+index 9b6e007..88de01f 100644
+--- a/einheiten/src/igc_filename.rs
++++ b/einheiten/src/igc_filename.rs
+@@ -16,7 +16,7 @@ fn num_to_igc_char(num: u32) -> u8 {
+ 
+ pub fn format_igc_filename(date: &BrokenDate, manufacturer: u8, logger_id: &[u8], flight_number: u32) -> Vec<u8> {
+     assert!(logger_id.len() == 3);
+-    let cyear = num_to_igc_char(date.year as u32 % 10);
++    let cyear = num_to_igc_char(date.year as u32 % 9);
+     let cmonth = num_to_igc_char(date.month as u32);
+     let cday = num_to_igc_char(date.day as u32);
+     let cflight = num_to_igc_char(flight_number);

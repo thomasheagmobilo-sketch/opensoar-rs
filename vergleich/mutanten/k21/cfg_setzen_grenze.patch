@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.670450068 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.670598151 +0100
+@@ -223,7 +223,7 @@
+ 
+     /// SetKeyEvent(): Tasten ab MAX_KEY werden ignoriert
+     pub fn set_key_event(&mut self, mode: usize, key_code: u32, event_id: u32) {
+-        if (key_code as usize) < MAX_KEY {
++        if (key_code as usize) <= MAX_KEY {
+             self.key2event[mode][key_code as usize] = event_id as u16;
+         }
+     }

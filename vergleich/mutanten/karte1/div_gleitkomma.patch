@@ -1,0 +1,12 @@
+diff --git a/projection_core/src/window_projection.rs b/projection_core/src/window_projection.rs
+index 053b62f..538204e 100644
+--- a/projection_core/src/window_projection.rs
++++ b/projection_core/src/window_projection.rs
+@@ -148,6 +148,6 @@ impl WindowProjection {
+ 
+     /// `GetMapResolutionFactor` (protected): `GetMinScreenDistance() / 8`, als int zurückgegeben
+     pub fn get_map_resolution_factor(&self) -> i32 {
+-        (self.get_min_screen_distance() / 8) as i32
++        (self.get_min_screen_distance() as f64 / 8.0).round() as i32
+     }
+ }

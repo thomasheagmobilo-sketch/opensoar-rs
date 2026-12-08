@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..bb73ddd 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -19,7 +19,7 @@ use crate::client::*;
+ use crate::livetrack24::{self as lt, vehicle_type};
+ use crate::queue::Queue;
+ 
+-const CLOUD_INTERVAL: f64 = 60.0;
++const CLOUD_INTERVAL: f64 = 59.0;
+ 
+ /// Net-Zustand (net/State.hpp); auf Android liest GetNetState() ihn aus Java.
+ #[derive(Clone, Copy, Debug, PartialEq)]

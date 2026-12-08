@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -22,7 +22,7 @@
+ use crate::export_import::import_geo_point;
+ use crate::protocol::{FIX_FLAG_ALTITUDE, FIX_FLAG_LOCATION, FIX_SIZE, THERMAL_SIZE, be16, be32, be64};
+ 
+-pub const CLOUD_MAGIC: u32 = 0x5753f60f;
++pub const CLOUD_MAGIC: u32 = 0x5753f60e;
+ pub const CLOUD_VERSION: u32 = 1;
+ /// MAX_TRAFFIC_AGE und MAX_THERMAL_AGE in ToKML.cpp: 12 Stunden in Nanosekunden.
+ pub const MAX_AGE_NS: i64 = 12 * 3600 * 1_000_000_000;

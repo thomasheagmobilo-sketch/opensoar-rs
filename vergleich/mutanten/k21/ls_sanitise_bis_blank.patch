@@ -1,0 +1,11 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.820294681 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.820413598 +0100
+@@ -104,7 +104,7 @@
+                 }
+                 // SanitiseLine: Steuerzeichen durch ' ' ersetzen
+                 for c in d[start..end].iter_mut() {
+-                    if *c < 0x20 {
++                    if *c <= 0x20 {
+                         *c = b' ';
+                     }
+                 }

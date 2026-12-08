@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -248,7 +248,7 @@
+ 
+     /// Schaltfläche des Widgets (0 = "Arm", 1 = "Dismiss")
+     pub fn click(w: &mut World, i: usize) {
+-        if i == 0 {
++        if i == 1 {
+             w.tm.set_task_advance().set_armed(true);
+             w.events.push(MonEvent::TaskArm);
+         }

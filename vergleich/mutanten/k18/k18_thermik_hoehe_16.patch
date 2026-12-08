@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -558,7 +558,7 @@
+         make_thermal(
+             0,
+             self.bottom_location.location,
+-            self.bottom_location.altitude as i32,
++            self.bottom_location.altitude as i16 as i32,
+             self.top_location.location,
+             self.top_location.altitude as i32,
+             self.lift,

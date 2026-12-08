@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_blackboard.rs	2026-12-07 21:09:49.349894194 +0100
++++ b/computer/src/glide_computer_blackboard.rs	2026-12-07 21:09:49.350175820 +0100
+@@ -56,7 +56,7 @@
+ 
+     pub fn restore_finish(&mut self) {
+         let flight = self.calculated_info.flight;
+-        self.calculated_info = self.finish_derived_info.clone();
++        let _ = &self.finish_derived_info;
+         /* retain some of the data to avoid confusing some of our subsystems
+         (e.g. spurious takeoff/landing detection) */
+         self.calculated_info.flight = flight;

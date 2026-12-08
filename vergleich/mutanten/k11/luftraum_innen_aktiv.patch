@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/airspace_enter.rs b/computer/src/condition_monitor/airspace_enter.rs
+--- a/computer/src/condition_monitor/airspace_enter.rs
++++ b/computer/src/condition_monitor/airspace_enter.rs
+@@ -65,7 +65,7 @@
+ fn collect_inside_airspaces(warnings: &AirspaceWarningManager) -> AirspaceSet {
+     let mut result = AirspaceSet::new();
+     for i in warnings.iter() {
+-        if i.is_inside() && i.is_active() {
++        if i.is_inside() {
+             let a = i.get_airspace_ptr();
+             result.entry(key(&a)).or_insert(a);
+         }
