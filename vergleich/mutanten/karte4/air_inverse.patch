@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..eacc410 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -365,7 +365,7 @@ pub fn draw_aircraft<C: Canvas, G: GlApi>(
+     pos: PixelPoint,
+ ) {
+     // IsDithered() ist false
+-    let inverse = !settings.terrain_enable;
++    let inverse = settings.terrain_enable;
+     match settings.aircraft_symbol {
+         AircraftSymbol::Detailed => draw_detailed_aircraft(canvas, log, layout, inverse, look, angle, pos),
+         AircraftSymbol::SimpleLarge => draw_simple_aircraft(canvas, log, gl, layout, look, loader, angle, pos, true),

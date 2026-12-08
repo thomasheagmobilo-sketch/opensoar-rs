@@ -9,14 +9,12 @@
 #include <cstdint>
 #include <string_view>
 #include <concepts>
-#ifdef __APPLE__
-#define K14_WAR_APPLE 1
-#endif
-#undef __APPLE__   // Android-Maßstab: NMEAChecksum(const char *) läuft bis zum NUL (nicht der Mac-Umweg bis '*')
+// Android-Maßstab: NMEAChecksum(const char *) läuft bis zum NUL (nicht der Mac-Umweg bis '*')
+#define PN_APPLE_AUS
+#include "plattform_nachstellen.h"
 #include "NMEA/Checksum.hpp"
-#ifdef K14_WAR_APPLE   // nur auf dem Mac wieder setzen (Linux/NDK kennt __sincos nicht)
-#define __APPLE__ 1
-#endif
+#define PN_APPLE_ZURUECK
+#include "plattform_nachstellen.h"
 #include "k14_harness.hpp"
 #include <unistd.h>
 #include "Device/Port/Port.hpp"
@@ -34,7 +32,8 @@
 #include <stdio.h>
 static long long g_now = 0;
 #define NowUTC() FromUnixTime(g_now)
-#undef __APPLE__
+#define PN_APPLE_AUS
+#include "plattform_nachstellen.h"
 #include "Device/Util/NMEAReader.cpp"
 #include "Device/Util/NMEAWriter.cpp"
 #include "Device/Driver/LX/NanoDeclare.cpp"

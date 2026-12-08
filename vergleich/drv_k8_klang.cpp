@@ -5,9 +5,8 @@
 // Eingabe je Zeile: ein Szenario = Operationen durch Leerzeichen getrennt, Argumente durch ':' (alles Hex; double = Hex der
 // IEEE-Bits; Samplefelder = je 4 Hexstellen je int16, "-" = leer). Frischer Zustand je Zeile. Ausgabe: Ergebnis je Operation.
 // Umgebung: Android-Zweig ohne Player-Klassen -> PCMPlayer.hpp des Hosts (Start(PCMDataSource&)), HAVE_PCM_MIXER fuer VolumeController.
-#ifdef ANDROID
-#undef ANDROID
-#endif
+#define PN_ANDROID_AUS
+#include "plattform_nachstellen.h"
 #ifndef ENABLE_SDL
 #define ENABLE_SDL 1
 #endif

@@ -60,7 +60,8 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp); case $n in ${NUR:-drv
   case $n in drv_k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber (ref/k3_stub: Uhr, Timer, Blackboard), unsigned char wie Android arm64
   case $n in drv_k7_*) FLD="-I$R/ref/k7_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k7: Tracking-Quellen direkt im Treiber, Netz/Ereignisse aus ref/k7_stub; unsigned char wie Android arm64
   case $n in drv_k1_*|drv_karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1
-  case $n in drv_karte2_*|drv_karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas (ref/rec) statt Memory-Canvas; Quellen direkt im Treiber
+  case $n in drv_karte2_*|drv_karte3_*|drv_karte4_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas (ref/rec) statt Memory-Canvas; Quellen direkt im Treiber
+  case $n in drv_karte4_*) FLD="-I$R/ref/karte4_stub $FLD";; esac   # karte4: Resources.hpp (+MAPSCALE) und MapLook-Stummel (+Kompass) vor ref/rec
   case $n in drv_k10_*) FLD="-I$R/ref/k10_stub -I$R/ref/k1_terrain_stub -I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control -funsigned-char -fwrapv -fno-vectorize -fno-slp-vectorize";; esac   # k10: Kreuzschnitt-Quellen direkt im Treiber, Aufzeichnungs-Canvas, Testkarte statt RasterTerrain, Resources aus ref/k10_stub; unsigned char wie Android arm64
   case $n in drv_k6_*) FLD="$FL -fno-access-control -funsigned-char";; esac   # k6: Formatter/Units, unsigned char wie Android arm64, Asserts wie im Original aktiv (nur gueltige Eingaben)
   [ $n = drv_k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1c: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber), wie bau_drv.sh
@@ -74,11 +75,15 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp); case $n in ${NUR:-drv
   case $n in drv_k17_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k17: wie bau_drv.sh
   [ $n = drv_k17_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k17: wie k2b_wp
   case $n in drv_k20_*) FLD="-I$R/ref/k20_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k20: wie bau_drv.sh
-  case $n in drv_k23_*) FLD="-I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k23: wie bau_drv.sh
   case $n in drv_k21_*) "$R/vergleich/k21_erzeuge.sh"; FLD="-I$R/ref/k21_gen -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k21: wie bau_drv.sh
   case $n in drv_k24_*) FLD="-I$R/ref/k24_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k24: MOFile/Table/Repository/Gesten/Ballast/Markers direkt im Treiber; PeriodClock mit virtueller Uhr aus ref/k24_stub   # k24: aus bau_drv.sh übertragen
   case $n in drv_k27_input|drv_k27_taskobs) "$R/vergleich/k27_erzeuge.sh"; FLD="-I$R/ref/k27_in_stub -I$R/ref/k21_gen -I$R/ref/k27_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; drv_k27_*) FLD="-I$R/ref/k27_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k27: Blackboard/Input-Events; Uhr/Timer/Meldungen als Attrappen aus ref/k27_stub   # aus bau_drv.sh übertragen
   [ $n = drv_k24_misc ] && for f in BallastDumpManager.cpp BallastDumpManager.hpp; do cmp -s "$S/$f" "$R/ref/k24_stub/$f" || { echo "k24: $f weicht vom Original ab (ref/k24_stub neu kopieren)"; echo "$n FEHLER: Stub-Kopie veraltet"; }; done   # byte-gleiche Kopien: "time/PeriodClock.hpp" wird sonst relativ zu src/ aufgeloest (echte Uhr)   # k24: aus bau_drv.sh übertragen
+  [ $n = drv_k25_console ] && FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char"   # k25: Console-Umgebung, ::Sleep aus k9_stub   # k25: aus bau_drv.sh übertragen
+  case $n in drv_k25_menu|drv_k25_menu_nohttp|drv_k25_menudata) FLD="-I$R/ref/k25_stub -I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k25: ExpandMacros direkt im Treiber (Stubs aus ref/k25_stub)   # k25: aus bau_drv.sh übertragen
+  case $n in drv_k23_*|drv_k25_terrain) FLD="-I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k23: InfoBoxes-Quellen direkt im Treiber (Stubs aus ref/k23_stub)   # k25: aus bau_drv.sh übertragen
+  case $n in drv_k26_*) FLD="-I$R/ref/k26_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k26: InfoBox-Layout/Settings direkt im Treiber (Stubs aus ref/k26_stub)   # k26: aus bau_drv.sh übertragen
+  [ $n = drv_k26_pages ] && cp -p $S/PageActions.cpp $R/ref/k26_stub/   # k26: wortgleiche Kopie, damit "Interface.hpp" usw. die Attrappen treffen   # k26: aus bau_drv.sh übertragen
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done

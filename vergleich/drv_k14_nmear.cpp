@@ -14,7 +14,9 @@
 #include "Device/Util/NMEAReader.hpp"
 #include <string.h>
 #include <stdlib.h>
-#undef __APPLE__   // Android-Maßstab: Prüfsumme über {start, asterisk}, nicht der Mac-Umweg bis zum NUL
+// Android-Maßstab: Prüfsumme über {start, asterisk}, nicht der Mac-Umweg bis zum NUL
+#define PN_APPLE_AUS
+#include "plattform_nachstellen.h"
 #include "Device/Util/NMEAReader.cpp"
 
 int main() {

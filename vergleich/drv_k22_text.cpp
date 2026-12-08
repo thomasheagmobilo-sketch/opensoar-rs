@@ -19,9 +19,9 @@
 #include "system/SystemLoad.hpp"
 #include "util/EscapeBackslash.hpp"
 
-#ifndef __linux__
-#define __linux__ 1   // Linux-Zweig von SystemLoad.cpp auch auf dem Mac
-#endif
+// Linux-Zweig von SystemLoad.cpp auch auf dem Mac
+#define PN_LINUX_AN
+#include "plattform_nachstellen.h"
 static std::string g_stat_file;
 #define Path(x) Path(g_stat_file.c_str())
 #include "system/SystemLoad.cpp"

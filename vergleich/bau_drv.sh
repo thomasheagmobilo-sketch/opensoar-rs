@@ -17,10 +17,12 @@ case $1 in k11_*) FLD="-I$R/ref/k11_stub -I$R/ref/noassert $FL -fno-access-contr
 [ -n "${NOASSERT:-}" ] && FLD="-I$R/ref/noassert $FLD"
 case $1 in k7_*) FLD="-I$R/ref/k7_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k7
 case $1 in k1_*|karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac
-case $1 in karte2_*|karte3_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas
+case $1 in karte2_*|karte3_*|karte4_*) FLD="-I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control";; esac   # karte2: Aufzeichnungs-Canvas
+case $1 in karte4_*) FLD="-I$R/ref/karte4_stub $FLD";; esac   # karte4: Resources.hpp (+MAPSCALE) und MapLook-Stummel (+Kompass) vor ref/rec
 case $1 in k5_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k5: FLARM-Treiber wie bau_ref_mac.sh
 case $1 in k8_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k8: Audio-/TeamCode-/Plane-Quellen direkt im Treiber; unsigned char wie Android arm64; tchar.h aus unix/
 case $1 in k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber, Uhr/Timer/Blackboard aus ref/k3_stub; unsigned char wie Android arm64
+[ $1 = k25_console ] && FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char"   # k25: Console-Umgebung, ::Sleep aus k9_stub
 case $1 in k6_*) FLD="$FL -fno-access-control -funsigned-char";; esac   # k6: Formatter/Units, unsigned char wie Android arm64
 [ $1 = k1_flug ] && FLD="-I$R/ref/k1_terrain_stub $FLD"   # k1b: Testkarte statt RasterTerrain (ThermalBase.cpp im Treiber)   # k1: private Member lesen, Release-Asserts wie Android
 case $1 in k10_*) FLD="-I$R/ref/k10_stub -I$R/ref/k1_terrain_stub -I$R/ref/rec -I$R/ref/noassert ${FL/-DUSE_MEMORY_CANVAS/-DENABLE_OPENGL} -fno-access-control -funsigned-char -fwrapv -fno-vectorize -fno-slp-vectorize";; esac   # k10: Kreuzschnitt-Quellen direkt im Treiber, Aufzeichnungs-Canvas, Testkarte statt RasterTerrain, Resources aus ref/k10_stub; unsigned char wie Android arm64
@@ -42,7 +44,10 @@ case $1 in k20_*) FLD="-I$R/ref/k20_stub -I$R/ref/noassert $FL -fno-access-contr
 case $1 in k24_*) FLD="-I$R/ref/k24_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k24: MOFile/Table/Repository/Gesten/Ballast/Markers direkt im Treiber; PeriodClock mit virtueller Uhr aus ref/k24_stub
 case $1 in k27_input|k27_taskobs) "$R/vergleich/k27_erzeuge.sh"; FLD="-I$R/ref/k27_in_stub -I$R/ref/k21_gen -I$R/ref/k27_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; k27_*) FLD="-I$R/ref/k27_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k27: Blackboard/Input-Events; Uhr/Timer/Meldungen als Attrappen aus ref/k27_stub
 [ $1 = k24_misc ] && for f in BallastDumpManager.cpp BallastDumpManager.hpp; do cmp -s "$S/$f" "$R/ref/k24_stub/$f" || { echo "k24: $f weicht vom Original ab (ref/k24_stub neu kopieren)"; exit 1; }; done   # byte-gleiche Kopien: "time/PeriodClock.hpp" wird sonst relativ zu src/ aufgeloest (echte Uhr)
-case $1 in k23_*) FLD="-I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k23: InfoBoxes-Quellen direkt im Treiber (Stubs aus ref/k23_stub)
+case $1 in k25_menu|k25_menu_nohttp|k25_menudata) FLD="-I$R/ref/k25_stub -I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k25: ExpandMacros direkt im Treiber (Stubs aus ref/k25_stub)
+case $1 in k23_*|k25_terrain) FLD="-I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k23: InfoBoxes-Quellen direkt im Treiber (Stubs aus ref/k23_stub)
+case $1 in k26_*) FLD="-I$R/ref/k26_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k26: InfoBox-Layout/Settings direkt im Treiber (Stubs aus ref/k26_stub)
+[ $1 = k26_pages ] && cp -p $S/PageActions.cpp $R/ref/k26_stub/   # k26: wortgleiche Kopie, damit "Interface.hpp" usw. die Attrappen treffen
 case $1 in k21_*) "$R/vergleich/k21_erzeuge.sh"; FLD="-I$R/ref/k21_gen -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k21: Input-Quellen (Parser/Config/Keys/Lookup/Defaults/Queue) und LineSplitter direkt im Treiber; Tabellen aus tools/*.pl (k21_erzeuge.sh); Linux-Tastencodes (USE_POLL_EVENT im Treiber)
 # geo: Geo/Math.cpp mit NDEBUG (Android-Release: Konvergenz-assert entfaellt, Rueckgabe ohne Schreiben)
 NDO=""; if [ $1 = geo ]; then $CXX $FL -DNDEBUG -c $S/Geo/Math.cpp -o $O/Geo_Math_nd.o; NDO=$O/Geo_Math_nd.o; fi

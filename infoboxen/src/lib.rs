@@ -6,3 +6,9 @@
 //! Fremddienst-Zweige und weitere gesperrte Teile (siehe AGENTS.md).
 pub mod data;
 pub mod content;
+pub mod layout;
+pub mod page_settings;
+pub mod infobox_settings;
+pub mod map_settings;
+pub mod ui_settings;
+pub mod pages;

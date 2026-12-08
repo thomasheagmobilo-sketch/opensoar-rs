@@ -11,6 +11,7 @@ projection_core = { path = "../projection_core" }
 canvas_core = { path = "../canvas_core" }
 geo_core = { path = "../geo_core" }
 engine_trace_wp = { path = "../engine_trace_wp" }
+einheiten = { path = "../einheiten" }
 
 [[bin]]
 name = "drv_karte3_bc"
@@ -31,3 +32,23 @@ path = "src/bin/drv_karte3_trail.rs"
 [[bin]]
 name = "drv_karte3_track"
 path = "src/bin/drv_karte3_track.rs"
+
+[[bin]]
+name = "drv_karte4_scale"
+path = "src/bin/drv_karte4_scale.rs"
+
+[[bin]]
+name = "drv_karte4_compass"
+path = "src/bin/drv_karte4_compass.rs"
+
+[[bin]]
+name = "drv_karte4_aircraft"
+path = "src/bin/drv_karte4_aircraft.rs"
+
+[[bin]]
+name = "drv_karte4_finalglide"
+path = "src/bin/drv_karte4_finalglide.rs"
+
+[[bin]]
+name = "drv_karte4_vario"
+path = "src/bin/drv_karte4_vario.rs"

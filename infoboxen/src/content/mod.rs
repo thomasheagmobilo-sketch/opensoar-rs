@@ -18,3 +18,4 @@ pub mod trace;
 pub mod alternate;
 pub mod weather;
 pub mod other;
+pub mod terrain;

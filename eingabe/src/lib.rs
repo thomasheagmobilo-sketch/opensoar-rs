@@ -12,6 +12,8 @@ pub mod input_lookup;
 pub mod input_parser;
 pub mod input_queue;
 pub mod line_splitter;
+pub mod menu;
+pub mod menu_data;
 pub mod tabellen;
 pub mod input_events;
 pub mod task_event_observer;

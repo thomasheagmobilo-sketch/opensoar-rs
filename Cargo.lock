@@ -78,7 +78,9 @@ dependencies = [
 name = "eingabe"
 version = "0.1.0"
 dependencies = [
+ "basis_core",
  "dateileser",
+ "einheiten",
  "engine_task",
  "geo_core",
  "profile_core",
@@ -216,9 +218,12 @@ dependencies = [
  "engine_glide",
  "engine_task",
  "geo_core",
+ "klang",
+ "kreuzschnitt",
  "math_core",
  "nmea",
  "profile_core",
+ "terrain_core",
 ]
 
 [[package]]
@@ -303,6 +308,7 @@ version = "0.1.0"
 dependencies = [
  "basis_core",
  "canvas_core",
+ "einheiten",
  "engine_trace_wp",
  "geo_core",
  "math_core",

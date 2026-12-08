@@ -3,9 +3,8 @@
 // Echt: DeviceConfig (Device/Config.hpp), Auswahl/Fehlertexte/PTY-Dateisystemzugriffe.  Attrappen: TTY-/UDP-/TCP-/TCPClient-/K6Bt-Port.
 // Ohne ANDROID, _WIN32, NDEBUG-frei (DumpPort-Zweig entfaellt).  Arbeitsordner = Wegwerf-Ordner unter $TMPDIR, relative Pfade.
 // Zeilen: open TYP BAUD K6BT(0/1) IP PORT PFAD | mkd NAME | mkf NAME   ("-" = leer)
-#ifdef ANDROID
-#undef ANDROID
-#endif
+#define PN_ANDROID_AUS
+#include "plattform_nachstellen.h"
 #ifndef NDEBUG
 #define NDEBUG 1
 #endif

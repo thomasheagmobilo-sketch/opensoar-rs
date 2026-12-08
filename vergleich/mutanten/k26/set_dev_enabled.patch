@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -226,7 +226,7 @@
+             i2c_bus: 2,
+             i2c_addr: 0,
+             press_use: 2,
+-            enabled: true,
++            enabled: false,
+             sync_from_device: true,
+             sync_to_device: true,
+             k6bt: false,

@@ -4,4 +4,5 @@
 //! (Überwachungslogik; UI-Aktionen als aufgezeichnete Ereignisse).
 
 pub mod operation;
+pub mod console_operation;
 pub mod monitor;

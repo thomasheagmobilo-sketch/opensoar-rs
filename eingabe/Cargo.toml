@@ -8,3 +8,5 @@ profile_core = { path = "../profile_core" }
 dateileser = { path = "../dateileser" }
 engine_task = { path = "../engine_task" }
 geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+einheiten = { path = "../einheiten" }

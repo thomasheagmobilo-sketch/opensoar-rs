@@ -6,8 +6,13 @@
 
 pub mod best_cruise_arrow_renderer;
 pub mod color_ramp;
+pub mod aircraft_renderer;
+pub mod final_glide_bar_renderer;
+pub mod vario_bar_renderer;
+pub mod compass_renderer;
 pub mod icon;
 pub mod label_block;
+pub mod map_scale_renderer;
 pub mod task_look;
 pub mod track_line_renderer;
 pub mod trail_look;

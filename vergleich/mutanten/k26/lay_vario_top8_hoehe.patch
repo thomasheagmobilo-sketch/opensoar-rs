@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -233,7 +233,7 @@
+                 l.vario.left = sub_u(rc.right, w);
+                 l.vario.right = rc.right;
+                 l.vario.top = rc.top;
+-                l.vario.bottom = add_u(rc.top, h.wrapping_mul(2));
++                l.vario.bottom = add_u(rc.top, h);
+                 right = l.vario.left;
+             }
+             if landscape {

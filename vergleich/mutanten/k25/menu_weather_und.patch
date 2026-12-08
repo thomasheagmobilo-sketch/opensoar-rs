@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..2f04021 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -316,7 +316,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= !s.flarm_available;
+         None
+     } else if name == b"CheckWeather" {
+-        *invalid |= !s.have_rasp || s.rasp_items == 0;
++        *invalid |= !s.have_rasp && s.rasp_items == 0;
+         None
+     } else if name == b"CheckCircling" {
+         *invalid |= !s.circling;

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -181,7 +181,7 @@
+     fn load_main(&mut self, main: Main) {
+         match main {
+             Main::Map => self.host.activate_map(),
+-            Main::FlarmRadar => self.host.show_traffic_radar(),
++            Main::FlarmRadar => self.host.show_thermal_assistant(),
+             Main::ThermalAssistant => self.host.show_thermal_assistant(),
+             Main::Horizon => self.host.show_horizon(),
+         }

@@ -20,7 +20,7 @@ case "$BAU" in
     elif [ ! -s "$EIN" ]; then hin="Eingaben des Grundlaufs fehlen ($EIN). $hin"
     else
       # Vorlauf nur mit dem Mutanten: ein Abbruch hier stammt sicher vom Mutanten (der Grundlauf lief mit denselben Eingaben durch)
-      (cd "$V" && TMPDIR=$P timeout "${MESS_ZEIT:-30m}" "$RS_DIR/drv_$M" < "$EIN" > /dev/null 2> "$P/err"); rc=$?
+      (cd "$V" && { ulimit -v "${MESS_SPEICHER_KB:-6000000}" 2>/dev/null || true; } && TMPDIR=$P timeout "${MESS_ZEIT:-30m}" "$RS_DIR/drv_$M" < "$EIN" > /dev/null 2> "$P/err"); rc=$?
       if [ $rc != 0 ]; then
         [ $rc = 124 ] && abw="Zeitgrenze" || abw="Absturz($rc)"; tail -3 "$P/err" | cut -c1-300 | sed 's/^/LOG: /'
         [ "$ERW" = rot ] && ok=ok || hin="$hin Mutant bricht ab, erwartet war gleich"

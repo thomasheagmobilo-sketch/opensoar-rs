@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -164,7 +164,7 @@
+ fn make_right_column(w: u32, h: u32, p: &mut [PixelRect], right: i32, top: i32, bottom: i32) -> i32 {
+     let left = sub_u(right, w);
+     make_left_column(w, h, p, left, top, bottom);
+-    left
++    right
+ }
+ 
+ /// `InfoBoxLayout::Calculate`; `geometry` ist der rohe Wert (uint8_t) wie in C++.

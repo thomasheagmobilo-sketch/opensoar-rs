@@ -103,7 +103,11 @@ jobs:
           SM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
           if [ ! -f "$SDK/ndk/$NDK_VERSION/source.properties" ]; then
             yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true
-            "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3
+            for v in 1 2 3; do
+              "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3 || true
+              [ -f "$SDK/ndk/$NDK_VERSION/source.properties" ] && break
+              echo "NDK-Download unvollstaendig, Versuch $v"; rm -rf "$SDK/ndk/$NDK_VERSION"; sleep 30
+            done
           fi
           grep -q "^Pkg.Revision = $NDK_VERSION" "$SDK/ndk/$NDK_VERSION/source.properties" || { echo "NDK-Version stimmt nicht"; exit 1; }
           echo "NDKB=$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_ENV"
@@ -243,7 +247,11 @@ jobs:
           SM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
           if [ ! -f "$SDK/ndk/$NDK_VERSION/source.properties" ]; then
             yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true
-            "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3
+            for v in 1 2 3; do
+              "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3 || true
+              [ -f "$SDK/ndk/$NDK_VERSION/source.properties" ] && break
+              echo "NDK-Download unvollstaendig, Versuch $v"; rm -rf "$SDK/ndk/$NDK_VERSION"; sleep 30
+            done
           fi
           grep -q "^Pkg.Revision = $NDK_VERSION" "$SDK/ndk/$NDK_VERSION/source.properties" || { echo "NDK-Version stimmt nicht"; exit 1; }
           echo "NDKB=$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_ENV"
@@ -388,6 +396,7 @@ jobs:
           BASIS: ${{ needs.basis.result }}
         run: |
           mkdir -p erg; ist=$(cat erg/*.txt 2>/dev/null | wc -l | tr -d ' '); gut=$(cat erg/*.txt 2>/dev/null | awk -F'|' '$5=="ok"' | wc -l | tr -d ' ')
+          cat erg/*.txt 2>/dev/null | awk -F'|' '$5!="ok"{print "NICHT OK: " $0}'
           {
             echo "## Gegenversuche: $gut von ${SOLL:-?} wie erwartet ($ANZAHL Fälle je Modul, Android-Maßstab)"
             echo "| Mutant | Modul | Abweichungen | Erwartung | ok | Hinweis | Abstand |"

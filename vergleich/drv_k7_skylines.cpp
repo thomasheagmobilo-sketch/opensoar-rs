@@ -18,14 +18,11 @@
 static std::deque<int> k7_rand_q;
 static int k7_rand() { int v = k7_rand_q.front(); k7_rand_q.pop_front(); return v; }
 #define rand k7_rand
-#ifdef __linux__
-#undef __linux__
-#define K7_WAR_LINUX
-#endif
+#define PN_LINUX_AUS
+#include "plattform_nachstellen.h"
 #include "Tracking/SkyLines/Key.cpp"
-#ifdef K7_WAR_LINUX
-#define __linux__ 1
-#endif
+#define PN_LINUX_ZURUECK
+#include "plattform_nachstellen.h"
 #undef rand
 
 #include "Tracking/SkyLines/Assemble.cpp"
