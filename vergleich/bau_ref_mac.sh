@@ -42,7 +42,7 @@ $CXX $FL -c $R/ref/mac_stubs.cpp -o $O/stubs.o
 rm -f $O/libref_mac.a; $AR rcs $O/libref_mac.a $(ls $O/*.o | grep -v -e '/egm.o$' -e '/stubs.o$')
 echo "Objekte: $(ls $O/*.o | wc -l | tr -d ' '), FAIL: $fail"
 [ -n "${ONLY_LIB:-}" ] && exit 0   # k1: nur die Bibliothek bauen, Treiber einzeln mit bau_drv.sh
-for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
+for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp); case $n in ${NUR:-drv_*}) ;; *) continue;; esac   # NUR: Auswahl fuer lokale Nachpruefung
   case $n in drv_k2e_*|drv_k4_*) continue;; esac   # k2e/k4: eigene Bibliotheken libk2e.a/libk4.a, Bau durch bau_k2e.sh/bau_k4.sh
   [ $n = drv_engine_task ] && extra=$R/ref/egm_stub.cpp || extra=$O/egm.o   # engine_task wie auf dem Pi mit EGM-Stummel
   FLD=$FL; case $n in drv_devdrv|drv_devdrv2|drv_devdrv3|drv_devdrv4|drv_devdrv5|drv_devdrv6|drv_devdrv7|drv_devdrv8|drv_devdrv9|drv_devdrv10|drv_vlimi) FLD="-I$R/ref/vt $FL";; esac; [ $n = drv_contest -o $n = drv_engine_task -o $n = drv_devdrv2 -o $n = drv_devdrv9 -o $n = drv_k2_xml -o $n = drv_k2c_luftraum ] && FLD="$FLD -fno-access-control"; [ $n = drv_devdrv10 ] && FLD="-I$R/ref/fv_stub $FLD"; [ $n = drv_route ] && FLD="$FL -I$S/Terrain"   # jasper: gleicher Kopf wie die Bibliothek (JAS_ENABLE_32BIT aus src/Terrain/jasper/jas_config.h), sonst jas_seqent_t 64 Bit auf Android (int_fast32_t) und RasterTile::CopyFrom liest 32 Bit (02.12.)
@@ -56,6 +56,7 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   case $n in drv_k8_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k8: Audio-/TeamCode-/Plane-Quellen direkt im Treiber; unsigned char wie Android arm64; tchar.h aus unix/
   case $n in drv_k11_*) FLD="-I$R/ref/k11_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k11: Computer-Quellen (BasicComputer/ConditionMonitor/Stats/Log/Warning) direkt im Treiber, Message/Input/Logger als Aufzeichnung (ref/k11_stub)
   case $n in drv_k19_*) FLD="-I$R/ref/k19_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k19: wie bau_drv.sh
+  case $n in drv_k22_*) FLD="-I$R/ref/k22_stub -I$R/ref/vt -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix"; [ $n = drv_k22_cport ] && FLD="-I$R/ref/k22c_stub $FLD";; esac   # k22: wie bau_drv.sh
   case $n in drv_k3_*) FLD="-I$R/ref/k3_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k3: Replay-Quellen direkt im Treiber (ref/k3_stub: Uhr, Timer, Blackboard), unsigned char wie Android arm64
   case $n in drv_k7_*) FLD="-I$R/ref/k7_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char";; esac   # k7: Tracking-Quellen direkt im Treiber, Netz/Ereignisse aus ref/k7_stub; unsigned char wie Android arm64
   case $n in drv_k1_*|drv_karte1_*) FLD="-I$R/ref/noassert $FL -fno-access-control";; esac   # k1
@@ -75,6 +76,8 @@ for d in $R/vergleich/drv_*.cpp; do n=$(basename $d .cpp)
   case $n in drv_k20_*) FLD="-I$R/ref/k20_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k20: wie bau_drv.sh
   case $n in drv_k23_*) FLD="-I$R/ref/k23_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k23: wie bau_drv.sh
   case $n in drv_k21_*) "$R/vergleich/k21_erzeuge.sh"; FLD="-I$R/ref/k21_gen -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k21: wie bau_drv.sh
+  case $n in drv_k24_*) FLD="-I$R/ref/k24_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k24: MOFile/Table/Repository/Gesten/Ballast/Markers direkt im Treiber; PeriodClock mit virtueller Uhr aus ref/k24_stub   # k24: aus bau_drv.sh übertragen
+  [ $n = drv_k24_misc ] && for f in BallastDumpManager.cpp BallastDumpManager.hpp; do cmp -s "$S/$f" "$R/ref/k24_stub/$f" || { echo "k24: $f weicht vom Original ab (ref/k24_stub neu kopieren)"; echo "$n FEHLER: Stub-Kopie veraltet"; }; done   # byte-gleiche Kopien: "time/PeriodClock.hpp" wird sonst relativ zu src/ aufgeloest (echte Uhr)   # k24: aus bau_drv.sh übertragen
   rm -f $OUT/$n   # 02.12.: kein Weitervergleichen gegen ein altes Binaer, wenn der Bau scheitert (basis_core lief so seit w8b gegen Stand 01.12.)
   $CXX $FLD $d $extra $O/stubs.o $O/libref_mac.a -o $OUT/$n 2>$O/link_$n.txt && echo "$n gebaut" || echo "$n FEHLER: $(grep -m2 -E 'error|\"' $O/link_$n.txt | tr '\n' ' ')"
 done

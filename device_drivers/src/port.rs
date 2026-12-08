@@ -46,6 +46,11 @@ pub fn advance_clock(ns: i64) {
     VNOW.fetch_add(ns, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Stand der virtuellen Uhr (ns).
+pub fn clock_now() -> i64 {
+    VNOW.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub fn reset_clock() {
     VNOW.store(CLOCK_BASE, std::sync::atomic::Ordering::Relaxed);
 }

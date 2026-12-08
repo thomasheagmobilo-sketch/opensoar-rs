@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.298251748 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.298489582 +0100
+@@ -113,7 +113,7 @@
+             }
+             let (desc, slave) = be.tty_pseudo();
+             if let Err(t) = be.symlink(&slave, &cfg.path) {
+-                return Err(format!("Failed to symlink pty: {}", t));
++                return Err(format!("Failed to symlink: {}", t));
+             }
+             return Ok(Some(desc));
+         }

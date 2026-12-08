@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.136300764 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.136521182 +0100
+@@ -18,7 +18,7 @@
+ }
+ 
+ fn is_lower_hex(c: u8) -> bool {
+-    c.is_ascii_digit() || (b'a'..=b'f').contains(&c)
++    (b'a'..=b'f').contains(&c)
+ }
+ 
+ /// `CheckTTYName(name)`: "tty*" (ohne Pseudo-Terminals und ohne Ziffer nach "tty") oder "rfcomm*".

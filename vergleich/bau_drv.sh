@@ -36,6 +36,8 @@ case $1 in k18_*) FLD="-I$R/ref/noassert $FL -fno-access-control -funsigned-char
 [ $1 = k18_monitor ] && FLD="-I$R/ref/k9_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char"   # k18_monitor: wie k9
 case $1 in k17_*) FLD="-I$R/ref/k13_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix -I$S/Terrain";; esac   # k17: Airspace/NearestAirspace u.a. direkt im Treiber (wie k13)
 [ $1 = k17_wp ] && FLD="-I$R/ref/terrain_stub $FL -funsigned-char"   # k17: wie k2b_wp (Terrain-Stub)
+[ $1 = k22_cport ] && { mkdir -p $R/ref/k22c_stub; cp -p $S/Device/Port/ConfiguredPort.cpp $R/ref/k22c_stub/; }   # k22: wortgleiche Kopie, damit "UDPPort.hpp" usw. die Attrappen treffen
+case $1 in k22_*) FLD="-I$R/ref/k22_stub -I$R/ref/vt -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix"; [ $1 = k22_cport ] && FLD="-I$R/ref/k22c_stub $FLD";; esac   # k22: Port/io/system-Quellen direkt im Treiber, Attrappen aus ref/k22_stub, virtuelle Uhr ref/vt
 case $1 in k20_*) FLD="-I$R/ref/k20_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k20: Glue/Warnkopie/NOAA direkt im Treiber (Stubs aus ref/k20_stub)
 case $1 in k24_*) FLD="-I$R/ref/k24_stub -I$R/ref/noassert $FL -fno-access-control -funsigned-char -I$S/unix";; esac   # k24: MOFile/Table/Repository/Gesten/Ballast/Markers direkt im Treiber; PeriodClock mit virtueller Uhr aus ref/k24_stub
 [ $1 = k24_misc ] && for f in BallastDumpManager.cpp BallastDumpManager.hpp; do cmp -s "$S/$f" "$R/ref/k24_stub/$f" || { echo "k24: $f weicht vom Original ab (ref/k24_stub neu kopieren)"; exit 1; }; done   # byte-gleiche Kopien: "time/PeriodClock.hpp" wird sonst relativ zu src/ aufgeloest (echte Uhr)

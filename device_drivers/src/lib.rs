@@ -7,6 +7,9 @@
 
 pub mod util;
 pub mod port;
+pub mod buffered_port;
+pub mod configured_port;
+pub mod tty_enumerator;
 pub mod crc16;
 pub mod imi_types;
 pub mod imi_checksum;

@@ -9,6 +9,8 @@ pub mod atmosphere;
 pub mod polar;
 pub mod rough;
 pub mod team_code;
+pub mod escape_backslash;
+pub mod system_load;
 
 pub use calendar::{days_from_civil, days_in_month, days_in_year, days_in_february, is_leap_year};
 pub use time::{
