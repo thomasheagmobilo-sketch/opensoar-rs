@@ -70,6 +70,30 @@ def make(r):
     r.shuffle(kv)
     return " ".join([str(u), str(destlen), hs(s)] + [x for p in kv for x in p])
 
+def fest(s, vol, vario=1, mc=1.0, destlen=64):
+    # feste Grenzfaelle (Mutanten menu_loud_grenze, menu_mc_invalid_nicht_zurueckgesetzt): Aufgabenverwalter da, Rest 0
+    kv = [("ptm", "1"), ("task", "1"), ("vol", "%x" % vol), ("vario_on", "%x" % vario), ("mc", hexd(mc))]
+    return " ".join(["4", str(destlen), hs(s)] + [x for p in kv for x in p])
+
+def feste_faelle():
+    out = []
+    # CheckAudioLoud: Grenze volume >= 100 (99 gueltig, 100/101 ungueltig), mit und ohne Vario
+    for vol in (0, 1, 2, 98, 99, 100, 101, 127, 255):
+        for vario in (0, 1):
+            out.append(fest("$(CheckAudioLoud)", vol, vario))
+            out.append(fest("A$(CheckAudioLoud)B", vol, vario))
+    # MC_Value setzt invalid zurueck: vorher ungueltig machendes Makro, danach MC_Value, auch mit Folge-Makro
+    for vorher in ("CheckAudioQuiet", "CheckAudioLoud", "AudioOnOff", "CheckTask", "WaypointNext", "CheckTaskRestart", "CheckAutoMc"):
+        for nachher in ("", "$(CheckSTF)", "$(CheckAudioQuiet)", "$(AudioVolume)"):
+            for vol in (0, 1, 100):
+                out.append(fest("$(" + vorher + ")$(MC_Value)" + nachher, vol, 1, 2.5))
+                out.append(fest("$(" + vorher + ")x$(MC_Value)", vol, 0, 2.5))
+    return out
+
 r = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 25)
-for _ in range(int(sys.argv[1])):
+n = int(sys.argv[1])
+fe = feste_faelle()[:n]
+for z in fe:
+    print(z)
+for _ in range(n - len(fe)):
     print(make(r))
