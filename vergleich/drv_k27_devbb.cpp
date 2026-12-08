@@ -11,6 +11,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 #include <cstdint>
 
@@ -49,6 +50,10 @@ static string dumpinfo(const char *n, const NMEAInfo &b) {
 }
 
 int main() {
+  /* steady_clock = Zeit seit Rechnerstart. Auf einem frisch gestarteten Pruefrechner (< 40 s, groesstes Pruefalter) wuerde
+     "jetzt - Alter" negativ und die Validity (uint32) ungueltig; die Rust-Uhr beginnt bei 100000 s. Deshalb einmal warten.
+     Die Uhr selbst laesst sich nicht ersetzen: NMEAInfo::UpdateClock() liest sie im Original-Objekt. */
+  if (nowc() < 60) this_thread::sleep_for(chrono::duration<double>(60 - nowc()));
   string line;
   while (getline(cin, line)) {
     vector<string> ops = split(line, ';');
