@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.428335632 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.428737466 +0100
+@@ -179,7 +179,7 @@
+     };
+     // img + sizeof(img_needle) - 2: zeigt auf den Schrägstrich
+     let src_start = img + IMG_NEEDLE.len() - 1;
+-    let Some(end_rel) = body[src_start + 1..].iter().position(|&c| c == b'"') else {
++    let Some(end_rel) = body[src_start + 1..].iter().position(|&c| c == b'\'') else {
+         return Err("Malformed IMG tag in pc_met HTML");
+     };
+     let end = src_start + 1 + end_rel;

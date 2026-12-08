@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/task_auto_pilot.rs b/wiedergabe/src/task_auto_pilot.rs
+index 36e2b64..27f6c70 100644
+--- a/wiedergabe/src/task_auto_pilot.rs
++++ b/wiedergabe/src/task_auto_pilot.rs
+@@ -243,7 +243,7 @@ impl TaskAutoPilot {
+         let diff = (bearing - self.heading).as_delta();
+         let d = diff.degrees_value();
+         let max_turn = parms.turn_speed * timestep;
+-        self.heading += Angle::degrees(std_clamp(d, -max_turn, max_turn));
++        self.heading += Angle::degrees(std_clamp(d, -max_turn, max_turn * 0.5));
+         if parms.bearing_noise > 0.0 {
+             let dev = self.get_heading_deviation(parms);
+             self.heading += dev * timestep;

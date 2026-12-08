@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.693606916 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.693741374 +0100
+@@ -199,7 +199,7 @@
+     /// AppendEvent(): Index des neuen Eintrags, 0 wenn die Tabelle voll ist
+     pub fn append_event(&mut self, event: u16, misc: &[u8], next: u32) -> usize {
+         if self.events.len() >= MAX_EVENTS {
+-            return 0;
++            return self.events.len();
+         }
+         self.events.push(Event { event, misc: misc.to_vec(), next });
+         self.events.len() - 1

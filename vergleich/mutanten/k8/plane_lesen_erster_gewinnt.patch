@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -153,7 +153,7 @@
+     while let Some(pair) = reader.read(b'=') {
+         let key = c_str(&pair.key);
+         let value = &pair.value;
+-        if !has_registration && key == b"Registration" {
++        if key == b"Registration" {
+             set_utf8(&mut plane.registration, value);
+             has_registration = true;
+         } else if !has_competition_id && key == b"CompetitionID" {

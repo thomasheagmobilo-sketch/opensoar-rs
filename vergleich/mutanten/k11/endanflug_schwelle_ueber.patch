@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/final_glide.rs b/computer/src/condition_monitor/final_glide.rs
+--- a/computer/src/condition_monitor/final_glide.rs
++++ b/computer/src/condition_monitor/final_glide.rs
+@@ -57,7 +57,7 @@
+             self.times.interval_notification = 60.0;
+ 
+             if res.is_final_glide() {
+-                if self.last_tad < -50.0 && self.tad > 1.0 {
++                if self.last_tad < -50.0 && self.tad > 2.0 {
+                     // just reached final glide, previously well below
+                     return true;
+                 }

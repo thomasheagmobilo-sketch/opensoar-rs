@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -14,7 +14,7 @@
+ 
+ /// InfoBoxContentTeamCode::Update
+ pub fn update_team_code(data: &mut InfoBoxData, settings: &TeamCodeSettings, calc: &DerivedInfo) {
+-    if settings.team_code_reference_waypoint == 0 {
++    if settings.team_code_reference_waypoint <= 0 {
+         data.set_invalid();
+         return;
+     }

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.602605612 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.602775112 +0100
+@@ -103,7 +103,7 @@
+             match self.type_.as_slice() {
+                 b"key" => {
+                     let key = parse_key_code(&self.data);
+-                    if key > 0 {
++                    if key >= 0 {
+                         config.set_key_event(mode_id, key, self.event_id);
+                     } else {
+                         log(logs, &[b"Invalid key data: ", &self.data, b" at ", &ln]);

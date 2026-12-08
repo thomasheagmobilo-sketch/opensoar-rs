@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -78,7 +78,7 @@
+ 
+ /// UpdateInfoBoxHeadWind
+ pub fn update_head_wind(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if !calc.head_wind_available.is_valid() {
++    if false {
+         data.set_invalid();
+         return;
+     }

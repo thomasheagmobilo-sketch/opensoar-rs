@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -229,7 +229,7 @@
+         let need_to_arm = w.calculated.ordered_task_stats.need_to_arm;
+         let active_index = w.calculated.ordered_task_stats.active_index;
+         if need_to_arm {
+-            if !w.has_widget(Owner::Arm) && (!self.last_need_to_arm || active_index != self.last_active_index) {
++            if !w.has_widget(Owner::Arm) && (!self.last_need_to_arm) {
+                 w.set_custom_bottom(Bottom {
+                     owner: Owner::Arm,
+                     message: "In sector, arm advance when ready".to_string(),

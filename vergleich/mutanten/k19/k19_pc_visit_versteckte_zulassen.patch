@@ -1,0 +1,12 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.578106842 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.578263343 +0100
+@@ -241,9 +241,6 @@
+     };
+     for ent in rd.flatten() {
+         let name = ent.file_name().as_bytes().to_vec();
+-        if name.first() == Some(&b'.') {
+-            continue;
+-        }
+         let full = build_path(cstr(dir), &name);
+         let Ok(st) = std::fs::metadata(path_of(&full)) else {
+             continue;

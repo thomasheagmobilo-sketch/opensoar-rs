@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..3872636 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -104,7 +104,7 @@ fn send_declaration(port: &mut dyn Port, declaration: &Declaration, env: &mut dy
+         set(i, 0, [0; 4], [0; 4], vec![0; 9]);
+     }
+     // CRC nur über die Datenbytes (ohne SYN und CMD), Startwert 0xFF
+-    d[351] = update_crc8(&d[2..351], 0xFF);
++    d[351] = update_crc8(&d[2..351], 0xFE);
+     write_and_wait_for_ack(port, &d, env)
+ }
+ 

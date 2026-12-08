@@ -83,6 +83,18 @@ impl KeyholeZone {
         ))
     }
 
+    pub fn get_start_radial(&self) -> Angle {
+        self.symmetric.get_start_radial()
+    }
+
+    pub fn get_end_radial(&self) -> Angle {
+        self.symmetric.get_end_radial()
+    }
+
+    pub fn get_sector_angle(&self) -> Angle {
+        self.symmetric.get_sector_angle()
+    }
+
     pub fn get_inner_radius(&self) -> f64 {
         self.inner_radius
     }

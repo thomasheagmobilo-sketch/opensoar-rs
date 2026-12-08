@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.092719885 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.092964219 +0100
+@@ -45,7 +45,7 @@
+         if magic == 0x950412de {
+             self.native_byte_order = true;
+         } else if magic == 0xde120495 {
+-            self.native_byte_order = false;
++            return;
+         } else {
+             return; // invalid magic
+         }

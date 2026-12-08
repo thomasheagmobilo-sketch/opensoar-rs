@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/cfmt.rs b/einheiten/src/cfmt.rs
+index cfe55d3..8ebe3a4 100644
+--- a/einheiten/src/cfmt.rs
++++ b/einheiten/src/cfmt.rs
+@@ -94,7 +94,7 @@ fn conv_int(out: &mut Vec<u8>, neg: bool, mag: u64, radix: u32, upper: bool, sp:
+ /// `vsnprintf`-Ergebnis ohne NUL, auf `size - 1` Bytes abgeschnitten (`size == 0`: nichts).
+ pub fn snprintf(fmt: &str, args: &[Arg], size: usize) -> Vec<u8> {
+     let mut out = sprintf(fmt, args);
+-    if out.len() > size.saturating_sub(1) {
++    if out.len() > size {
+         out.truncate(size - 1);
+     }
+     out

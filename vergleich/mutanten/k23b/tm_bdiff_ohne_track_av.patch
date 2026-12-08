@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -62,7 +62,7 @@
+ 
+ /// UpdateInfoBoxTeamBearingDiff
+ pub fn update_team_bearing_diff(data: &mut InfoBoxData, settings: &TeamCodeSettings, basic: &MoreData, calc: &DerivedInfo) {
+-    if calc.team.teammate_available && basic.track_available.is_valid() {
++    if calc.team.teammate_available {
+         data.set_value_from_bearing_difference(calc.team.teammate_vector.bearing - basic.track);
+     } else {
+         data.set_value_invalid();

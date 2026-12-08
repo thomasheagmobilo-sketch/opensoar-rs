@@ -1,0 +1,13 @@
+#!/bin/bash
+# pre-push-Hook fuer das oeffentliche Repo (opensoar_rs_pub, gilt fuer alle seine Arbeitsbaeume).
+# Prueft genau den Commit, der hochgeladen werden soll. Einbau: cp vergleich/vorab_pre_push <pub>/.git/hooks/pre-push
+unset $(git rev-parse --local-env-vars) 2>/dev/null
+V=/Volumes/Arbeit/bau/opensoar_rs/vergleich/vorab.sh
+[ -x "$V" ] || V=/Volumes/Arbeit/bau/opensoar_rs_vorab/vergleich/vorab.sh   # bis Zweig vorab in master ist
+[ -x "$V" ] || { echo "pre-push: vorab.sh fehlt - Upload abgelehnt" >&2; exit 1; }
+rc=0
+while read -r lref lsha rref rsha; do
+  case "$lsha" in *[!0]*) ;; *) continue;; esac   # Loeschen eines Zweigs
+  "$V" --exportiert /Volumes/Arbeit/bau/opensoar_rs_pub "$lsha" >&2 || { echo "pre-push: vorab ROT fuer $rref - Upload abgelehnt" >&2; rc=1; }
+done
+exit $rc

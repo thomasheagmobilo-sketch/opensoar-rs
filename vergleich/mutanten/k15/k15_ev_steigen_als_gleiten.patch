@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.489543935 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.489703853 +0100
+@@ -139,7 +139,7 @@
+         /* check the climb state */
+         if calculated.circling_info.circling != self.last_circling {
+             self.last_circling = calculated.circling_info.circling;
+-            events.push(Event::Gce(if calculated.circling_info.circling { Gce::FlightmodeClimb } else { Gce::FlightmodeCruise }));
++            events.push(Event::Gce(if calculated.circling_info.circling { Gce::FlightmodeCruise } else { Gce::FlightmodeClimb }));
+         }
+ 
+         /* check for new traffic */

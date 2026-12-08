@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.940926422 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.941124548 +0100
+@@ -84,7 +84,7 @@
+ 
+         /* if the original file is newer than the cache, discard the cache -
+         unless the system clock is skewed (original file's modification time is in the future) */
+-        if original_info.mtime > cached_info.mtime && !original_info.is_future() {
++        if original_info.mtime > cached_info.mtime  {
+             delete(&path);
+             return None;
+         }

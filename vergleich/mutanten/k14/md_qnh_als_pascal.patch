@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..95c74ec 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -149,7 +149,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_qnh(&mut self, pres: AtmosphericPressure, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_qnh(pres, env);
++            d.put_qnh(AtmosphericPressure::pascal(pres.value), env);
+         }
+     }
+ 
