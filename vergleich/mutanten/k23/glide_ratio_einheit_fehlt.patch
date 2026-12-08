@@ -1,0 +1,10 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.399634488 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.399951572 +0100
+@@ -172,7 +172,6 @@
+     }
+     pub fn set_value_from_glide_ratio(&mut self, gr: f64) {
+         self.value.assign(&format_glide_ratio(CAP, gr));
+-        self.set_value_unit(Unit::Gradient);
+     }
+     pub fn set_comment_angle(&mut self, a: Angle, suffix: &[u8]) {
+         self.comment.assign(&format_bearing(CAP, a, Some(suffix)));

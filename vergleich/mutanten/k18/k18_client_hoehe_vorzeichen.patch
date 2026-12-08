@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -451,7 +451,7 @@
+             be64(fix, 8),
+             id,
+             import_geo_point(fix, 24),
+-            be16(fix, 42) as i16 as i32,
++            be16(fix, 42) as i32,
+             0,
+         );
+         c.stamp = stamp;

@@ -1,0 +1,10 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -311,7 +311,6 @@
+     pub fn set_custom_bottom(&mut self) {
+         let mut l = self.current_layout();
+         l.bottom = Bottom::Custom;
+-        self.ui_state.pages.special_page = l;
+         self.host.set_bottom_widget(Some("Custom"));
+     }
+ }

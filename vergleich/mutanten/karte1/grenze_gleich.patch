@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/map_window_projection.rs b/projection_core/src/map_window_projection.rs
+index 6807a55..dd2cbc5 100644
+--- a/projection_core/src/map_window_projection.rs
++++ b/projection_core/src/map_window_projection.rs
+@@ -82,7 +82,7 @@ impl MapWindowProjection {
+                     return 0;
+                 }
+ 
+-                return i - (desired_scale < (SCALE_LIST[iu] + SCALE_LIST[iu - 1]) / 2) as u32;
++                return i - (desired_scale <= (SCALE_LIST[iu] + SCALE_LIST[iu - 1]) / 2) as u32;
+             }
+         }
+ 

@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.718621360 +0100
++++ b/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.718843778 +0100
+@@ -81,7 +81,6 @@
+         && !settings.pressure_available.is_valid()
+     {
+         data.set_invalid();
+-        data.set_comment(b"no QNH");
+     } else {
+         data.set_invalid();
+     }

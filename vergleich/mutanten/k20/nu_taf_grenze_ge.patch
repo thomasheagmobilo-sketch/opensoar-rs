@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 02:51:44.819871463 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 02:51:44.820349673 +0100
+@@ -256,7 +256,7 @@
+         return Err("Malformed TAF time stamp");
+     }
+     p = q;
+-    if alter(now_unix, &taf.last_update) > 48 * 3600 {
++    if alter(now_unix, &taf.last_update) >= 48 * 3600 {
+         return Err("TAF is too old");
+     }
+     while buf[p] != b'\n' && buf[p] != 0 {

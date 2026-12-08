@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.187522430 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.187753764 +0100
+@@ -74,7 +74,7 @@
+             if path.len() >= PATH_SIZE {
+                 continue;
+             }
+-            if self.fs.is_char_dev(&path) && self.fs.access_rw(&path) {
++            if self.fs.is_char_dev(&path) {
+                 return Some(path);
+             }
+         }

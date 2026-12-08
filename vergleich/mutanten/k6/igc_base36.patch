@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/igc_filename.rs b/einheiten/src/igc_filename.rs
+index 9b6e007..70f42c7 100644
+--- a/einheiten/src/igc_filename.rs
++++ b/einheiten/src/igc_filename.rs
+@@ -10,7 +10,7 @@ fn num_to_igc_char(num: u32) -> u8 {
+     if num < 10 {
+         b'1'.wrapping_add(num.wrapping_sub(1) as u8)
+     } else {
+-        b'A' + (num - 10) as u8
++        b'A' + (num - 9) as u8
+     }
+ }
+ 

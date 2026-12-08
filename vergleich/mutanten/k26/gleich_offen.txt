@@ -1,0 +1,3 @@
+set_pg_aux k26_settings
+set_pg_aux k26_settings gleich: Standardwerte setzen aux() nie; Unit-Test page_settings::tests::voreinstellung wird mit dem Mutanten rot (gemessen)
+pg_restore_special k26_pages gleich: restore_map_zoom wird nur mit ungueltiger Sonderseite gerufen; Unit-Test zoom_wird_bei_sonderseite_nicht_zurueckgeholt wird mit dem Mutanten rot (gemessen)

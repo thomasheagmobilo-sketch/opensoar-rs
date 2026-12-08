@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.753498811 +0100
++++ b/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.753599436 +0100
+@@ -9,7 +9,7 @@
+ /// InputEvents::LoadDefaults() = SetDefaults() + apply_defaults() mit den eingebauten Tabellen
+ pub fn load_defaults(config: &mut InputConfig) {
+     config.set_defaults();
+-    for m in DEFAULT_MODES.iter() {
++    for m in DEFAULT_MODES.iter().skip(1) {
+         config.append_mode(m);
+     }
+     config.events.resize(DEFAULT_EVENTS.len() + 1, Event::default());

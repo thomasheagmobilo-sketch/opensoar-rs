@@ -1,0 +1,10 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.923588807 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.923910558 +0100
+@@ -126,7 +126,6 @@
+             }
+         };
+ 
+-        terrain.update_projection(&mut new_map);
+         self.map = Some(new_map);
+         Ok(())
+     }

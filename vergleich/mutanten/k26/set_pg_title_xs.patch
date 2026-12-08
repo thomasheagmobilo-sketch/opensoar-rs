@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -146,7 +146,7 @@
+         }
+         match self.bottom {
+             Bottom::Nothing | Bottom::Custom => {}
+-            Bottom::CrossSection => b.append(", XS")?,
++            Bottom::CrossSection => b.append(", X")?,
+         }
+         Ok(())
+     }

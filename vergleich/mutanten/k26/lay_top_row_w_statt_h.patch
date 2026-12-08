@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -123,7 +123,7 @@
+ 
+ /// `MakeTopRow`
+ fn make_top_row(w: u32, h: u32, p: &mut [PixelRect], mut left: i32, right: i32, top: i32) -> i32 {
+-    let bottom = add_u(top, h);
++    let bottom = add_u(top, w);
+     for r in p.iter_mut() {
+         r.left = left;
+         left = add_u(left, w);

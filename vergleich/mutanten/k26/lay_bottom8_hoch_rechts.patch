@@ -1,0 +1,13 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -224,8 +224,8 @@
+                 rc.right = make_right_column(w, h, &mut pos[4..8], rc.right, rc.top, rc.bottom);
+                 rc.right = make_right_column(w, h, &mut pos[0..4], rc.right, rc.top, rc.bottom);
+             } else {
+-                rc.bottom = make_bottom_row(w, h, &mut pos[4..8], rc.left, right, rc.bottom);
+-                rc.bottom = make_bottom_row(w, h, &mut pos[0..4], rc.left, right, rc.bottom);
++                rc.bottom = make_bottom_row(w, h, &mut pos[4..8], rc.left, rc.right, rc.bottom);
++                rc.bottom = make_bottom_row(w, h, &mut pos[0..4], rc.left, rc.right, rc.bottom);
+             }
+         }
+         G::Top8Vario | G::TopLeft8 | G::ObsoleteTopLeft8 => {
