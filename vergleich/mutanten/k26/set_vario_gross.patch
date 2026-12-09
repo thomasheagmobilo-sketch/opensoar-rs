@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -91,7 +91,7 @@
+             show_speed_to_fly: false,
+             show_ballast: false,
+             show_bugs: false,
+-            show_gross: true,
++            show_gross: false,
+             show_average_needle: false,
+             show_thermal_average_needle: false,
+         }

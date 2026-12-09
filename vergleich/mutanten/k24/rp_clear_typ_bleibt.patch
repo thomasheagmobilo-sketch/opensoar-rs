@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.312106889 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.312298015 +0100
+@@ -74,7 +74,6 @@
+         self.name.clear();
+         self.uri.clear();
+         self.area.clear();
+-        self.file_type = FileType::Unknown;
+         self.update_date = BrokenDate::invalid();
+         self.sha256_hash = [0; 32];
+     }

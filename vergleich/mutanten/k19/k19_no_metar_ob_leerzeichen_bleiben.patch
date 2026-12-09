@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.307694294 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.307959920 +0100
+@@ -213,9 +213,6 @@
+     };
+     buf[ob] = 0;
+     ob += 4;
+-    while buf[ob] == b' ' && buf[ob] != 0 {
+-        ob += 1;
+-    }
+     p = ob;
+     while buf[p] != b'\n' && buf[p] != b'\r' && buf[p] != 0 {
+         p += 1;

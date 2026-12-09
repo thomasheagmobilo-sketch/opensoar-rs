@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.845101880 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.845213088 +0100
+@@ -85,7 +85,7 @@
+ 
+     /// GetTime()
+     pub fn get_time(&self) -> BrokenTime {
+-        if self.time == 0 { BrokenTime::invalid() } else { RaspStore::index_to_time(self.time) }
++        if self.time == 1 { BrokenTime::invalid() } else { RaspStore::index_to_time(self.time) }
+     }
+ 
+     /// Reload(time_local, operation)

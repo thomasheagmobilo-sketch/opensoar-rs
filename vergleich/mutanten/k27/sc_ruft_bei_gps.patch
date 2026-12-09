@@ -1,0 +1,16 @@
+diff --git a/blackboard/src/scope_calculated_listener.rs b/blackboard/src/scope_calculated_listener.rs
+index 3f16129..f7faf2c 100644
+--- a/blackboard/src/scope_calculated_listener.rs
++++ b/blackboard/src/scope_calculated_listener.rs
+@@ -18,7 +18,10 @@ struct Inner {
+ }
+ 
+ impl BlackboardListener for Inner {
+-    fn on_gps_update(&mut self, _basic: &MoreData) {}
++    fn on_gps_update(&mut self, basic: &MoreData) {
++        let _ = basic;
++        (self.function)(basic, &DerivedInfo::zeroed());
++    }
+     fn on_calculated_update(&mut self, basic: &MoreData, calculated: &DerivedInfo) {
+         (self.function)(basic, calculated);
+     }

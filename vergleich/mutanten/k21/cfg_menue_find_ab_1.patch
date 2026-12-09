@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.698020176 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.698155010 +0100
+@@ -76,7 +76,7 @@
+ 
+     /// Menu::FindByEvent(): erster Platz mit diesem Ereignis oder -1
+     pub fn find_by_event(&self, event: u32) -> i32 {
+-        for (i, it) in self.items.iter().enumerate() {
++        for (i, it) in self.items.iter().enumerate().skip(1) {
+             if it.event == event {
+                 return i as i32;
+             }

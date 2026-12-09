@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.185576930 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.185777056 +0100
+@@ -123,7 +123,7 @@
+     if name.is_empty() {
+         return None; // empty name
+     }
+-    let value = strip_right(strip_left(&line[sep + 1..]));
++    let value = strip_left(&line[sep + 1..]);
+     Some((name, value))
+ }
+ 

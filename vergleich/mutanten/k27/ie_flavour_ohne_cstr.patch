@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..4cc2b45 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -128,7 +128,7 @@ impl<H: InputHost> InputEvents<H> {
+         if self.flavour.is_none() && flavour.is_none() {
+             return;
+         }
+-        self.flavour = flavour.map(|f| cstr(f).to_vec());
++        self.flavour = flavour.map(|f| f.to_vec());
+         self.update_overlay_mode();
+     }
+ 

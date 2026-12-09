@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -208,7 +208,7 @@
+         plane.polar_name[0] = 0;
+     }
+     if !has_empty_mass && has_dry_mass {
+-        plane.empty_mass = plane.dry_mass_obsolete - 90.;
++        plane.empty_mass = plane.dry_mass_obsolete - 91.;
+         has_empty_mass = true;
+     }
+     if !has_empty_mass {

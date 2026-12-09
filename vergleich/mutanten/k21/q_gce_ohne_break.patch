@@ -1,0 +1,10 @@
+--- a/eingabe/src/input_queue.rs	2026-12-08 02:22:40.782579006 +0100
++++ b/eingabe/src/input_queue.rs	2026-12-08 02:22:40.782696007 +0100
+@@ -45,7 +45,6 @@
+         for q in self.gce_queue.iter_mut() {
+             if *q == -1 {
+                 *q = gce_id as i32;
+-                break;
+             }
+         }
+         true

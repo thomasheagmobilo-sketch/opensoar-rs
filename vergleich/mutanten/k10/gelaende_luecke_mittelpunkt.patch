@@ -1,0 +1,14 @@
+diff --git a/kreuzschnitt/src/terrain_xs.rs b/kreuzschnitt/src/terrain_xs.rs
+--- a/kreuzschnitt/src/terrain_xs.rs
++++ b/kreuzschnitt/src/terrain_xs.rs
+@@ -35,8 +35,8 @@
+             // Close and paint polygon
+             if j != 0 && ty != last_type && last_type != TerrainType::Unknown {
+                 let center = (distance + last_distance) / 2.0;
+-                points.push(sp(chart, center, hmin));
+-                points.push(sp(chart, center, hmin));
++                points.push(sp(chart, distance, hmin));
++                points.push(sp(chart, distance, hmin));
+                 self.draw_polygon(canvas, last_type, &points);
+             }
+ 

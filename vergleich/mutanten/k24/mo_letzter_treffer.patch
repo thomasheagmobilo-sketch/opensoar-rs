@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.129217601 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.129461101 +0100
+@@ -101,7 +101,7 @@
+     /// Wie `lookup`, liefert aber die Lage (Anfang, Länge) der Übersetzung im Slice.
+     pub fn lookup_range(&self, p: &[u8]) -> Option<(usize, usize)> {
+         let p = &p[..p.iter().position(|&c| c == 0).unwrap_or(p.len())];
+-        for s in &self.strings[..self.count as usize] {
++        for s in self.strings[..self.count as usize].iter().rev() {
+             if &self.raw[s.original.0..s.original.0 + s.original.1] == p {
+                 return Some(s.translation);
+             }

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -579,7 +579,7 @@
+         }
+         G::Split3x5 => {
+             if landscape {
+-                if i != 4 && i != 9 && i != 14 {
++                if i != 4 && i != 9 && i != 15 {
+                     border |= BORDER_BOTTOM;
+                 }
+                 border |= if i < 10 { BORDER_RIGHT } else { BORDER_LEFT };

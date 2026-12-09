@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.935876902 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.936099611 +0100
+@@ -12,7 +12,7 @@
+ use std::rc::Rc;
+ 
+ /// Kapazität von ids_inside, ids_warning und ids_acked (StaticArray<const AbstractAirspace *,64>).
+-pub const MAX_IDS: usize = 64;
++pub const MAX_IDS: usize = 63;
+ /// Kapazität von locations (StaticArray<GeoPoint,32>).
+ pub const MAX_LOCATIONS: usize = 32;
+ 

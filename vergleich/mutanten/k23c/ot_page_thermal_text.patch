@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -165,7 +165,7 @@
+     let text: &[u8] = match main {
+         PageMain::Map => b"Map",
+         PageMain::FlarmRadar => b"FLARM radar",
+-        PageMain::ThermalAssistant => b"Thermal assistant",
++        PageMain::ThermalAssistant => b"Thermal Assistant",
+         PageMain::Horizon => b"Horizon",
+         PageMain::Max => b"unknown",
+     };

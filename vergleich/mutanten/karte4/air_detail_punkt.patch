@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..cc8fa2a 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -240,7 +240,7 @@ fn draw_detailed_aircraft<C: Canvas>(
+ ) {
+     {
+         const AIRCRAFT: [BulkPixelPoint; 12] = [
+-            p(0, -10), p(-2, -7), p(-2, -2), p(-16, -2), p(-32, -1), p(-32, 2),
++            p(0, -10), p(-2, -7), p(-2, -2), p(-16, -2), p(-32, -1), p(-32, 3),
+             p(-1, 3), p(-1, 15), p(-3, 15), p(-5, 17), p(-5, 18), p(0, 18),
+         ];
+         if !inverse {

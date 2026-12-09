@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..8bfc8a6 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -102,7 +102,6 @@ impl<'a> PortNmeaReader<'a> {
+             return None;
+         }
+         // asterisk + 3 - src.data() Bytes verbrauchen, '*' durch NUL ersetzen
+-        self.buffer.data[head + asterisk] = 0;
+         self.buffer.head += asterisk + 3;
+         Some(head + start)
+     }

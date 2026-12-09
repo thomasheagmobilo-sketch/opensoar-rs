@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.966938429 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.967221638 +0100
+@@ -65,7 +65,7 @@
+     pub fn get_map_label(&self) -> &[u8] {
+         let info = self.store.get_item_info(self.parameter as usize);
+         match info.label {
+-            Some(l) => l.as_bytes(),
++            Some(_) => info.name.c_str(),
+             None => info.name.c_str(),
+         }
+     }

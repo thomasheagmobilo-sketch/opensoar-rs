@@ -1,0 +1,10 @@
+--- a/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.758075114 +0100
++++ b/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.758179197 +0100
+@@ -29,6 +29,6 @@
+         config.n2event[*key as usize] = *event as i16;
+     }
+     for (mode, location, event, label) in DEFAULT_LABELS.iter() {
+-        config.append_menu(*mode as usize, label, *location as u32, *event as u32);
++        config.append_menu(*mode as usize, label, *location as u32 + 1, *event as u32);
+     }
+ }

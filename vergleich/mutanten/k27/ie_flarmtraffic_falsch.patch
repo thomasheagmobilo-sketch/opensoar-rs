@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..6a04ae3 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -330,7 +330,7 @@ impl<H: InputHost> InputEvents<H> {
+                     self.host.toggle_suppress_flarm_radar();
+                 }
+             }
+-            "eventFlarmTraffic" => self.host.show_traffic_radar(),
++            "eventFlarmTraffic" => self.host.show_lock_box(),
+             "eventTraffic" => {
+                 self.host.load_flarm_databases();
+                 if misc == b"show" {

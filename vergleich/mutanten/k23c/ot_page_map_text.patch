@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -163,7 +163,7 @@
+ /// UpdateInfoBoxPageIndex; `main` ist `settings.pages[state.current_index].main`
+ pub fn update_page_index(data: &mut InfoBoxData, main: PageMain, current_index: u32, n_pages: u32) {
+     let text: &[u8] = match main {
+-        PageMain::Map => b"Map",
++        PageMain::Map => b"Karte",
+         PageMain::FlarmRadar => b"FLARM radar",
+         PageMain::ThermalAssistant => b"Thermal assistant",
+         PageMain::Horizon => b"Horizon",

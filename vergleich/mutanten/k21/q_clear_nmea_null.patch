@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_queue.rs	2026-12-08 02:22:40.773216775 +0100
++++ b/eingabe/src/input_queue.rs	2026-12-08 02:22:40.773319942 +0100
+@@ -26,7 +26,7 @@
+     /// InputEvents::ClearQueues()
+     pub fn clear_queues(&mut self) {
+         self.gce_queue = [-1; MAX_GCE_QUEUE];
+-        self.nmea_queue = [-1; MAX_NMEA_QUEUE];
++        self.nmea_queue = [0; MAX_NMEA_QUEUE];
+     }
+ 
+     /// InputEvents::processNmea(): erster freier Platz, bei voller Schlange wird verworfen

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.528174681 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.528351223 +0100
+@@ -152,7 +152,7 @@
+     while let Some(raw) = reader.read_line() {
+         // StripRight(): Zeichen <= 0x20 am Ende entfernen
+         let mut n = raw.len();
+-        while n > 0 && raw[n - 1] <= 0x20 {
++        while n > 0 && raw[n - 1] == b' ' {
+             n -= 1;
+         }
+         let buffer = &raw[..n];

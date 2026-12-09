@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..f3a5905 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -148,7 +148,7 @@ fn draw_rotated_alpha_bitmap<G: GlApi>(
+     let alloc = tex.allocated;
+     let x1 = tsize.width as f32 / alloc.width as f32;
+     let y1 = tsize.height as f32 / alloc.height as f32;
+-    let fl = tex.flipped;
++    let fl = !tex.flipped;
+     let coord: [f32; 8] = [
+         0.0, if fl { y1 } else { 0.0 },
+         x1, if fl { y1 } else { 0.0 },

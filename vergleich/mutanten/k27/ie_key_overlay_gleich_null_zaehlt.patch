@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..d889cac 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -201,7 +201,7 @@ impl<H: InputHost> InputEvents<H> {
+     fn key_to_event(&self, mode: usize, overlay_mode: usize, key_code: u32) -> u32 {
+         if overlay_mode != MODE_DEFAULT {
+             let e = self.key_to_event_mode(overlay_mode, key_code);
+-            if e > 0 {
++            if e >= 0 {
+                 return e;
+             }
+         }

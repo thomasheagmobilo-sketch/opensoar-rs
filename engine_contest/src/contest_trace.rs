@@ -40,7 +40,7 @@ impl ContestTracePoint {
     }
 
     pub fn delta_time(&self, previous: &ContestTracePoint) -> u32 {
-        assert!(!self.is_older_than(previous));
+        debug_assert!(!self.is_older_than(previous));
         self.time.wrapping_sub(previous.time)
     }
 

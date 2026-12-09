@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.493173320 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.493374362 +0100
+@@ -181,7 +181,7 @@
+         let final_glide = calculated.task_stats.flight_mode_final_glide;
+         if final_glide != self.last_final_glide {
+             self.last_final_glide = final_glide;
+-            events.push(Event::Gce(if final_glide { Gce::FlightmodeFinalglide } else { Gce::FlightmodeCruise }));
++            events.push(Event::Gce(Gce::FlightmodeCruise));
+         }
+     }
+ 

@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/cfmt.rs b/einheiten/src/cfmt.rs
+index cfe55d3..fe1d1fa 100644
+--- a/einheiten/src/cfmt.rs
++++ b/einheiten/src/cfmt.rs
+@@ -80,7 +80,7 @@ fn conv_f(out: &mut Vec<u8>, v: f64, sp: &Spec) {
+     } else if v.is_infinite() {
+         pad(out, b"inf", sign, sp, false);
+     } else {
+-        let body = format!("{:.*}", sp.prec.unwrap_or(6), v.abs());
++        let body = format!("{:.*}", sp.prec.unwrap_or(6), v.abs() * (1.0 + 1e-15));
+         pad(out, body.as_bytes(), sign, sp, true);
+     }
+ }

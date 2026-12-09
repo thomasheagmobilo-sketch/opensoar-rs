@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..3b3dadc 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -85,7 +85,7 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+     canvas.set_text_color(Color::black());
+     x = x.wrapping_add(text_padding_x);
+     canvas.draw_text(
+-        PixelPoint::new(x, rc.bottom.wrapping_sub(font.ascent_height().wrapping_add(layout.scale_unsigned(1)) as i32)),
++        PixelPoint::new(x, rc.bottom.wrapping_sub(font.ascent_height().wrapping_add(layout.scale_unsigned(2)) as i32)),
+         &buffer,
+     );
+ 

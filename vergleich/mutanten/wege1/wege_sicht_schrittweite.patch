@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/intersection.rs b/terrain_core/src/intersection.rs
+index 3692810..d00b221 100644
+--- a/terrain_core/src/intersection.rs
++++ b/terrain_core/src/intersection.rs
+@@ -5,7 +5,7 @@
+ use crate::tile_cache::{RASTER_SLOPE_FACT, RasterTileCache};
+ use crate::types::{OVERVIEW_BITS, RasterLocation, SignedRasterLocation, TerrainHeight};
+ 
+-const INTERSECT_BITS: u32 = 7;
++const INTERSECT_BITS: u32 = 6;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub struct CacheIntersection {

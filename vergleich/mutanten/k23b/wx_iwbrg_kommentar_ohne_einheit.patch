@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -73,7 +73,7 @@
+         return;
+     }
+     data.set_value_angle(basic.external_instantaneous_wind.bearing, b"");
+-    data.set_comment(&format_user_wind_speed(basic.external_instantaneous_wind.norm, true, false));
++    data.set_comment(&format_user_wind_speed(basic.external_instantaneous_wind.norm, false, false));
+ }
+ 
+ /// UpdateInfoBoxHeadWind

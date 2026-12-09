@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/interface_blackboard.rs b/blackboard/src/interface_blackboard.rs
+index c68393c..2034f4c 100644
+--- a/blackboard/src/interface_blackboard.rs
++++ b/blackboard/src/interface_blackboard.rs
+@@ -40,7 +40,7 @@ impl InterfaceBlackboard {
+     }
+ 
+     pub fn read_blackboard_basic(&mut self, nmea_info: &MoreData) {
+-        self.live.gps_info = nmea_info.clone();
++
+     }
+ 
+     pub fn read_computer_settings(&mut self, settings: &ComputerSettings) {

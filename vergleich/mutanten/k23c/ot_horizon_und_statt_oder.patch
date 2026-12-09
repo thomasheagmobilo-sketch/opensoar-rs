@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -120,7 +120,7 @@
+ 
+ /// InfoBoxContentHorizon::Update
+ pub fn update_horizon(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.attitude.bank_angle_available.is_valid() && !basic.attitude.pitch_angle_available.is_valid() {
++    if !basic.attitude.bank_angle_available.is_valid() || !basic.attitude.pitch_angle_available.is_valid() {
+         data.set_invalid();
+         return;
+     }

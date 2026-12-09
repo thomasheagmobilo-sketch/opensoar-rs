@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/operation.rs b/ueberwachung/src/operation.rs
+--- a/ueberwachung/src/operation.rs
++++ b/ueberwachung/src/operation.rs
+@@ -126,7 +126,7 @@
+ 
+ /// `duration_cast<milliseconds>(d).count()` als `unsigned` fuer `::Sleep`.
+ fn duration_ms(duration: SteadyDuration) -> u32 {
+-    (duration / 1_000_000) as u32
++    (duration / 1_000_001) as u32
+ }
+ 
+ thread_local! {

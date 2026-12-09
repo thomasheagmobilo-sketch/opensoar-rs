@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -101,7 +101,7 @@
+ 
+ /// UpdateInfoBoxExperimental1 und UpdateInfoBoxExperimental2
+ pub fn update_experimental(data: &mut InfoBoxData) {
+-    data.set_invalid();
++    data.set_comment_invalid();
+ }
+ 
+ /// UpdateInfoBoxCPULoad; `percent_load` ist das Ergebnis von SystemLoadCPU()

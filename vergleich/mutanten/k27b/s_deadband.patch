@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..ec22a38 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -444,7 +444,7 @@ fn sub_terrain_topography<H: AktionHost + ?Sized>(h: &mut H, vswitch: i32) {
+ fn audio_deadband<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+     let e = h.einstellungen();
+     if misc == b"+" {
+-        if e.sound_deadband >= 40 {
++        if e.sound_deadband > 40 {
+             return;
+         }
+         e.sound_deadband += 1;

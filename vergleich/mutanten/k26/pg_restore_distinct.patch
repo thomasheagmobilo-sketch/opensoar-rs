@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -109,7 +109,7 @@
+             return;
+         }
+         let page = state.pages[state.current_index as usize];
+-        if self.settings.distinct_zoom {
++        if !self.settings.distinct_zoom {
+             if page.cruise_scale > 0.0 {
+                 self.map.cruise_scale = page.cruise_scale;
+             }

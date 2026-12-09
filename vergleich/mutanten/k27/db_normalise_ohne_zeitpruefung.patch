@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..eba7f62 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -41,7 +41,7 @@ fn reset_at(info: &mut NmeaInfo, now: TimeStamp) {
+ 
+ /// `WrapClock::Normalise(NMEAInfo &)`
+ fn normalise_info(clock: &mut WrapClock, basic: &mut NmeaInfo) {
+-    if basic.time_available.is_valid() {
++    if true {
+         // replace "time" with the normalised time stamp
+         let time = basic.date_time_utc.time;
+         basic.time = clock.normalise(basic.time, &mut basic.date_time_utc.date, &time);

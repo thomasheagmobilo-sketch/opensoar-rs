@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..e491efc 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -134,7 +134,7 @@ impl<P: Port> Port for DumpPort<P> {
+ 
+     fn drain(&mut self) -> bool {
+         if self.check_enabled() {
+-            self.log.push("Drain".to_string());
++            self.log.push("Drain ".to_string());
+         }
+         self.port.drain()
+     }

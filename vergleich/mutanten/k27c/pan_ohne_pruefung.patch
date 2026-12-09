@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..0298456 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -115,7 +115,7 @@ pub fn pan<H: KartenHost + ?Sized>(h: &mut H, misc: &[u8]) {
+ 
+ /// `sub_PanCursor`
+ pub fn pan_cursor<H: KartenHost + ?Sized>(h: &mut H, dx: i32, dy: i32) {
+-    if h.active_map_panning() != Some(true) || !h.projection_valid() {
++    if h.active_map_panning().is_none() || !h.projection_valid() {
+         return;
+     }
+     let (mut x, mut y) = h.screen_origin();

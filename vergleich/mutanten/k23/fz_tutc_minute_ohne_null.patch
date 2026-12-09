@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/time.rs	2026-12-08 04:11:14.887174787 +0100
++++ b/infoboxen/src/content/time.rs	2026-12-08 04:11:14.887381288 +0100
+@@ -29,7 +29,7 @@
+     let t = basic.date_time_utc.time;
+     let mut s = two(t.hour as i64);
+     s.push(b':');
+-    s.extend_from_slice(&two(t.minute as i64));
++    s.extend_from_slice(&fmt_i(0, t.minute as i64));
+     data.fmt_value(&s);
+     data.fmt_comment(&two(t.second as i64));
+ }

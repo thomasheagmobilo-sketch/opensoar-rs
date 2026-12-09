@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.335731244 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.335948953 +0100
+@@ -51,7 +51,7 @@
+ impl DeviceConfig {
+     /// `MaybeBluetooth()` (HAVE_POSIX-Fassung)
+     pub fn maybe_bluetooth(&self) -> bool {
+-        self.port_type == Some(PortType::Rfcomm) || (self.port_type == Some(PortType::Serial) && self.path.contains("/rfcomm"))
++        self.port_type == Some(PortType::Rfcomm) || (self.port_type == Some(PortType::Serial) && self.path.contains("rfcomm"))
+     }
+ }
+ 

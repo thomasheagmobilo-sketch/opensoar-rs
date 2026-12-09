@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -489,7 +489,7 @@
+         }
+         G::TopLeft4 | G::BottomRight4 => {
+             if landscape {
+-                h = sh / count;
++                h = sh / (count + 1);
+                 w = column_width(sw, h);
+             } else {
+                 w = sw / count;

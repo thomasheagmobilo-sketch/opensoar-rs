@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -96,7 +96,7 @@
+         }
+         if self.host.map_active() {
+             let page = &mut state.pages[state.current_index as usize];
+-            page.cruise_scale = self.map.cruise_scale;
++            page.cruise_scale = self.map.circling_scale;
+             page.circling_scale = self.map.circling_scale;
+             page.auto_zoom_enabled = self.map.auto_zoom_enabled;
+         }

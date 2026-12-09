@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..3e245ac 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -103,7 +103,7 @@ impl VarioBarRenderer<'_> {
+ 
+         let mut vario_gross = info.brutto_vario;
+ 
+-        let value = format_user_vertical_speed(vario_gross, false, true);
++        let value = format_user_vertical_speed(vario_gross, false, false);
+         let value = String::from_utf8_lossy(&value).into_owned();
+         canvas.select_font(&look.font);
+         let text_size = canvas.calc_text_size(&value);

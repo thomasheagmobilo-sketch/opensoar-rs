@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -382,7 +382,7 @@
+             l.vario.left = sub_u(rc.right, w);
+             l.vario.right = rc.right;
+             l.vario.top = 0;
+-            l.vario.bottom = add_u(l.vario.top, h.wrapping_mul(3));
++            l.vario.bottom = add_u(l.vario.top, h.wrapping_mul(2));
+ 
+             rc.right = make_right_column(w, h, &mut pos[6..9], rc.right, add_u(rc.top, h.wrapping_mul(3)), rc.bottom);
+             rc.right = make_right_column(w, h, &mut pos[0..6], rc.right, rc.top, rc.bottom);
