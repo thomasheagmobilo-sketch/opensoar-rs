@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..7b4821f 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -359,7 +359,7 @@ fn sounds<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+     }
+     let (neu, vol) = (h.einstellungen().vario_enabled, h.einstellungen().vario_volume);
+     h.aufruf(Aufruf::VarioConfigure(neu, vol));
+-    if neu != enabled {
++    if neu || neu != enabled {
+         h.aufruf(Aufruf::ProfilSetzen("SoundAudioVario", neu.into()));
+     }
+ }

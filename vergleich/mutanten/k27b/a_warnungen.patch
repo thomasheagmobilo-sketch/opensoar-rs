@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..83f765e 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -630,7 +630,7 @@ fn air_space<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+ /// `eventNearestAirspaceDetails`
+ fn nearest_airspace_details<H: AktionHost + ?Sized>(h: &mut H) {
+     let warnings = h.airspace_warnings_empty();
+-    if warnings == Some(false) {
++    if warnings.is_some() {
+         h.aufruf(Aufruf::LuftraumWarnDialog);
+         return;
+     }

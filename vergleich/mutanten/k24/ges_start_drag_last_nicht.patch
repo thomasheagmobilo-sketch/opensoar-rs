@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.399760666 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.399831291 +0100
+@@ -54,7 +54,6 @@
+     }
+ 
+     pub fn start(&mut self, p: PixelPoint, threshold: i32) {
+-        self.drag_last = p;
+         self.gesture.clear();
+         self.threshold = threshold;
+     }

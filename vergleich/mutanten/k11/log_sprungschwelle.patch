@@ -1,0 +1,12 @@
+diff --git a/computer/src/log_computer.rs b/computer/src/log_computer.rs
+--- a/computer/src/log_computer.rs
++++ b/computer/src/log_computer.rs
+@@ -50,7 +50,7 @@
+     ) -> bool {
+         let location_jump = basic.location_available.is_valid()
+             && self.last_location.is_valid()
+-            && basic.location.distance_s(&self.last_location) > 200.0;
++            && basic.location.distance_s(&self.last_location) > 201.0;
+ 
+         self.last_location = basic.get_location_or_invalid();
+ 

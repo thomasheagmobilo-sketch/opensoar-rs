@@ -1,0 +1,12 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.294666701 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.294844493 +0100
+@@ -193,9 +193,6 @@
+ fn scan_date(s: &[u8]) -> Option<(u32, u32, u32)> {
+     let mut pos = 0;
+     let y = scan_unsigned(s, &mut pos, 4)?;
+-    if s.get(pos) != Some(&b'-') {
+-        return None;
+-    }
+     pos += 1;
+     let m = scan_unsigned(s, &mut pos, 2)?;
+     if s.get(pos) != Some(&b'-') {

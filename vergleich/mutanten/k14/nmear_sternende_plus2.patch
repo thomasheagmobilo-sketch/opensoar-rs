@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..0053cd6 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -89,7 +89,7 @@ impl<'a> PortNmeaReader<'a> {
+         let start = dollar + 1;
+         // ... und endet mit '*'
+         let asterisk = src[start..].iter().position(|&c| c == b'*').map(|p| start + p).unwrap_or(src.len());
+-        if asterisk + 3 > src.len() {
++        if asterisk + 2 > src.len() {
+             // mehr Daten nötig
+             return None;
+         }

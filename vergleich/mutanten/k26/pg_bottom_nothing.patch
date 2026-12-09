@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -189,7 +189,7 @@
+ 
+     fn load_bottom(&mut self, bottom: Bottom) {
+         match bottom {
+-            Bottom::Nothing => self.host.set_bottom_widget(None),
++            Bottom::Nothing => {}
+             Bottom::CrossSection => self.host.set_bottom_widget(Some("CrossSection")),
+             Bottom::Custom => {} // nicht anfassen
+         }

@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..e7a49cb 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -461,7 +461,7 @@ pub fn dollar_expand(src: &[u8], dest: &mut [u8], mut lookup: impl FnMut(&[u8])
+         dest[..prefix_size].copy_from_slice(&src[..dollar]);
+         let (_, rest) = std::mem::take(&mut dest).split_at_mut(prefix_size);
+         dest = rest;
+-        src = &src[closing + 1..];
++        src = &src[name_start..];
+ 
+         if let Some(ex) = lookup(name) {
+             if ex.len() >= dest.len() {

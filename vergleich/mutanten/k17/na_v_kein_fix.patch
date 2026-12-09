@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.181954889 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.192842377 +0100
+@@ -55,7 +55,7 @@
+         airspace_warnings: Option<&AirspaceWarningManager>,
+         airspace_database: &Airspaces,
+     ) -> Self {
+-        if !basic.location_available.is_valid()
++        if false
+             || (!basic.baro_altitude_available.is_valid() && !basic.gps_altitude_available.is_valid())
+         {
+             /* can't check for airspaces without a GPS fix and altitude value */

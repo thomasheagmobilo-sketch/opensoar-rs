@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/interface_blackboard.rs b/blackboard/src/interface_blackboard.rs
+index c68393c..5e816d2 100644
+--- a/blackboard/src/interface_blackboard.rs
++++ b/blackboard/src/interface_blackboard.rs
+@@ -44,7 +44,7 @@ impl InterfaceBlackboard {
+     }
+ 
+     pub fn read_computer_settings(&mut self, settings: &ComputerSettings) {
+-        self.live.computer_settings = settings.clone();
++
+     }
+ 
+     pub fn read_common_stats(&mut self, common_stats: &CommonStats) {

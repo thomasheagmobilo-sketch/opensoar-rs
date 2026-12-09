@@ -1,0 +1,13 @@
+diff --git a/engine_task/src/factory/mixed_task_factory.rs b/engine_task/src/factory/mixed_task_factory.rs
+index d97f813..598c0c8 100644
+--- a/engine_task/src/factory/mixed_task_factory.rs
++++ b/engine_task/src/factory/mixed_task_factory.rs
+@@ -6,7 +6,7 @@ use super::constraints::{TaskFactoryConstraints, c};
+ use super::legal_point_set::LegalPointSet;
+ use crate::ordered::task_point_factory_type::TaskPointFactoryType as T;
+ 
+-pub const MIXED_CONSTRAINTS: TaskFactoryConstraints = c(true, false, false, false, true, 2, 10);
++pub const MIXED_CONSTRAINTS: TaskFactoryConstraints = c(true, false, false, false, true, 2, 11);
+ pub const MIXED_START_TYPES: LegalPointSet = LegalPointSet::of(&[
+     T::START_LINE,
+     T::START_CYLINDER,

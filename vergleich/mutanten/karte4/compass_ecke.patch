@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/compass_renderer.rs b/renderer_core/src/compass_renderer.rs
+index acba5c0..2f9c793 100644
+--- a/renderer_core/src/compass_renderer.rs
++++ b/renderer_core/src/compass_renderer.rs
+@@ -58,7 +58,7 @@ impl<'a> CompassRenderer<'a> {
+     ) {
+         let pos = PixelPoint::new(
+             rc.right.wrapping_sub(layout.scale_int(19)),
+-            layout.scale_int(19).wrapping_add(rc.top),
++            layout.scale_int(18).wrapping_add(rc.top),
+         );
+         self.draw(canvas, gl, layout, screen_angle, pos);
+     }

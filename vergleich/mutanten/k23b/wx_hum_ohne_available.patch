@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -11,7 +11,7 @@
+ 
+ /// UpdateInfoBoxHumidity
+ pub fn update_humidity(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.humidity_available {
++    if false {
+         data.set_invalid();
+         return;
+     }

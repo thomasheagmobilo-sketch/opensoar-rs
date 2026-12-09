@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/task_event_observer.rs b/eingabe/src/task_event_observer.rs
+index 687cb79..d63b28e 100644
+--- a/eingabe/src/task_event_observer.rs
++++ b/eingabe/src/task_event_observer.rs
+@@ -27,7 +27,7 @@ impl Default for TaskEventObserver {
+ 
+ impl TaskEventObserver {
+     pub fn new() -> Self {
+-        TaskEventObserver { best_alternate_id: u32::MAX }
++        TaskEventObserver { best_alternate_id: 0 }
+     }
+ 
+     pub fn best_alternate_id(&self) -> u32 {

@@ -1,0 +1,11 @@
+diff --git a/eingabe/src/task_event_observer.rs b/eingabe/src/task_event_observer.rs
+index 687cb79..e0ab481 100644
+--- a/eingabe/src/task_event_observer.rs
++++ b/eingabe/src/task_event_observer.rs
+@@ -51,5 +51,5 @@ impl TaskEventObserver {
+ 
+ /// GCE_ALTERNATE_CHANGED (Index in Text2GCE)
+ pub fn gce_alternate_changed() -> u32 {
+-    find_gce(b"ALTERNATE_CHANGED") as u32
++    find_gce(b"ALTERNATE_CHANGED") as u32 + 1
+ }

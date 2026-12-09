@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.948686465 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.948899424 +0100
+@@ -107,7 +107,7 @@
+ 
+     pub fn visit_warning(&mut self, as_: &AirspaceWarning) {
+         let id = id_of(&as_.get_airspace_ptr());
+-        if as_.is_inside() {
++        if false {
+             checked_append(&mut self.ids_inside, MAX_IDS, id);
+         } else if as_.is_warning() {
+             checked_append(&mut self.ids_warning, MAX_IDS, id);

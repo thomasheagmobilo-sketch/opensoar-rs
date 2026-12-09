@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..d6825cf 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -375,7 +375,7 @@ fn suche(ctx: &Kontext<'_>, marke: Option<&dyn Fn() -> bool>) -> Ergebnis {
+         let rate = ctx.steigrate(z.ix, z.iy, t0);
+         if rate >= p.min_steigrate_ms && rate.is_finite() {
+             for m in 1..=(ctx.decke - z.k) {
+-                let (dt, dauer) = kantendauer(ctx, p.zentrierverlust_s + m as f64 * ctx.dh / rate);
++                let (dt, dauer) = kantendauer(ctx, m as f64 * ctx.dh / rate);
+                 if ctx.gesperrt(z.ix, z.iy, z.ix, z.iy, t0, dauer) {
+                     continue;
+                 }

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.105439931 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.105669890 +0100
+@@ -38,7 +38,7 @@
+     }
+ 
+     fn load(&mut self) {
+-        if self.raw.len() < HEADER_SIZE {
++        if self.raw.len() < HEADER_SIZE - 1 {
+             return;
+         }
+         let magic = self.word(0);

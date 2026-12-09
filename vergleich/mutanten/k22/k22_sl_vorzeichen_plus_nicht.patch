@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.798496169 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.798690420 +0100
+@@ -44,7 +44,7 @@
+     skip_space(s, p);
+     let mut q = *p;
+     let mut neg = false;
+-    if q < s.len() && (s[q] == b'+' || s[q] == b'-') {
++    if q < s.len() && s[q] == b'-' {
+         neg = s[q] == b'-';
+         q += 1;
+     }

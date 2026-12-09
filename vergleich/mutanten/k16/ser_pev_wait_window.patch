@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -172,7 +172,7 @@
+         node.set_attribute(b"finish_min_height_ref", r);
+     }
+     node.set_attribute_bool(b"fai_finish", fc.fai_finish);
+-    node.set_attribute_duration_unsigned(b"pev_start_wait_time", sc.pev_start_wait_time as u32);
++    node.set_attribute_duration_unsigned(b"pev_start_wait_time", sc.pev_start_window as u32);
+     node.set_attribute_duration_unsigned(b"pev_start_window", sc.pev_start_window as u32);
+ }
+ 

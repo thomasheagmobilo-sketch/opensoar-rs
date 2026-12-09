@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.096903775 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.097332235 +0100
+@@ -51,7 +51,7 @@
+         }
+ 
+         let n = self.import_uint32(self.word(2));
+-        if n >= 0x100000 {
++        if n > 0x100000 {
+             return;
+         }
+         let original_table_offset = self.import_uint32(self.word(3)) as usize;

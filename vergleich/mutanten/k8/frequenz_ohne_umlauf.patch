@@ -1,0 +1,12 @@
+diff --git a/klang/src/vario_synthesiser.rs b/klang/src/vario_synthesiser.rs
+--- a/klang/src/vario_synthesiser.rs
++++ b/klang/src/vario_synthesiser.rs
+@@ -88,7 +88,7 @@
+     fn vario_to_frequency(&self, ivario: i32) -> u32 {
+         if ivario > 0 {
+             self.zero_frequency.wrapping_add(
+-                (ivario as u32).wrapping_mul(self.max_frequency.wrapping_sub(self.zero_frequency)) / MAX_VARIO as u32,
++                (ivario as u32).saturating_mul(self.max_frequency.wrapping_sub(self.zero_frequency)) / MAX_VARIO as u32,
+             )
+         } else {
+             self.zero_frequency.wrapping_sub(

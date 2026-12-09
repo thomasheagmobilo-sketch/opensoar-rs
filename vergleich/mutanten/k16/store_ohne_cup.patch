@@ -1,0 +1,11 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -172,7 +172,6 @@
+         self.clear();
+         let mut exts: Vec<&[u8]> = vec![b".tsk"];
+         if extra {
+-            exts.push(b".cup");
+             exts.push(b".igc");
+         }
+         for ext in exts {

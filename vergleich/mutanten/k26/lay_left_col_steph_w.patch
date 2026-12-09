@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -151,7 +151,7 @@
+         r.left = left;
+         r.right = right;
+         r.top = top;
+-        top = add_u(top, h);
++        top = add_u(top, w);
+         r.bottom = top;
+     }
+     /* assign remaining pixels to last InfoBox */

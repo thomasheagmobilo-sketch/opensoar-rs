@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.440195562 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.440321146 +0100
+@@ -49,7 +49,7 @@
+         let dt = self.clock.elapsed(now);
+ 
+         // schnelle Updates filtern
+-        if dt < 15_000_000 {
++        if dt < 14_999_999 {
+             return;
+         }
+ 

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..19eb893 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -88,7 +88,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+     }
+ 
+     pub fn has_vega(&self) -> bool {
+-        self.devices.iter().any(|d| d.is_vega())
++        self.devices.iter().all(|d| d.is_vega())
+     }
+ 
+     pub fn vega_write_nmea(&mut self, text: &str, env: &mut dyn Env) {

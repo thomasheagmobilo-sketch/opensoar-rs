@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..ebb7605 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -128,7 +128,7 @@ fn get_flight_info(port: &mut dyn Port, index: u8, env: &mut dyn Env) -> PResult
+     flight.date = BrokenDate::from_julian_date(le32(&info[13..17]));
+     flight.start_time = second_of_day(le32(&info[17..21]));
+     flight.end_time = second_of_day(le32(&info[21..25]));
+-    flight.lx_eos_file_size = le32(&info[89..93]);
++    flight.lx_eos_file_size = le32(&info[88..92]);
+     Ok(flight)
+ }
+ 

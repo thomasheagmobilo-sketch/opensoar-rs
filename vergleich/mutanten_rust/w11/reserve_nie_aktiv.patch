@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..9c63edf 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -304,7 +304,7 @@ pub fn plane(
+         bedarf: None,
+     };
+     ctx.richt = ctx.richtungen();
+-    if p.stufen.reserve && felder.landbar.is_some() {
++    if false && p.stufen.reserve && felder.landbar.is_some() {
+         ctx.bedarf = Some(ctx.reserve_bedarf());
+     }
+     Ok(suche(&ctx, marke))

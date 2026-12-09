@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/trail_renderer.rs b/renderer_core/src/trail_renderer.rs
+index 834aef3..6bc5500 100644
+--- a/renderer_core/src/trail_renderer.rs
++++ b/renderer_core/src/trail_renderer.rs
+@@ -168,7 +168,7 @@ impl<'a> TrailRenderer<'a> {
+                 } else {
+                     let color_index = get_snail_color_index(i.get_vario(), value_min, value_max);
+                     let mid = PixelPoint::new(
+-                        pt.x.wrapping_add(last_point.x) / 2,
++                        pt.x.wrapping_add(last_point.x) / 2 + 1,
+                         pt.y.wrapping_add(last_point.y) / 2,
+                     );
+                     if i.get_vario() < 0.0

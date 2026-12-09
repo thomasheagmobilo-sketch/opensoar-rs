@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..176cc96 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -193,7 +193,7 @@ impl DeviceBlackboard {
+     /// Sets the TrackBearing to val
+     pub fn set_track(&mut self, val: Angle, now: TimeStamp) {
+         self.simulator_flag.touch(&mut self.simulator_data, now);
+-        self.simulator_data.track = val.as_bearing();
++        self.simulator_data.track = val;
+         self.schedule_merge();
+     }
+ 

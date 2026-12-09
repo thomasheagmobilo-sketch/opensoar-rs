@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -25,7 +25,7 @@
+ 
+ /// `fnmatch("*.ext", name, FNM_CASEFOLD)` für eine Endung (nur ASCII-Groß/Klein)
+ fn matches_extension(name: &[u8], ext: &[u8]) -> bool {
+-    name.len() >= ext.len() && name[name.len() - ext.len()..].eq_ignore_ascii_case(ext)
++    name.len() >= ext.len() && name[name.len() - ext.len()..] == *ext
+ }
+ 
+ /// `Directory::VisitSpecificFiles(dir, "*<ext>", visitor, true)`

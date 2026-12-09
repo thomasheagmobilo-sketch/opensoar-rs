@@ -5,7 +5,7 @@
 //! Die Dateinamen und Zeiten kommen aus dem Zip-Verzeichnis (Merkmal `ZipArchive`, Prüfstütze in zip_archive.rs).
 
 use crate::static_string::StaticString;
-use crate::zip_archive::ZipArchive;
+use crate::zip_archive::{ZipArchive, ZipError};
 use basis_core::BrokenTime;
 use profile_core::cstr::c_str;
 use std::collections::BTreeSet;
@@ -110,6 +110,17 @@ pub struct RaspStore {
 impl RaspStore {
     pub fn new(path: Vec<u8>) -> Self {
         Self { path, maps: Vec::new() }
+    }
+
+    /// nur für Tests: Eintrag ohne Scan anfügen
+    #[cfg(test)]
+    pub(crate) fn push_item_for_test(&mut self, item: MapItem) {
+        self.maps.push(item);
+    }
+
+    /// OpenArchive(): `Err`, wenn die Datei fehlt (im Original wirft der Konstruktor)
+    pub fn open_archive<A: ZipArchive>(&self) -> Result<A, ZipError> {
+        A::open(&self.path)
     }
 
     /// GetItemCount()

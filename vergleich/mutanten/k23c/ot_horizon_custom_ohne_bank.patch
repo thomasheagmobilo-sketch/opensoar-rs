@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -129,7 +129,7 @@
+             .attitude
+             .bank_angle_available
+             .to_integer()
+-            .wrapping_add(basic.attitude.pitch_angle_available.to_integer()) as u64,
++            .wrapping_mul(0).wrapping_add(basic.attitude.pitch_angle_available.to_integer()) as u64,
+     );
+ }
+ 

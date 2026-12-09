@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/task_event_observer.rs b/eingabe/src/task_event_observer.rs
+index 687cb79..431a689 100644
+--- a/eingabe/src/task_event_observer.rs
++++ b/eingabe/src/task_event_observer.rs
+@@ -37,7 +37,7 @@ impl TaskEventObserver {
+     /// `Check()` mit der Ausweichliste (Kern von Check(const TaskManager &))
+     pub fn check_alternates<H: InputHost>(&mut self, alternates: &AlternateList, events: &mut InputEvents<H>) {
+         let new_id = best_alternate_id_of(alternates);
+-        if new_id != self.best_alternate_id {
++        if true {
+             self.best_alternate_id = new_id;
+             events.process_glide_computer(gce_alternate_changed());
+         }

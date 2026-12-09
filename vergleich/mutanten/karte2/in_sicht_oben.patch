@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/text_in_box.rs b/renderer_core/src/text_in_box.rs
+index 7035f1e..e90f2ae 100644
+--- a/renderer_core/src/text_in_box.rs
++++ b/renderer_core/src/text_in_box.rs
+@@ -70,7 +70,7 @@ fn text_in_box_move_in_view(rc: &mut PixelRect, map_rc: &PixelRect) -> PixelPoin
+ 
+     // If label is above maprect: move label down into maprect
+     if map_rc.top > rc.top {
+-        let d = map_rc.top.wrapping_sub(rc.top) as u32 as i32;
++        let d = map_rc.top.wrapping_sub(rc.top).wrapping_add(1) as u32 as i32;
+         rc.top = rc.top.wrapping_add(d);
+         rc.bottom = rc.bottom.wrapping_add(d);
+         offset.y = offset.y.wrapping_add(d);

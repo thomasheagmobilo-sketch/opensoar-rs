@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -90,7 +90,7 @@
+ /// UpdateInfoBoxBattery, Zweig ohne HAVE_BATTERY
+ pub fn update_battery_ohne_geraeteinfo(data: &mut InfoBoxData, basic: &MoreData) {
+     if basic.voltage_available.is_valid() {
+-        data.set_value_from_voltage(basic.voltage);
++        data.set_value_from_percent(basic.voltage);
+         return;
+     } else if basic.battery_level_available.is_valid() {
+         data.set_value_from_percent(basic.battery_level);

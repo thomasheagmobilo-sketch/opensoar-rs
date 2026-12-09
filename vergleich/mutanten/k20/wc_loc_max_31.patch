@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.941937454 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.942111288 +0100
+@@ -14,7 +14,7 @@
+ /// Kapazität von ids_inside, ids_warning und ids_acked (StaticArray<const AbstractAirspace *,64>).
+ pub const MAX_IDS: usize = 64;
+ /// Kapazität von locations (StaticArray<GeoPoint,32>).
+-pub const MAX_LOCATIONS: usize = 32;
++pub const MAX_LOCATIONS: usize = 31;
+ 
+ /// class ProtectedAirspaceWarningManager: Wrapper um den Warnmanager (ohne Sperren).
+ pub struct ProtectedAirspaceWarningManager<'m, 'a> {
