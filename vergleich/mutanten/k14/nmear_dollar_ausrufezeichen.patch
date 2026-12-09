@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..78e5193 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -79,7 +79,7 @@ impl<'a> PortNmeaReader<'a> {
+         let (head, tail) = (self.buffer.head, self.buffer.tail);
+         let src = &self.buffer.data[head..tail];
+         // eine NMEA-Zeile beginnt mit '$' ...
+-        let dollar = match src.iter().position(|&c| c == b'$') {
++        let dollar = match src.iter().position(|&c| c == b'!') {
+             Some(p) => p,
+             None => {
+                 self.buffer.clear();

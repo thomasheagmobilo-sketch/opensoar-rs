@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:27.934760107 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:27.935310816 +0100
+@@ -155,7 +155,7 @@
+         );
+ 
+         if settings_computer.features.block_stf_enabled {
+-            calculated.v_stf = calculated.common_stats.v_block;
++            calculated.v_stf = calculated.common_stats.v_dolphin;
+         } else {
+             calculated.v_stf = calculated.common_stats.v_dolphin;
+         }

@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.541040697 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.541385115 +0100
+@@ -225,7 +225,7 @@
+         Some(b'?') => !name.is_empty() && fnmatch_casefold(&pattern[1..], &name[1..]),
+         Some(&c) => {
+             !name.is_empty()
+-                && c.eq_ignore_ascii_case(&name[0])
++                && c == name[0]
+                 && fnmatch_casefold(&pattern[1..], &name[1..])
+         }
+     }

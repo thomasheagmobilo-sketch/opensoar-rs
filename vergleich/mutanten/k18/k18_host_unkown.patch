@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -427,7 +427,7 @@
+         /* operator<<(Serialiser&, SocketAddress): getnameinfo schlaegt fehl -> "unkown" */
+         match self.address.host() {
+             Some(h) => s.write_string(h.as_bytes()),
+-            None => s.write_string(b"unkown"),
++            None => s.write_string(b"unknown"),
+         }
+         s.write16(self.address.port());
+         s.write8(0);

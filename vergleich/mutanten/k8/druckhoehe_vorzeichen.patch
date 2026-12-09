@@ -1,0 +1,12 @@
+diff --git a/basis_core/src/atmosphere/pressure.rs b/basis_core/src/atmosphere/pressure.rs
+--- a/basis_core/src/atmosphere/pressure.rs
++++ b/basis_core/src/atmosphere/pressure.rs
+@@ -45,7 +45,7 @@
+     }
+ 
+     pub fn qnh_altitude_to_static_pressure(&self, alt: f64) -> Self {
+-        Self::hecto_pascal((self.get_hecto_pascal().powf(K1) - K2 * alt).powf(INV_K1))
++        Self::hecto_pascal((self.get_hecto_pascal().powf(K1) + K2 * alt).powf(INV_K1))
+     }
+ 
+     pub fn pressure_altitude_to_static_pressure(alt: f64) -> Self {

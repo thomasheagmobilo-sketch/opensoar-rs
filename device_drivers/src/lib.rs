@@ -7,6 +7,9 @@
 
 pub mod util;
 pub mod port;
+pub mod buffered_port;
+pub mod configured_port;
+pub mod tty_enumerator;
 pub mod crc16;
 pub mod imi_types;
 pub mod imi_checksum;
@@ -44,6 +47,16 @@ pub mod xctracer;
 pub mod vega;
 pub mod bluefly;
 pub mod lx_eos;
+pub mod lx_eos_declare;
+pub mod lx_eos_download;
+pub mod crc8;
+pub mod cai_gps_nav;
+pub mod dump_port;
+pub mod multiple_devices;
+pub mod nano_declare;
+pub mod nano_logger;
+pub mod nmea_reader;
+pub mod vega_volatile;
 pub mod vl_util;
 pub mod vl_protocol;
 pub mod vl_vlapihlp;

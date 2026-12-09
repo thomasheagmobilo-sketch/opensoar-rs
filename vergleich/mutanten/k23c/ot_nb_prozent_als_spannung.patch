@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -93,7 +93,7 @@
+         data.set_value_from_voltage(basic.voltage);
+         return;
+     } else if basic.battery_level_available.is_valid() {
+-        data.set_value_from_percent(basic.battery_level);
++        data.set_value_from_voltage(basic.battery_level);
+         return;
+     }
+     data.set_invalid();

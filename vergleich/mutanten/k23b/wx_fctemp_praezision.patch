@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -30,7 +30,7 @@
+ 
+ /// InfoBoxContentTemperatureForecast::Update
+ pub fn update_temperature_forecast(data: &mut InfoBoxData, settings: &ComputerSettings) {
+-    data.fmt_value(&fmt_f(2, 1, settings.forecast_temperature.to_user()));
++    data.fmt_value(&fmt_f(2, 0, settings.forecast_temperature.to_user()));
+     data.set_value_unit(current().temperature_unit);
+ }
+ 

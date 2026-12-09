@@ -1,0 +1,22 @@
+# Gegenversuche Welle k6 (einheiten): <name> <modul> rot|gleich
+dms_rundung k6_format rot
+dms_uebertrag_sekunde k6_format rot
+dms_uebertrag_minute k6_format rot
+negative_null_vorzeichen k6_format rot
+utm_zonenbuchstabe k6_format rot
+utm_zonennummer k6_format rot
+utm_rechtswert_tausch k6_format rot
+igc_base36 k6_format rot
+igc_jahr_zehner k6_format rot
+zeit_rundung_ms k6_format rot
+zeit_tage_teiler k6_format rot
+faktor_fuss k6_units rot
+offset_fahrenheit k6_units rot
+faktor_knoten k6_units rot
+praezision_druck_inhg k6_format rot
+printf_halb_von_null k6_format rot
+printf_minus_null k6_format rot
+printf_kuerzen k6_format rot
+bytegroesse_grenze k6_format rot
+hexfarbe_stellenzahl k6_format rot
+gleitzahl_grenze k6_format rot

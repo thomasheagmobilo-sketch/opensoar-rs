@@ -1,0 +1,6 @@
+# wege1: Gegenversuche zur Wegsuche auf terrain_core; <name> <modul> rot|gleich <Begruendung bei gleich>
+wege_sicht_schritte_31 wege rot
+wege_sicht_schrittweite wege rot
+wege_gleichstand_heap wege rot
+wege_zeitrundung wege rot
+wege_glue_sicherheit wege rot

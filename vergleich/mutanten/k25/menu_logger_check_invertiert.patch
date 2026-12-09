@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..0ad731c 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -331,7 +331,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= s.waypoints_empty;
+         None
+     } else if name == b"CheckLogger" {
+-        *invalid |= s.gps_replay;
++        *invalid |= !s.gps_replay;
+         None
+     } else if name == b"CheckNet" {
+         // ohne HAVE_HTTP (net/http/Features.hpp) ist die Taste ungültig

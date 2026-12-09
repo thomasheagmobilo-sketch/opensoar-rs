@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -631,7 +631,7 @@
+         }
+         G::BottomRight10 => {
+             if landscape {
+-                if i % 5 != 0 {
++                if i % 6 != 0 {
+                     border |= BORDER_TOP;
+                 }
+                 border |= BORDER_LEFT;

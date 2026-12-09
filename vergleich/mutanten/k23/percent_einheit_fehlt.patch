@@ -1,0 +1,10 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.407302057 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.407565724 +0100
+@@ -187,7 +187,6 @@
+     }
+     pub fn set_value_from_percent(&mut self, dd: f64) {
+         self.fmt_value(&fmt_i(0, dd as i32 as i64));
+-        self.set_value_unit(Unit::Percent);
+     }
+     pub fn set_comment_from_percent(&mut self, dd: f64) {
+         let mut s = fmt_i(0, dd as i32 as i64);

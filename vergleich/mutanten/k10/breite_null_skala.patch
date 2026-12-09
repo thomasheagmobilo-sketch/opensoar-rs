@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/chart_renderer.rs b/kreuzschnitt/src/chart_renderer.rs
+--- a/kreuzschnitt/src/chart_renderer.rs
++++ b/kreuzschnitt/src/chart_renderer.rs
+@@ -151,7 +151,7 @@
+             self.x.max = value.max(self.x.max);
+         }
+         self.x.scale = self.x.max - self.x.min;
+-        if self.x.scale > 0.0 {
++        if self.x.scale >= 0.0 {
+             self.x.scale = self.rc_chart.get_width() as f64 / self.x.scale;
+         }
+     }

@@ -1,0 +1,14 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.198443048 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.198742548 +0100
+@@ -264,9 +264,8 @@
+         item.metar = m;
+         item.metar_available = true;
+         metar_downloaded = true;
+-        if metar_parser::parse(&item.metar, &mut item.parsed_metar) {
+-            item.parsed_metar_available = true;
+-        }
++        metar_parser::parse(&item.metar, &mut item.parsed_metar);
++        item.parsed_metar_available = true;
+     }
+     if let Some(body) = fetcher.get_taf(&code)
+         && let Ok(t) = parse_taf_response(&body, now)

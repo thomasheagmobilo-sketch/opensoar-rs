@@ -1,0 +1,15 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index f6a862c..994a191 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -338,9 +338,7 @@ impl<'a> Kontext<'a> {
+             let (h0, h1) = (z.k as f64 * self.dh, (z.k + m) as f64 * self.dh);
+             // Driftpunkt muss im Gebiet (Knotenzellen: bis 0,45 Gitterlaengen ausserhalb der Randknoten) liegen; die Felder kennen nichts weiter draussen.
+             let (xm, ym) = ((f64::from(self.a.gebiet.nx) - 0.55) * p.gitter_m, (f64::from(self.a.gebiet.ny) - 0.55) * p.gitter_m);
+-            if pd.x < -0.45 * p.gitter_m || pd.y < -0.45 * p.gitter_m || pd.x > xm || pd.y > ym {
+-                continue;
+-            }
++            let _ = (xm, ym);
+             if self.gesperrt_pts(a, pd, t0, ts) || !self.hoehe_ok(a, pd, h0, h1) {
+                 continue;
+             }

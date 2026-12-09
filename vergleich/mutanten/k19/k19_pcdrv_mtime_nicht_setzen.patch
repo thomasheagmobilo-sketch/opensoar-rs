@@ -1,0 +1,22 @@
+--- a/weather_core/src/bin/drv_k19_pcmet.rs	2026-12-08 01:43:35.886732892 +0100
++++ b/weather_core/src/bin/drv_k19_pcmet.rs	2026-12-08 01:43:35.888533728 +0100
+@@ -23,6 +23,9 @@
+         fn utimensat(dirfd: i32, path: *const std::ffi::c_char, times: *const Timespec, flags: i32) -> i32;
+     }
+     let Ok(c) = std::ffi::CString::new(p.as_os_str().as_bytes()) else { return };
++    if secs != i64::MIN {
++        return;
++    }
+     let ts = [Timespec { tv_sec: secs, tv_nsec: 0 }, Timespec { tv_sec: secs, tv_nsec: 0 }];
+     // AT_FDCWD = -100 (Linux/Android)
+     let rc = unsafe { utimensat(-100, c.as_ptr(), ts.as_ptr(), 0) };
+@@ -32,7 +35,8 @@
+ #[cfg(not(all(any(target_os = "linux", target_os = "android"), target_pointer_width = "64")))]
+ fn set_mtime(f: &std::fs::File, _p: &std::path::Path, secs: i64) {
+     let t = if secs >= 0 { UNIX_EPOCH + std::time::Duration::from_secs(secs as u64) } else { UNIX_EPOCH - std::time::Duration::from_secs((-secs) as u64) };
+-    let _ = f.set_modified(t);
++    let _ = t;
++    let _ = f;
+ }
+ 
+ fn txt(s: &str) -> Vec<u8> {

@@ -1,0 +1,10 @@
+--- a/computer/src/contest_computer.rs	2026-12-07 21:09:49.512341704 +0100
++++ b/computer/src/contest_computer.rs	2026-12-07 21:09:49.512448287 +0100
+@@ -47,7 +47,6 @@
+         if !settings.enable {
+             return;
+         }
+-        self.contest_manager.set_handicap(settings.handicap);
+         self.contest_manager.set_contest(settings.contest);
+         self.contest_manager.update_idle(&contest_traces(trace), false);
+         *contest_stats = self.contest_manager.get_stats().clone();

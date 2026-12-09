@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..27706b5 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -406,7 +406,6 @@ fn terrain_topography<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+     if let Some(v) = v {
+         sub_terrain_topography(h, v);
+     }
+-    h.aufruf(Aufruf::XcSendMapSettings(true));
+ }
+ 
+ fn sub_terrain_topography<H: AktionHost + ?Sized>(h: &mut H, vswitch: i32) {

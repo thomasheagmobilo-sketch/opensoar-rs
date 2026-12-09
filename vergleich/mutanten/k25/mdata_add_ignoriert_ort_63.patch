@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu_data.rs b/eingabe/src/menu_data.rs
+index 79846e1..eb84fda 100644
+--- a/eingabe/src/menu_data.rs
++++ b/eingabe/src/menu_data.rs
+@@ -65,7 +65,7 @@ impl Menu {
+ 
+     /// `Add(label, location, event_id)`: Plätze ab 64 werden stillschweigend ignoriert.
+     pub fn add(&mut self, label: Option<&[u8]>, location: u32, event_id: u32) {
+-        if location as usize >= self.items.len() {
++        if location as usize >= self.items.len() - 1 {
+             return;
+         }
+         let item = &mut self.items[location as usize];

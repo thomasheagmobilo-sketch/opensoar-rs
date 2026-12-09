@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -13,7 +13,7 @@
+ /// `InfoBoxSettings::MAX_CONTENTS` (Panel::MAX_CONTENTS)
+ pub const MAX_CONTENTS: usize = 24;
+ 
+-const CONTROLHEIGHTRATIO: f64 = 7.4;
++const CONTROLHEIGHTRATIO: f64 = 7.5;
+ 
+ /// `geometry_counts`
+ const GEOMETRY_COUNTS: [u8; 31] = [

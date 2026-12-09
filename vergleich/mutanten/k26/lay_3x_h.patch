@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -480,7 +480,7 @@
+         }
+         G::Split3x4 | G::Split3x5 | G::Split3x6 => {
+             if landscape {
+-                h = 3u32.wrapping_mul(sh) / count;
++                h = 2u32.wrapping_mul(sh) / count;
+                 w = column_width(sw, h);
+             } else {
+                 w = 3u32.wrapping_mul(sw) / count;

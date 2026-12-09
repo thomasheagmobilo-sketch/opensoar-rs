@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.121273405 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.121466323 +0100
+@@ -63,7 +63,6 @@
+         if original_table_offset > size
+             || translation_table_offset > size
+             || n_us > (size - original_table_offset) / ENTRY_SIZE
+-            || n_us > (size - translation_table_offset) / ENTRY_SIZE
+         {
+             return;
+         }

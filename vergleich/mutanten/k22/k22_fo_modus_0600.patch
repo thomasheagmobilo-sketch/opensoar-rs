@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.878861179 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.879054013 +0100
+@@ -80,7 +80,7 @@
+         let mut tmp = path.to_vec();
+         tmp.extend_from_slice(b".tmp");
+         delete(&tmp);
+-        if let Ok(f) = OpenOptions::new().write(true).create_new(true).mode(0o666).open(path_of(&tmp)) {
++        if let Ok(f) = OpenOptions::new().write(true).create_new(true).mode(0o600).open(path_of(&tmp)) {
+             return Ok(FileOutputStream { file: Some(f), path: path.to_vec(), tmp_path: Some(tmp) });
+         }
+         // Rückfall auf gewöhnliches POSIX: O_WRONLY|O_CREAT|O_TRUNC

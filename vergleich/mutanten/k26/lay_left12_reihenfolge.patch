@@ -1,0 +1,12 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -262,8 +262,8 @@
+             rc.right = make_right_column(w, h, &mut pos[6..9], rc.right, add_u(rc.top, h.wrapping_mul(3)), rc.bottom);
+ 
+             w = (f64::from(h) * 1.1) as u32;
++            rc.left = make_left_column(w, h, &mut pos[9..15], rc.left, rc.top, rc.bottom);
+             rc.left = make_left_column(w, h, &mut pos[0..6], rc.left, rc.top, rc.bottom);
+-            rc.left = make_left_column(w, h, &mut pos[9..15], rc.left, rc.top, rc.bottom);
+         }
+         G::Top8VarioBottom5 => {
+             l.vario.left = sub_u(rc.right, w);

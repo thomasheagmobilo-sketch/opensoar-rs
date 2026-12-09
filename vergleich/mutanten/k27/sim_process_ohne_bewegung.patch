@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/simulator.rs b/blackboard/src/simulator.rs
+index 3cbe806..225f2e6 100644
+--- a/blackboard/src/simulator.rs
++++ b/blackboard/src/simulator.rs
+@@ -42,6 +42,6 @@ impl Simulator {
+ 
+     pub fn process(&self, basic: &mut NmeaInfo, now: TimeStamp) {
+         self.touch(basic, now);
+-        basic.location = find_latitude_longitude(&basic.location, basic.track, basic.ground_speed);
++
+     }
+ }

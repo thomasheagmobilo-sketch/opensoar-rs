@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.674828745 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.674963662 +0100
+@@ -193,7 +193,7 @@
+     /// MakeMode()
+     pub fn make_mode(&mut self, name: &[u8]) -> i32 {
+         let mode = self.lookup_mode(name);
+-        if mode < 0 { self.append_mode(name) } else { mode }
++        self.append_mode(name)
+     }
+ 
+     /// AppendEvent(): Index des neuen Eintrags, 0 wenn die Tabelle voll ist

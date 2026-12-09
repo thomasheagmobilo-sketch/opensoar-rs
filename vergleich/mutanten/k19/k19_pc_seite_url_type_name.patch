@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.396782252 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.397231211 +0100
+@@ -154,7 +154,7 @@
+     let mut v = PCMET_URI.to_vec();
+     v.extend_from_slice(b"/fw/bilder/");
+     v.extend_from_slice(cstr(type_));
+-    v.extend_from_slice(b"?type=");
++    v.extend_from_slice(b"?typ=");
+     v.extend_from_slice(cstr(area));
+     v.truncate(URL_MAX);
+     v

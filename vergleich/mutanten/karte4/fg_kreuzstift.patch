@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..3273847 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -301,7 +301,7 @@ impl FinalGlideBarRenderer<'_> {
+         if cross_sign != 0 {
+             let s4 = layout.scale_int(9 - 5);
+             let s14 = layout.scale_int(9 + 5);
+-            canvas.select_pen(self.task_look.bearing_pen);
++            canvas.select_pen(look.pen_below);
+             canvas.draw_line(
+                 PixelPoint::new(s4, y0.wrapping_add(cross_sign.wrapping_mul(s4))),
+                 PixelPoint::new(s14, y0.wrapping_add(cross_sign.wrapping_mul(s14))),

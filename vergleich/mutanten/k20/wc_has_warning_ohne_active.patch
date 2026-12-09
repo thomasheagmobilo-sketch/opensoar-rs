@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.973425257 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:49.973655424 +0100
+@@ -135,7 +135,7 @@
+     }
+ 
+     pub fn has_warning(&self, as_: &AirspacePtr) -> bool {
+-        as_.borrow().is_active() && self.ids_warning.contains(&id_of(as_))
++        self.ids_warning.contains(&id_of(as_))
+     }
+ 
+     pub fn is_acked(&self, as_: &AirspacePtr) -> bool {

@@ -1,0 +1,13 @@
+diff --git a/infoboxen/src/content/terrain.rs b/infoboxen/src/content/terrain.rs
+index 9160ce4..e67b612 100644
+--- a/infoboxen/src/content/terrain.rs
++++ b/infoboxen/src/content/terrain.rs
+@@ -11,7 +11,7 @@ pub fn update_terrain_height(data: &mut InfoBoxData, calc: &DerivedInfo) {
+         data.set_invalid();
+         return;
+     }
+-    data.set_value_from_altitude(t.terrain_altitude);
++    data.set_value_from_distance(t.terrain_altitude);
+     data.set_comment_from_alternate_altitude(t.terrain_altitude);
+ }
+ 

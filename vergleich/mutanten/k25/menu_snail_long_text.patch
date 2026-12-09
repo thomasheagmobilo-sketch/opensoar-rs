@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..be73351 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -361,7 +361,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"SnailTrailToggleName" {
+         lit(match s.trail {
+             TrailLength::Off => "Long",
+-            TrailLength::Long => "Short",
++            TrailLength::Long => "Full",
+             TrailLength::Short => "Full",
+             TrailLength::Full => "Off",
+         })
