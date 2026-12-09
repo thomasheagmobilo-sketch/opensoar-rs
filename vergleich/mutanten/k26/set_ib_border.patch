@@ -1,0 +1,11 @@
+--- a/infoboxen/src/infobox_settings.rs
++++ b/infoboxen/src/infobox_settings.rs
+@@ -40,7 +40,7 @@
+ /// `InfoBoxSettings::Geometry::SPLIT_8`
+ pub const GEOMETRY_SPLIT_8: u8 = 0;
+ /// `InfoBoxSettings::BorderStyle::CARD`
+-pub const BORDER_STYLE_CARD: u8 = 4;
++pub const BORDER_STYLE_CARD: u8 = 3;
+ 
+ /// `StaticString<32>` mit Kürzung auf 31 Byte beim Zuweisen
+ #[derive(Clone, Debug, Default, PartialEq, Eq)]

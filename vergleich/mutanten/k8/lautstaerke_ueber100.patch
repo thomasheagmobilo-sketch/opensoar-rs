@@ -1,0 +1,12 @@
+diff --git a/klang/src/volume_controller.rs b/klang/src/volume_controller.rs
+--- a/klang/src/volume_controller.rs
++++ b/klang/src/volume_controller.rs
+@@ -23,7 +23,7 @@
+         } else if vol_percent < 100 {
+             max_safe * vol_percent / 100
+         } else {
+-            max_safe + ((100 - max_safe) as f32 * (vol_percent - 100) as f32 / (Self::max_value() - 100) as f32) as u32
++            max_safe + ((100 - max_safe) as f32 * (vol_percent - 100) as f32 / (Self::max_value() - 99) as f32) as u32
+         };
+         mixer.set_volume(pcm_mixer_vol);
+     }

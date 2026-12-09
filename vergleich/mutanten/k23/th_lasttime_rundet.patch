@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.144950570 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.145199196 +0100
+@@ -62,7 +62,7 @@
+         data.set_invalid();
+         return;
+     }
+-    data.set_value_from_time_two_lines(t.duration as i64);
++    data.set_value_from_time_two_lines(t.duration.round() as i64);
+ }
+ 
+ /// UpdateInfoBoxThermalAllAvg

@@ -1,0 +1,11 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.810920200 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.811044408 +0100
+@@ -65,7 +65,7 @@
+         let nl = r.iter().position(|&c| c == b'\n')?;
+         let mut newline = data + nl;
+         b.head += nl + 1;
+-        if newline > data && b.data[newline - 1] == b'\r' {
++        if newline > data && b.data[newline - 1] == b'\n' {
+             newline -= 1;
+         }
+         b.data[newline] = 0;

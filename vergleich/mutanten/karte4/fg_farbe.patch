@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..f4bf7b8 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -31,7 +31,7 @@ impl FinalGlideBarLook {
+     pub fn initialise(layout: &Layout, font: Font) -> Self {
+         let alpha = ALPHA_OVERLAY;
+         let red = Color::rgb(0xff, 0x00, 0x00);
+-        let orange = Color::rgb(0xff, 0xa2, 0x00);
++        let orange = Color::rgb(0xff, 0xa3, 0x00);
+         let green = Color::rgb(0x00, 0xff, 0x00);
+         Self {
+             brush_below: Brush::new(red.with_alpha(ALPHA_OVERLAY)),

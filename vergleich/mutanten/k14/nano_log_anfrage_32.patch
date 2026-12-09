@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..d4a4ed7 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -229,7 +229,7 @@ fn download_flight_inner(port: &mut dyn Port, filename: &[u8], os: &mut Os, env:
+ 
+     loop {
+         // bis zu 32 Zeilen je Anfrage
+-        let mut nrequest = if row_count == 0 { 1 } else { 32 };
++        let mut nrequest = if row_count == 0 { 1 } else { 31 };
+         if row_count > 0 {
+             let remaining = row_count.wrapping_sub(i).wrapping_add(1);
+             if nrequest > remaining {

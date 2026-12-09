@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/list.rs	2026-12-07 22:36:02.255844550 +0100
++++ b/wegpunkte/src/list.rs	2026-12-07 22:36:02.256031509 +0100
+@@ -65,7 +65,7 @@
+         let mut out: Vec<WaypointListItem> = Vec::new();
+         for it in std::mem::take(&mut self.items) {
+             match out.last() {
+-                Some(last) if last.waypoint == it.waypoint => {}
++                Some(last) if false && last.waypoint == it.waypoint => {}
+                 _ => out.push(it),
+             }
+         }

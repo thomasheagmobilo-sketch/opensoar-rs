@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..c0e8b7f 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -620,7 +620,6 @@ fn air_space<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         }
+         b"list" => {
+             h.aufruf(Aufruf::LuftraumListe);
+-            return;
+         }
+         _ => {}
+     }

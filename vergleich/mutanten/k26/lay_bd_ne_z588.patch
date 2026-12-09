@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -585,7 +585,7 @@
+                 border |= if i < 10 { BORDER_RIGHT } else { BORDER_LEFT };
+             } else {
+                 border |= if i < 10 { BORDER_BOTTOM } else { BORDER_TOP };
+-                if i != 4 && i != 9 && i != 14 {
++                if i != 4 && i != 10 && i != 14 {
+                     border |= BORDER_RIGHT;
+                 }
+             }

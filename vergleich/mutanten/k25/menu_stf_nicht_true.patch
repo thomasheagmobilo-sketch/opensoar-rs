@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..28a31a6 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -341,7 +341,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= !s.terrain_valid;
+         None
+     } else if name == b"CheckSTF" {
+-        lit(if s.stf_mode == TriState::True { "-> Vario" } else { "-> STF" })
++        lit(if s.stf_mode != TriState::False { "-> Vario" } else { "-> STF" })
+     } else if name == b"AudioVolume" {
+         // log2 über double, wie im Original; Ergebnis in unsigned
+         let shown: u32 = if volume > 0 { 1 + (f64::from(volume).log2() as u32) } else { 0 };

@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu_data.rs b/eingabe/src/menu_data.rs
+index 79846e1..c8dcc0d 100644
+--- a/eingabe/src/menu_data.rs
++++ b/eingabe/src/menu_data.rs
+@@ -26,7 +26,7 @@ impl MenuItem {
+             None => false,
+             Some(l) => {
+                 let end = l.iter().position(|&b| b == 0).unwrap_or(l.len());
+-                l[..end].windows(2).any(|w| w == b"$(")
++                l[..end].windows(2).any(|w| w == b"$)")
+             }
+         }
+     }

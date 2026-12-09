@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..9f874c7 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -164,7 +164,7 @@ impl<H: InputHost> InputEvents<H> {
+                 let name = truncate_static(&name, MAX_MODE_STRING + 32);
+                 // StaticString::Format endet an einem NUL; Modus- und Flavour-Namen sind C-Zeichenketten
+                 let m = self.config.lookup_mode(cstr(&name));
+-                self.overlay_mode = if m >= 0 { m as usize } else { MODE_DEFAULT };
++                if m >= 0 { self.overlay_mode = m as usize; }
+             }
+             None => self.overlay_mode = MODE_DEFAULT,
+         }

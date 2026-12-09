@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..42bfb87 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -244,7 +244,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `IsGesture()`
+     pub fn is_gesture(&mut self, data: &[u8]) -> bool {
+-        self.host.lua_is_gesture(cstr(data)) || self.gesture_to_event(data) != 0
++        self.host.lua_is_gesture(cstr(data))
+     }
+ 
+     /// `processGesture()`

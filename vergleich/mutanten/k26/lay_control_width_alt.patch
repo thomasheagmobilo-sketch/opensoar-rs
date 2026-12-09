@@ -1,0 +1,10 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -406,7 +406,6 @@
+         }
+     }
+ 
+-    l.control_width = w;
+     l.remaining = rc;
+     l
+ }

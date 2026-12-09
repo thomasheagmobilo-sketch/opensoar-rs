@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -199,7 +199,7 @@
+         if !config.enabled {
+             self.host.set_full_screen(true);
+             self.ui_state.auxiliary_enabled = false;
+-        } else if !config.auto_switch && (config.panel as usize) < MAX_PANELS {
++        } else if !config.auto_switch && (config.panel as usize) <= MAX_PANELS {
+             self.host.set_full_screen(false);
+             self.ui_state.auxiliary_enabled = true;
+             self.ui_state.auxiliary_index = config.panel;

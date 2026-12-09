@@ -1,0 +1,13 @@
+diff --git a/engine_task/src/factory/rt_task_factory.rs b/engine_task/src/factory/rt_task_factory.rs
+index ddc06d7..c90460a 100644
+--- a/engine_task/src/factory/rt_task_factory.rs
++++ b/engine_task/src/factory/rt_task_factory.rs
+@@ -31,7 +31,7 @@ pub const RT_FINISH_TYPES: LegalPointSet =
+ /// `RTTaskFactory::GetMutatedPointType`.
+ pub fn get_mutated_point_type(oldtype: T) -> T {
+     match oldtype {
+-        T::AAT_KEYHOLE => T::CUSTOM_KEYHOLE,
++        T::AAT_KEYHOLE => T::DAEC_KEYHOLE,
+         T::AAT_SEGMENT | T::AAT_ANNULAR_SECTOR | T::MAT_CYLINDER | T::AAT_CYLINDER => {
+             T::AST_CYLINDER
+         }

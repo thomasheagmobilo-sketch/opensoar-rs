@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -109,7 +109,7 @@
+         if self.valid {
+             let bytes = std::fs::read(Path::new(std::ffi::OsStr::from_bytes(&self.filename))).ok();
+             self.task = bytes
+-                .and_then(|b| get_task(&self.filename, &b, task_behaviour, waypoints, self.task_index).ok().flatten());
++                .and_then(|b| get_task(&self.filename, &b, task_behaviour, waypoints, 0).ok().flatten());
+         }
+         match &mut self.task {
+             None => self.valid = false,

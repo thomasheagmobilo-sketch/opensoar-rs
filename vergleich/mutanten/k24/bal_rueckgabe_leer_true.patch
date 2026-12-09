@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.586590302 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.586754052 +0100
+@@ -57,7 +57,7 @@
+         if ballast < 0.0 {
+             self.stop();
+             glide_polar.set_ballast_litres(0.0);
+-            return false;
++            return true;
+         }
+ 
+         glide_polar.set_ballast(ballast);

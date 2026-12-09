@@ -1,0 +1,13 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -211,9 +211,7 @@
+ 
+     /// `LoadLayout()`: lädt das Layout, ohne die Seitenangabe im UI-Zustand zu ändern
+     fn load_layout(&mut self, layout: &PageLayout) {
+-        if !layout.valid {
+-            return;
+-        }
++        
+         self.host.disable_pan();
+         self.load_info_boxes(&layout.infobox_config);
+         self.load_bottom(layout.bottom);

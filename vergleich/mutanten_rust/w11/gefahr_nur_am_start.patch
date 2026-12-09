@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..43a2112 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -262,7 +262,7 @@ impl<'a> Kontext<'a> {
+     fn gesperrt(&self, ax: i32, ay: i32, bx: i32, by: i32, t0: f64, dauer: f64) -> bool {
+         let Some(h) = self.felder.gefahr else { return false };
+         let (a, b) = (self.punkt(ax, ay), self.punkt(bx, by));
+-        STUETZ.iter().any(|&f| {
++        STUETZ.iter().take(1).any(|&f| {
+             let ort = Punkt { x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) };
+             h.gesperrt(ort, self.p.uhr_versatz_s + t0 + f * dauer)
+         })

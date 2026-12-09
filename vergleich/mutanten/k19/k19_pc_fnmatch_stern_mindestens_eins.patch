@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.552143770 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.552712396 +0100
+@@ -221,7 +221,7 @@
+ pub fn fnmatch_casefold(pattern: &[u8], name: &[u8]) -> bool {
+     match pattern.first() {
+         None => name.is_empty(),
+-        Some(b'*') => (0..=name.len()).any(|i| fnmatch_casefold(&pattern[1..], &name[i..])),
++        Some(b'*') => (1..=name.len()).any(|i| fnmatch_casefold(&pattern[1..], &name[i..])),
+         Some(b'?') => !name.is_empty() && fnmatch_casefold(&pattern[1..], &name[1..]),
+         Some(&c) => {
+             !name.is_empty()

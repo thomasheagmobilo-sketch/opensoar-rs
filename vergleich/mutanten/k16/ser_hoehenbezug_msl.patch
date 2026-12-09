@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -133,7 +133,7 @@
+ fn height_ref(r: AltitudeReference) -> Option<&'static [u8]> {
+     match r {
+         AltitudeReference::AGL => Some(b"AGL"),
+-        AltitudeReference::MSL => Some(b"MSL"),
++        AltitudeReference::MSL => Some(b"msl"),
+         AltitudeReference::STD => None,
+     }
+ }

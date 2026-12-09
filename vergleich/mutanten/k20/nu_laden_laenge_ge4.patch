@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.207767230 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.208046397 +0100
+@@ -300,7 +300,7 @@
+             let rest = &s[st..];
+             let next = rest.iter().position(|&b| b == b',');
+             let hit = match next {
+-                Some(k) => k == 4,
++                Some(k) => k >= 4,
+                 None => rest.len() == 4,
+             };
+             if hit {

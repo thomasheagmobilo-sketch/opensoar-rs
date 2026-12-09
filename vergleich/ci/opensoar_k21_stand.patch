@@ -1,0 +1,30 @@
+diff --git a/src/Input/InputEvents.hpp b/src/Input/InputEvents.hpp
+index de5205e3fb..ad1865b8c6 100644
+--- a/src/Input/InputEvents.hpp
++++ b/src/Input/InputEvents.hpp
+@@ -131,6 +131,7 @@ void eventBugs(const char *misc);
+ void eventCalculator(const char *misc);
+ void eventChecklist(const char *misc);
+ void eventFrequencyCard(const char *misc);
++void eventFrequencyBrowser(const char *misc);
+ void eventClearAirspaceWarnings(const char *misc);
+ void eventClearStatusMessages(const char *misc);
+ void eventLogger(const char *misc);
+diff --git a/src/Input/InputQueue.cpp b/src/Input/InputQueue.cpp
+index f649f40a76..e88e88aff3 100644
+--- a/src/Input/InputQueue.cpp
++++ b/src/Input/InputQueue.cpp
+@@ -66,8 +66,11 @@ InputEvents::DoQueuedEvents()
+     }
+   }
+   for (i = 0; i < MAX_NMEA_QUEUE; i++) {
+-    if (NMEA_Queue[i] != -1)
+-      processNmea_real(NMEA_Queue[i]);
++    if (NMEA_Queue[i] != -1) {
++      const int ne_id = NMEA_Queue[i];
++      NMEA_Queue[i] = -1;
++      processNmea_real(ne_id);
++    }
+   }
+ }
+ 

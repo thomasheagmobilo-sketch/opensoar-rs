@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -666,7 +666,7 @@
+         if d.read32()? != CLOUD_MAGIC {
+             return Err(CloudError::BadMagic);
+         }
+-        if d.read32()? != CLOUD_VERSION {
++        if d.read32()? > CLOUD_VERSION {
+             return Err(CloudError::BadVersion);
+         }
+         self.clients.load(d)?;

@@ -1,0 +1,10 @@
+diff --git a/kreuzschnitt/src/airspace_xs.rs b/kreuzschnitt/src/airspace_xs.rs
+--- a/kreuzschnitt/src/airspace_xs.rs
++++ b/kreuzschnitt/src/airspace_xs.rs
+@@ -150,5 +150,5 @@
+         state,
+         base: IntersectionVisitorBase::default(),
+     };
+-    database.visit_intersecting(start, &vec.end_point(start), true, &mut v);
++    database.visit_intersecting(start, &vec.end_point(start), false, &mut v);
+ }

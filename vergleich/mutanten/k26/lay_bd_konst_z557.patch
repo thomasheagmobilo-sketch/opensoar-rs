@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -554,7 +554,7 @@
+         G::Split8 => {
+             if landscape {
+                 if i != 3 && i != 7 {
+-                    border |= BORDER_BOTTOM;
++                    border |= BORDER_TOP;
+                 }
+                 border |= if i < 4 { BORDER_RIGHT } else { BORDER_LEFT };
+             } else {

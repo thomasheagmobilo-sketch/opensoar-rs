@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.422922778 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.423206696 +0100
+@@ -191,7 +191,7 @@
+     }
+     pub fn set_comment_from_percent(&mut self, dd: f64) {
+         let mut s = fmt_i(0, dd as i32 as i64);
+-        s.extend_from_slice(b" %");
++        s.extend_from_slice(b"%");
+         self.fmt_comment(&s);
+     }
+     pub fn set_value_from_voltage(&mut self, dd: f64) {

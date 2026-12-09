@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -23,7 +23,7 @@
+ 
+ /// InfoBoxContentNettoVarioSpark::Update
+ pub fn update_netto_vario_spark(data: &mut InfoBoxData, h: &TraceHistory) {
+-    set_vspeed_comment(data, &h.netto_vario, &h.vario_available);
++    set_vspeed_comment(data, &h.netto_vario, &h.circling_available);
+ }
+ 
+ /// InfoBoxContentCirclingAverageSpark::Update

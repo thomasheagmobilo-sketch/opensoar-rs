@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..444d4bf 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -374,7 +374,7 @@ impl<H: InputHost> InputEvents<H> {
+     /// `GetMenu()`: Index des Menüs (= Modus) oder None
+     pub fn get_menu(&self, mode: &[u8]) -> Option<usize> {
+         let m = self.config.lookup_mode(cstr(mode));
+-        if m >= 0 { Some(m as usize) } else { None }
++        if m > 0 { Some(m as usize) } else { None }
+     }
+ 
+     /// `ProcessTimer()` = `DoQueuedEvents()`: erst die GCE-Schlange (Kopie, danach leer), dann die NMEA-Schlange

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.301643851 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.301971477 +0100
+@@ -13,7 +13,7 @@
+ use profile_core::utf8::crop_incomplete_utf8;
+ 
+ pub const CAP: usize = 32;
+-pub const COLOR_COUNT: u32 = 6;
++pub const COLOR_COUNT: u32 = 5;
+ 
+ /// StaticString<32>: Bytes bis zum ersten NUL.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]

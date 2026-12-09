@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/home_glue.rs b/wegpunkte/src/home_glue.rs
+--- a/wegpunkte/src/home_glue.rs
++++ b/wegpunkte/src/home_glue.rs
+@@ -23,7 +23,7 @@
+ }
+ 
+ pub fn find_home_id(waypoints: &mut Waypoints, settings: &mut PlacesOfInterestSettings) -> Option<WaypointPtr> {
+-    if settings.home_waypoint < 0 {
++    if settings.home_waypoint <= 0 {
+         return None;
+     }
+     let Some(wp) = waypoints.lookup_id(settings.home_waypoint as u32) else {

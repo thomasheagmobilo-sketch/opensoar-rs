@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu_data.rs b/eingabe/src/menu_data.rs
+index 79846e1..4799246 100644
+--- a/eingabe/src/menu_data.rs
++++ b/eingabe/src/menu_data.rs
+@@ -69,7 +69,7 @@ impl Menu {
+             return;
+         }
+         let item = &mut self.items[location as usize];
+-        item.label = label.map(|l| l.to_vec());
++        item.label = None;
+         item.event = event_id;
+     }
+ 

@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -379,7 +379,7 @@
+             Some(wp) => {
+                 /* found a turn point: open a QuestionWidget (unless one already exists) */
+                 let id = wp.id;
+-                if !w.has_widget(Owner::Mat) && wp.id != self.last_id {
++                if !w.has_widget(Owner::Mat) {
+                     let name = String::from_utf8_lossy(&wp.name).into_owned();
+                     w.set_custom_bottom(Bottom {
+                         owner: Owner::Mat,

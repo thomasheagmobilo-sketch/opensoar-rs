@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..7a4903d 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -534,7 +534,7 @@ fn profile_load<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+     if misc.is_empty() {
+         return;
+     }
+-    h.aufruf(Aufruf::ProfilLaden(misc));
++    h.aufruf(Aufruf::ProfilBenutzen);
+     let e = h.einstellungen();
+     e.map_file_changed = true;
+     e.waypoint_file_changed = true;

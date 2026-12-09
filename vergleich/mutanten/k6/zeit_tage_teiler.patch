@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/time_fmt.rs b/einheiten/src/time_fmt.rs
+index 6de25ee..1995d83 100644
+--- a/einheiten/src/time_fmt.rs
++++ b/einheiten/src/time_fmt.rs
+@@ -113,7 +113,7 @@ pub fn format_time_two_lines(time: i64) -> (Vec<u8>, Vec<u8>) {
+ /// CalculateTimespanComponents
+ fn calculate_timespan_components(mut timespan: u32) -> (u32, u32, u32, u32) {
+     let days = if timespan >= 24 * 60 * 60 {
+-        let d = timespan / (24 * 60 * 60);
++        let d = timespan / (24 * 60 * 61);
+         timespan -= d * (24 * 60 * 60);
+         d
+     } else {

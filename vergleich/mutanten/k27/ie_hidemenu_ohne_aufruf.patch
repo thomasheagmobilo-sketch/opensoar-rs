@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..3f20a2c 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -360,7 +360,6 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `HideMenu()`
+     pub fn hide_menu(&mut self) {
+-        self.host.close_copilot_main_menu();
+     }
+ 
+     /// `ShowMenu()`

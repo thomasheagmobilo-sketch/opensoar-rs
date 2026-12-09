@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.639401159 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.639563201 +0100
+@@ -198,7 +198,7 @@
+                 _ => log(logs, &[b"Invalid key/value pair ", key, b"=", value, b" at ", &ln]),
+             }
+         } else {
+-            log(logs, &[b"Invalid line at ", &ln]);
++            log(logs, &[b"Invalid line ", &ln]);
+         }
+     }
+     current.commit(config, line, logs);

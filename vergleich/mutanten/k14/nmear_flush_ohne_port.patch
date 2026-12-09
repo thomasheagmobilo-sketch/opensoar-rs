@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..97987ae 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -120,7 +120,6 @@ impl<'a> PortNmeaReader<'a> {
+     }
+ 
+     pub fn flush(&mut self) {
+-        self.port.flush();
+         self.buffer.clear();
+     }
+ 

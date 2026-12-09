@@ -1,0 +1,7 @@
+# art  zaehler(nops)  wiederholungen_im_Prozess  einheiten_je_Prozess  [abzugs_art]
+# tempo5: Reichweitenfaecher auf der echten RasterMap (Basis: 960x960 Zellen, 25 Kacheln geladen).
+solvegen 400 1 400
+solve 400 1 400 solvegen
+straight 400 1 400 solvegen
+arrivebase 200000 1 200000
+arrive 200000 1 200000 arrivebase

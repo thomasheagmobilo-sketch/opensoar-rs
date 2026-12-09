@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -502,7 +502,7 @@
+         }
+         G::Top8VarioBottom5 | G::Top8VarioBottom10 => {
+             w = sw / 5;
+-            h = (f64::from(w) * 0.9) as u32;
++            h = (f64::from(w) * 0.8) as u32;
+         }
+         G::Top12Vario | G::Top16Vario => {
+             w = 2u32.wrapping_mul(sw) / 11;

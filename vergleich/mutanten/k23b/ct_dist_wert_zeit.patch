@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/contest.rs
++++ b/infoboxen/src/content/contest.rs
+@@ -37,7 +37,7 @@
+ /// InfoBoxContentContest::Update
+ pub fn update_contest(data: &mut InfoBoxData, settings: &ComputerSettings, calc: &DerivedInfo, has_task_manager: bool) {
+     let Some(r) = result(data, settings, calc, has_task_manager) else { return };
+-    data.set_value_from_distance(r.distance);
++    data.set_value_from_distance(r.time);
+     comment_points(data, r.score);
+ }
+ 

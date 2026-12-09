@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -156,7 +156,7 @@
+     }
+     /* assign remaining pixels to last InfoBox */
+     let n = p.len();
+-    p[n - 1].bottom = bottom;
++    p[n - 1].top = bottom;
+     right
+ }
+ 

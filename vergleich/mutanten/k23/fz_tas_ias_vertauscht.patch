@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.801326610 +0100
++++ b/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.801628153 +0100
+@@ -35,7 +35,7 @@
+         data.set_invalid();
+         return;
+     }
+-    data.set_value_from_speed(basic.true_airspeed, false);
++    data.set_value_from_speed(basic.indicated_airspeed, false);
+ }
+ 
+ /// UpdateInfoBoxSpeedMacCready

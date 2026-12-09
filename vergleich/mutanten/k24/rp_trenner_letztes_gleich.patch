@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.192182246 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.192365163 +0100
+@@ -118,7 +118,7 @@
+ 
+ /// `ParseLine`: (Name, Wert) oder `None` bei fehlerhafter Zeile.
+ fn parse_line(line: &[u8]) -> Option<(&[u8], &[u8])> {
+-    let sep = line.iter().position(|&c| c == b'=')?;
++    let sep = line.iter().rposition(|&c| c == b'=')?;
+     let name = strip_right(&line[..sep]);
+     if name.is_empty() {
+         return None; // empty name

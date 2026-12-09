@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.846393407 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.846582991 +0100
+@@ -95,7 +95,7 @@
+         let f = self.file.as_mut().expect("Datei offen");
+         // wie fd.Write(): genau ein write(2); kurzes Schreiben gilt als ENOSPC
+         match f.write(src) {
+-            Ok(n) if n >= src.len() => Ok(()),
++            Ok(_) => Ok(()),
+             Ok(_) => Err(FileError::Errno { code: 28, msg: format!("Failed to write to {}", lossy(&self.path)) }),
+             Err(e) => Err(FileError::Errno { code: errno_of(&e).max(1), msg: format!("Failed to write to {}", lossy(&self.path)) }),
+         }
