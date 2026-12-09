@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..d5c86f0 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -698,7 +698,7 @@ pub fn ausfuehren<H: AktionHost + ?Sized>(h: &mut H, name: &str, misc: &[u8]) ->
+         }
+         "eventAirSpace" => air_space(h, misc),
+         "eventClearAirspaceWarnings" => {
+-            if h.airspace_warnings_empty().is_some() {
++            if h.airspace_warnings_empty() == Some(false) {
+                 h.aufruf(Aufruf::AlleWarnungenQuittieren);
+             }
+         }

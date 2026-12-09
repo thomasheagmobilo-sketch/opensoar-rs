@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/wind_arrow_look.rs b/renderer_core/src/wind_arrow_look.rs
+index e6fae01..3c8b5e3 100644
+--- a/renderer_core/src/wind_arrow_look.rs
++++ b/renderer_core/src/wind_arrow_look.rs
+@@ -24,7 +24,7 @@ impl WindArrowLook {
+             if inverse { light_color(gray) } else { dark_color(gray) },
+         );
+         let shaft_pen = Pen::new(
+-            PenStyle::Dash2,
++            PenStyle::Solid,
+             layout.scale_pen_width(1),
+             if inverse { Color::white() } else { Color::black() },
+         );

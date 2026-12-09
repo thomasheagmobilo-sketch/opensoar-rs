@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..5a9536a 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -148,7 +148,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `getModeID()`
+     pub fn get_mode_id(&self) -> usize {
+-        if self.current_mode == MODE_DEFAULT && self.host.is_panning() {
++        if self.host.is_panning() {
+             return MODE_PAN;
+         }
+         self.current_mode

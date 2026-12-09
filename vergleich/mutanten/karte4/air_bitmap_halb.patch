@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..0af900b 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -134,7 +134,7 @@ fn draw_rotated_alpha_bitmap<G: GlApi>(
+     if tsize.width == 0 || tsize.height == 0 {
+         return;
+     }
+-    let hw = draw_size as f32 * 0.5f32;
++    let hw = draw_size as f32 * 0.51f32;
+     let hh = hw * tsize.height as f32 / tsize.width as f32;
+     let (sn, cs) = angle.sin_cos();
+     let s = sn as f32;

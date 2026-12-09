@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.403109844 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.403273012 +0100
+@@ -107,7 +107,6 @@
+     /// Fügt (ohne vorheriges Leeren) zwei Anfangspunkte an, wie das Original.
+     pub fn start(&mut self, p: PixelPoint, threshold: i32) {
+         self.points.push(p);
+-        self.points.push(p);
+         self.base.start(p, threshold);
+     }
+ 

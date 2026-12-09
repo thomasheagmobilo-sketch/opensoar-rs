@@ -1,0 +1,13 @@
+diff --git a/igc/src/igc_writer.rs b/igc/src/igc_writer.rs
+index d5625e2..83dc946 100644
+--- a/igc/src/igc_writer.rs
++++ b/igc/src/igc_writer.rs
+@@ -41,7 +41,7 @@ const fn normalize_igc_altitude(value: i32) -> i32 {
+     if value < -9999 {
+         return -9999;
+     }
+-    if value >= 99999 {
++    if value >= 9999 {
+         return 99999;
+     }
+     value

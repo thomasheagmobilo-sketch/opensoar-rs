@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -198,7 +198,7 @@
+     fn load_info_boxes(&mut self, config: &InfoBoxConfig) {
+         if !config.enabled {
+             self.host.set_full_screen(true);
+-            self.ui_state.auxiliary_enabled = false;
++            self.ui_state.auxiliary_enabled = true;
+         } else if !config.auto_switch && (config.panel as usize) < MAX_PANELS {
+             self.host.set_full_screen(false);
+             self.ui_state.auxiliary_enabled = true;

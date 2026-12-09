@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.223961257 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.224253382 +0100
+@@ -318,7 +318,7 @@
+     /// NOAAStore::LoadFromProfile: `stations` ist der Profilwert (`None` = fehlt)
+     pub fn load_from_profile(&mut self, stations: Option<&[u8]>) -> bool {
+         match stations {
+-            None => false,
++            None => true,
+             Some(s) => self.load_from_string(s),
+         }
+     }

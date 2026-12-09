@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/cai_gps_nav.rs b/device_drivers/src/cai_gps_nav.rs
+index c5fd2b3..8a0644b 100644
+--- a/device_drivers/src/cai_gps_nav.rs
++++ b/device_drivers/src/cai_gps_nav.rs
+@@ -23,7 +23,7 @@ impl<'a> CaiGpsNavDevice<'a> {
+     pub fn enable_nmea(&mut self, env: &mut dyn Env) -> PResult<bool> {
+         self.port.write_byte(CTRL_C)?;
+         env.sleep(200 * MS);
+-        self.port.full_write(b"NMEA\r", env, 100 * MS)?;
++        self.port.full_write(b"NMEA\n", env, 100 * MS)?;
+         Ok(true)
+     }
+ }

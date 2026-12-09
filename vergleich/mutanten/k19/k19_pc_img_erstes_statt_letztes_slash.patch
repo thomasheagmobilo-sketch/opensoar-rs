@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.437375282 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.437718658 +0100
+@@ -186,7 +186,7 @@
+     let src = &body[src_start..end];
+     // SplitLast(src, '/').second
+     // src beginnt mit dem Schrägstrich der Nadel, `rposition` findet also immer einen
+-    let name = &src[src.iter().rposition(|&c| c == b'/').unwrap_or(src.len() - 1) + 1..];
++    let name = &src[src.iter().position(|&c| c == b'/').unwrap_or(src.len() - 1) + 1..];
+     if name.is_empty() {
+         return Err("Malformed IMG tag in pc_met HTML");
+     }

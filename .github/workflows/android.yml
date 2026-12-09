@@ -45,7 +45,11 @@ jobs:
           SM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
           if [ ! -f "$SDK/ndk/$NDK_VERSION/source.properties" ]; then
             yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true
-            "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3
+            for v in 1 2 3; do
+              "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3 || true
+              [ -f "$SDK/ndk/$NDK_VERSION/source.properties" ] && break
+              echo "NDK-Download unvollstaendig, Versuch $v"; rm -rf "$SDK/ndk/$NDK_VERSION"; sleep 30
+            done
           fi
           grep -q "^Pkg.Revision = $NDK_VERSION" "$SDK/ndk/$NDK_VERSION/source.properties" || { echo "NDK-Version stimmt nicht"; exit 1; }
           echo "NDKB=$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_ENV"
@@ -57,7 +61,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ref/objt_android_st
-          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
+          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_k2e.sh', 'vergleich/bau_k4.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
 
       - name: Zwischenspeicher Rust (Abhängigkeiten)
         uses: actions/cache@v4
@@ -76,7 +80,10 @@ jobs:
           export OBJ_DIR=$PWD/ref/objt_android_st OUT_DIR=$PWD/ref/android_st
           $CXX --version | head -1
           ./vergleich/bau_ref_mac.sh > bau_ref.log 2>&1 || true
+          # k2e (libk2e.a, drv_k2e_*) baut bau_ref_mac.sh selbst mit derselben Umgebung (CXX, AR, EXTRA_FL, OBJ_DIR, OUT_DIR)
           grep -E 'Objekte|FAIL|FEHLER|gebaut' bau_ref.log | tail -60
+          grep -E 'libk2e|libk4|drv_k2e|drv_k4|bau_k2e|bau_k4|unbound|Abbruch|No such file' bau_ref.log | tail -20
+          for k in $(ls vergleich/drv_k2e_*.cpp vergleich/drv_k4_*.cpp | sed 's|.*/||;s|\.cpp$||'); do [ -x "ref/android_st/$k" ] || { echo "::error::$k fehlt nach dem Bau"; tail -40 bau_ref.log; ls ref/objt_android_st/k2e | head; exit 1; }; done
           if grep -E 'FAIL: [1-9]|FEHLER' bau_ref.log; then echo "::error::C++-Referenz-Bau fehlgeschlagen"; exit 1; fi
 
       - name: Rust bauen (statisch, aarch64-linux-android)

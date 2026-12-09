@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.652125398 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.652238607 +0100
+@@ -6,7 +6,7 @@
+ use crate::input_lookup::{GCE_COUNT, NE_COUNT};
+ use std::collections::BTreeMap;
+ 
+-pub const MAX_MODE: usize = 32;
++pub const MAX_MODE: usize = 33;
+ pub const MAX_MODE_STRING: usize = 24;
+ pub const MAX_EVENTS: usize = 2048;
+ pub const MAX_MENU_ITEMS: usize = 64;

@@ -1,0 +1,16 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.416740144 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.416926978 +0100
+@@ -116,11 +116,9 @@
+         if let Some(last) = self.points.last_mut() {
+             *last = p;
+         }
+-        if !self.base.update(p) {
+-            return false;
+-        }
++        let r = self.base.update(p);
+         self.points.push(p);
+-        true
++        r
+     }
+ 
+     pub fn has_points(&self) -> bool {

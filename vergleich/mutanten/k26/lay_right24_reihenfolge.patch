@@ -1,0 +1,14 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -369,9 +369,9 @@
+         }
+         G::Right24 => {
+             if landscape {
++                rc.right = make_right_column(w, h, &mut pos[0..8], rc.right, rc.top, rc.bottom);
++                rc.right = make_right_column(w, h, &mut pos[8..16], rc.right, rc.top, rc.bottom);
+                 rc.right = make_right_column(w, h, &mut pos[16..24], rc.right, rc.top, rc.bottom);
+-                rc.right = make_right_column(w, h, &mut pos[8..16], rc.right, rc.top, rc.bottom);
+-                rc.right = make_right_column(w, h, &mut pos[0..8], rc.right, rc.top, rc.bottom);
+             } else {
+                 rc.bottom = make_bottom_row(w, h, &mut pos[16..24], rc.left, rc.right, rc.bottom);
+                 rc.bottom = make_bottom_row(w, h, &mut pos[8..16], rc.left, rc.right, rc.bottom);

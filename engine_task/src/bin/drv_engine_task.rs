@@ -1144,14 +1144,14 @@ impl WaypointSource for VecWps {
         let mut w = Waypoint::new(*loc);
         w.elevation = terrain_alt;
         w.has_elevation = true;
-        w.name = "(takeoff)".to_string();
+        w.name = b"(takeoff)".to_vec();
         w.waypoint_type = engine_task::waypoint::WaypointType::OUTLANDING;
         w
     }
     fn check_exists_or_append(&self, wp: WaypointPtr) -> WaypointPtr {
         // RadixTree-Blattliste ist LIFO (`head = new Leaf(head, ..)`): `Get` liefert den zuletzt eingefuegten Treffer;
         // Schluessel = NormalizeSearchString (nur ASCII-Buchstaben/Ziffern, gross)
-        let norm = |s: &str| -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
+        let norm = |s: &[u8]| -> Vec<u8> { s.iter().copied().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
         let key = norm(&wp.name);
         let found = self.v.borrow().iter().rev().find(|w| norm(&w.name) == key).cloned();
         if let Some(f) = found
@@ -3181,7 +3181,7 @@ fn main() {
                         };
                         w.elevation = elev;
                         w.has_elevation = true;
-                        w.name = if ty & 64 != 0 { String::new() } else { format!("w{}", k + 1) };
+                        w.name = if ty & 64 != 0 { Vec::new() } else { format!("w{}", k + 1).into_bytes() };
                         wps.add(w);
                     }
                     wps.home.set(a.u());

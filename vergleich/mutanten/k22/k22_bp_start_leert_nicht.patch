@@ -1,0 +1,10 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.059947308 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.060201142 +0100
+@@ -102,7 +102,6 @@
+     pub fn start_rx_thread(&mut self) -> bool {
+         if !self.running {
+             self.running = true;
+-            self.buffer.clear();
+         }
+         true
+     }

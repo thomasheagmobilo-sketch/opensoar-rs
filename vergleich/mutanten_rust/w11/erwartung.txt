@@ -1,0 +1,14 @@
+# w11: Gegenversuche zum Reward-Routenplaner; <name> <modul> rot|gleich <Begruendung bei gleich>
+# Pruefung ueber cargo test (engine_route/tests/reward_w11.rs), nicht ueber einen Differenztreiber: lokal vergleich/mutanten_rust/w11/pruefe.sh
+heuristik_zu_gross reward_w11 rot
+dominanz_falsch_herum reward_w11 rot
+verlust_abgerundet reward_w11 rot
+reserve_nie_aktiv reward_w11 rot
+gefahr_nur_am_start reward_w11 rot
+boden_nur_am_start reward_w11 rot
+knotengrenze_off_by_one reward_w11 rot
+zentrierverlust_fehlt reward_w11 rot
+wind_laengs_ignoriert reward_w11 rot
+vertrauen_ignoriert reward_w11 rot
+warten_abgeschaltet reward_w11 rot
+cache_wird_nie_geleert reward_w11 rot

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..2ee2d2c 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -291,7 +291,7 @@ impl FinalGlideBarRenderer<'_> {
+         // draw cross (x) on final glide bar if unreachable at current Mc
+         // or above final glide but impeded by obstacle
+         let mut cross_sign: i32 = 0;
+-        if !solution.is_ok() {
++        if solution.is_ok() {
+             cross_sign = 1;
+         }
+         if calculated.terrain_warning_valid && altitude_difference > 0 {

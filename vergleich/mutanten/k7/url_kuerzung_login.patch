@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..c1ac40d 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -135,7 +135,7 @@ impl Client {
+                 b"&pass=",
+                 &escape(password),
+             ]),
+-            1024,
++            1023,
+         )
+     }
+ 

@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -224,7 +224,7 @@
+         plane.dump_time = 0;
+     }
+     if !has_max_speed {
+-        plane.max_speed = 55.555;
++        plane.max_speed = 55.556;
+     }
+     if !has_wing_area {
+         plane.wing_area = 0.0;

@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/height_matrix.rs b/terrain_core/src/height_matrix.rs
+index 58a97ed..a31711d 100644
+--- a/terrain_core/src/height_matrix.rs
++++ b/terrain_core/src/height_matrix.rs
+@@ -45,7 +45,7 @@ impl HeightMatrix {
+     pub fn fill(&mut self, map: &RasterMap, bounds: &GeoBounds, size: (u32, u32), interpolate: bool) {
+         self.set_size(size);
+         let delta_y = bounds.get_height() / (size.1 as f64);
+-        let mut latitude = bounds.get_north();
++        let mut latitude = bounds.get_north() - delta_y * 0.5;
+         let mut off = 0usize;
+         for _ in 0..size.1 {
+             map.scan_line(

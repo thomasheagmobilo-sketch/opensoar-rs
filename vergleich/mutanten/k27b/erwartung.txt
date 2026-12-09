@@ -1,0 +1,19 @@
+# <name> <modul> rot|gleich <Begruendung bei gleich>
+t_lease_redraw k27b_task rot
+t_goto_pruefung k27b_task rot
+t_mc_vorzeichen k27b_task rot
+t_puffer k27b_task rot
+t_redraw k27b_task rot
+t_laden_leer k27b_task rot
+s_lauter k27b_settings rot
+s_deadband k27b_settings rot
+s_ballast_grenze k27b_settings rot
+s_declutter_set k27b_settings rot
+s_terrain_senden k27b_settings rot
+s_terrain_folge k27b_settings rot
+s_profil_reihenfolge k27b_settings rot
+s_vario_profil k27b_settings rot
+a_liste k27b_airspace rot
+a_mc_min k27b_airspace rot
+a_warnungen k27b_airspace rot
+a_quittieren k27b_airspace rot

@@ -1,0 +1,11 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.211919655 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.212095697 +0100
+@@ -12,7 +12,7 @@
+ use engine_contest::ContestSettings;
+ use crate::state::{DerivedInfo, MoreData};
+ 
+-const FULL_TRACE_SIZE: u32 = 1024;
++const FULL_TRACE_SIZE: u32 = 1000;
+ const CONTEST_TRACE_SIZE: u32 = 256;
+ const SPRINT_TRACE_SIZE: u32 = 128;
+ /// full_trace_no_thin_time = 2 min

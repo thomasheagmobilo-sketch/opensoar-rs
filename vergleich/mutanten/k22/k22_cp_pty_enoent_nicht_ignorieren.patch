@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.283752034 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.283988076 +0100
+@@ -107,7 +107,7 @@
+                 return err("No pty path configured");
+             }
+             if let Err(e) = be.unlink(&cfg.path)
+-                && !e.enoent
++                && true
+             {
+                 return Err(format!("Failed to delete pty: {}", e.text));
+             }

@@ -1,0 +1,31 @@
+diff --git a/src/Weather/NOAAGlue.cpp b/src/Weather/NOAAGlue.cpp
+index d14ce9e03f..a418ea2fb4 100644
+--- a/src/Weather/NOAAGlue.cpp
++++ b/src/Weather/NOAAGlue.cpp
+@@ -6,6 +6,7 @@
+ #include "Profile/Profile.hpp"
+ 
+ #include <algorithm>
++#include <string>
+ 
+ NOAAStore *noaa_store;
+ 
+@@ -40,14 +41,11 @@ NOAAStore::LoadFromProfile()
+ void
+ NOAAStore::SaveToProfile()
+ {
+-  char buffer[120], *p = buffer;
++  std::string buffer;
+   for (auto i = begin(), e = end(); i != e; ++i) {
+-    const char *code = i->code;
+-    p = std::copy_n(code, strlen(code), p);
+-    *p++ = ',';
++    buffer.append(i->code);
++    buffer.push_back(',');
+   }
+ 
+-  *p = '\0';
+-
+-  Profile::Set(ProfileKeys::WeatherStations, buffer);
++  Profile::Set(ProfileKeys::WeatherStations, buffer.c_str());
+ }

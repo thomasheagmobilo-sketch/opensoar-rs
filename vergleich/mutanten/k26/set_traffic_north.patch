@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -111,7 +111,7 @@
+ 
+ impl TrafficSettings {
+     pub const fn defaults() -> Self {
+-        Self { enable_gauge: true, auto_close_dialog: false, auto_zoom: true, north_up: false, radar_zoom: 4, gauge_location: 10 }
++        Self { enable_gauge: true, auto_close_dialog: false, auto_zoom: true, north_up: true, radar_zoom: 4, gauge_location: 10 }
+     }
+ }
+ 

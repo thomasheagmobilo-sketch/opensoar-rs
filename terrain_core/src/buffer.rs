@@ -2,6 +2,7 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 //! AllocatedGrid (util), RasterBuffer.hpp/.cpp (ohne Decoder).
 
+use crate::dda::Dda;
 use crate::types::{RasterLocation, SUBPIXEL_BITS, TerrainHeight, calc_subpixel};
 
 /// `AllocatedGrid<T>`: wächst nur (`GrowDiscard`), schrumpft nie;
@@ -149,14 +150,20 @@ impl RasterBuffer {
     pub fn get_interpolated_xy(&self, lx: u32, ly: u32, ix: u32, iy: u32) -> TerrainHeight {
         assert!(self.is_defined());
         let size = self.get_size();
-        assert!(lx < size.x);
-        assert!(ly < size.y);
+        Self::interp_raw(self.data.raw(), size.x, size.y, lx, ly, ix, iy)
+    }
+
+    /// Kern von `get_interpolated_xy` mit vorab geholter Rastergröße (tempo2: Schleifen in
+    /// `scan_line` holen Größe und Rohfeld einmal statt je Punkt). Gleiche Prüfungen und Rechnung.
+    #[inline(always)]
+    fn interp_raw(raw: &[TerrainHeight], w: u32, h: u32, lx: u32, ly: u32, ix: u32, iy: u32) -> TerrainHeight {
+        assert!(lx < w);
+        assert!(ly < h);
         assert!(ix < 0x100);
         assert!(iy < 0x100);
-        let dx: usize = if lx == size.x.wrapping_sub(1) { 0 } else { 1 };
-        let dy: usize = if ly == size.y.wrapping_sub(1) { 0 } else { size.x as usize };
-        let base = self.linear(RasterLocation::new(lx, ly));
-        let raw = self.data.raw();
+        let dx: usize = if lx == w.wrapping_sub(1) { 0 } else { 1 };
+        let dy: usize = if ly == h.wrapping_sub(1) { 0 } else { w as usize };
+        let base = ly as usize * w as usize + lx as usize;
         let tm = raw[base];
         let t10 = raw[base + dx];
         let t01 = raw[base + dy];
@@ -213,14 +220,13 @@ impl RasterBuffer {
         if interpolate && (dx.wrapping_abs() as u32) < limit {
             let (cy, iy) = calc_subpixel(y);
             size -= 1;
-            let mut i: i32 = 0;
-            while i as u32 <= size {
-                let (cx, ix) = calc_subpixel(
-                    ax.wrapping_add((i.wrapping_mul(dx) / size as i32) as u32),
-                );
-                buffer[out] = self.get_interpolated_xy(cx, cy, ix, iy);
-                out += 1;
-                i += 1;
+            assert!(self.is_defined());
+            let (w, h) = (self.data.get_width(), self.data.get_height());
+            let raw = self.data.raw();
+            let mut dda = Dda::new(dx, size as i32);
+            for slot in &mut buffer[..size as usize + 1] {
+                let (cx, ix) = calc_subpixel(ax.wrapping_add(dda.step() as u32));
+                *slot = Self::interp_raw(raw, w, h, cx, cy, ix, iy);
             }
         } else if dx > 0 {
             let mut src = self.linear(RasterLocation::new(
@@ -238,12 +244,10 @@ impl RasterBuffer {
             let src = self.linear(RasterLocation::new(0, y >> SUBPIXEL_BITS));
             let raw = self.data.raw();
             size -= 1;
-            let mut i: i32 = 0;
-            while i as u32 <= size {
-                let cx = ax.wrapping_add((i.wrapping_mul(dx) / size as i32) as u32);
-                buffer[out] = raw[src + (cx >> SUBPIXEL_BITS) as usize];
-                out += 1;
-                i += 1;
+            let mut dda = Dda::new(dx, size as i32);
+            for slot in &mut buffer[..size as usize + 1] {
+                let cx = ax.wrapping_add(dda.step() as u32);
+                *slot = raw[src + (cx >> SUBPIXEL_BITS) as usize];
             }
         }
     }
@@ -274,30 +278,26 @@ impl RasterBuffer {
         let dxv = b.x.wrapping_sub(a.x) as i32;
         let dyv = b.y.wrapping_sub(a.y) as i32;
         let limit = 2u32.wrapping_mul(size) << SUBPIXEL_BITS;
-        let mut out = 0usize;
         if interpolate && ((dxv.wrapping_abs().wrapping_add(dyv.wrapping_abs())) as u32) < limit {
-            let mut i: i32 = 0;
-            while i as u32 <= size {
-                let (cx, ix) = calc_subpixel(
-                    a.x.wrapping_add((i.wrapping_mul(dxv) / size as i32) as u32),
-                );
-                let (cy, iy) = calc_subpixel(
-                    a.y.wrapping_add((i.wrapping_mul(dyv) / size as i32) as u32),
-                );
-                buffer[out] = self.get_interpolated_xy(cx, cy, ix, iy);
-                out += 1;
-                i += 1;
+            assert!(self.is_defined());
+            let (w, h) = (self.data.get_width(), self.data.get_height());
+            let raw = self.data.raw();
+            let mut ddx = Dda::new(dxv, size as i32);
+            let mut ddy = Dda::new(dyv, size as i32);
+            for slot in &mut buffer[..size as usize + 1] {
+                let (cx, ix) = calc_subpixel(a.x.wrapping_add(ddx.step() as u32));
+                let (cy, iy) = calc_subpixel(a.y.wrapping_add(ddy.step() as u32));
+                *slot = Self::interp_raw(raw, w, h, cx, cy, ix, iy);
             }
         } else {
-            let mut i: i32 = 0;
-            while i as u32 <= size {
+            let mut ddx = Dda::new(dxv, size as i32);
+            let mut ddy = Dda::new(dyv, size as i32);
+            for slot in &mut buffer[..size as usize + 1] {
                 let c = RasterLocation::new(
-                    a.x.wrapping_add((i.wrapping_mul(dxv) / size as i32) as u32),
-                    a.y.wrapping_add((i.wrapping_mul(dyv) / size as i32) as u32),
+                    a.x.wrapping_add(ddx.step() as u32),
+                    a.y.wrapping_add(ddy.step() as u32),
                 );
-                buffer[out] = self.get(c.shr(SUBPIXEL_BITS));
-                out += 1;
-                i += 1;
+                *slot = self.get(c.shr(SUBPIXEL_BITS));
             }
         }
     }

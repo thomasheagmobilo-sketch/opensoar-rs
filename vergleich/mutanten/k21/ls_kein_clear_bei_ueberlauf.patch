@@ -1,0 +1,10 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.806048938 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.806283147 +0100
+@@ -81,7 +81,6 @@
+             let room = self.buffer.write();
+             if room == 0 {
+                 // Überlauf: Puffer leeren; "continue" springt zur Bedingung data < end
+-                self.buffer.clear();
+                 if pos < s.len() {
+                     continue;
+                 }

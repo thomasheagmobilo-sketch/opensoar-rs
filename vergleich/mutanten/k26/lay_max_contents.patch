@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -11,7 +11,7 @@
+ pub const BORDER_LEFT: i32 = 1 << 4;
+ 
+ /// `InfoBoxSettings::MAX_CONTENTS` (Panel::MAX_CONTENTS)
+-pub const MAX_CONTENTS: usize = 24;
++pub const MAX_CONTENTS: usize = 25;
+ 
+ const CONTROLHEIGHTRATIO: f64 = 7.4;
+ 

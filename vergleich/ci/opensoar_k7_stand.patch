@@ -1,0 +1,91 @@
+diff --git a/src/Tracking/SkyLines/Data.hpp b/src/Tracking/SkyLines/Data.hpp
+index e724e1b99f..8977466c98 100644
+--- a/src/Tracking/SkyLines/Data.hpp
++++ b/src/Tracking/SkyLines/Data.hpp
+@@ -4,12 +4,15 @@
+ #pragma once
+ 
+ #include "Geo/GeoPoint.hpp"
++#include "Math/Angle.hpp"
+ #include "thread/Mutex.hxx"
+ #include <string>
+ 
+ #include <map>
+ #include <list>
+ #include <chrono>
++#include <optional>
++#include <ctime>
+ 
+ #include <cstdint>
+ 
+@@ -29,6 +32,23 @@ struct Data {
+     GeoPoint location;
+     int altitude;
+ 
++    /** Heading for the glider symbol + climb rate (m/s) for its colour
++        (WeGlide/OGN live aircraft; 0 if unknown). */
++    Angle bearing = Angle::Zero();
++    double vario = 0;
++
++    /** Netto climb rate (m/s), i.e. vario corrected for the glider's own
++        sink -- only OGN sends this; unset (nullopt) for WeGlide. */
++    std::optional<double> netto;
++
++    /** Turn rate (°/s), OGN only; 0 if unknown. */
++    double turn = 0;
++
++    /** Unix time of the last beacon this fix came from; 0 = unknown (e.g.
++        WeGlide, which sends no timestamp). Used to age/fade the symbol and
++        to decide which of two sources "wins" for a duplicate id. */
++    time_t ts = 0;
++
+     Traffic() = default;
+     constexpr Traffic(Time _time, GeoPoint _location,
+                       int _altitude) noexcept
+diff --git a/src/Tracking/SkyLines/Queue.hpp b/src/Tracking/SkyLines/Queue.hpp
+index 03b4ef2633..fb76fa6a2a 100644
+--- a/src/Tracking/SkyLines/Queue.hpp
++++ b/src/Tracking/SkyLines/Queue.hpp
+@@ -4,6 +4,7 @@
+ #pragma once
+ 
+ #include "Protocol.hpp"
++#include "util/ByteOrder.hxx"
+ #include "util/OverwritingRingBuffer.hpp"
+ 
+ #include <cstdint>
+@@ -28,8 +29,15 @@ public:
+   }
+ 
+   void Push(const FixPacket &packet) {
+-    if (!IsEmpty() && (packet.time > queue.last().time &&
+-                       queue.last().time + MIN_PERIOD_MS < packet.time))
++    /* FixPacket::time is stored big-endian (see Assemble.cpp); decode
++       both timestamps before comparing, otherwise the ordering is
++       meaningless on little-endian targets.  Drop the packet only when
++       it is newer than the last one but closer than MIN_PERIOD_MS, so
++       we don't queue any faster than that (and keep fixes after a
++       backwards time step / midnight rollover). */
++    if (!IsEmpty() &&
++        FromBE32(packet.time) > FromBE32(queue.last().time) &&
++        FromBE32(packet.time) < FromBE32(queue.last().time) + MIN_PERIOD_MS)
+       return;
+ 
+     queue.push(packet);
+diff --git a/src/Tracking/TrackingGlue.hpp b/src/Tracking/TrackingGlue.hpp
+index 9edb51ec36..3102566e26 100644
+--- a/src/Tracking/TrackingGlue.hpp
++++ b/src/Tracking/TrackingGlue.hpp
+@@ -49,6 +49,12 @@ public:
+   const SkyLinesTracking::Data &GetSkyLinesData() const {
+     return skylines_data;
+   }
++
++  // Mutable access so external live sources (e.g. WeGlide/OGN live aircraft)
++  // can feed traffic into the SkyLines traffic display.
++  SkyLinesTracking::Data &GetSkyLinesData() {
++    return skylines_data;
++  }
+ };
+ 
+ #endif /* HAVE_TRACKING */

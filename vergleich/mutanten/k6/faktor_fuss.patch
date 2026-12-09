@@ -1,0 +1,13 @@
+diff --git a/basis_core/src/units/descriptor.rs b/basis_core/src/units/descriptor.rs
+index 3b3e318..26888c7 100644
+--- a/basis_core/src/units/descriptor.rs
++++ b/basis_core/src/units/descriptor.rs
+@@ -21,7 +21,7 @@ pub const UNIT_DESCRIPTORS: [UnitDescriptor; 28] = [
+     UnitDescriptor { name: Some("m/s"), factor_to_user: 1.0, offset_to_user: 0.0 },
+     UnitDescriptor { name: Some("fpm"), factor_to_user: 196.850394, offset_to_user: 0.0 },
+     UnitDescriptor { name: Some("m"), factor_to_user: 1.0, offset_to_user: 0.0 },
+-    UnitDescriptor { name: Some("ft"), factor_to_user: 3.2808399, offset_to_user: 0.0 },
++    UnitDescriptor { name: Some("ft"), factor_to_user: 3.28084, offset_to_user: 0.0 },
+     UnitDescriptor { name: Some("FL"), factor_to_user: 0.032808399, offset_to_user: 0.0 },
+     UnitDescriptor { name: Some("K"), factor_to_user: 1.0, offset_to_user: 0.0 },
+     UnitDescriptor { name: Some("°C"), factor_to_user: 1.0, offset_to_user: -CELSIUS_OFFSET },

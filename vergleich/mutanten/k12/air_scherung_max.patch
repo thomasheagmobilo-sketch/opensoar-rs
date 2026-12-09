@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.071590492 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.071795742 +0100
+@@ -30,7 +30,7 @@
+ use engine_glide::thermal_band::thermal_encounter_collection::ThermalEncounterCollection;
+ 
+ const THERMAL_TIME_MIN: f64 = 45.0;
+-const THERMAL_SHEAR_RATIO_MAX: f64 = 10.0;
++const THERMAL_SHEAR_RATIO_MAX: f64 = 9.0;
+ const DEFAULT_TAKEOFF_SPEED: f64 = 10.0;
+ const CLIMB_RATE_G_MIN: f64 = 0.25;
+ const LOW_PASS_FILTER_VARIO_LD_ALPHA: f64 = 0.3;

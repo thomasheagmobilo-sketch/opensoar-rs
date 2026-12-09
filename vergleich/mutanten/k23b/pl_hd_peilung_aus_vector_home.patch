@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -47,7 +47,7 @@
+     }
+ 
+     let glide_state = GlideState::new(
+-        basic.location.distance_bearing(&settings.poi.home_location),
++        calc.common_stats.vector_home,
+         settings.poi.home_elevation + settings.task.safety_height_arrival,
+         basic.nav_altitude,
+         calc.get_wind_or_zero(),

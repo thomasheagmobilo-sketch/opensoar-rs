@@ -1,0 +1,11 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.106985711 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.107230503 +0100
+@@ -47,7 +47,7 @@
+     }
+     /// `Write()`: bei leer Clear, bei tail==size Shift; liefert den freien Platz am Ende.
+     pub fn write_space(&mut self) -> usize {
+-        if self.is_empty() {
++        if false {
+             self.clear();
+         } else if self.tail == BUFFER_SIZE {
+             self.shift();

@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..8f739e7 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -346,7 +346,6 @@ impl<H: InputHost> InputEvents<H> {
+                     b"zoom out" => self.host.traffic_widget("ZoomOut"),
+                     b"northup toggle" => self.host.traffic_widget("ToggleNorthUp"),
+                     b"details" => self.host.traffic_widget("OpenDetails"),
+-                    b"label toggle" => self.host.traffic_widget("SwitchData"),
+                     _ => {}
+                 }
+             }

@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.677237536 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.677585121 +0100
+@@ -338,7 +338,7 @@
+     let mut list = Vec::new();
+     for area in 0..AREA_NAMES.len() as u32 {
+         for step in 2..=6u32 {
+-            let mut info = OverlayInfo { type_: 0, area, level: 3000, step, label: Vec::new(), path: None };
++            let mut info = OverlayInfo { type_: 0, area, level: 3001, step, label: Vec::new(), path: None };
+             make_overlay_label(&mut info);
+             find_latest_overlay(&mut info, cache_path, now);
+             list.push(info);

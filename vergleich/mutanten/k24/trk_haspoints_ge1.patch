@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.430794487 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.430969195 +0100
+@@ -124,7 +124,7 @@
+     }
+ 
+     pub fn has_points(&self) -> bool {
+-        self.points.len() >= 2
++        self.points.len() >= 1
+     }
+ 
+     pub fn get_points(&self) -> &[PixelPoint] {

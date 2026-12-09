@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -115,7 +115,7 @@
+ 
+ /// UpdateInfoBoxFreeRAM (im Original nur ein Überbleibsel aus WinCE)
+ pub fn update_free_ram(data: &mut InfoBoxData) {
+-    data.set_invalid();
++    data.set_value(b"0");
+ }
+ 
+ /// InfoBoxContentHorizon::Update
