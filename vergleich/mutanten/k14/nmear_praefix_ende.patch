@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..cf1b34a 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -150,7 +150,7 @@ impl<'a> PortNmeaReader<'a> {
+                 None => return Ok(None),
+             };
+             let line = self.cstr_at(i);
+-            if line.starts_with(prefix) {
++            if line.ends_with(prefix) {
+                 return Ok(Some(line[prefix.len()..].to_vec()));
+             }
+         }

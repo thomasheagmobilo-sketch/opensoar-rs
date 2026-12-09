@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -303,7 +303,7 @@
+             l.vario.left = sub_u(rc.right, w.wrapping_mul(3) / 2);
+             l.vario.right = rc.right;
+             l.vario.top = rc.top;
+-            l.vario.bottom = add_u(rc.top, h.wrapping_mul(4));
++            l.vario.bottom = add_u(rc.top, h.wrapping_mul(3));
+ 
+             right = l.vario.left;
+             rc.top = make_top_row(w, h, &mut pos[0..4], rc.left, right, rc.top);

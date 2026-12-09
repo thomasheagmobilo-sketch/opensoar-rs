@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..5f69640 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -274,7 +274,7 @@ impl<'a> Kontext<'a> {
+         let zeit = self.p.uhr_versatz_s + t;
+         let mut r = rw.steigrate(ort, zeit);
+         if let Some(c) = self.felder.vertrauen {
+-            r *= c.vertrauen(ort, zeit).clamp(0.0, 1.0);
++            r *= c.vertrauen(ort, zeit).clamp(0.0, 1.0).max(1.0);
+         }
+         r
+     }

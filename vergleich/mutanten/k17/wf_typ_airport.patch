@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:01.857246136 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:01.858133972 +0100
+@@ -65,7 +65,7 @@
+ fn compare_type(waypoint: &Waypoint, type_: TypeFilter, v: &FAITrianglePointValidator) -> bool {
+     match type_ {
+         TypeFilter::All => true,
+-        TypeFilter::Airport => waypoint.is_airport(),
++        TypeFilter::Airport => waypoint.is_landable(),
+         TypeFilter::Landable => waypoint.is_landable(),
+         TypeFilter::Turnpoint => waypoint.is_turnpoint(),
+         TypeFilter::Start => waypoint.is_startpoint(),

@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..f0d65cc 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -289,8 +289,8 @@ fn abort_task<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         },
+     }
+     common_stats(h);
+-    trigger_redraw(h);
+     h.aufruf(Aufruf::LeaseEnde);
++    trigger_redraw(h);
+ }
+ 
+ /// `eventTaskLoad`

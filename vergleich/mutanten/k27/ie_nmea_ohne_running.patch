@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..0271687 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -262,9 +262,6 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `processNmea_real()`
+     pub fn process_nmea_real(&mut self, ne_id: u32) -> bool {
+-        if !self.host.global_running() {
+-            return false;
+-        }
+         if ne_id as usize >= NE_COUNT {
+             return false;
+         }

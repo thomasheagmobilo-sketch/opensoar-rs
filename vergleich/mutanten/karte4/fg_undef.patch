@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..7a69b7e 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -130,7 +130,7 @@ impl FinalGlideBarRenderer<'_> {
+         let solution = &calculated.solution;
+         let solution_mc0 = &calculated.solution_mc0;
+ 
+-        if !calculated.task_valid || !solution.is_ok() || !solution_mc0.is_defined() {
++        if !calculated.task_valid || !solution.is_ok() || solution_mc0.is_defined() {
+             return;
+         }
+ 

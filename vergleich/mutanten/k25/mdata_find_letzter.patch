@@ -1,0 +1,20 @@
+diff --git a/eingabe/src/menu_data.rs b/eingabe/src/menu_data.rs
+index 79846e1..4320dad 100644
+--- a/eingabe/src/menu_data.rs
++++ b/eingabe/src/menu_data.rs
+@@ -75,12 +75,13 @@ impl Menu {
+ 
+     /// `FindByEvent(event)`: erster Platz mit diesem Ereignis, sonst -1 (auch für Ereignis 0 trifft ein leerer Platz).
+     pub fn find_by_event(&self, event: u32) -> i32 {
++        let mut r = -1;
+         for (i, it) in self.items.iter().enumerate() {
+             if it.event == event {
+-                return i as i32;
++                r = i as i32;
+             }
+         }
+-        -1
++        r
+     }
+ }
+ 

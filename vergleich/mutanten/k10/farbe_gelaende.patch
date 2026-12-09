@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/look.rs b/kreuzschnitt/src/look.rs
+--- a/kreuzschnitt/src/look.rs
++++ b/kreuzschnitt/src/look.rs
+@@ -102,7 +102,7 @@
+     /// `CrossSectionLook::Initialise(grid_font)`
+     pub fn new(grid_font: Font) -> Self {
+         let text_color = Color::black();
+-        let terrain_color = Color::rgb(0x80, 0x45, 0x15);
++        let terrain_color = Color::rgb(0x81, 0x45, 0x15);
+         let sea_color = Color::rgb(0xbd, 0xc5, 0xd5);
+         Self {
+             background_color: Color::white(),

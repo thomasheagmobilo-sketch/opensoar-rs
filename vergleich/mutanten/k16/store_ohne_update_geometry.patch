@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -113,7 +113,7 @@
+         }
+         match &mut self.task {
+             None => self.valid = false,
+-            Some(t) => t.update_geometry(),
++            Some(_) => {}
+         }
+         self.task.as_ref()
+     }

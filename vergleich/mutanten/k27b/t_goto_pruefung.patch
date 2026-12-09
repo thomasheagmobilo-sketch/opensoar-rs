@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..fe6d614 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -279,7 +279,7 @@ fn abort_task<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         _ => match h.task_mode() {
+             AufgabenModus::None | AufgabenModus::Ordered => h.aufruf(Aufruf::Abort),
+             AufgabenModus::Goto => {
+-                if h.check_ordered_task() {
++                if !h.check_ordered_task() {
+                     h.aufruf(Aufruf::Resume);
+                 } else {
+                     h.aufruf(Aufruf::Abort);

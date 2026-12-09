@@ -1,0 +1,38 @@
+# k15-Gegenversuche (N=2000): Ziel/Landung, Treiber-Operationen, Auto-MC, Ereignisse, Wettbewerb
+k15_bb_save_finish_leer k13_glide rot
+k15_bb_restore_finish_leer k13_glide rot
+k15_bb_restore_ohne_flug_behalten k13_glide rot
+k15_gc_landung_ohne_restore k13_glide rot
+k15_gc_landung_immer_restore k13_glide rot
+k15_gc_landung_nie_restore k13_glide rot
+k15_gc_finish_ohne_speichern k13_glide rot
+k15_gc_takeoff_ohne_speichern k13_glide rot
+k15_gc_finish_nur_steigend k13_glide rot
+k15_gc_finish_nie k13_glide rot
+k15_gc_start_ohne_stats_reset k13_glide rot
+k15_gc_start_ohne_bb_start k13_glide rot
+k15_gc_expire_leer k13_glide gleich GlideComputer::expire (glide_computer.rs 166-169) ruft expire mit der Uhr des letzten GPS-Satzes auf; Verfallsfenster 3 s bzw. 1 h gegen Werte, die im selben Schritt aktualisiert wurden - im Treiber verfaellt nichts (Pfad wird ausgefuehrt und per Abdeckung belegt, die Wirkung bleibt im Zustandshash unsichtbar).
+k15_gc_clear_airspaces_leer k13_glide rot
+k15_gc_contest_incremental_leer k13_glide gleich Treiber ruft set_contest_incremental nur mit true auf (false loest in Rust einen Assert aus, siehe ContestManager), true ist schon die Voreinstellung (contest_computer.rs 30) - aequivalenter Mutant.
+k15_tc_contest_incremental_leer k13_glide gleich wie vorher: nur true wird gesetzt, Voreinstellung ist true.
+k15_cc_incremental_leer k13_glide gleich wie vorher: nur true wird gesetzt, Voreinstellung ist true.
+k15_gc_initialise_teilweise k13_glide rot
+k15_gc_initialise_leer k13_glide rot
+k15_tc_auto_mc_mc_verschoben k13_glide rot
+k15_tc_auto_mc_nie_bereit k13_glide rot
+k15_tc_auto_mc_zeit k13_glide rot
+k15_tm_auto_mc_cruise_invertiert k13_glide rot
+k15_tm_auto_mc_fallback_grenze k13_glide rot
+k15_tm_auto_mc_ort_ungueltig k13_glide rot
+k15_ot_ziel_nicht_beendet k13_glide rot
+k15_ot_ziel_ereignis_wiederholt k13_glide rot
+k15_ot_start_ereignis_gleich k13_glide rot
+k15_ev_landung_als_start k13_glide rot
+k15_ev_steigen_als_gleiten k13_glide rot
+k15_ev_endanflug_als_reise k13_glide rot
+k15_ev_flarm_verkehr_schwelle k13_glide rot
+k15_ev_flarm_kein_verkehr k13_glide gleich rx waechst im Treiber nur in Schritten +1 modulo 4 (0,1,2,3,0), der Uebergang 1 nach 0 kommt nie vor; last_traffic ist beim Wechsel auf 0 immer 3, daher aendert `> 1` statt `> 0` nichts (aequivalent fuer die erreichbaren Folgen).
+k15_ev_team_position_radius k13_glide rot
+k15_ev_reset_flug_vergessen k13_glide gleich GlideComputerEvents::reset wird von GlideComputer nicht aufgerufen (nur Rust-API/Unit-Test), im Treiber nicht erreichbar; per Unit-Test events::tests_k15 abgedeckt.
+k15_cc_handicap_ignoriert k13_glide rot
+k15_cc_exhaustive_ergebnis_invertiert k13_glide gleich Rueckgabewert von ContestComputer::solve_exhaustive wird vom einzigen Aufrufer (task_computer.rs 212) verworfen; der invertierte Wert erreicht keinen Zustand - aequivalent.

@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.374349907 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.374511699 +0100
+@@ -67,7 +67,6 @@
+             return false;
+         }
+ 
+-        self.drag_last = p;
+ 
+         let direction = get_direction(dx, dy);
+         if direction == 0 {

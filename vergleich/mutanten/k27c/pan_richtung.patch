@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..03e4fa2 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -104,7 +104,7 @@ pub fn pan<H: KartenHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         b"toggle" => h.aufruf(KartenAufruf::TogglePan),
+         b"on" => h.aufruf(KartenAufruf::EnterPan),
+         b"off" => h.aufruf(KartenAufruf::LeavePan),
+-        b"up" => pan_cursor(h, 0, 1),
++        b"up" => pan_cursor(h, 0, -1),
+         b"down" => pan_cursor(h, 0, -1),
+         b"left" => pan_cursor(h, 1, 0),
+         b"right" => pan_cursor(h, -1, 0),

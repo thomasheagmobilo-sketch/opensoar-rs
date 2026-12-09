@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/type_strings.rs b/taskdateien/src/type_strings.rs
+--- a/taskdateien/src/type_strings.rs
++++ b/taskdateien/src/type_strings.rs
+@@ -11,7 +11,7 @@
+     "FAI triangle",
+     "FAI out and return",
+     "FAI goal",
+-    "Racing",
++    "racing",
+     "AAT",
+     "Modified area task (MAT)",
+     "Mixed",

@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/chart_renderer.rs b/kreuzschnitt/src/chart_renderer.rs
+--- a/kreuzschnitt/src/chart_renderer.rs
++++ b/kreuzschnitt/src/chart_renderer.rs
+@@ -210,7 +210,7 @@
+         while xval <= self.x.max {
+             let xmin = self.screen_x(xval);
+             if !(xmin < self.rc_chart.left || xmin > self.rc.right) {
+-                let style = if xval == 0.0 { ChartStyle::GridZero } else { ChartStyle::Grid };
++                let style = if xval == 1.0 { ChartStyle::GridZero } else { ChartStyle::Grid };
+                 canvas.select_pen(self.look.get_pen(style));
+                 canvas.draw_line(PixelPoint::new(xmin, y0), PixelPoint::new(xmin, y1));
+                 let text = format_tic_text(xval * unit_step / tic_step);

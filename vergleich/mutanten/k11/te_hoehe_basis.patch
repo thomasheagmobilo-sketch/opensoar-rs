@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -194,7 +194,7 @@
+         basic.energy_height = 0.0;
+     }
+ 
+-    basic.te_altitude = basic.nav_altitude + basic.energy_height;
++    basic.te_altitude = basic.gps_altitude + basic.energy_height;
+ }
+ 
+ fn compute_gps_vario(basic: &mut MoreData, last: &MoreData, last_gps: &MoreData) {

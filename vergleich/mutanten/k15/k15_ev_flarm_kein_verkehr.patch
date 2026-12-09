@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.500727256 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.500935882 +0100
+@@ -148,7 +148,7 @@
+             if flarm.status.rx > 0 && self.last_traffic == 0 {
+                 // traffic has appeared..
+                 events.push(Event::Gce(Gce::FlarmTraffic));
+-            } else if flarm.status.rx == 0 && self.last_traffic > 0 {
++            } else if flarm.status.rx == 0 && self.last_traffic > 1 {
+                 // traffic has disappeared..
+                 events.push(Event::Gce(Gce::FlarmNoTraffic));
+             }

@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.625056849 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.625524975 +0100
+@@ -305,7 +305,7 @@
+ pub fn overlay_pattern(info: &OverlayInfo) -> Vec<u8> {
+     let mut pattern = StaticString::<256>::new();
+     let text = format!(
+-        "{}_{}_lv_{:06}_p_{:03}_*.tiff",
++        "{}_{}_lv_{:05}_p_{:03}_*.tiff",
+         TYPE_NAMES[info.type_ as usize], AREA_NAMES[info.area as usize], info.level, info.step
+     );
+     pattern.format(text.as_bytes());

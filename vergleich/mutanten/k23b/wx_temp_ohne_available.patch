@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -20,7 +20,7 @@
+ 
+ /// UpdateInfoBoxTemperature
+ pub fn update_temperature(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.temperature_available {
++    if false {
+         data.set_invalid();
+         return;
+     }

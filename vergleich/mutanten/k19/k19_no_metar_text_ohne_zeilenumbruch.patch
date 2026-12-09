@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.337304502 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.337633795 +0100
+@@ -190,9 +190,6 @@
+     while buf[p] != b'\n' && buf[p] != 0 {
+         p += 1;
+     }
+-    if buf[p] == 0 {
+-        return Err("Malformed METAR text");
+-    }
+     while buf[p] != b'/' && buf[p] != 0 {
+         p += 1;
+     }

@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -185,7 +185,7 @@
+         serialise_point(node, tp, false);
+     }
+     for tp in task.get_optional_start_points() {
+-        serialise_point(node, tp, true);
++        serialise_point(node, tp, false);
+     }
+ }
+ 

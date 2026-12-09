@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.365961259 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.366194343 +0100
+@@ -121,7 +121,7 @@
+         None => {}
+     }
+     let Some(path) = path else { return err("No port path configured") };
+-    be.tty_open(path, cfg.baud_rate).map(Some)
++    be.tty_open(path, cfg.tcp_port).map(Some)
+ }
+ 
+ /// `OpenPort()`: `Ok(Some(beschreibung))`; `Err(text)` = geworfener `runtime_error`/`system_error`.

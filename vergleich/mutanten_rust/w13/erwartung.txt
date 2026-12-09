@@ -1,0 +1,15 @@
+# w13: Gegenversuche zum exakten Reward-Planer; <name> <modul> rot|gleich <Begruendung bei gleich>
+# Pruefung ueber cargo test (engine_route/tests/reward_w13.rs): lokal vergleich/mutanten_rust/w13/pruefe.sh
+decke_auch_ohne_kauf reward_w13 rot
+delfin_faktor_falsch reward_w13 rot
+direktkante_aus reward_w13 rot
+dominanz_steigrate_falsch_herum reward_w13 rot
+gefahr_ignoriert reward_w13 rot
+gelaende_ignoriert reward_w13 rot
+gelaende_zu_grob_abgetastet reward_w13 rot
+heuristik_zu_gross reward_w13 rot
+kauf_zeit_falsch reward_w13 rot
+mindestrate_ignoriert reward_w13 rot
+reserve_ohne_verlust reward_w13 rot
+weiche_exakt_aus reward_w13 rot
+zeit_exakt_aus reward_w13 rot

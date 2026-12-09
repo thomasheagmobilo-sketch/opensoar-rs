@@ -1,0 +1,13 @@
+diff --git a/infoboxen/src/content/terrain.rs b/infoboxen/src/content/terrain.rs
+index 9160ce4..13d2215 100644
+--- a/infoboxen/src/content/terrain.rs
++++ b/infoboxen/src/content/terrain.rs
+@@ -7,7 +7,7 @@ use computer::state::{DerivedInfo, MoreData};
+ /// UpdateInfoBoxTerrainHeight
+ pub fn update_terrain_height(data: &mut InfoBoxData, calc: &DerivedInfo) {
+     let t = &calc.terrain;
+-    if !t.terrain_valid {
++    if t.terrain_valid {
+         data.set_invalid();
+         return;
+     }

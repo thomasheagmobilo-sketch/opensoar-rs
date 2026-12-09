@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/tile_cache.rs b/terrain_core/src/tile_cache.rs
+index 2eb5d90..ca8e060 100644
+--- a/terrain_core/src/tile_cache.rs
++++ b/terrain_core/src/tile_cache.rs
+@@ -209,7 +209,7 @@ impl RasterTileCache {
+         let raw = &mut self.overview.data.raw_mut()[dest..];
+         assert!(raw.len() >= (height - 1) * pitch + width);
+         for (drow, srow) in raw.chunks_mut(pitch).zip(m.data.chunks(skip * cols)).take(height) {
+-            for (d, c) in drow[..width].iter_mut().zip(srow[..=last].chunks(skip)) {
++            for (d, c) in drow[..width].iter_mut().zip(srow[1..].chunks(skip)) {
+                 *d = TerrainHeight::new(c[0] as i16);
+             }
+         }

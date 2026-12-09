@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..ef960c7 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -30,10 +30,6 @@ impl RateLimiter {
+     }
+ 
+     pub fn trigger(&mut self, now: i64) {
+-        if self.timer_pending {
+-            return;
+-        }
+-
+         let mut schedule = self.delay;
+         let elapsed = self.clock.elapsed(now);
+         if elapsed >= 0 && elapsed < self.period {

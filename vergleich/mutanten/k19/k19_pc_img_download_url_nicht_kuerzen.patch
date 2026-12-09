@@ -1,0 +1,10 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.471947087 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.472265213 +0100
+@@ -195,7 +195,6 @@
+     if !file_exists(&path) {
+         let mut url2 = PCMET_URI.to_vec();
+         url2.extend_from_slice(src);
+-        url2.truncate(URL_MAX);
+         net.download_to_file(&url2, &path, www.username.c_str(), www.password.c_str())?;
+     }
+     Ok(path)

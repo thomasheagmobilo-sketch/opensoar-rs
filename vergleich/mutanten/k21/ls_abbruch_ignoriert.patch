@@ -1,0 +1,11 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.830052288 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.830160830 +0100
+@@ -110,7 +110,7 @@
+                 }
+                 // Der Rest des Originals (memchr nach NUL in [line,end)) ist wirkungslos: strlen hat vorher
+                 // am ersten NUL angehalten, in [line,end) liegt also keins.
+-                if !line_received(&d[start..start + strlen]) {
++                if !line_received(&d[start..start + strlen]) && false {
+                     return false;
+                 }
+             }

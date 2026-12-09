@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/console_operation.rs b/ueberwachung/src/console_operation.rs
+index 5f05815..36bef11 100644
+--- a/ueberwachung/src/console_operation.rs
++++ b/ueberwachung/src/console_operation.rs
+@@ -39,7 +39,7 @@ impl OperationEnvironment for ConsoleOperationEnvironment {
+         self.quiet.is_cancelled()
+     }
+     fn set_cancel_handler(&mut self, handler: CancelHandler) {
+-        self.quiet.set_cancel_handler(handler);
++        let mut handler = handler; handler();
+     }
+     fn sleep(&mut self, duration: SteadyDuration) {
+         self.quiet.sleep(duration);

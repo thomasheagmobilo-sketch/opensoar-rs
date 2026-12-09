@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -167,7 +167,7 @@
+             scale: 100,
+             custom_dpi: 0, // automatisch
+             thermal_assistant_position: THERMAL_ASSISTANT_BOTTOM_LEFT_AVOID_IB,
+-            enable_airspace_warning_dialog: true,
++            enable_airspace_warning_dialog: false,
+             show_menu_button: platform.kobo,
+             show_zoom_button: false,
+             popup_message_position: POPUP_MESSAGE_TOP_LEFT,

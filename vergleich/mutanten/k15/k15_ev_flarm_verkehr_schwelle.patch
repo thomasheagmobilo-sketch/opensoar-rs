@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.496674621 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.496878497 +0100
+@@ -145,7 +145,7 @@
+         /* check for new traffic */
+         let flarm = &basic.flarm;
+         if flarm.status.available.is_valid() {
+-            if flarm.status.rx > 0 && self.last_traffic == 0 {
++            if flarm.status.rx > 1 && self.last_traffic == 0 {
+                 // traffic has appeared..
+                 events.push(Event::Gce(Gce::FlarmTraffic));
+             } else if flarm.status.rx == 0 && self.last_traffic > 0 {

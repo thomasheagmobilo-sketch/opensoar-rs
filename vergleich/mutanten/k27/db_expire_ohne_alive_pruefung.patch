@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..55a5178 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -206,10 +206,6 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn expire_wall_clock(&mut self, now: TimeStamp) {
+-        if !self.gps_info.alive.is_valid() {
+-            return;
+-        }
+-
+         let mut modified = false;
+         for basic in self.per_device_data.iter_mut() {
+             if !basic.alive.is_valid() {

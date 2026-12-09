@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..629a54d 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -172,7 +172,7 @@ pub fn scale_zoom<H: KartenHost + ?Sized>(h: &mut H, vswitch: i32) {
+     }
+     let mut value = h.map_scale();
+     if h.have_scale_list() {
+-        value = h.step_map_scale(value, -vswitch);
++        value = h.step_map_scale(value, vswitch);
+     } else {
+         match vswitch {
+             1 => value /= SQRT_2,

@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 21:09:49.451665170 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 21:09:49.452156838 +0100
+@@ -121,7 +121,7 @@
+             } else {
+                 0.0
+             };
+-            if task.update_auto_mc(&current_as, fallback_mc) {
++            if task.update_auto_mc(&current_as, fallback_mc) && false {
+                 calculated.provide_auto_mac_cready(basic.clock, task.get_glide_polar().get_mc());
+             }
+         }

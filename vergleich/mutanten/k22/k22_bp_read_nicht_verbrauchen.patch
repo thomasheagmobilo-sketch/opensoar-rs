@@ -1,0 +1,10 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.092565122 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.092808498 +0100
+@@ -112,7 +112,6 @@
+         let r = self.buffer.read();
+         let n = r.len().min(dest.len());
+         dest[..n].copy_from_slice(&r[..n]);
+-        self.buffer.consume(n);
+         n
+     }
+ 

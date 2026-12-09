@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..eceebbb 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -99,7 +99,6 @@ impl RateLimitedBlackboardListener {
+ 
+ impl BlackboardListener for RateLimitedBlackboardListener {
+     fn on_gps_update(&mut self, _basic: &MoreData) {
+-        self.basic = true;
+         self.limiter.trigger(self.now.get());
+     }
+ 

@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.980385050 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.980617259 +0100
+@@ -111,7 +111,6 @@
+         let Some(original_info) = get_regular_file_info(original_path) else {
+             return Err(FileError::Runtime("Cannot access cached file".to_string()));
+         };
+-        directory_create(&self.cache_path);
+         let path = self.make_cache_path(name);
+         delete(&path);
+         let mut os = FileOutputStream::create(&path)?;

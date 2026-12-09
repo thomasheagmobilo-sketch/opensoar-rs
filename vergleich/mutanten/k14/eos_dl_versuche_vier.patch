@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..6fff619 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -11,7 +11,7 @@ use crate::port::{runtime, Env, PResult, Port, MS};
+ use basis_core::time::{BrokenDate, BrokenTime};
+ 
+ const COMMUNICATION_TIMEOUT: i64 = 3000 * MS;
+-const MAX_ATTEMPT: u32 = 5;
++const MAX_ATTEMPT: u32 = 4;
+ 
+ /// Bis zu 5 Versuche; jede Ausnahme (auch Abbruch) wird bis zum letzten Versuch verschluckt.
+ fn with_retries<T>(mut f: impl FnMut() -> PResult<T>) -> PResult<T> {

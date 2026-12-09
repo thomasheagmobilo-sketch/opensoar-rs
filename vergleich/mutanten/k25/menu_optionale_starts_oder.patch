@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..4f00307 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -187,7 +187,7 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+             *invalid |= !s.active_has_next;
+             return Some(if next_is_final { "Finish Turnpoint" } else { "Next Turnpoint" });
+         } else if name == b"WaypointPrevious" {
+-            if has_optional_starts && !s.active_has_previous {
++            if has_optional_starts || !s.active_has_previous {
+                 return Some("Next Startpoint");
+             } else {
+                 *invalid |= !s.active_has_previous;

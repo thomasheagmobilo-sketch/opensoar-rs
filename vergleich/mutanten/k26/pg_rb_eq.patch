@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -255,7 +255,7 @@
+             return;
+         }
+         self.ui_state.pages.special_page.bottom = configured.bottom;
+-        if self.ui_state.pages.special_page == configured {
++        if self.ui_state.pages.special_page != configured {
+             self.ui_state.pages.special_page.set_undefined();
+         }
+         self.load_bottom(configured.bottom);

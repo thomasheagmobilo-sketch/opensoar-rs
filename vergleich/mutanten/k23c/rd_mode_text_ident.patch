@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/radio.rs
++++ b/infoboxen/src/content/radio.rs
+@@ -27,7 +27,7 @@
+         TransponderModeKind::Gnd => "GND",
+         TransponderModeKind::On => "ON",
+         TransponderModeKind::Alt => "ALT",
+-        TransponderModeKind::Ident => "IDENT",
++        TransponderModeKind::Ident => "ID",
+     }
+ }
+ 

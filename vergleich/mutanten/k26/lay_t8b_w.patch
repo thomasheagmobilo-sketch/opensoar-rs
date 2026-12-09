@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -501,7 +501,7 @@
+             h = row_height(sh, w);
+         }
+         G::Top8VarioBottom5 | G::Top8VarioBottom10 => {
+-            w = sw / 5;
++            w = sw / 6;
+             h = (f64::from(w) * 0.9) as u32;
+         }
+         G::Top12Vario | G::Top16Vario => {
