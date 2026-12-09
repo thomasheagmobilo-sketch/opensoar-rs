@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -189,7 +189,7 @@
+ /// `DeviceConfig::PortType`: nur die hier benutzten Werte
+ pub const PORT_TYPE_DISABLED: u8 = 0;
+ pub const PORT_TYPE_SERIAL: u8 = 1;
+-pub const PORT_TYPE_INTERNAL: u8 = 10;
++pub const PORT_TYPE_INTERNAL: u8 = 11;
+ 
+ /// Anzahl der Geräte (`NUMDEV`)
+ pub const NUMDEV: usize = 6;

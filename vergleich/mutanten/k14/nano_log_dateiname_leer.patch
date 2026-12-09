@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..2a1984a 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -107,7 +107,7 @@ fn read_filename(line: &mut NmeaInputLine, info: &mut RecordedFlightInfo) -> boo
+     // CopyString: Text + NUL, der Rest des Feldes bleibt unberührt
+     info.nano_filename[..s.len()].copy_from_slice(&s);
+     info.nano_filename[s.len()] = 0;
+-    info.nano_filename[0] != 0
++    true
+ }
+ 
+ fn parse_logbook_content(l: &[u8], info: &mut RecordedFlightInfo) -> bool {

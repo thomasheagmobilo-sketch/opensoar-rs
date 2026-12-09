@@ -1,0 +1,10 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:28.011594573 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:28.012055365 +0100
+@@ -40,7 +40,6 @@
+ fn predicted(settings: &ContestSettings, basic: &MoreData, current_leg: &ElementStat) -> TracePoint {
+     if !basic.time_available.is_valid()
+         || !basic.gps_altitude_available.is_valid()
+-        || !settings.predict
+         || !current_leg.location_remaining.is_valid()
+         || !current_leg.solution_remaining.is_defined()
+     {

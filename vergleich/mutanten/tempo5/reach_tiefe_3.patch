@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/flat_triangle_fan_tree.rs b/engine_route/src/flat_triangle_fan_tree.rs
+index 43a24ff..5c32ff6 100644
+--- a/engine_route/src/flat_triangle_fan_tree.rs
++++ b/engine_route/src/flat_triangle_fan_tree.rs
+@@ -10,7 +10,7 @@ use geo_core::flat::{AFlatGeoPoint, FlatBoundingBox, FlatGeoPoint, FlatProjectio
+ use geo_core::GeoPoint;
+ 
+ const BUFFER: u32 = 1;
+-const MAX_DEPTH: u32 = 4;
++const MAX_DEPTH: u32 = 3;
+ const MAX_VERTICES: u32 = 2000;
+ pub const MIN_STEP: u32 = 25;
+ pub const MAX_FANS: u32 = 300;

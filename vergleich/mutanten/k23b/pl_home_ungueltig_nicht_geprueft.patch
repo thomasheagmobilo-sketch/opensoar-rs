@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -13,7 +13,7 @@
+ /// UpdateInfoBoxHomeDistance
+ pub fn update_home_distance(data: &mut InfoBoxData, basic: &MoreData, calc: &DerivedInfo) {
+     let vector_home = &calc.common_stats.vector_home;
+-    if !vector_home.is_valid() {
++    if false {
+         data.set_invalid();
+         return;
+     }

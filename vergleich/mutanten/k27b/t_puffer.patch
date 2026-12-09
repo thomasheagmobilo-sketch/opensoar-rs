@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..bbab00f 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -328,7 +328,7 @@ fn task_transition<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+             t.extend(h.format_speed(s.ground_speed));
+             t.extend_from_slice(b"\r\nTime: ");
+             t.extend(h.format_local_time(s.time));
+-            let t = kuerzen(t, 120);
++            let t = kuerzen(t, 121);
+             h.aufruf(Aufruf::Meldung("Task start", Some(&t)));
+         }
+         b"next" => meldung(h, "Next turnpoint"),

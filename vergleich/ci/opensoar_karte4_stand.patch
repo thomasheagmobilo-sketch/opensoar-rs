@@ -1,0 +1,195 @@
+diff --git a/src/Renderer/AircraftRenderer.cpp b/src/Renderer/AircraftRenderer.cpp
+index 5a89d9955c..4df4c7851e 100644
+--- a/src/Renderer/AircraftRenderer.cpp
++++ b/src/Renderer/AircraftRenderer.cpp
+@@ -11,6 +11,109 @@
+ #include "Screen/Layout.hpp"
+ #include "util/Macros.hpp"
+ 
++#ifdef ENABLE_OPENGL
++#include "ui/canvas/Bitmap.hpp"
++#include "LocalPath.hpp"
++#include "system/Path.hpp"
++#include "ui/canvas/opengl/Texture.hpp"
++#include "ui/canvas/opengl/Shaders.hpp"
++#include "ui/canvas/opengl/Program.hpp"
++#include "ui/canvas/opengl/Scope.hpp"
++#include "ui/canvas/opengl/VertexPointer.hpp"
++#include "ui/opengl/System.hpp"
++#include "ui/canvas/Color.hpp"
++#include <cmath>
++
++/**
++ * Draw a GL_ALPHA (Type::MONO) bitmap centred on @p centre, rotated by @p angle
++ * and tinted with @p color. Mirrors the technique in MapWindowTraffic.cpp: the
++ * alpha shader only applies a translate, so we rotate the four quad corners in
++ * the CPU and feed them as the position attribute.
++ */
++static void
++DrawRotatedAlphaBitmap(const Bitmap &bitmap, PixelPoint centre,
++                       Angle angle, int draw_size, Color color) noexcept
++{
++  GLTexture &texture = *bitmap.GetNative();
++  const PixelSize tsize = texture.GetSize();
++  if (tsize.width == 0 || tsize.height == 0)
++    return;
++
++  const float hw = draw_size * 0.5f;
++  const float hh = hw * (float)tsize.height / (float)tsize.width;
++
++  const auto fa = angle.SinCos();        // {sin, cos}
++  const float s = (float)fa.first, c = (float)fa.second;
++
++  auto rot = [&](float x, float y) -> BulkPixelPoint {
++    return BulkPixelPoint(centre.x + (int)lroundf(x * c - y * s),
++                          centre.y + (int)lroundf(x * s + y * c));
++  };
++  const BulkPixelPoint vertices[] = {
++    rot(-hw, -hh), rot(hw, -hh), rot(-hw, hh), rot(hw, hh),
++  };
++
++  const PixelSize alloc = texture.GetAllocatedSize();
++  const float x1 = (float)tsize.width / alloc.width;
++  const float y1 = (float)tsize.height / alloc.height;
++  const bool fl = texture.IsFlipped();
++  const GLfloat coord[] = {
++    0.f, fl ? y1 : 0.f,
++    x1,  fl ? y1 : 0.f,
++    0.f, fl ? 0.f : y1,
++    x1,  fl ? 0.f : y1,
++  };
++
++  OpenGL::alpha_shader->Use();
++  color.Bind();
++  const ScopeAlphaBlend alpha_blend;
++
++  texture.Bind();
++
++  const ScopeVertexPointer vp(vertices);
++  glEnableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
++  glVertexAttribPointer(OpenGL::Attribute::TEXCOORD, 2, GL_FLOAT, GL_FALSE,
++                        0, coord);
++  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++  glDisableVertexAttribArray(OpenGL::Attribute::TEXCOORD);
++}
++
++/**
++ * Try to draw the own-ship as the real CoPilot glider bitmap rotated to the
++ * heading. Returns false if the bitmap is unavailable (caller falls back to the
++ * polygon symbol). The own-ship has no vario colour, so it is drawn as a black
++ * silhouette over a slightly larger white halo so it stands out clearly.
++ */
++static bool
++DrawGliderBitmap(const AircraftLook &look, const Angle angle,
++                 const PixelPoint aircraft_pos)
++{
++  if (!look.glider_bitmap_loaded) {
++    try {
++      look.glider_bitmap.LoadFile(LocalPath("glider_mono64.png"),
++                                  Bitmap::Type::MONO);
++    } catch (...) {
++      /* optional asset: on the custom (non-Android) canvas a missing file
++       * throws - must not escape the noexcept render path */
++    }
++    look.glider_bitmap_loaded = true;
++  }
++
++  if (!look.glider_bitmap.IsDefined())
++    return false;
++
++  // own-ship clearly larger than traffic (traffic uses Scale(28))
++  const int size = Layout::Scale(38);
++
++  // white halo (a bit larger) for a thin outline, then black silhouette on top
++  DrawRotatedAlphaBitmap(look.glider_bitmap, aircraft_pos, angle,
++                         size + Layout::Scale(3), Color(255, 255, 255));
++  DrawRotatedAlphaBitmap(look.glider_bitmap, aircraft_pos, angle,
++                         size, Color(0, 0, 0));
++  return true;
++}
++#endif
++
+ static void
+ DrawMirroredPolygon(std::span<const BulkPixelPoint> src,
+                     Canvas &canvas, const Angle angle,
+@@ -85,6 +188,13 @@ DrawSimpleAircraft(Canvas &canvas, const AircraftLook &look,
+                    const Angle angle,
+                    const PixelPoint aircraft_pos, bool large)
+ {
++#ifdef ENABLE_OPENGL
++  // Prefer the real CoPilot glider bitmap rotated to the heading (same as live
++  // traffic). Falls through to the polygon symbol if the bitmap is missing.
++  if (DrawGliderBitmap(look, angle, aircraft_pos))
++    return;
++#endif
++
+   static constexpr BulkPixelPoint AircraftLarge[] = {
+     {1, -7},
+     {1, -1},
+@@ -104,23 +214,11 @@ DrawSimpleAircraft(Canvas &canvas, const AircraftLook &look,
+     {-1, -7},
+   };
+ 
++  // CoPilot-style slim glider (from CoPilot's real SVG): long thin wings,
++  // canopy nose, small tailplane.
+   static constexpr BulkPixelPoint AircraftSmall[] = {
+-    {1, -5},
+-    {1, 0},
+-    {14, 0},
+-    {14, 1},
+-    {1, 1},
+-    {1, 8},
+-    {4, 8},
+-    {4, 9},
+-    {-3, 9},
+-    {-3, 8},
+-    {0, 8},
+-    {0, 1},
+-    {-13, 1},
+-    {-13, 0},
+-    {0, 0},
+-    {0, -5},
++    {0,-7},{1,-6},{1,-1},{12,0},{12,1},{1,2},{1,5},{4,5},{4,6},{0,6},
++    {-4,6},{-4,5},{-1,5},{-1,2},{-12,1},{-12,0},{-1,-1},{-1,-6},
+    };
+ 
+   static constexpr unsigned AIRCRAFT_POINTS_LARGE = ARRAY_SIZE(AircraftLarge);
+diff --git a/src/Renderer/VarioBarRenderer.cpp b/src/Renderer/VarioBarRenderer.cpp
+index ee1a8ca414..72cbda4e7b 100644
+--- a/src/Renderer/VarioBarRenderer.cpp
++++ b/src/Renderer/VarioBarRenderer.cpp
+@@ -52,7 +52,7 @@ VarioBarRenderer::Draw(Canvas &canvas, const PixelRect &rc,
+    * area). size_divisor is used to introduce a screen size dependent scaling.
+    * That workaround is an ugly hack and needs a rework. */
+   const auto size_divisor =
+-    std::max((double) Layout::Scale(70u / rc.GetHeight()), 0.15);
++    std::max((double) Layout::Scale(70u) / rc.GetHeight(), 0.15);
+ 
+   int dy_variobar = 0;
+   int dy_variobar_av = 0;
+diff --git a/src/Look/AircraftLook.hpp b/src/Look/AircraftLook.hpp
+index f17f063472..23aebcde14 100644
+--- a/src/Look/AircraftLook.hpp
++++ b/src/Look/AircraftLook.hpp
+@@ -5,6 +5,7 @@
+ 
+ #include "ui/canvas/Pen.hpp"
+ #include "ui/canvas/Brush.hpp"
++#include "ui/canvas/Bitmap.hpp"
+ 
+ struct AircraftLook {
+   Pen aircraft_pen;
+@@ -14,5 +15,13 @@ struct AircraftLook {
+   Pen canopy_pen;
+   Brush canopy_brush;
+ 
++  /**
++   * Real CoPilot glider silhouette (GL_ALPHA / Type::MONO), lazy-loaded the
++   * first time the own-ship is drawn. Used to render the own-ship as the same
++   * rotated bitmap that live traffic uses. Only meaningful with OpenGL.
++   */
++  mutable Bitmap glider_bitmap;
++  mutable bool glider_bitmap_loaded = false;
++
+   void Initialise();
+ };

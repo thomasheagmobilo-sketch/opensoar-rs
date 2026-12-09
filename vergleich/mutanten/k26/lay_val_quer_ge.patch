@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -415,7 +415,7 @@
+ fn validate_geometry(geometry: u8, sw: u32, sh: u32) -> Geometry {
+     use Geometry as G;
+     let geometry = G::from_u8(geometry).unwrap_or(G::Split8);
+-    if sw > sh {
++    if sw >= sh {
+         /* landscape */
+         match geometry {
+             G::Bottom8Vario => G::Right9Vario,

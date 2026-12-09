@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..089b65b 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -278,9 +278,6 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `processGlideComputer_real()`
+     pub fn process_glide_computer_real(&mut self, gce_id: u32) -> bool {
+-        if !self.host.global_running() {
+-            return false;
+-        }
+         if gce_id as usize >= GCE_COUNT {
+             return false;
+         }

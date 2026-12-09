@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.325978554 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.326238471 +0100
+@@ -202,7 +202,7 @@
+     p += 1;
+ 
+     let mut metar = Metar::default();
+-    if buf[p] == 0 || !parse_decoded_date_time(&buf, p, &mut metar.last_update) {
++    if !parse_decoded_date_time(&buf, p, &mut metar.last_update) {
+         return Err("Malformed METAR time stamp");
+     }
+     if alter(now_unix, &metar.last_update) > 24 * 3600 {

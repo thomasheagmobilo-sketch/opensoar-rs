@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..a2016ae 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -137,7 +137,7 @@ impl FinalGlideBarRenderer<'_> {
+         let y0 = rc.bottom.wrapping_add(rc.top) / 2;
+ 
+         let height = rc.bottom.wrapping_sub(rc.top) as u32;
+-        let size_divisor = layout.scale_unsigned(3000u32 / height).max(4) as i32;
++        let size_divisor = layout.scale_unsigned(3000u32 / height).max(5) as i32;
+ 
+         let mut dy_glidebar: i32;
+         let dy_glidebar0: i32;

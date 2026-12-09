@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -55,7 +55,7 @@
+ fn visit_sector(node: &mut dyn WritableDataNode, data: &SectorZone) {
+     node.set_attribute(b"type", b"Sector");
+     node.set_attribute_f64(b"radius", data.get_radius());
+-    node.set_attribute_angle(b"start_radial", data.get_start_radial());
++    node.set_attribute_angle(b"start_radial", data.get_end_radial());
+     node.set_attribute_angle(b"end_radial", data.get_end_radial());
+ }
+ 

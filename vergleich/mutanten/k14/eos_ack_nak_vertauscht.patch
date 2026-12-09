@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..fcfc09e 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -10,7 +10,7 @@ use crate::port::{Env, PResult, Port, MS};
+ use math_core::constants::DEG_TO_RAD;
+ 
+ const COMMUNICATION_TIMEOUT: i64 = 3000 * MS;
+-const ACK: u8 = 0x06;
++const ACK: u8 = 0x15;
+ 
+ /// LXEosDevice::WriteAndWaitForACK
+ pub fn write_and_wait_for_ack(port: &mut dyn Port, message: &[u8], env: &mut dyn Env) -> PResult<()> {

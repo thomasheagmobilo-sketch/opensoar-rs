@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..147d08d 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -150,7 +150,7 @@ pub fn set_zoom<H: KartenHost + ?Sized>(h: &mut H, value: f64) {
+         h.aufruf(KartenAufruf::Meldung("Auto. zoom off"));
+     }
+     let two_min = h.v_min() * 120.0 / 10.0;
+-    const SCALE_100M: f64 = 10.0;
++    const SCALE_100M: f64 = 10.000000000000002;
+     const SCALE_1600KM: f64 = 160000.0;
+     // std::max und std::clamp: NaN und min > max verhalten sich wie im Original (f64::clamp würde abbrechen)
+     let min = if circling || two_min <= SCALE_100M || two_min.is_nan() { SCALE_100M } else { two_min };

@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.035939522 +0100
++++ b/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.036114522 +0100
+@@ -26,7 +26,7 @@
+         let m = file.metadata().map_err(|e| FileError::Errno { code: errno_of(&e), msg: format!("Failed to stat {}", lossy(path)) })?;
+         /* mapping empty files can't be useful, let's make this a failure */
+         if m.size() == 0 {
+-            return Err(FileError::Runtime(format!("File empty: {}", lossy(path))));
++            return Err(FileError::Runtime(format!("Empty file: {}", lossy(path))));
+         }
+         /* file is too large */
+         if m.size() > 1024 * 1024 * 1024 {

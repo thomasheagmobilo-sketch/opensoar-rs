@@ -1,0 +1,10 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.344343793 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.344952170 +0100
+@@ -136,7 +136,6 @@
+     }
+     pub fn fmt_value(&mut self, s: &[u8]) {
+         self.value.assign(s);
+-        self.value.crop_incomplete_utf8();
+     }
+     pub fn fmt_comment(&mut self, s: &[u8]) {
+         self.comment.assign(s);

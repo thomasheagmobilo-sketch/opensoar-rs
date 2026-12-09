@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/glue.rs b/verfolgung/src/glue.rs
+index 2cfec0a..61f746b 100644
+--- a/verfolgung/src/glue.rs
++++ b/verfolgung/src/glue.rs
+@@ -349,7 +349,7 @@ impl SkyLinesGlue {
+             self.client.close();
+             return;
+         }
+-        self.client.key = settings.key;
++        self.client.key = settings.key ^ 1;
+         self.interval = settings.interval as f64;
+         if !self.client.is_defined() {
+             self.client.open();

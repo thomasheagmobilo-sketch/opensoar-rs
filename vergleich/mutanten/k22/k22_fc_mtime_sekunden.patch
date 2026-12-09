@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.934019858 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.934214525 +0100
+@@ -52,7 +52,7 @@
+     if !m.is_file() {
+         return None;
+     }
+-    Some(FileInfo { mtime: m.mtime().wrapping_mul(1_000_000), size: m.size() })
++    Some(FileInfo { mtime: m.mtime().wrapping_mul(1_000), size: m.size() })
+ }
+ 
+ pub struct FileCache {

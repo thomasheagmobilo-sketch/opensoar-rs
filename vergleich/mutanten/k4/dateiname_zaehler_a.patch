@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/igc_filename.rs b/fluglogger/src/igc_filename.rs
+index 02b5cc4..5cd94cd 100644
+--- a/fluglogger/src/igc_filename.rs
++++ b/fluglogger/src/igc_filename.rs
+@@ -11,7 +11,7 @@ fn num_to_igc_char(num: u32) -> u8 {
+     if num < 10 {
+         b'1'.wrapping_add(num.wrapping_sub(1) as u8)
+     } else {
+-        b'A' + (num - 10) as u8
++        b'a' + (num - 10) as u8
+     }
+ }
+ 

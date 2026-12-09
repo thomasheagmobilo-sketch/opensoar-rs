@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -466,7 +466,7 @@
+ /// `CalcInfoBoxSizes` (statisch in C++): liefert (Breite, Höhe)
+ fn calc_info_box_sizes(sw: u32, sh: u32, geometry: Geometry, count: u32) -> (u32, u32) {
+     use Geometry as G;
+-    let landscape = sw > sh;
++    let landscape = sw >= sh;
+     let (w, h);
+     match geometry {
+         G::Split8 | G::Split10 | G::BottomRight8 | G::BottomRight12 | G::BottomRight10 | G::TopLeft8 | G::TopLeft12 | G::TopLeft10 => {

@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.026974159 +0100
++++ b/dateileser/src/file_mapping.rs	2026-12-08 05:04:34.027184535 +0100
+@@ -32,7 +32,7 @@
+         if m.size() > 1024 * 1024 * 1024 {
+             return Err(FileError::Runtime(format!("File too large: {}", lossy(path))));
+         }
+-        if !m.is_file() {
++        if false {
+             return Err(FileError::Errno { code: ENODEV, msg: format!("Failed to map {}", lossy(path)) });
+         }
+         Ok(FileMapping { file, size: m.size() as usize })

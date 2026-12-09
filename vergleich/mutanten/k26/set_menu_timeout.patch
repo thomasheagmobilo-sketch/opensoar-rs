@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -163,7 +163,7 @@
+         sound.set_defaults();
+         Self {
+             display: DisplaySettings::defaults(),
+-            menu_timeout: 8 * 4,
++            menu_timeout: 8 * 5,
+             scale: 100,
+             custom_dpi: 0, // automatisch
+             thermal_assistant_position: THERMAL_ASSISTANT_BOTTOM_LEFT_AVOID_IB,

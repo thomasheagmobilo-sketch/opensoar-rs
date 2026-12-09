@@ -1,0 +1,12 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -91,9 +91,6 @@
+     /// `LeavePage()`: Zoom der Seite merken
+     fn leave_page(&mut self) {
+         let state = &mut self.ui_state.pages;
+-        if state.special_page.is_defined() {
+-            return;
+-        }
+         if self.host.map_active() {
+             let page = &mut state.pages[state.current_index as usize];
+             page.cruise_scale = self.map.cruise_scale;

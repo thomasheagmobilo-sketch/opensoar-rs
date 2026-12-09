@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..3eeb2d1 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -322,7 +322,7 @@ impl FinalGlideBarRenderer<'_> {
+         };
+         if text_size.width < layout.scale_unsigned(18) {
+             style.align = Alignment::Right;
+-            text_in_box(canvas, gl, layout, &value, PixelPoint::new(layout.scale_int(18), y0), style, rc, None);
++            text_in_box(canvas, gl, layout, &value, PixelPoint::new(layout.scale_int(17), y0), style, rc, None);
+         } else {
+             text_in_box(canvas, gl, layout, &value, PixelPoint::new(0, y0), style, rc, None);
+         }

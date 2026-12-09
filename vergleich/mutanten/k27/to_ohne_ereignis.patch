@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/task_event_observer.rs b/eingabe/src/task_event_observer.rs
+index 687cb79..242c7f4 100644
+--- a/eingabe/src/task_event_observer.rs
++++ b/eingabe/src/task_event_observer.rs
+@@ -39,7 +39,7 @@ impl TaskEventObserver {
+         let new_id = best_alternate_id_of(alternates);
+         if new_id != self.best_alternate_id {
+             self.best_alternate_id = new_id;
+-            events.process_glide_computer(gce_alternate_changed());
++
+         }
+     }
+ 

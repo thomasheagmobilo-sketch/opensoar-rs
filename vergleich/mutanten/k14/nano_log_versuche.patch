@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..d6ef370 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -255,7 +255,7 @@ fn download_flight_inner(port: &mut dyn Port, filename: &[u8], os: &mut Os, env:
+                 None => false,
+             };
+             if !ok {
+-                if request_retry_count > 5 {
++                if request_retry_count > 4 {
+                     return Ok(false);
+                 }
+                 // Daten verwerfen, die noch unterwegs sind (z. B. im Bluetooth-Stick)

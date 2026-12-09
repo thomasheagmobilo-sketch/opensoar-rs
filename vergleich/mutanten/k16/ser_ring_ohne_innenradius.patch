@@ -1,0 +1,11 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -98,7 +98,6 @@
+             node.set_attribute_f64(b"radius", z.get_radius());
+             node.set_attribute_angle(b"start_radial", z.get_start_radial());
+             node.set_attribute_angle(b"end_radial", z.get_end_radial());
+-            node.set_attribute_f64(b"inner_radius", z.get_inner_radius());
+         }
+         Shape::SYMMETRIC_QUADRANT => {
+             visit_symmetric(node, any.downcast_ref::<SymmetricSectorZone>().expect("symmetrisch"))

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..9120724 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -276,7 +276,7 @@ impl VarioBarRenderer<'_> {
+                 gl,
+                 layout,
+                 &value,
+-                PixelPoint::new(rc.right.wrapping_sub(layout.scale_int(18)), y0),
++                PixelPoint::new(rc.right.wrapping_sub(layout.scale_int(60)), y0),
+                 style,
+                 rc,
+                 None,

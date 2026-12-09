@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -471,7 +471,7 @@
+     match geometry {
+         G::Split8 | G::Split10 | G::BottomRight8 | G::BottomRight12 | G::BottomRight10 | G::TopLeft8 | G::TopLeft12 | G::TopLeft10 => {
+             if landscape {
+-                h = 2u32.wrapping_mul(sh) / count;
++                h = 2u32.wrapping_mul(sh) / (count + 1);
+                 w = column_width(sw, h);
+             } else {
+                 w = 2u32.wrapping_mul(sw) / count;

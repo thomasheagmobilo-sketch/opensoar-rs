@@ -1,0 +1,10 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.218936207 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.219081291 +0100
+@@ -85,7 +85,6 @@
+         // nur der Wettbewerb braucht trace_sprint
+         if contest.enable {
+             self.sprint.push_back(&point);
+-            self.contest.push_back(&point);
+         }
+     }
+ }

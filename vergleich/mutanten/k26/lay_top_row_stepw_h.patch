@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -126,7 +126,7 @@
+     let bottom = add_u(top, h);
+     for r in p.iter_mut() {
+         r.left = left;
+-        left = add_u(left, w);
++        left = add_u(left, h);
+         r.right = left;
+         r.top = top;
+         r.bottom = bottom;

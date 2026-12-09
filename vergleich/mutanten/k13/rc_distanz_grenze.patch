@@ -1,0 +1,11 @@
+--- a/computer/src/route_computer.rs	2026-12-07 13:08:28.093131584 +0100
++++ b/computer/src/route_computer.rs	2026-12-07 13:08:28.093675792 +0100
+@@ -121,7 +121,7 @@
+         let mut v = sol.vector;
+         if v.distance > 200000.0 {
+             /* limit to reasonable distances (200km max.) to avoid overflow in GeoVector::EndPoint() */
+-            v.distance = 200000.0;
++            v.distance = 100000.0;
+         }
+ 
+         if self.terrain.is_some() {

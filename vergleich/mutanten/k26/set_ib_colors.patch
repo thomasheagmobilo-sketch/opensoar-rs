@@ -1,0 +1,11 @@
+--- a/infoboxen/src/infobox_settings.rs
++++ b/infoboxen/src/infobox_settings.rs
+@@ -117,7 +117,7 @@
+         self.use_final_glide = false;
+         self.geometry = GEOMETRY_SPLIT_8;
+         self.scale_title_font = 100;
+-        self.use_colors = true;
++        self.use_colors = false;
+         self.border_style = BORDER_STYLE_CARD;
+         self.card_sparkline = true;
+         for p in &mut self.panels {

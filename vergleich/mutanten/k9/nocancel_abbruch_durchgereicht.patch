@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/operation.rs b/ueberwachung/src/operation.rs
+--- a/ueberwachung/src/operation.rs
++++ b/ueberwachung/src/operation.rs
+@@ -390,7 +390,7 @@
+ 
+ impl OperationEnvironment for NoCancelOperationEnvironment<'_> {
+     fn is_cancelled(&self) -> bool {
+-        false
++        self.proxy.is_cancelled()
+     }
+     fn set_cancel_handler(&mut self, _handler: CancelHandler) {}
+     fn sleep(&mut self, duration: SteadyDuration) {

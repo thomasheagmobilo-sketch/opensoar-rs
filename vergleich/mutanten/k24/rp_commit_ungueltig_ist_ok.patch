@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.208477305 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.208655222 +0100
+@@ -132,7 +132,7 @@
+         return true;
+     }
+     if !file.is_valid() {
+-        return false;
++        return true;
+     }
+     let mut moved = file.clone();
+     moved.description = std::mem::take(&mut file.description); // verschobener String ist leer

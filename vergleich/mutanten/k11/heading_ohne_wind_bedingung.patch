@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -113,7 +113,7 @@
+ 
+     if basic.ground_speed_available.is_valid()
+         && calculated.wind_available.is_valid()
+-        && (basic.ground_speed > 0.0 || calculated.wind.is_non_zero())
++        && (basic.ground_speed > 0.0 && calculated.wind.is_non_zero())
+         && calculated.flight.flying
+     {
+         let mut x0 = basic.track.fastsine() * basic.ground_speed;

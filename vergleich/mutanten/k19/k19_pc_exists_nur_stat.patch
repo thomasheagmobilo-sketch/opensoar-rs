@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.513865204 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.514206205 +0100
+@@ -206,7 +206,7 @@
+ /// File::Exists: stat() und `st_mode & S_IFREG` (Bit 0100000, wie im Original)
+ pub fn file_exists(path: &[u8]) -> bool {
+     match std::fs::metadata(path_of(path)) {
+-        Ok(m) => m.mode() & 0o100000 != 0,
++        Ok(_) => true,
+         Err(_) => false,
+     }
+ }

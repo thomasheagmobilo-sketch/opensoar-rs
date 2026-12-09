@@ -1,0 +1,11 @@
+--- a/infoboxen/src/infobox_settings.rs
++++ b/infoboxen/src/infobox_settings.rs
+@@ -119,7 +119,7 @@
+         self.scale_title_font = 100;
+         self.use_colors = true;
+         self.border_style = BORDER_STYLE_CARD;
+-        self.card_sparkline = true;
++        self.card_sparkline = false;
+         for p in &mut self.panels {
+             p.clear();
+         }
