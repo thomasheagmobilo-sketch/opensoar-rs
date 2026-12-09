@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..8a54e50 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -389,7 +389,6 @@ impl<H: InputHost> InputEvents<H> {
+         for i in 0..MAX_NMEA_QUEUE {
+             if self.queues.nmea_queue[i] != -1 {
+                 let id = self.queues.nmea_queue[i];
+-                self.queues.nmea_queue[i] = -1;
+                 self.process_nmea_real(id as u32);
+             }
+         }

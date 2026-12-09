@@ -55,7 +55,8 @@ impl ThermalSlice {
             o.w_n
         };
         self.w_n = self.w_t;
-        self.dt = self.dt.abs();
+        // std::chrono::abs: d >= zero ? d : -d (behaelt -0.0, anders als f64::abs)
+        self.dt = if self.dt >= 0.0 { self.dt } else { -self.dt };
     }
 
     pub fn reset(&mut self) {

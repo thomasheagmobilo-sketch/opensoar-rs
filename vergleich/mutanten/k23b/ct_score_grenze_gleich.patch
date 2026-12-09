@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/contest.rs
++++ b/infoboxen/src/content/contest.rs
+@@ -20,7 +20,7 @@
+     }
+     let result_index = if settings.contest.contest == Contest::OLC_LEAGUE { 0 } else { -1 };
+     let r = calc.contest_stats.get_result(result_index);
+-    if r.score < 1.0 {
++    if r.score <= 1.0 {
+         data.set_invalid();
+         return None;
+     }

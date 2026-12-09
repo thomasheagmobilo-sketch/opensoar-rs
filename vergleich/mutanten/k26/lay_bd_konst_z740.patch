@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -737,7 +737,7 @@
+         G::Right24 => {
+             if landscape {
+                 if i % 8 != 0 {
+-                    border |= BORDER_TOP;
++                    border |= BORDER_BOTTOM;
+                 }
+                 border |= BORDER_LEFT;
+             } else {

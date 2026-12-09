@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/assemble.rs b/verfolgung/src/assemble.rs
+index 89c1553..2ff2a02 100644
+--- a/verfolgung/src/assemble.rs
++++ b/verfolgung/src/assemble.rs
+@@ -90,7 +90,7 @@ pub fn to_fix(key: u64, basic: &NmeaInfo) -> FixPacket {
+     }
+     if basic.ground_speed_available.is_valid() {
+         flags |= FIX_FLAG_GROUND_SPEED;
+-        put16(&mut p, 38, (basic.ground_speed * 16.0) as u16);
++        put16(&mut p, 38, (basic.ground_speed * 16.0).round() as u16);
+     }
+     if basic.airspeed_available.is_valid() {
+         flags |= FIX_FLAG_AIRSPEED;

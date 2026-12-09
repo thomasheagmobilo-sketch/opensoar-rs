@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -526,7 +526,7 @@
+         }
+         G::Right24 => {
+             if landscape {
+-                h = sh / 8;
++                h = sh / 7;
+                 w = (f64::from(h) * 1.44) as u32;
+             } else {
+                 w = 3u32.wrapping_mul(sw) / count;

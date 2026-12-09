@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.805166316 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.805366400 +0100
+@@ -61,7 +61,7 @@
+     }
+     *p = q;
+     let v = if neg { -v } else { v };
+-    Some(v.clamp(i64::MIN as i128, i64::MAX as i128) as i64)
++    Some(v as i64)
+ }
+ 
+ /// `sscanf(line, "cpu  %ld %ld %ld %ld ", ...)` mit Ergebnis 4: (user, nice, system, idle).

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -34,7 +34,7 @@
+ 
+ /// Gemeinsamer Kommentarteil: Rufzeichen des verfolgten Seglers
+ fn comment_callsign(data: &mut InfoBoxData, settings: &TeamCodeSettings) {
+-    if settings.team_flarm_id == 0 {
++    if true {
+         data.set_comment_invalid();
+     } else if !cstr(&settings.team_flarm_callsign).is_empty() {
+         data.set_comment(cstr(&settings.team_flarm_callsign));

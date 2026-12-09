@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/catmull_rom.rs b/wiedergabe/src/catmull_rom.rs
+index 27be57e..c5c42ea 100644
+--- a/wiedergabe/src/catmull_rom.rs
++++ b/wiedergabe/src/catmull_rom.rs
+@@ -48,7 +48,7 @@ impl CatmullRomInterpolator {
+     }
+ 
+     pub fn update(&mut self, t: TimeStamp, location: GeoPoint, alt: f64, palt: f64) {
+-        if self.num != 0 && t <= self.p[3].time {
++        if self.num != 0 && t < self.p[3].time {
+             return;
+         }
+         if self.num < 4 {

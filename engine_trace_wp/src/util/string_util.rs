@@ -4,8 +4,8 @@
 //! Übersetzung der benötigten Teile von util/StringUtil.cpp und util/DecimalParser.cxx
 
 /// NormalizeSearchString: nur ASCII-Buchstaben und -Ziffern, in Großbuchstaben
-pub fn normalize_search_string(src: &str) -> Vec<u8> {
-    src.bytes()
+pub fn normalize_search_string<S: AsRef<[u8]> + ?Sized>(src: &S) -> Vec<u8> {
+    src.as_ref().iter().copied()
         .filter(|c| c.is_ascii_alphanumeric())
         .map(|c| c.to_ascii_uppercase())
         .collect()

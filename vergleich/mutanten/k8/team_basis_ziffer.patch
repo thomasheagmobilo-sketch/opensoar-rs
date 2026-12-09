@@ -1,0 +1,12 @@
+diff --git a/basis_core/src/team_code.rs b/basis_core/src/team_code.rs
+--- a/basis_core/src/team_code.rs
++++ b/basis_core/src/team_code.rs
+@@ -24,7 +24,7 @@
+         let ciffer_val: u32 = if c.is_ascii_digit() {
+             (c - b'0') as u32
+         } else if c.is_ascii_uppercase() {
+-            10 + (c - b'A') as u32
++            9 + (c - b'A') as u32
+         } else {
+             0
+         };

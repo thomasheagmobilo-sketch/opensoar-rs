@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.485659217 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.485837009 +0100
+@@ -133,7 +133,7 @@
+         /* check for take-off and landing */
+         if calculated.flight.flying != self.last_flying {
+             self.last_flying = calculated.flight.flying;
+-            events.push(Event::Gce(if calculated.flight.flying { Gce::Takeoff } else { Gce::Landing }));
++            events.push(Event::Gce(Gce::Takeoff));
+         }
+ 
+         /* check the climb state */

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -439,7 +439,7 @@
+     clamp(
+         (f64::from(screen_height) / CONTROLHEIGHTRATIO) as u32,
+         control_width.wrapping_mul(5) / 7,
+-        control_width,
++        control_width.wrapping_add(1),
+     )
+ }
+ 

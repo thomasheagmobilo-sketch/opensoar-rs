@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.044904476 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.045411186 +0100
+@@ -107,7 +107,7 @@
+         }
+         let closest = aa.borrow().closest_point(location, projection);
+         let result = NearestAirspace::new(aa, closest.distance_s(location));
+-        if !minimum.is_defined() || result.distance < minimum.distance {
++        if !minimum.is_defined() || result.distance <= minimum.distance {
+             minimum = result;
+         }
+     }

@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..3f8a010 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -148,9 +148,7 @@ impl DeviceBlackboard {
+             }
+         }
+ 
+-        if !self.real_data.location_available.is_valid() {
+-            self.real_data.set_fake_location(loc, alt);
+-        }
++        self.real_data.set_fake_location(loc, alt);
+ 
+         if self.simulator {
+             self.simulator_data.set_fake_location(loc, alt);

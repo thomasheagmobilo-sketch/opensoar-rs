@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/markers.rs	2026-12-08 05:55:49.621423720 +0100
++++ b/oberflaeche/src/markers.rs	2026-12-08 05:55:49.621625929 +0100
+@@ -12,7 +12,7 @@
+ 
+ pub fn format_mark(loc: &GeoPoint, time: &BrokenDateTime) -> String {
+     format!(
+-        "{:02}.{:02}.{:04}\t{:02}:{:02}:{:02}\tLon:{:.6}\tLat:{:.6}\n",
++        "{:02}.{:02}.{:04}\t{:02}:{:02}:{:02}\tLon:{:.6}\tLat:{:.7}\n",
+         time.date.day,
+         time.date.month,
+         time.date.year,

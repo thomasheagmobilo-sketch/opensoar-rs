@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/flight_logger.rs b/fluglogger/src/flight_logger.rs
+index be18494..b983013 100644
+--- a/fluglogger/src/flight_logger.rs
++++ b/fluglogger/src/flight_logger.rs
+@@ -74,7 +74,7 @@ impl FlightLogger {
+     }
+ 
+     fn tick_internal(&mut self, basic: &NmeaInfo, flight: FlightFlags) {
+-        if self.seen_on_ground && flight.flying {
++        if self.seen_on_ground && !flight.flying {
+             /* store preliminary start time */
+             self.start_time = basic.date_time_utc;
+ 

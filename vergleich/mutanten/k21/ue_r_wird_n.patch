@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.573813209 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.573996167 +0100
+@@ -36,7 +36,7 @@
+             if old[i] == b'\\' {
+                 match at(i + 1) {
+                     b'r' => {
+-                        out.push(b'\r');
++                        out.push(b'\n');
+                         i += 1;
+                     }
+                     b'n' => {

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..58e3650 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -195,7 +195,7 @@ fn draw_glider_bitmap<G: GlApi>(
+ ) -> bool {
+     if !look.glider_bitmap_loaded {
+         look.glider_bitmap = loader();
+-        look.glider_bitmap_loaded = true;
++        look.glider_bitmap_loaded = false;
+     }
+     let Some(tex) = look.glider_bitmap else {
+         return false;

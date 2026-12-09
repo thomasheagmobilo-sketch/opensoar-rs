@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/projection.rs b/projection_core/src/projection.rs
+index 339fbe7..223d0d2 100644
+--- a/projection_core/src/projection.rs
++++ b/projection_core/src/projection.rs
+@@ -169,7 +169,7 @@ impl Projection {
+ 
+     pub fn set_screen_angle(&mut self, angle: Angle) {
+         self.screen_angle = angle;
+-        self.screen_rotation = FastIntegerRotation::from_angle(angle);
++        self.screen_rotation = FastIntegerRotation::from_angle(Angle::native(-angle.native_value()));
+     }
+ 
+     pub fn get_screen_angle_rotation(&self, y: i32) -> FastRowRotation {

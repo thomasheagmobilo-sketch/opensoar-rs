@@ -1,0 +1,8 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -109,5 +109,4 @@
+     buf.extend_from_slice(b" / ");
+     buf.extend_from_slice(&speed);
+     buf.truncate(35);
+-    data.set_comment(&buf);
+ }

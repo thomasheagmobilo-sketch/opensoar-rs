@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/geo_point.rs b/einheiten/src/geo_point.rs
+index 534c2cd..33c6c17 100644
+--- a/einheiten/src/geo_point.rs
++++ b/einheiten/src/geo_point.rs
+@@ -26,7 +26,7 @@ fn format_one(angle: Angle, buf: &mut [u8], size: usize, format: CoordinateForma
+                 mm += 1;
+                 ss -= 60;
+             }
+-            if mm >= 60 {
++            if mm > 60 {
+                 dd += 1;
+                 mm -= 60;
+             }

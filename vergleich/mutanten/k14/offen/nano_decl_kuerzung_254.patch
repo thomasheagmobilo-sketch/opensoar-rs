@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..8bd076e 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -15,7 +15,7 @@ use igc::generator::{
+ 
+ /// StaticString<256>::Format: auf 255 Zeichen gekürzt.
+ fn trunc255(mut v: Vec<u8>) -> Vec<u8> {
+-    v.truncate(255);
++    v.truncate(254);
+     v
+ }
+ 

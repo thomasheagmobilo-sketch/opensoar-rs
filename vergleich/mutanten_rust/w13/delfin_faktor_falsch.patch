@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -68,7 +68,7 @@
+         let mut verlust = dauer * self.sinken;
+         if self.p.genau.delfin {
+             let mitte = Punkt { x: pa.x + 0.5 * dx, y: pa.y + 0.5 * dy };
+-            verlust *= 1.0 - (self.rate_pt(mitte, g) / 5.0).clamp(0.0, 0.8);
++            verlust *= 1.0 - (self.rate_pt(mitte, g) / 5.0).clamp(0.0, 0.5);
+         }
+         let nachbar = (b.0 - a.0).abs() <= 1 && (b.1 - a.1).abs() <= 1;
+         let mut q = verlust; // Endhoehe >= 0

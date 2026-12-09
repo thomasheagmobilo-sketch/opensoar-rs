@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.558902381 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.559120131 +0100
+@@ -190,7 +190,7 @@
+                             continue;
+                         }
+                     };
+-                    let allocated = unescape_backslash(convert(d_misc)?);
++                    let allocated = convert(d_misc)?.to_vec();
+                     current.event_id = config.append_event(event as u16, &allocated, current.event_id) as u32;
+                 }
+                 b"label" => current.label = truncate_static(convert(value)?, 256),

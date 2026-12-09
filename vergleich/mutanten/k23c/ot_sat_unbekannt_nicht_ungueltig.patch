@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -156,7 +156,6 @@
+     } else if gps.satellites_used_available.is_valid() {
+         data.fmt_value(&fmt_i(0, gps.satellites_used as i64));
+     } else {
+-        data.set_value_invalid();
+     }
+ }
+ 

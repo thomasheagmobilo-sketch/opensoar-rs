@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/icon.rs b/renderer_core/src/icon.rs
+index fa1c80e..db5c622 100644
+--- a/renderer_core/src/icon.rs
++++ b/renderer_core/src/icon.rs
+@@ -70,7 +70,7 @@ impl MaskedIcon {
+                 source_dpi = 300;
+             } else if big_id.is_defined() {
+                 id = big_id;
+-                source_dpi = 192;
++                source_dpi = 160;
+             }
+             stretch = Self::stretch_fixed10(layout, source_dpi);
+         }

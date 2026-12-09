@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..cf6defc 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -33,7 +33,7 @@ impl OverlayLook {
+             map_scale_left_icon: left,
+             map_scale_right_icon: right,
+             overlay_font: bold_font,
+-            crosshair_pen: Pen::solid(layout.scale_pen_width(2), Color::rgb(0x40, 0x40, 0x40)), // COLOR_DARK_GRAY
++            crosshair_pen: Pen::solid(layout.scale_pen_width(2), Color::rgb(0x41, 0x40, 0x40)), // COLOR_DARK_GRAY
+             crosshair_pen_alias: Pen::solid(layout.scale_pen_width(2), Color::white()),
+         }
+     }

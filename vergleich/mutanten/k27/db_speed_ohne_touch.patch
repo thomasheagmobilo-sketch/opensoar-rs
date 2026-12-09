@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..62313c8 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -185,7 +185,6 @@ impl DeviceBlackboard {
+     /// Sets the GPS speed and indicated airspeed to val
+     pub fn set_speed(&mut self, val: f64, now: TimeStamp) {
+         let basic = &mut self.simulator_data;
+-        self.simulator_flag.touch(basic, now);
+         basic.ground_speed = val;
+         self.schedule_merge();
+     }

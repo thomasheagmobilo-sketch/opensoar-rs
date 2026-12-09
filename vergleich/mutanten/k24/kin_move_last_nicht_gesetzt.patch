@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.521940609 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.522110109 +0100
+@@ -57,7 +57,6 @@
+ 
+         let dx = x - self.last;
+         self.v = dx as f64 / to_float_seconds(dt);
+-        self.last = x;
+     }
+ 
+     pub fn mouse_up(&mut self, x: i32, now: i64) {
