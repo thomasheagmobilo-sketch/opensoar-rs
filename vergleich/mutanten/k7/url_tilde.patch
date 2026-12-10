@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..c03cfbd 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -50,7 +50,7 @@ pub fn generate_session_id_with_user(r: i32, user_id: UserId) -> SessionId {
+ pub fn escape(s: &[u8]) -> Vec<u8> {
+     let mut out = Vec::with_capacity(s.len() * 3);
+     for &c in s {
+-        if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~') {
++        if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_') {
+             out.push(c);
+         } else {
+             out.extend_from_slice(format!("%{:02X}", c).as_bytes());

@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -221,7 +221,7 @@
+                 }
+                 for hub in mengen {
+                     let ts = p.zentrierverlust_s + hub / rate;
+-                    let pd = Punkt { x: pa.x + w.0 * ts, y: pa.y + w.1 * ts };
++                    let pd = Punkt { x: pa.x, y: pa.y };
+                     if !m.im_gebiet(pd) || m.gesperrt_pt(pa, pd, z.g, ts) || !m.hoehe_ok(pa, pd, z.h, z.h + hub) {
+                         continue;
+                     }

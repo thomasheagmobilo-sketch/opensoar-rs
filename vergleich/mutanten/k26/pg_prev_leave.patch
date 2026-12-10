@@ -1,0 +1,10 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -171,7 +171,6 @@
+ 
+     /// `Prev()`
+     pub fn prev(&mut self) {
+-        self.leave_page();
+         self.ui_state.pages.current_index = self.prev_index();
+         self.ui_state.pages.special_page.set_undefined();
+         self.update();

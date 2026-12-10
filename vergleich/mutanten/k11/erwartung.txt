@@ -1,0 +1,24 @@
+# k11-Gegenversuche (N=2000): BasicComputer, ConditionMonitor, StatsComputer/LogComputer
+baro_fallback_gps k11_basic rot
+energiehoehe_formel k11_basic rot
+te_hoehe_basis k11_basic rot
+netto_vorzeichen k11_basic rot
+netto_geliefert_ignoriert k11_basic rot
+track_mindestabstand k11_basic rot
+heading_ohne_wind_bedingung k11_basic rot
+heading_winkelnormierung k11_basic rot
+gps_vario_zeitbasis k11_basic rot
+validity_fenster_ende k1_flug rot
+wind_schwelle_betrag k11_cond rot
+wind_schwelle_richtung k11_cond rot
+sonnenuntergang_utc_offset k11_cond rot
+aat_ohne_targets_pruefung k11_cond rot
+endanflug_schwelle_ueber k11_cond rot
+endanflug_intervall k11_cond rot
+monitor_pruefintervall k11_cond rot
+luftraum_innen_aktiv k11_cond rot
+luftraum_ereignis_vertauscht k11_cond rot
+log_sprungschwelle k11_stats rot
+log_schnellintervall k11_stats rot
+stats_abtastperiode k11_stats rot
+stats_taskspeed_grenze k11_stats rot

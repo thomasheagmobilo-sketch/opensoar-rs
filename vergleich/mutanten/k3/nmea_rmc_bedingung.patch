@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/nmea_replay.rs b/wiedergabe/src/nmea_replay.rs
+index 598ff8c..e306c4c 100644
+--- a/wiedergabe/src/nmea_replay.rs
++++ b/wiedergabe/src/nmea_replay.rs
+@@ -56,7 +56,7 @@ impl NmeaReplay {
+             let buffer = cstr(&raw);
+             self.parse_line(buffer, data);
+ 
+-            if (buffer.len() >= 6 && buffer.starts_with(b"$G") && buffer[3..].starts_with(b"RMC"))
++            if (buffer.len() >= 6 && buffer.starts_with(b"$G") && buffer[3..].starts_with(b"GGA"))
+                 || buffer.starts_with(b"$FLYSEN")
+             {
+                 return true;

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_queue.rs	2026-12-08 02:22:40.801324593 +0100
++++ b/eingabe/src/input_queue.rs	2026-12-08 02:22:40.801426344 +0100
+@@ -60,7 +60,7 @@
+                 gce_real(id as u32);
+             }
+         }
+-        for i in 0..MAX_NMEA_QUEUE {
++        for i in 0..MAX_NMEA_QUEUE - 1 {
+             if self.nmea_queue[i] != -1 {
+                 let id = self.nmea_queue[i];
+                 self.nmea_queue[i] = -1;

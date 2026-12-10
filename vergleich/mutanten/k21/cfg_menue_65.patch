@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.661399921 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.661541713 +0100
+@@ -9,7 +9,7 @@
+ pub const MAX_MODE: usize = 32;
+ pub const MAX_MODE_STRING: usize = 24;
+ pub const MAX_EVENTS: usize = 2048;
+-pub const MAX_MENU_ITEMS: usize = 64;
++pub const MAX_MENU_ITEMS: usize = 65;
+ 
+ /// InputConfig::Event: `event` ist der Index in TEXT2EVENT (statt des Funktionszeigers); 0 mit leerem Text im reservierten Eintrag 0
+ #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/replay.rs b/wiedergabe/src/replay.rs
+index b5bfd2f..febe1e9 100644
+--- a/wiedergabe/src/replay.rs
++++ b/wiedergabe/src/replay.rs
+@@ -211,7 +211,7 @@ impl Replay {
+                         break;
+                     }
+ 
+-                    if self.next_data.time < old_virtual_time {
++                    if self.next_data.time <= old_virtual_time {
+                         // time warp; that can happen on midnight wraparound during NMEA replay
+                         self.virtual_time = self.next_data.time;
+                         break;

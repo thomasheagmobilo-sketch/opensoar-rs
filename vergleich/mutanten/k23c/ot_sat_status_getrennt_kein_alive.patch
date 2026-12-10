@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -135,7 +135,7 @@
+ 
+ /// GetGPSStatus
+ fn gps_status(basic: &MoreData) -> &'static str {
+-    if !basic.alive.is_valid() {
++    if false {
+         "Disconnected"
+     } else if !basic.location_available.is_valid() {
+         "Fix invalid"

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..3f96d33 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -49,7 +49,7 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+     rc: &PixelRect,
+     look: &OverlayLook,
+ ) {
+-    if !projection.is_valid() {
++    if projection.is_valid() {
+         return;
+     }
+ 

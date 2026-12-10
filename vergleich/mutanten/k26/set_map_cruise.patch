@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -166,7 +166,7 @@
+             circling_orientation: MAP_ORIENTATION_NORTH_UP,
+             cruise_orientation: MAP_ORIENTATION_NORTH_UP,
+             circling_scale: 0.5,
+-            cruise_scale: 1.0 / 60.0,
++            cruise_scale: 1.0 / 50.0,
+             show_flarm_on_map: true,
+             show_flarm_alarm_level: true,
+             fade_traffic: true,

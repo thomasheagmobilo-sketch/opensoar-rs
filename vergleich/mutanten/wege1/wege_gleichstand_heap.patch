@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/astar.rs b/engine_route/src/astar.rs
+index 132acdd..cd41553 100644
+--- a/engine_route/src/astar.rs
++++ b/engine_route/src/astar.rs
+@@ -68,7 +68,7 @@ impl<Node: Copy> CppHeap<Node> {
+     }
+ 
+     fn comp(x: &NodeValue<Node>, y: &NodeValue<Node>) -> bool {
+-        x.priority.f() > y.priority.f()
++        x.priority.f() >= y.priority.f()
+     }
+ 
+     fn sift_up(&mut self, len: usize) {

@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -189,7 +189,7 @@
+ 
+ fn compute_energy_height(basic: &mut MoreData) {
+     if basic.airspeed_available.is_valid() {
+-        basic.energy_height = square(basic.true_airspeed) * INVERSE_2G;
++        basic.energy_height = basic.true_airspeed * INVERSE_2G;
+     } else {
+         basic.energy_height = 0.0;
+     }

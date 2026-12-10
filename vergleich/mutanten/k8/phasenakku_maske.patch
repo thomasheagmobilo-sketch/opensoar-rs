@@ -1,0 +1,12 @@
+diff --git a/klang/src/tone_synthesiser.rs b/klang/src/tone_synthesiser.rs
+--- a/klang/src/tone_synthesiser.rs
++++ b/klang/src/tone_synthesiser.rs
+@@ -56,7 +56,7 @@
+             *b = ((ISINETABLE[self.angle as usize] as i32 * (32767 / 1024))
+                 .wrapping_mul(self.volume as i32)
+                 / 100) as i16;
+-            self.angle = self.angle.wrapping_add(self.increment) & INT_ANGLE_MASK as u32;
++            self.angle = self.angle.wrapping_add(self.increment) & (INT_ANGLE_MASK as u32 >> 1);
+         }
+     }
+ }

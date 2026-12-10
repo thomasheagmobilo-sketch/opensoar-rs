@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.249767413 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.249926830 +0100
+@@ -238,7 +238,7 @@
+         } else if name == b"type" {
+             match value {
+                 b"airspace" => file.file_type = FileType::Airspace,
+-                b"waypoint-details" => file.file_type = FileType::WaypointDetails,
++                b"waypoint-details" => file.file_type = FileType::Waypoint,
+                 b"waypoint" => file.file_type = FileType::Waypoint,
+                 b"map" => file.file_type = FileType::Map,
+                 b"flarmnet" => file.file_type = FileType::Flarmnet,

@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/list.rs	2026-12-07 22:36:02.163631342 +0100
++++ b/wegpunkte/src/list.rs	2026-12-07 22:36:02.164251052 +0100
+@@ -49,7 +49,7 @@
+     pub fn sort_by_distance(&mut self, location: &GeoPoint) {
+         let key: Vec<f64> = self.items.iter_mut().map(|i| i.get_vector(location).distance).collect();
+         let mut idx: Vec<u32> = (0..self.items.len() as u32).collect();
+-        sort_by(&mut idx[..], |&a, &b| key[a as usize] < key[b as usize]);
++        sort_by(&mut idx[..], |&a, &b| key[a as usize] > key[b as usize]);
+         permute(&mut self.items, &idx);
+     }
+ 

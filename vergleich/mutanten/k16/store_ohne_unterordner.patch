@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -40,7 +40,7 @@
+         let path = dir.join(ent.file_name());
+         let Ok(md) = std::fs::metadata(&path) else { continue };
+         if md.is_dir() {
+-            visit_data_files(&path, ext, out);
++            let _ = &path;
+         } else if md.is_file() && matches_extension(&name, ext) {
+             out.push(DataFile { path: path.into_os_string().into_vec(), base_name: name });
+         }

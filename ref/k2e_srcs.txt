@@ -1,0 +1,15 @@
+zzip/fetch.c
+zzip/file.c
+zzip/plugin.c
+zzip/stat.c
+zzip/zip.c
+io/ZipArchive.cpp
+io/ZipReader.cpp
+io/MapFile.cpp
+io/ConfiguredFile.cpp
+Waypoint/HomeGlue.cpp
+Waypoint/SaveGlue.cpp
+Waypoint/WaypointGlue.cpp
+Profile/PathValue.cpp
+Computer/Settings.cpp
+Profile/Profile.cpp

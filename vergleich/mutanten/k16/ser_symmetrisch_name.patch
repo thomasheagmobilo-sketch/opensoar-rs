@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -60,7 +60,7 @@
+ }
+ 
+ fn visit_symmetric(node: &mut dyn WritableDataNode, data: &SymmetricSectorZone) {
+-    node.set_attribute(b"type", b"SymmetricQuadrant");
++    node.set_attribute(b"type", b"Quadrant");
+     node.set_attribute_f64(b"radius", data.get_radius());
+     node.set_attribute_angle(b"angle", data.get_sector_angle());
+ }

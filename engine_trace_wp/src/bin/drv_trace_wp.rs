@@ -85,8 +85,8 @@ fn make_wp(it: &mut std::str::SplitWhitespace) -> Waypoint {
     w.has_elevation = a[3].parse::<i32>().unwrap() != 0;
     w.type_ = WaypointType::from_index(a[4].parse().unwrap());
     w.origin = origin_from(a[5].parse().unwrap());
-    w.name = unhex(a[6]);
-    w.shortname = unhex(a[7]);
+    w.name = unhex(a[6]).into_bytes();
+    w.shortname = unhex(a[7]).into_bytes();
     let f: i32 = a[8].parse().unwrap();
     w.flags.turn_point = f & 1 != 0;
     w.flags.home = f & 2 != 0;
@@ -192,14 +192,14 @@ fn run_waypoints(it: &mut std::str::SplitWhitespace) -> String {
                 write!(
                     out,
                     " z{}{}:{}:{}:{}:{}:{}:{}:{}:{}{}{}{}{}:{}:{}",
-                    r.id,
+                    r.id.get(),
                     if wps.size() > size_before { "n" } else { "o" },
                     wps.size(),
                     r.waypoint_type as u8,
                     hx(r.elevation),
                     r.has_elevation as u8,
-                    tohex(r.name.as_bytes()),
-                    tohex(r.shortname.as_bytes()),
+                    tohex(&r.name),
+                    tohex(&r.shortname),
                     r.original_id,
                     r.flags.turn_point as u8,
                     r.flags.home as u8,
@@ -916,18 +916,18 @@ fn run_unordered(it: &mut std::str::SplitWhitespace) -> String {
                     u_gr(&mut out, &leg);
                     if let Some(a) = t.abort() {
                         let home = a.get_home();
-                        write!(out, " n{} h{}", a.task_size(), home.as_ref().map(|h| h.id as i64).unwrap_or(-1)).unwrap();
+                        write!(out, " n{} h{}", a.task_size(), home.as_ref().map(|h| h.id.get() as i64).unwrap_or(-1)).unwrap();
                         u_gv(&mut out, &a.get_home_vector(&now));
                         write!(out, " rl{}", a.has_reachable_landable() as u8).unwrap();
                         for i in 0..a.task_size() as usize {
-                            write!(out, " w{}", a.get_alternate(i).get_waypoint_ptr().id).unwrap();
+                            write!(out, " w{}", a.get_alternate(i).get_waypoint_ptr().id.get()).unwrap();
                             u_gr(&mut out, a.get_alternate_solution(i));
                         }
                     }
                     if let UTask::Alt(a) = t {
                         write!(out, " a{}", a.get_alternates().len()).unwrap();
                         for p in a.get_alternates() {
-                            write!(out, " w{}", p.waypoint.id).unwrap();
+                            write!(out, " w{}", p.waypoint.id.get()).unwrap();
                             u_gr(&mut out, &p.solution);
                         }
                     }
@@ -979,7 +979,7 @@ fn run_unordered(it: &mut std::str::SplitWhitespace) -> String {
                             hx(tw.elevation),
                             hx(tw.location.longitude.native_value()),
                             tw.waypoint_type as u32,
-                            tw.name
+                            String::from_utf8_lossy(&tw.name)
                         )
                         .unwrap();
                     }

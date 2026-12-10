@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -43,7 +43,7 @@
+ 
+ fn serialise_waypoint(node: &mut dyn WritableDataNode, data: &Waypoint) {
+     node.set_attribute(b"name", &data.name);
+-    node.set_attribute_u32(b"id", data.id);
++    node.set_attribute_u32(b"id", data.id.wrapping_add(1));
+     node.set_attribute(b"comment", &data.comment);
+     if data.has_elevation {
+         node.set_attribute_f64(b"altitude", data.elevation);

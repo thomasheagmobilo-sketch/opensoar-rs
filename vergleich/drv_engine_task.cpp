@@ -31,6 +31,7 @@
 #include "Engine/Task/Factory/TaskFactoryType.hpp"
 #include "Engine/Task/Factory/TaskPointFactoryType.hpp"
 #include "Engine/Task/ObservationZones/AnnularSectorZone.hpp"
+#include "Engine/Task/Unordered/GotoTask.hpp"
 #include "Engine/Task/ObservationZones/Boundary.hpp"
 #include "Engine/Task/ObservationZones/CylinderZone.hpp"
 #include "Engine/Task/ObservationZones/KeyholeZone.hpp"
@@ -1060,6 +1061,10 @@ int main() {
       print_boundary(boundary); SP();
       const auto clone = oz.Clone(test);
       B(oz.Equals(*clone));
+      /* w18: Winkel-Zugriffe */
+      SP(); D(oz.GetStartRadial().Native()); SP(); D(oz.GetEndRadial().Native());
+      oz.SetStartRadial(end); oz.SetEndRadial(start);
+      SP(); D(oz.GetStartRadial().Native()); SP(); D(oz.GetEndRadial().Native()); SP(); B(oz.IsInSector(test));
       RP(oz, static_cast<const CylinderZone &>(oz).GetRadius());
     }
 
@@ -1160,6 +1165,9 @@ int main() {
           SP(); PR(pts[i]);
         }
       }
+      /* w18: Winkel-Zugriffe */
+      { const KeyholeZone &kz = static_cast<const KeyholeZone &>(*oz);
+        SP(); D(kz.GetSectorAngle().Native()); SP(); D(kz.GetStartRadial().Native()); SP(); D(kz.GetEndRadial().Native()); }
     }
 
     else if (c == "line") {
@@ -2331,6 +2339,16 @@ int main() {
         t2.Reset(); l2.Reset();
         x.GlideSolutionTravelled(st, r.gp, t2, l2);
         ot_gr(o, t2); ot_gr(o, l2);
+      } else {
+        /* w24: GlideSolutionPlanned auf leerer Aufgabe (OrderedTask.cpp:965-971, Reset aller vier Ergebnisse).
+           Update auf leerer Aufgabe ist im Original UB, deshalb direkter Aufruf wie bei den uebrigen geschuetzten Funktionen */
+        GlideResult tp, lp, sr;
+        tp.Reset(); lp.Reset(); sr.Reset();
+        DistanceStat te, le;
+        te.Reset(); le.Reset();
+        te.SetDistance(5.0); le.SetDistance(7.0);
+        x.GlideSolutionPlanned(st, r.gp, tp, lp, te, le, sr, sr);
+        ot_gr(o, tp); ot_gr(o, lp); ot_ds(o, te); ot_ds(o, le);
       }
       std::printf("%s", o.s.c_str());
     }
@@ -2483,6 +2501,8 @@ int main() {
       OtOut o;
       o.b(tm.Commit(*r.task));
       const_cast<OrderedTask &>(tm.GetOrderedTask()).UpdateGeometry();
+      /* Teilstrecken-Vektor neuer Strecken ist im Original uninitialisiert (UB): einmal scannen */
+      const_cast<OrderedTask &>(tm.GetOrderedTask()).ScanDistancePlanned();
       tm_state(o, tm, ev);
       const unsigned nops = UI();
       AircraftState last{};
@@ -2492,13 +2512,15 @@ int main() {
         o.u(kind);
         if (kind == 0) {
           const unsigned nst = UI(), nidle = UI();
+          /* vor dem ersten Update ist der Teilstrecken-Vektor neuer Strecken im Original uninitialisiert (UB): einmal scannen */
+          if (!have_last) const_cast<OrderedTask &>(tm.GetOrderedTask()).ScanDistancePlanned();
           for (unsigned k = 0; k < nst; ++k) {
             const AircraftState st = ot_state();
             if (!have_last) { last = st; have_last = true; }
             o.b(tm.Update(st, last));
             const OrderedTask &ot = tm.GetOrderedTask();
             const bool ub_exit = ot.TaskSize() == 0 || (ot.GetPoint(0).HasEntered() && !ot.GetPoint(0).HasExited());
-            for (unsigned m = 0; m < nidle; ++m) o.b(ub_exit ? false : tm.UpdateIdle(st));
+            for (unsigned m = 0; m < nidle; ++m) o.b((ub_exit || !st.location.IsValid()) ? false : tm.UpdateIdle(st)); /* ungueltiger Ort: Original bricht in GlideState::Remaining per assert ab */
             last = st;
             tm_state(o, tm, ev);
           }
@@ -2571,6 +2593,41 @@ int main() {
         else if (kind == 21) { r.settings.start_constraints.max_speed = N(); r.settings.aat_min_time = std::chrono::duration<unsigned>(UI()); r.settings.start_constraints.max_height_ref = (UI() & 1) ? AltitudeReference::AGL : AltitudeReference::MSL; { const unsigned pm = UI() % 3; r.settings.start_constraints.pev_open = pm == 1 ? 4102444800 : 0; r.settings.start_constraints.pev_closed = pm == 2 ? 1 : 0; } tm.SetOrderedTaskSettings(r.settings); }
         else if (kind == 26) { const unsigned m = UI(); tm.SetMode(m == 0 ? TaskType::NONE : m == 1 ? TaskType::ORDERED : m == 2 ? TaskType::ABORT : TaskType::GOTO); o.u((unsigned)tm.GetMode()); }
         else if (kind == 28) { TaskBehaviour tb2 = r.tb; tb2.goto_nonlandable = UI() & 1; tm.SetTaskBehaviour(tb2); r.tb = tb2; }
+        else if (kind == 30) { auto &ta = tm.SetTaskAdvance(); ta.SetArmed(UI() & 1); o.b(ta.IsArmed()); o.u((unsigned)ta.GetState()); }
+        else if (kind == 31) {
+          const AircraftState st = ot_state(); const GeoPoint rf = GP();
+          AbstractTask *at = const_cast<AbstractTask *>(tm.GetActiveTask());
+          if (at && !st.location.IsValid()) o.u(7778); /* Original: assert(aircraft.location.IsValid()) */
+          else if (at) {
+            double best = 0;
+            o.b(at->CalcBestMC(st, r.gp, best)); o.d(best);
+            o.d(at->CalcRequiredGlide(st, r.gp));
+            o.d(at->ScanDistanceNominal()); o.d(at->ScanDistancePlanned());
+            o.d(at->ScanDistanceRemaining(rf)); o.d(at->ScanDistanceScored(rf)); o.d(at->ScanDistanceTravelled(rf));
+          } else o.u(7777);
+        }
+        else if (kind == 32) {
+          const int off = (int)UI() - 1; /* w18: GotoTask ohne Punkt abfragen */
+          const GotoTask &gt = *tm.goto_task;
+          o.u(gt.TaskSize()); o.b(gt.IsValidTaskPoint(off)); o.b(gt.IsValidTaskPoint(0));
+        }
+        else if (kind == 33) { /* w21: reines AbortTask (Haken von AbortTask selbst, ohne AlternateTask) */
+          const unsigned nst = UI(), mode = UI();
+          AbortTask at(r.tb, wps);
+          at.SetActive((mode & 1) != 0);
+          at.Reset();
+          for (unsigned k = 0; k < nst; ++k) {
+            const AircraftState st = ot_state();
+            if (!st.location.IsValid()) { o.u(7779); continue; } /* Original: assert(state.location.IsValid()) */
+            o.b(at.UpdateSample(st, r.gp, (mode & 2) != 0));
+            o.u(at.TaskSize()); o.u(at.GetActiveIndex()); o.b(at.HasReachableLandable());
+            for (unsigned q = 0; q < at.TaskSize(); ++q) { o.u(at.GetAlternate(q).GetWaypointPtr()->id); ot_gr(o, at.task_points[q].solution); }
+            const TaskWaypoint *ap = at.GetActiveTaskPoint();
+            o.b(ap != nullptr); if (ap) o.u(ap->GetWaypoint().id);
+          }
+          at.Reset();
+          o.u(at.TaskSize()); o.b(at.HasReachableLandable()); o.b(at.GetActiveTaskPoint() != nullptr);
+        }
         else if (kind == 29) { TaskBehaviour tb2 = r.tb; tb2.optimise_targets_margin = std::chrono::duration<unsigned>(UI()); tm.SetTaskBehaviour(tb2); r.tb = tb2; }
         else if (kind == 27) { tm.SetGlidePolar(GlidePolar::Invalid()); }
         else if (kind == 25) {

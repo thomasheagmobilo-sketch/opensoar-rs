@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.537734083 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.537914583 +0100
+@@ -50,7 +50,6 @@
+ 
+         // ElapsedUpdate
+         let dt = self.ballast_clock.elapsed(now);
+-        self.ballast_clock.update(now);
+ 
+         let ballast = glide_polar.get_ballast() - (dt as f64 / 1e9) / dump_time as f64;
+ 

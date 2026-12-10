@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/live_blackboard.rs b/blackboard/src/live_blackboard.rs
+index f6bb9a4..f08341b 100644
+--- a/blackboard/src/live_blackboard.rs
++++ b/blackboard/src/live_blackboard.rs
+@@ -57,7 +57,7 @@ impl LiveBlackboard {
+         assert!(!self.calling_listeners);
+         // must not be registered already
+         assert!(!self.listeners.iter().any(|l| Rc::ptr_eq(l, &listener)));
+-        self.listeners.push(listener);
++
+     }
+ 
+     pub fn remove_listener(&mut self, listener: &ListenerRef) {

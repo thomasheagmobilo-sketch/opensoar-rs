@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.727680676 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.728122344 +0100
+@@ -370,7 +370,7 @@
+ 
+     let cache_path = net.make_cache_directory();
+     // url.c_str() + sizeof(PCMET_FTP): hinter dem Schrägstrich
+-    let path = build_path(&cache_path, &url.c_str()[PCMET_FTP.len() + 1..]);
++    let path = build_path(&cache_path, &url.c_str()[PCMET_FTP.len()..]);
+ 
+     let ftp = &settings.ftp_credentials;
+     net.download_to_file(url.c_str(), &path, ftp.username.c_str(), ftp.password.c_str())?;

@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..ba4e34b 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -246,7 +246,7 @@ impl DeviceBlackboard {
+ 
+         normalise_info(&mut self.real_clock, &mut self.real_data);
+ 
+-        if self.replay_data.alive.is_valid() {
++        if !self.replay_data.alive.is_valid() && self.simulator_data.alive.is_valid() {
+             self.replay_data.expire();
+             self.gps_info.info = self.replay_data.clone();
+ 

@@ -1,0 +1,12 @@
+[package]
+name = "blackboard"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+basis_core = { path = "../basis_core" }
+geo_core = { path = "../geo_core" }
+math_core = { path = "../math_core" }
+nmea = { path = "../nmea" }
+computer = { path = "../computer" }
+engine_task = { path = "../engine_task" }

@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/intersection.rs b/terrain_core/src/intersection.rs
+index 3692810..6a20d59 100644
+--- a/terrain_core/src/intersection.rs
++++ b/terrain_core/src/intersection.rs
+@@ -173,7 +173,7 @@ impl RasterTileCache {
+         let sx: i32 = if origin.x < destination.x { 1 } else { -1 };
+         let sy: i32 = if origin.y < destination.y { 1 } else { -1 };
+         let max_steps = dx.wrapping_add(dy);
+-        let refine_step = max_steps >> 5;
++        let refine_step = max_steps >> 4;
+         let step_fine = 1.max(refine_step);
+         let step_coarse = (1i32 << OVERVIEW_BITS).max(step_fine);
+         let mut step_counter: u32 = 0;

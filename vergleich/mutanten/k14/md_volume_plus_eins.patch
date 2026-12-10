@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..064ee02 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -119,7 +119,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_volume(&mut self, volume: u32, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_volume(volume, env);
++            d.put_volume(volume.wrapping_add(1), env);
+         }
+     }
+ 

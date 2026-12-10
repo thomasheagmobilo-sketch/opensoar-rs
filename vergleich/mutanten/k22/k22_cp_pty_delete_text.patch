@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.290986391 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.291210058 +0100
+@@ -109,7 +109,7 @@
+             if let Err(e) = be.unlink(&cfg.path)
+                 && !e.enoent
+             {
+-                return Err(format!("Failed to delete pty: {}", e.text));
++                return Err(format!("Failed to delete: {}", e.text));
+             }
+             let (desc, slave) = be.tty_pseudo();
+             if let Err(t) = be.symlink(&slave, &cfg.path) {

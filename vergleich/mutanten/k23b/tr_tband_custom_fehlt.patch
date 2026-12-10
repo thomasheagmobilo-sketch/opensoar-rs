@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -51,7 +51,7 @@
+ 
+ /// InfoBoxContentThermalBand::Update
+ pub fn update_thermal_band(data: &mut InfoBoxData, basic: &MoreData) {
+-    data.set_custom(basic.location_available.to_integer() as u64);
++    let _ = (&data, basic);
+ }
+ 
+ /// InfoBoxContentTaskProgress::Update

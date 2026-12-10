@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -146,7 +146,7 @@
+ 
+ /// `MakeLeftColumn`
+ fn make_left_column(w: u32, h: u32, p: &mut [PixelRect], left: i32, mut top: i32, bottom: i32) -> i32 {
+-    let right = add_u(left, w);
++    let right = add_u(left, h);
+     for r in p.iter_mut() {
+         r.left = left;
+         r.right = right;

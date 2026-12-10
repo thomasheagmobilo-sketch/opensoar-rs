@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.707515324 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.707647991 +0100
+@@ -33,7 +33,7 @@
+     }
+ 
+     pub fn is_defined(&self) -> bool {
+-        self.event > 0
++        self.event >= 0
+     }
+ 
+     /// Enthält die Beschriftung "$(" ?

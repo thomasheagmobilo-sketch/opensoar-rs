@@ -1,0 +1,54 @@
+diff --git a/src/Waypoint/CupWriter.cpp b/src/Waypoint/CupWriter.cpp
+index 53602d585a..8913f7c78a 100644
+--- a/src/Waypoint/CupWriter.cpp
++++ b/src/Waypoint/CupWriter.cpp
+@@ -27,6 +27,24 @@ WriteAltitude(BufferedOutputStream &writer, double altitude)
+   writer.Fmt("{}M", (int)altitude);
+ }
+ 
++/**
++ * Write a free-text field (name, code, comment) inside the surrounding
++ * double quotes.  These fields are user-editable and may therefore
++ * contain characters that would break the CUP syntax: an embedded
++ * double quote terminates the field early and shifts all following
++ * columns (which corrupts user.cup progressively, because
++ * WaypointGlue::SaveWaypoints re-reads and re-writes the whole file),
++ * and a CR/LF ends the record.  XCSoar's CUP reader (CupNextColumn)
++ * cannot represent these characters losslessly, so strip them.
++ */
++static void
++WriteCupString(BufferedOutputStream &writer, std::string_view value)
++{
++  for (const char ch : value)
++    if (ch != '"' && ch != '\r' && ch != '\n')
++      writer.Write(ch);
++}
++
+ [[gnu::pure]]
+ static std::string_view
+ GetSeeYouFlags(const Waypoint &wp) noexcept
+@@ -104,13 +122,13 @@ WriteCup(BufferedOutputStream &writer, const Waypoint &wp)
+ {
+   // Write Title
+   writer.Write('"');
+-  writer.Write(wp.name);
++  WriteCupString(writer, wp.name);
+   writer.Write('"');
+   writer.Write(',');
+ 
+   // Write Code / Short Name
+   writer.Write('"');
+-  writer.Write(wp.shortname);
++  WriteCupString(writer, wp.shortname);
+   writer.Write('"');
+   writer.Write(',');
+ 
+@@ -160,7 +178,7 @@ WriteCup(BufferedOutputStream &writer, const Waypoint &wp)
+ 
+   // Write Description
+   writer.Write('"');
+-  writer.Write(wp.comment);
++  WriteCupString(writer, wp.comment);
+   writer.Write('"');
+   writer.Write('\n');
+ }

@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -88,7 +88,7 @@
+             node.set_attribute_f64(b"radius", z.get_radius());
+             node.set_attribute_f64(b"inner_radius", z.get_inner_radius());
+         }
+-        Shape::DAEC_KEYHOLE => node.set_attribute(b"type", b"Keyhole"),
++        Shape::DAEC_KEYHOLE => node.set_attribute(b"type", b"CustomKeyhole"),
+         Shape::BGAFIXEDCOURSE => node.set_attribute(b"type", b"BGAFixedCourse"),
+         Shape::BGAENHANCEDOPTION => node.set_attribute(b"type", b"BGAEnhancedOption"),
+         Shape::BGA_START => node.set_attribute(b"type", b"BGAStartSector"),

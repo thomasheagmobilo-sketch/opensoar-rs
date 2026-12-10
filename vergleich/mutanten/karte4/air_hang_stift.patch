@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..80f09e7 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -311,7 +311,7 @@ fn draw_hang_glider<C: Canvas>(
+         canvas.select_white_pen();
+     } else {
+         canvas.select_white_brush();
+-        canvas.select_black_pen();
++        canvas.select_white_pen();
+     }
+     let _rotate_shift = RotateShift::new(log, pos, angle, layout.scale_double(1.0) as f32);
+     canvas.draw_polygon(&AIRCRAFT);

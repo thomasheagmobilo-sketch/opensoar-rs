@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..710f7a3 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -86,7 +86,7 @@ impl VarioBarRenderer<'_> {
+             [(0, 0), (9, 9), (18, 0), (18, 6), (9, 15), (0, 6)].map(|(x, y)| BulkPixelPoint::new(x, y));
+         let mut clipping_arrow_av = [(0, 0), (9, 9), (9, 15), (0, 6)].map(|(x, y)| BulkPixelPoint::new(x, y));
+         let mut mc_arrow =
+-            [(0, 0), (9, -9), (18, 0), (18, -2), (9, -11), (0, -2)].map(|(x, y)| BulkPixelPoint::new(x, y));
++            [(0, 0), (9, -9), (18, 0), (18, -2), (9, -12), (0, -2)].map(|(x, y)| BulkPixelPoint::new(x, y));
+ 
+         let y0 = rc.bottom.wrapping_add(rc.top) / 2;
+ 

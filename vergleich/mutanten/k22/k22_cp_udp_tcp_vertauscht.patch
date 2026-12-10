@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.269314529 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.269550030 +0100
+@@ -101,7 +101,7 @@
+             return be.tcp_client(&cfg.ip_address, cfg.tcp_port).map(Some);
+         }
+         Some(TcpListener) => return be.tcp(cfg.tcp_port).map(Some),
+-        Some(UdpListener) => return be.udp(cfg.tcp_port).map(Some),
++        Some(UdpListener) => return be.tcp(cfg.tcp_port).map(Some),
+         Some(Pty) => {
+             if cfg.path.is_empty() {
+                 return err("No pty path configured");

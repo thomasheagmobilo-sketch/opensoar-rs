@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -180,7 +180,7 @@
+                 return None;
+             }
+             if (bedarf - menge).abs() <= 1e-9 {
+-                return Some(bedarf + 1e-9);
++                return Some(bedarf * 0.9);
+             }
+             menge = bedarf;
+         }

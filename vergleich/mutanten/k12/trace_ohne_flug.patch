@@ -1,0 +1,10 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.198410177 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.198737219 +0100
+@@ -76,7 +76,6 @@
+         if !basic.time_available.is_valid()
+             || !basic.location_available.is_valid()
+             || !basic.nav_altitude_available()
+-            || !calculated.flight.flying
+         {
+             return;
+         }

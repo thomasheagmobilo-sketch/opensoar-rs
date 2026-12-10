@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.936202056 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:00.936495015 +0100
+@@ -37,7 +37,7 @@
+             return Self::default();
+         }
+         let outside = OutsideAirspacePredicate::new(AGeoPoint::new(basic.info.location, 0.0));
+-        let range = basic.nav_altitude_available().then(|| {
++        let range = true.then(|| {
+             /* hard-coded margin of 50m (for now) */
+             AirspacePredicateHeightRange::new(basic.nav_altitude - 50.0, basic.nav_altitude + 50.0)
+         });

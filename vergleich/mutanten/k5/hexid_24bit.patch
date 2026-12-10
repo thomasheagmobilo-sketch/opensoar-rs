@@ -1,0 +1,12 @@
+diff --git a/flarm/src/id.rs b/flarm/src/id.rs
+--- a/flarm/src/id.rs
++++ b/flarm/src/id.rs
+@@ -13,7 +13,7 @@
+ /// FlarmId::Parse: strtol(input, &end, 16) mit 64-Bit-long, auf uint32 gekürzt. Liefert (Id, Ende).
+ pub fn parse(input: &[u8], start: usize) -> (u32, usize) {
+     let (v, end) = strtol(input, start, 16);
+-    (v as u32, end)
++    ((v as u32) & 0xFF_FFFF, end)
+ }
+ 
+ /// FlarmId::Format: "{:X}" (Großbuchstaben, ohne führende Nullen)
