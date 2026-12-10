@@ -1,0 +1,12 @@
+diff --git a/computer/src/log_computer.rs b/computer/src/log_computer.rs
+--- a/computer/src/log_computer.rs
++++ b/computer/src/log_computer.rs
+@@ -62,7 +62,7 @@
+         // log points more often in circling mode
+         let period: f64;
+         if self.fast_log_num != 0 {
+-            period = 1.0;
++            period = 2.0;
+             self.fast_log_num -= 1;
+         } else {
+             period = if calculated.circling_info.circling {

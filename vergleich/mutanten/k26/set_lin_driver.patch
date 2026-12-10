@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -255,7 +255,7 @@
+             devices[0].port_type = PORT_TYPE_SERIAL;
+             devices[0].path = "/dev/tty0".to_string();
+             devices[0].baud_rate = 4800;
+-            devices[0].driver_name = "Generic".to_string();
++            devices[0].driver_name = "generic".to_string();
+         }
+         Self { devices }
+     }

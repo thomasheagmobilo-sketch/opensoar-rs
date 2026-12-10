@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..db72827 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -510,7 +510,7 @@ fn ballast<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         }
+         b"down" => {
+             b -= 1.0 / 10.0;
+-            if b < 0.0 {
++            if b < 0.05 {
+                 b = 0.0;
+             }
+         }

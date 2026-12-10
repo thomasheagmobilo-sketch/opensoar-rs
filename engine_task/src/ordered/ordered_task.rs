@@ -180,6 +180,11 @@ impl OrderedTask {
         &self.task_advance
     }
 
+    /// `OrderedTask::SetTaskAdvance` (k9: Ueberwachung/TaskAdvanceMonitor)
+    pub fn set_task_advance(&mut self) -> &mut SmartTaskAdvance {
+        &mut self.task_advance
+    }
+
     pub fn get_task_behaviour(&self) -> &TaskBehaviour {
         &self.base.task_behaviour
     }

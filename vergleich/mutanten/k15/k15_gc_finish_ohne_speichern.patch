@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.378732978 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.380137399 +0100
+@@ -470,7 +470,6 @@
+     }
+ 
+     pub fn on_finish_task(&mut self) {
+-        self.bb.save_finish();
+     }
+ 
+     pub fn on_transition_enter(&mut self) {

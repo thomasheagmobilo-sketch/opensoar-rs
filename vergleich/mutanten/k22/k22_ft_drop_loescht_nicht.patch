@@ -1,0 +1,12 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.921101358 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.921233983 +0100
+@@ -52,8 +52,6 @@
+ 
+ impl Drop for FileTransaction {
+     fn drop(&mut self) {
+-        if let Some(t) = &self.temporary_path {
+-            delete(t);
+-        }
++
+     }
+ }

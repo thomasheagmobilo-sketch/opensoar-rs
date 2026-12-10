@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/assemble.rs b/verfolgung/src/assemble.rs
+index 89c1553..5b6a5aa 100644
+--- a/verfolgung/src/assemble.rs
++++ b/verfolgung/src/assemble.rs
+@@ -79,7 +79,7 @@ pub fn to_fix(key: u64, basic: &NmeaInfo) -> FixPacket {
+     let mut p = header(FIX, key, FIX_SIZE);
+     let mut flags = 0u32;
+     // duration_cast<duration<uint32_t, ms>>(double Sekunden)
+-    put32(&mut p, 20, (basic.time.to_duration() * 1000.0) as u32);
++    put32(&mut p, 20, (basic.time.to_duration() * 1000.0).round() as u32);
+     if basic.location_available.is_valid() {
+         flags |= FIX_FLAG_LOCATION;
+         export_geo_point(&mut p, 24, basic.location);

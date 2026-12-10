@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -320,7 +320,7 @@
+     /// operator<<(steady_clock::time_point)
+     pub fn write_steady(&mut self, t_ns: i64) {
+         let delta_ns = self.steady_now.wrapping_sub(t_ns);
+-        let delta_us = delta_ns / 1000;
++        let delta_us = delta_ns.div_euclid(1000);
+         let u = self.system_now.wrapping_sub(delta_us);
+         self.write_system(u);
+     }

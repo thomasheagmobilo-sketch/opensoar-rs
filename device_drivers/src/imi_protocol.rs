@@ -151,6 +151,9 @@ pub fn read_flight_list(
                 volkslogger: 0,
                 flarm: 0,
                 cai302: 0,
+                nano_filename: [0; 16],
+                lx_eos_flight_id: 0,
+                lx_eos_file_size: 0,
             });
             if flight_list.full() {
                 break;

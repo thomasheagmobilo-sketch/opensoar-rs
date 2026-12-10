@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..57808a1 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -235,10 +235,6 @@ impl DeviceBlackboard {
+     pub fn merge(&mut self, now: TimeStamp) {
+         reset_at(&mut self.real_data, now);
+         for basic in self.per_device_data.iter_mut() {
+-            if !basic.alive.is_valid() {
+-                continue;
+-            }
+-
+             basic.update_clock(now);
+             basic.expire();
+             self.real_data.complement(basic);

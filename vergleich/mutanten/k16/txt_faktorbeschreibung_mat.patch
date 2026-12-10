@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/type_strings.rs b/taskdateien/src/type_strings.rs
+--- a/taskdateien/src/type_strings.rs
++++ b/taskdateien/src/type_strings.rs
+@@ -25,7 +25,7 @@
+     "FAI rules, path from start to a goal destination.",
+     "Racing task around turn points.  Can also be used for FAI badge and record tasks.  Allows all shapes of observation zones.",
+     "Task through assigned areas, minimum task time applies.  Restricted to cylinder and sector observation zones.",
+-    "Modified area task.  Task with start, finish and at least one predefined 1-mile cylinder.  Pilot can add additional points as needed.  Minimum task time applies.",
++    "Modified area task. Task with start, finish and at least one predefined 1-mile cylinder.  Pilot can add additional points as needed.  Minimum task time applies.",
+     "Racing task with a mix of assigned areas and turn points, minimum task time applies.",
+     "Casual touring task, uses start and finish cylinders and FAI sector turn points.",
+ ];

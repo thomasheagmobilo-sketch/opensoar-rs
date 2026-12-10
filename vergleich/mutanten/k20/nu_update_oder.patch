@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.181502353 +0100
++++ b/weather_core/src/noaa_updater.rs	2026-12-08 01:08:50.182034520 +0100
+@@ -275,7 +275,7 @@
+         item.taf_available = true;
+         taf_downloaded = true;
+     }
+-    metar_downloaded && taf_downloaded
++    metar_downloaded || taf_downloaded
+ }
+ 
+ /// NOAAUpdater::Update(NOAAStore&): alle Stationen aktualisieren; `true` nur, wenn alle gelungen sind

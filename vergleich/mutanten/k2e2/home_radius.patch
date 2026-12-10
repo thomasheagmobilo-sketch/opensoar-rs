@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/home_glue.rs b/wegpunkte/src/home_glue.rs
+--- a/wegpunkte/src/home_glue.rs
++++ b/wegpunkte/src/home_glue.rs
+@@ -52,7 +52,7 @@
+         settings.home_elevation_available = false;
+         return None;
+     }
+-    let Some(wp) = waypoints.lookup_location(&settings.home_location, 100.0) else {
++    let Some(wp) = waypoints.lookup_location(&settings.home_location, 99.0) else {
+         settings.home_location_available = false;
+         settings.home_elevation_available = false;
+         return None;

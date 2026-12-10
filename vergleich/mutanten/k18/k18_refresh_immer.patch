@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -490,7 +490,7 @@
+             c.address = address;
+             c.stamp = now;
+             /* Refresh(): nur bei "location != client.location" (+0 gegen -0 bleibt unveraendert, NaN immer) */
+-            if location != c.location {
++            if true {
+                 c.location = location;
+             }
+             c.altitude = altitude;

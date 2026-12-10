@@ -1,0 +1,17 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.885190367 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.885505909 +0100
+@@ -106,13 +106,12 @@
+         }
+         self.last_time = effective_time;
+ 
++        self.map = None;
+         effective_time = self.store.get_nearest_time(self.parameter as usize, effective_time as usize);
+         if effective_time == MAX_WEATHER_TIMES as u32 {
+             return Ok(());
+         }
+ 
+-        self.map = None;
+-
+         let _archive = self.store.open_archive::<A>()?;
+ 
+         let name = self.store.get_item_info(self.parameter as usize).name.c_str().to_vec();

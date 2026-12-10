@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..bc9ac20 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -174,7 +174,7 @@ impl FinalGlideBarRenderer<'_> {
+                 set(&mut clipping_arrow[i].y, y);
+             }
+             clipping_arrow_offset = -clipping_arrow_offset;
+-            dy_glidebar = -1;
++            dy_glidebar = 0;
+         }
+ 
+         if altitude_difference0 > 468 {

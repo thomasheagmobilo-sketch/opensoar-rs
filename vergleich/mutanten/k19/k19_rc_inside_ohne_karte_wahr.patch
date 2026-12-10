@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.954806311 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.955296854 +0100
+@@ -74,7 +74,7 @@
+     pub fn is_inside(&self, terrain: &T, p: GeoPoint) -> bool {
+         match &self.map {
+             Some(m) => terrain.map_is_inside(m, p),
+-            None => false,
++            None => true,
+         }
+     }
+ 

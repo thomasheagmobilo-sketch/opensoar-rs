@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -50,7 +50,7 @@
+     data.set_value_from_bearing_difference(value);
+ 
+     // Set Color (blue/black)
+-    data.set_value_color(if alternate.solution.is_final_glide() { 2 } else { 0 });
++    data.set_value_color(0);
+ }
+ 
+ /// InfoBoxContentAlternateGR::Update

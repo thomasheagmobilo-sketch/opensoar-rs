@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..c3a2190 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -638,7 +638,7 @@ fn nearest_airspace_details<H: AktionHost + ?Sized>(h: &mut H) {
+     h.aufruf(Aufruf::VisiblePredicate);
+     let mc = h.glide_mc();
+     // std::max(mc, 1.): NaN bleibt NaN
+-    let mc = if mc < 1.0 { 1.0 } else { mc };
++    let mc = if mc < 0.5 { 1.0 } else { mc };
+     if !h.find_soonest_airspace(mc, 30) {
+         return;
+     }

@@ -6,6 +6,7 @@ edition = "2024"
 
 [dependencies]
 math_core = { path = "../math_core" }
+einheiten = { path = "../einheiten" }
 geo_core = { path = "../geo_core" }
 basis_core = { path = "../basis_core" }
 profile_core = { path = "../profile_core" }

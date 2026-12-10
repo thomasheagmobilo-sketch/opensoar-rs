@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -497,7 +497,7 @@
+             }
+         }
+         G::Bottom8Vario | G::Top8Vario => {
+-            w = 2u32.wrapping_mul(sw) / (count + 2);
++            w = 2u32.wrapping_mul(sw) / (count + 1);
+             h = row_height(sh, w);
+         }
+         G::Top8VarioBottom5 | G::Top8VarioBottom10 => {

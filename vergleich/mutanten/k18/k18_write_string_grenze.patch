@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -309,7 +309,7 @@
+     }
+     /// Serialiser.cpp WriteString: laenger als 0xff00 wird abgeschnitten.
+     pub fn write_string(&mut self, s: &[u8]) {
+-        let s = if s.len() > 0xff00 { &s[..0xff00] } else { s };
++        let s = if s.len() > 0xffff { &s[..0xffff] } else { s };
+         self.write16(s.len() as u16);
+         self.write_bytes(s);
+     }

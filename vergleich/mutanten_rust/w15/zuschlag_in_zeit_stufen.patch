@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index f6a862c..17357ee 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -370,7 +370,7 @@ impl<'a> Kontext<'a> {
+                     }
+                     let pen = self.risiko_zuschlag(bx, by, kn);
+                     let via = Pfadpunkt { x: pd.x, y: pd.y, hoehe_m: h1, zeit_s: p.uhr_versatz_s + t0 + ts, art: Art::Steigen };
+-                    neu.push((Zustand { ix: bx, iy: by, k: kn, t: z.t }, c0 + (ts + dauer) + pen, t0 + (ts + dauer), Art::Gleiten, Some(via)));
++                    neu.push((Zustand { ix: bx, iy: by, k: kn, t: z.t }, c0 + (ts + dauer) + pen, t0 + (ts + dauer) + pen, Art::Gleiten, Some(via)));
+                 }
+             }
+         }

@@ -2,7 +2,7 @@
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
 use std::cell::RefCell;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use geo_core::memento::{DistanceMemento, GeoVectorMemento};
 use geo_core::{GeoPoint, GeoVector};
@@ -34,7 +34,8 @@ pub trait LegPoint {
 }
 
 pub struct TaskLeg {
-    destination: RefCell<Option<Rc<dyn LegPoint>>>,
+    /// Schwach: das Ziel besitzt diese Strecke (sonst Rc-Zyklus, C++: Referenz).
+    destination: RefCell<Option<Weak<dyn LegPoint>>>,
     vector_travelled: RefCell<GeoVector>,
     vector_remaining: RefCell<GeoVector>,
     vector_planned: RefCell<GeoVector>,
@@ -69,7 +70,7 @@ impl TaskLeg {
         }
     }
 
-    pub fn bind(&self, destination: Rc<dyn LegPoint>) {
+    pub fn bind(&self, destination: Weak<dyn LegPoint>) {
         *self.destination.borrow_mut() = Some(destination);
     }
 
@@ -78,8 +79,9 @@ impl TaskLeg {
     fn destination(&self) -> Rc<dyn LegPoint> {
         self.destination
             .borrow()
-            .clone()
-            .expect("TaskLeg ohne Ziel: bind fehlt")
+            .as_ref()
+            .and_then(Weak::upgrade)
+            .expect("TaskLeg ohne Ziel: bind fehlt oder Ziel freigegeben")
     }
 
     fn origin(&self) -> Option<Rc<dyn LegPoint>> {

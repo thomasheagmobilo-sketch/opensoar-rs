@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -146,7 +146,7 @@
+         let state = &self.ui_state.pages;
+         if state.special_page.is_defined() {
+             // eine Sonderseite verlassen heißt: zurück zur letzten konfigurierten Seite
+-            return state.current_index;
++            return 0;
+         }
+         state.current_index.wrapping_add(1) % self.settings.n_pages
+     }

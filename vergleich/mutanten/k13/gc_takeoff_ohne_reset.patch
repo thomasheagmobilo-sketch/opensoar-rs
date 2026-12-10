@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.629585786 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.629812453 +0100
+@@ -472,8 +472,6 @@
+ 
+     fn on_takeoff(&mut self) {
+         // reset stats on takeoff
+-        self.air_data_computer.reset_flight(&mut self.bb.calculated_info, false);
+-
+         // save stats in case we never finish
+         self.bb.save_finish();
+     }

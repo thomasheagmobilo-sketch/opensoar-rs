@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..6374982 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -95,7 +95,7 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn read_blackboard(&mut self, derived_info: &DerivedInfo) {
+-        self.calculated_info = derived_info.clone();
++
+     }
+ 
+     pub fn read_computer_settings(&mut self, settings: &ComputerSettings) {

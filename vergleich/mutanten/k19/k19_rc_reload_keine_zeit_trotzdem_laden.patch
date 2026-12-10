@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.894437601 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.894754602 +0100
+@@ -107,7 +107,7 @@
+         self.last_time = effective_time;
+ 
+         effective_time = self.store.get_nearest_time(self.parameter as usize, effective_time as usize);
+-        if effective_time == MAX_WEATHER_TIMES as u32 {
++        if effective_time == MAX_WEATHER_TIMES as u32 + 1 {
+             return Ok(());
+         }
+ 

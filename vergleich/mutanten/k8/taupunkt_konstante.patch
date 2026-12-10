@@ -1,0 +1,11 @@
+diff --git a/basis_core/src/atmosphere/dew_point.rs b/basis_core/src/atmosphere/dew_point.rs
+--- a/basis_core/src/atmosphere/dew_point.rs
++++ b/basis_core/src/atmosphere/dew_point.rs
+@@ -5,6 +5,6 @@
+ 
+ pub fn calculate_dew_point(temperature: Temperature, humidity_percent: f64) -> Temperature {
+     let c = temperature.to_celsius();
+-    let log_ex = 7.5 * c / (237.3 + c) + (humidity_percent.log10() - 2.0);
++    let log_ex = 7.5 * c / (237.4 + c) + (humidity_percent.log10() - 2.0);
+     Temperature::from_celsius(log_ex * 237.3 / (7.5 - log_ex))
+ }

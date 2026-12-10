@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..5501188 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -101,7 +101,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_mac_cready(&mut self, mac_cready: f64, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_mac_cready(mac_cready, env);
++            d.put_mac_cready(-mac_cready, env);
+         }
+     }
+ 

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -712,7 +712,7 @@
+             if !(i == 0 || i == 9) {
+                 border |= BORDER_TOP;
+             }
+-            border |= if i < 12 { BORDER_RIGHT } else { BORDER_LEFT };
++            border |= if i < 13 { BORDER_RIGHT } else { BORDER_LEFT };
+         }
+         G::Right9Vario => {
+             if i != 0 {

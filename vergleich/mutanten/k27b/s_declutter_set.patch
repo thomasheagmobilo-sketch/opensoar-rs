@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..f3a5cc3 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -567,7 +567,6 @@ fn declutter_labels<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+     if misc == b"toggle" {
+         let n = ((u32::from(wls) + 1) % 5) as u8;
+         h.einstellungen().label_selection = n;
+-        h.aufruf(Aufruf::ProfilSetzen("WaypointLabelSelection", n.into()));
+     } else if misc == b"show" {
+         let t = format!("Waypoint labels: {}", MSG[usize::from(wls)]);
+         meldung(h, &t);

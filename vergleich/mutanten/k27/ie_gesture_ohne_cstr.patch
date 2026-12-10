@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..f87b6a5 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -232,7 +232,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `gesture_to_event()`: Gesture2Event.Get(data, 0) = erster Wert des Schlüssels (Add stellt vorn an)
+     fn gesture_to_event(&self, data: &[u8]) -> u32 {
+-        let key = cstr(data);
++        let key = data;
+         self.config
+             .gesture2event
+             .pairs()

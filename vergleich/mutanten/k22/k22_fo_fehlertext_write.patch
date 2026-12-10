@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.833184656 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.833383240 +0100
+@@ -97,7 +97,7 @@
+         match f.write(src) {
+             Ok(n) if n >= src.len() => Ok(()),
+             Ok(_) => Err(FileError::Errno { code: 28, msg: format!("Failed to write to {}", lossy(&self.path)) }),
+-            Err(e) => Err(FileError::Errno { code: errno_of(&e).max(1), msg: format!("Failed to write to {}", lossy(&self.path)) }),
++            Err(e) => Err(FileError::Errno { code: errno_of(&e).max(1), msg: format!("Failed to write {}", lossy(&self.path)) }),
+         }
+     }
+ 
