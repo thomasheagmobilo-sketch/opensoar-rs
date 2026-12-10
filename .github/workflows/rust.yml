@@ -77,3 +77,19 @@ jobs:
           echo "Rest-Crates:$R" | tee -a "$GITHUB_STEP_SUMMARY"
           [ -z "$R" ] && exit 0
           cargo test --release $R
+  ueberlauf-tests:
+    # w33: `cargo test --release` rechnet ohne Ueberlaufpruefung; hier alle Tests (auch Fuzz w31/w32) mit. Panik -> Rueckgabe 101, keine Pipe.
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: "-C overflow-checks=on -C debug-assertions=off"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ueberlauf-tests-${{ hashFiles('Cargo.lock') }}
+      - name: Alle Tests mit Ueberlaufpruefung
+        run: cargo test --release --workspace --no-fail-fast

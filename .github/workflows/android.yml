@@ -92,6 +92,35 @@ jobs:
           CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDKB }}/aarch64-linux-android30-clang
         run: cargo build --release --bins --target aarch64-linux-android --target-dir target_st --quiet
 
+      - name: Zwischenspeicher Rust mit Überlaufprüfung (Abhängigkeiten)
+        uses: actions/cache@v4
+        with:
+          path: target_ov
+          key: rust-android-ov-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-android-ov-
+
+      - name: Rust mit Überlaufprüfung bauen, dazu die Gegenprobe (w33)
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static -C overflow-checks=on -C debug-assertions=off
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDKB }}/aarch64-linux-android30-clang
+        run: |
+          B=target_ov/aarch64-linux-android/release
+          cargo build --release --bins --target aarch64-linux-android --target-dir target_ov --quiet
+          mkdir -p stage_ov/rs_ov stage_ov/rs_gegen
+          for g in vergleich/gen_*.py; do m=$(basename "$g" .py); m=${m#gen_}; cp "$B/drv_$m" stage_ov/rs_ov/; done
+          # Gegenprobe: absichtliche Überlaufstelle in drv_math, mit denselben Schaltern gebaut; die Quelle wird danach zurückgesetzt
+          ./vergleich/ci/ueberlauf_gegenprobe.sh einbauen
+          cargo build --release -p math_core --bin drv_math --target aarch64-linux-android --target-dir target_ov --quiet
+          cp "$B/drv_math" stage_ov/rs_gegen/
+          git checkout -q -- math_core/src/bin/drv_math.rs
+          tar -C stage_ov -cf ueberlauf_bin.tar rs_ov rs_gegen; ls -l ueberlauf_bin.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ueberlauf-bin
+          path: ueberlauf_bin.tar
+          retention-days: 3
+
       - name: Modulliste und Binärdateien (tar wegen der Ausführrechte)
         id: liste
         env:
@@ -149,8 +178,39 @@ jobs:
           path: ergebnis/${{ matrix.modul }}.txt
           retention-days: 3
 
+  ueberlauf:
+    # w33: derselbe Differenzlauf mit -C overflow-checks=on. Rot bei Panik (Rückgabe 101), Abbruch oder unerwarteter Abweichung.
+    needs: bau
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        scherbe: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: ueberlauf-bin
+      - name: Überlaufprüfung Teil ${{ matrix.scherbe }} von 4
+        env:
+          NMEA_ANDROID: '1'
+          ANZAHL: ${{ github.event.inputs.anzahl || 2000 }}
+        run: |
+          set -o pipefail
+          B=$RUNNER_TEMP/bin; mkdir -p "$B"; tar -C "$B" -xf android_bin.tar; tar -C "$B" -xf ueberlauf_bin.tar
+          export REF_DIR=$B/ref VGL_TMP=$RUNNER_TEMP/vgl ERG_DIR=$RUNNER_TEMP/erg
+          mkdir -p "$VGL_TMP" "$ERG_DIR"
+          if [ "${{ matrix.scherbe }}" = 1 ]; then RS_DIR=$B/rs_gegen ERG_DIR=$RUNNER_TEMP/gegen ./vergleich/ci/ueberlauf_gegenprobe.sh pruefe; fi
+          rc=0; RS_DIR=$B/rs_ov SCHERBE=${{ matrix.scherbe }}/4 ./vergleich/ci/ueberlauf.sh "$ANZAHL" $(cat "$B/module.txt") | tee ueberlauf.log || rc=$?
+          { echo "## Überlaufprüfung Teil ${{ matrix.scherbe }}"; grep -E '^UEBERLAUF|-> (ABBRUCH|ABWEICHUNG)|^PANIK' ueberlauf.log; } >> "$GITHUB_STEP_SUMMARY" || true
+          exit $rc
+
   abschluss:
-    needs: [bau, vergleich]
+    needs: [bau, vergleich, ueberlauf]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -167,5 +227,5 @@ jobs:
             echo "|---|---|---|---|---|---|"
             cat erg/*.txt 2>/dev/null | sort | awk -F'|' '{printf "| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,($5=="ok"?"ok":"**"$5"**"),$6}'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "bau: ${{ needs.bau.result }}, vergleich: ${{ needs.vergleich.result }}"
-          [ "${{ needs.bau.result }}" = success ] && [ "${{ needs.vergleich.result }}" = success ]
+          echo "bau: ${{ needs.bau.result }}, vergleich: ${{ needs.vergleich.result }}, ueberlauf: ${{ needs.ueberlauf.result }}"
+          [ "${{ needs.bau.result }}" = success ] && [ "${{ needs.vergleich.result }}" = success ] && [ "${{ needs.ueberlauf.result }}" = success ]
