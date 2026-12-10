@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -279,7 +279,7 @@
+ 
+     /// `ShowOnlyMap()`
+     pub fn show_only_map(&mut self) {
+-        self.open_layout(&PageLayout::full_screen());
++        self.open_layout(&PageLayout::default_page());
+         self.host.activate_map();
+     }
+ 

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.607381498 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.607535540 +0100
+@@ -111,7 +111,7 @@
+                 }
+                 b"gce" => {
+                     let key = find_gce(&self.data);
+-                    if key >= 0 {
++                    if key > 0 {
+                         config.gc2event[key as usize] = self.event_id as i16;
+                     } else {
+                         log(logs, &[b"Invalid GCE data: ", &self.data, b" at ", &ln]);

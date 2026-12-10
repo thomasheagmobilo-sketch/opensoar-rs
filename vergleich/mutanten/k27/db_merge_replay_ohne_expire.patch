@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..a12ead2 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -247,7 +247,6 @@ impl DeviceBlackboard {
+         normalise_info(&mut self.real_clock, &mut self.real_data);
+ 
+         if self.replay_data.alive.is_valid() {
+-            self.replay_data.expire();
+             self.gps_info.info = self.replay_data.clone();
+ 
+             // WrapClock operates on the replay_data copy to avoid feeding back BrokenDate modifications to

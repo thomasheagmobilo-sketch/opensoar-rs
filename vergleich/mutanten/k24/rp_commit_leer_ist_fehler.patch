@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.203492912 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.203685121 +0100
+@@ -129,7 +129,7 @@
+ 
+ fn commit(repository: &mut FileRepository, file: &mut AvailableFile) -> bool {
+     if file.is_empty() {
+-        return true;
++        return false;
+     }
+     if !file.is_valid() {
+         return false;

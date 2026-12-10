@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..9a2f7da 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -213,7 +213,7 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+                     }
+                 }
+                 AdvanceState::StartArmed => return Some("Disarm start"),
+-                AdvanceState::TurnArmed => return Some("Disarm turn"),
++                AdvanceState::TurnArmed => return Some("Disarm start"),
+             }
+         }
+     }

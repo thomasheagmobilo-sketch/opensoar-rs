@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.565905120 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.566641912 +0100
+@@ -255,7 +255,7 @@
+             /* use UTC offset to calculate local time */
+             let utc_offset = i64::from(settings.utc_offset.as_seconds());
+ 
+-            self.bb.calculated_info.date_time_local = if basic.date_time_utc.is_date_plausible() {
++            self.bb.calculated_info.date_time_local = if !basic.date_time_utc.is_date_plausible() {
+                 /* known date: apply UTC offset to BrokenDateTime, which may
+                 increment/decrement date */
+                 basic.date_time_utc.add_seconds(utc_offset)

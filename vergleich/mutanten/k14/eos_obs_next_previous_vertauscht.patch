@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..a5cefc8 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -117,7 +117,7 @@ fn send_obs_zone(port: &mut dyn Port, tp_nr: usize, declaration: &Declaration, e
+     d[1] = 0xF4;
+     d[2] = tp_nr as u8;
+     d[3] = if tp_nr == 1 {
+-        2 // Next
++        3 // Next
+     } else if tp_nr == n {
+         3 // Previous
+     } else {

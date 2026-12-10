@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.553186784 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.553379284 +0100
+@@ -175,7 +175,7 @@
+                 b"data" => current.data = truncate_static(convert(value)?, 256),
+                 b"event" => {
+                     // Split(value, ' '): erstes Leerzeichen trennt
+-                    let (d_event, d_misc) = match value.iter().position(|&c| c == b' ') {
++                    let (d_event, d_misc) = match value.iter().rposition(|&c| c == b' ') {
+                         Some(s) => (&value[..s], &value[s + 1..]),
+                         None => (value, &value[value.len()..]),
+                     };

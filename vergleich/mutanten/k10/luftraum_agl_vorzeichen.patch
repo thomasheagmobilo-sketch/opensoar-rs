@@ -1,0 +1,12 @@
+diff --git a/engine_airspace/src/altitude.rs b/engine_airspace/src/altitude.rs
+--- a/engine_airspace/src/altitude.rs
++++ b/engine_airspace/src/altitude.rs
+@@ -28,7 +28,7 @@
+     /// AirspaceAltitude.cpp: GetAltitude
+     pub fn get_altitude(&self, state: &AltitudeState) -> f64 {
+         if self.reference == AltitudeReference::AGL {
+-            self.altitude_above_terrain + (state.altitude - state.altitude_agl)
++            self.altitude_above_terrain + (state.altitude + state.altitude_agl)
+         } else {
+             self.altitude
+         }

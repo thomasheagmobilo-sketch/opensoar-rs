@@ -1,0 +1,11 @@
+diff --git a/kreuzschnitt/src/cross_section.rs b/kreuzschnitt/src/cross_section.rs
+--- a/kreuzschnitt/src/cross_section.rs
++++ b/kreuzschnitt/src/cross_section.rs
+@@ -178,6 +178,6 @@
+     fn paint_grid<C: Canvas>(&self, canvas: &mut C, chart: &ChartRenderer) {
+         canvas.set_text_color(if self.inverse { Color::white() } else { self.look.text_color });
+         chart.draw_x_grid(canvas, to_sys_distance(5.0), 5.0);
+-        chart.draw_y_grid(canvas, to_sys_altitude(1000.0), 1000.0);
++        chart.draw_y_grid(canvas, to_sys_altitude(500.0), 500.0);
+     }
+ }

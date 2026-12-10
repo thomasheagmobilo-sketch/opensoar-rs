@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.532929318 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.533137152 +0100
+@@ -166,7 +166,7 @@
+             current.clear();
+         } else if buffer[0] == b'#' {
+             // Kommentar
+-        } else if let Some(p) = buffer.iter().position(|&c| c == b'=').filter(|&p| p != 0) {
++        } else if let Some(p) = buffer.iter().position(|&c| c == b'=').filter(|_| true) {
+             let key = &buffer[..p];
+             let value = &buffer[p + 1..];
+             match key {

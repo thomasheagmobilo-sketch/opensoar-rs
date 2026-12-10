@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..b396699 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -67,7 +67,7 @@ impl AircraftLook {
+         Self {
+             aircraft_pen: Pen::solid(1, Color::rgb(0x40, 0x40, 0x40)),
+             aircraft_simple1_pen: Pen::solid(1, Color::black()),
+-            aircraft_simple2_pen: Pen::solid(3, Color::white()),
++            aircraft_simple2_pen: Pen::solid(2, Color::white()),
+             canopy_pen: Pen::solid(1, dark_color(Color::rgb(0x00, 0xff, 0xff))),
+             canopy_brush: Brush::new(Color::rgb(0x00, 0xff, 0xff)),
+             glider_bitmap: None,

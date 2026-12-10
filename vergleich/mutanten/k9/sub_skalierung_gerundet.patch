@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/operation.rs b/ueberwachung/src/operation.rs
+--- a/ueberwachung/src/operation.rs
++++ b/ueberwachung/src/operation.rs
+@@ -345,7 +345,7 @@
+         // Division durch 0 (range == 0) ist im Original undefiniert; hier Panik wie bei Ganzzahl-Division.
+         let scaled = self
+             .parent_start
+-            .wrapping_add(position.wrapping_mul(self.parent_range) / self.range);
++            .wrapping_add((position.wrapping_mul(self.parent_range) + self.range / 2) / self.range);
+         self.proxy.set_progress_position(scaled);
+     }
+ }

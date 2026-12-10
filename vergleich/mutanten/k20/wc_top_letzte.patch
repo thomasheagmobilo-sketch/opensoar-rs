@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.010246651 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.010454193 +0100
+@@ -69,7 +69,7 @@
+ 
+     /// Kopie der Warnung mit der höchsten Priorität, `None` ohne Warnung.
+     pub fn get_top_warning(&self) -> Option<AirspaceWarning> {
+-        self.awm.iter().next().cloned()
++        self.awm.iter().last().cloned()
+     }
+ }
+ 

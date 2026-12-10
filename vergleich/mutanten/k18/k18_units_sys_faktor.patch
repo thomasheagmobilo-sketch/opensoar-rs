@@ -1,0 +1,9 @@
+--- a/basis_core/src/units/system.rs
++++ b/basis_core/src/units/system.rs
+@@ -10,5 +10,5 @@
+ 
+ pub fn to_sys_unit(value: f64, unit: Unit) -> f64 {
+     let ud = &descriptor::UNIT_DESCRIPTORS[unit.index()];
+-    (value - ud.offset_to_user) / ud.factor_to_user
++    (value - ud.offset_to_user) * ud.factor_to_user
+ }

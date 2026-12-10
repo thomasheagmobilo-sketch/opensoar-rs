@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..9d790a1 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -402,7 +402,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"DispModeClimbShortIndicator" {
+         lit(star(s.force_display_mode == DisplayMode::Circling))
+     } else if name == b"DispModeCruiseShortIndicator" {
+-        lit(star(s.force_display_mode == DisplayMode::Cruise))
++        lit(star(s.force_display_mode == DisplayMode::Circling))
+     } else if name == b"DispModeAutoShortIndicator" {
+         lit(star(s.force_display_mode == DisplayMode::None))
+     } else if name == b"DispModeFinalShortIndicator" {

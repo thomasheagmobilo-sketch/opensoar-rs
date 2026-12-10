@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 13:08:28.300335883 +0100
++++ b/computer/src/events.rs	2026-12-07 13:08:28.301322509 +0100
+@@ -164,7 +164,7 @@
+         }
+ 
+         /* check team mate */
+-        if self.enable_team {
++        if true {
+             // Hysteresis for GlideComputerEvent
+             // If (closer than 100m to the teammates last position and "event" not reset)
+             if calculated.team.teammate_vector.distance < 100.0 && !self.last_teammate_in_sector {

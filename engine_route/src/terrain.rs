@@ -107,7 +107,8 @@ impl SyntheticRasterMap {
         for ty in 0..n_tiles.1 {
             for tx in 0..n_tiles.0 {
                 let i = ty * n_tiles.0 + tx;
-                let l = (loaded_mask >> i) & 1 != 0;
+                // C++: (mask >> idx) & 1 mit idx >= 32 ist UB; arm64 (lsr) nimmt die Schiebezahl modulo 32
+                let l = loaded_mask.wrapping_shr(i) & 1 != 0;
                 loaded.push(l);
                 let mut d = Vec::new();
                 if l {
@@ -300,24 +301,25 @@ impl SyntheticRasterMap {
                 if fd.0.is_invalid() {
                     break;
                 }
-                let h_terrain = fd.0.get_value_or0() as i32 + h_safety;
+                // C++: int (signed; arm64 rechnet modulo 2^32)
+                let h_terrain = (fd.0.get_value_or0() as i32).wrapping_add(h_safety);
                 step_counter = (if fd.1 { step_fine } else { step_coarse }) as u32;
                 let dh = total_steps.wrapping_mul(slope_fact) >> RASTER_SLOPE_FACT;
-                let mut h_int = dh + h_origin;
+                let mut h_int = dh.wrapping_add(h_origin);
                 if can_climb {
                     h_int = h_int.min(h_dest);
                 }
                 let this_intersecting = h_int < h_terrain;
                 if this_intersecting {
                     intersect_counter = 1;
-                    let h_jump = h_terrain - h_int;
-                    h_origin += h_jump;
+                    let h_jump = h_terrain.wrapping_sub(h_int);
+                    h_origin = h_origin.wrapping_add(h_jump);
                     if can_climb {
                         if h_terrain > h_dest {
                             h_dest = h_terrain;
                         }
                     } else {
-                        h_dest += h_jump;
+                        h_dest = h_dest.wrapping_add(h_jump);
                     }
                     h_int = h_terrain;
                 }
@@ -478,5 +480,20 @@ impl RouteTerrain for SyntheticRasterMap {
             return GeoPoint::invalid();
         }
         self.unproject_coarse(c_int)
+    }
+}
+
+#[cfg(test)]
+mod tests_w20 {
+    use super::*;
+
+    /// Mehr als 32 Kacheln: Schiebezahl >= 32 wird modulo 32 genommen (wie arm64/C++), kein Panik
+    /// mit overflow-checks (Differenzlauf w20).
+    #[test]
+    fn mehr_als_32_kacheln_schiebezahl_modulo() {
+        let m = SyntheticRasterMap::new((40, 1), (1, 1), 1, 0, 8.0, 9.0, 50.0, 51.0);
+        assert_eq!(m.loaded.len(), 40);
+        assert!(m.loaded[0] && m.loaded[32]);
+        assert!(!m.loaded[1] && !m.loaded[33]);
     }
 }

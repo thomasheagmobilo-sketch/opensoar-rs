@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/simulator.rs b/blackboard/src/simulator.rs
+index 3cbe806..425c79e 100644
+--- a/blackboard/src/simulator.rs
++++ b/blackboard/src/simulator.rs
+@@ -16,7 +16,6 @@ impl Simulator {
+     pub fn init(&self, basic: &mut NmeaInfo) {
+         // just in case DeviceBlackboard::SetStartupLocation never gets called, set some dummy values
+         // that are better than uninitialised values
+-        basic.location = GeoPoint::zero();
+         basic.track = Angle::zero();
+         basic.ground_speed = 0.0;
+         basic.gps_altitude = 0.0;

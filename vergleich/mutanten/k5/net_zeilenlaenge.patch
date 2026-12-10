@@ -1,0 +1,12 @@
+diff --git a/flarm/src/flarmnet.rs b/flarm/src/flarmnet.rs
+--- a/flarm/src/flarmnet.rs
++++ b/flarm/src/flarmnet.rs
+@@ -137,7 +137,7 @@
+ 
+ fn load_record(record: &mut FlarmNetRecord, line: &[u8]) -> bool {
+     let line = c_str(line);
+-    if line.len() < 172 {
++    if line.len() < 173 {
+         return false;
+     }
+     load_string(line, 0, 6, &mut record.id);

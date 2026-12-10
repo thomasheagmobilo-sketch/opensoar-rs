@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -37,7 +37,7 @@
+         data.set_invalid();
+         return;
+     }
+-    data.fmt_value(&fmt_i(0, basic.heart_rate as i64));
++    data.fmt_value(&fmt_i(0, basic.heart_rate as i64 + 1));
+ }
+ 
+ /// UpdateInfoBoxGLoad

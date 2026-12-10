@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.266138097 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.266264348 +0100
+@@ -197,7 +197,7 @@
+         return None;
+     }
+     pos += 1;
+-    let m = scan_unsigned(s, &mut pos, 2)?;
++    let m = scan_unsigned(s, &mut pos, 3)?;
+     if s.get(pos) != Some(&b'-') {
+         return None;
+     }

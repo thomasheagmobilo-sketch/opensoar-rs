@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
+/// w31: Obergrenze der Minimumsuche, siehe `find_min_actual`
+const MIN_RUNDEN: u32 = 10_000;
+
 pub trait ZeroFinder {
     fn xmin(&self) -> f64;
     fn xmax(&self) -> f64;
@@ -148,7 +151,6 @@ pub trait ZeroFinder {
     fn find_min_actual(&mut self, _xstart: f64) -> f64 {
         let xmin = self.xmin();
         let xmax = self.xmax();
-        let tol = self.tolerance();
         let r = (3.0 - 5.0f64.sqrt()) / 2.0;
 
         let mut a = xmin;
@@ -161,7 +163,7 @@ pub trait ZeroFinder {
         let mut fw;
         let mut x_best = true;
 
-        assert!(tol > 0.0 && b > a);
+        // Original: assert(tolerance > 0 && b > a); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
 
         x = a + r * (b - a);
         w = x;
@@ -177,7 +179,14 @@ pub trait ZeroFinder {
             }
         };
 
+        // Abweichung vom Original (w31): mit xmax = NaN oder unendlich (kaputte Luftraumdatei) wird die Abbruchbedingung
+        // nie wahr, das Original haengt dort endlos. Eine endende Suche braucht weit weniger Runden und bleibt bitgleich.
+        let mut runden = 0u32;
         loop {
+            runden += 1;
+            if runden > MIN_RUNDEN {
+                return x;
+            }
             let range = b - a;
             let middle_range = (a + b) / 2.0;
             let tol_act = self.tolerance_actual_min(x);

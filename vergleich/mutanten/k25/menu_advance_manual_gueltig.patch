@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..36f63ff 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -221,7 +221,6 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+     if name == b"AdvanceArmed" {
+         match s.advance {
+             AdvanceState::Manual => {
+-                *invalid = true;
+                 return Some("Advance\n(manual)");
+             }
+             AdvanceState::Auto => {

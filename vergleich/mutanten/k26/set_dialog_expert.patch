@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -126,7 +126,7 @@
+ 
+ impl DialogSettings {
+     pub const fn defaults() -> Self {
+-        Self { text_input_style: 0, tab_style: 0, expert: false, xcsoar_style: false }
++        Self { text_input_style: 0, tab_style: 0, expert: true, xcsoar_style: false }
+     }
+ }
+ 

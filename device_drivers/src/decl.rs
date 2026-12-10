@@ -14,6 +14,8 @@ pub struct Waypoint {
     pub location: GeoPoint,
     pub name: Vec<u8>,
     pub shortname: Vec<u8>,
+    /// `has_elevation ? elevation : none` (GetElevationOrZero = unwrap_or(0.0))
+    pub elevation: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +97,11 @@ pub struct RecordedFlightInfo {
     pub volkslogger: u8,
     pub flarm: u8,
     pub cai302: u8,
+    /// internal.lx.nano_filename (LXNAV Nano), C-Zeichenkette in 16 Bytes
+    pub nano_filename: [u8; 16],
+    /// internal.lx_eos.flight_id / file_size (LX Eos)
+    pub lx_eos_flight_id: u16,
+    pub lx_eos_file_size: u32,
 }
 
 impl RecordedFlightInfo {
@@ -109,6 +116,9 @@ impl RecordedFlightInfo {
             volkslogger: 0,
             flarm: 0,
             cai302: 0,
+            nano_filename: [0; 16],
+            lx_eos_flight_id: 0,
+            lx_eos_file_size: 0,
         }
     }
 }

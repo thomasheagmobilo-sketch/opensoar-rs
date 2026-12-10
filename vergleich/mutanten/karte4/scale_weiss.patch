@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/map_scale_renderer.rs b/renderer_core/src/map_scale_renderer.rs
+index a4feb75..b2de8bf 100644
+--- a/renderer_core/src/map_scale_renderer.rs
++++ b/renderer_core/src/map_scale_renderer.rs
+@@ -78,7 +78,7 @@ pub fn render_map_scale<C: Canvas, G: GlApi>(
+     let width = (2i32.wrapping_mul(text_padding_x)).wrapping_add(text_size.width as i32);
+     canvas.draw_filled_rectangle_color(
+         PixelRect { left, top, right: left.wrapping_add(width), bottom: top.wrapping_add(height) },
+-        Color::white(),
++        Color::black(),
+     );
+ 
+     canvas.set_background_transparent();

@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -51,7 +51,7 @@
+     /// Nutzbare Steigrate am Knoten (0, wenn unter der Mindeststeigrate).
+     fn steigrate(&self, ix: i32, iy: i32, g: f64) -> f64 {
+         let r = self.rate_pt(self.pt(ix, iy), g);
+-        if r >= self.p.min_steigrate_ms { r } else { 0.0 }
++        r
+     }
+     fn boden(&self, o: Punkt) -> f64 {
+         self.f.gelaende.map_or(0.0, |g| g.hoehe(o))

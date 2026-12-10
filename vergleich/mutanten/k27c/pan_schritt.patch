@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..194d79a 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -120,7 +120,7 @@ pub fn pan_cursor<H: KartenHost + ?Sized>(h: &mut H, dx: i32, dy: i32) {
+     }
+     let (mut x, mut y) = h.screen_origin();
+     x = x.wrapping_sub(dx.wrapping_mul(h.fast_scale(40)));
+-    y = y.wrapping_sub(dy.wrapping_mul(h.fast_scale(40)));
++    y = y.wrapping_sub(dy.wrapping_mul(h.fast_scale(39)));
+     h.aufruf(KartenAufruf::SetLocationBildpunkt(x, y));
+     h.aufruf(KartenAufruf::QuickRedraw);
+ }

@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.350342292 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.350581251 +0100
+@@ -128,7 +128,7 @@
+ pub fn open_port(cfg: &DeviceConfig, be: &mut dyn PortBackend) -> R {
+     let port = open_port_internal(cfg, be)?;
+     // WrapPort: K6BtPort, wenn k6bt und Bluetooth-verdächtig (DumpPort nur ohne NDEBUG)
+-    Ok(port.map(|p| if cfg.k6bt && cfg.maybe_bluetooth() { format!("K6BT({},{})", cfg.baud_rate, p) } else { p }))
++    Ok(port.map(|p| if cfg.k6bt && cfg.maybe_bluetooth() { format!("K6BT({},{})", cfg.tcp_port, p) } else { p }))
+ }
+ 
+ #[cfg(test)]

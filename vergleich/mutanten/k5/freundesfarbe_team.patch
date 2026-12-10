@@ -1,0 +1,12 @@
+diff --git a/flarm/src/traffic_databases.rs b/flarm/src/traffic_databases.rs
+--- a/flarm/src/traffic_databases.rs
++++ b/flarm/src/traffic_databases.rs
+@@ -19,7 +19,7 @@
+     pub fn get_color(&self, id: u32) -> FlarmColor {
+         let mut color = self.flarm_colors.get(id);
+         if color == FlarmColor::None && id == self.team_flarm_id {
+-            color = FlarmColor::Green;
++            color = FlarmColor::Blue;
+         }
+         color
+     }

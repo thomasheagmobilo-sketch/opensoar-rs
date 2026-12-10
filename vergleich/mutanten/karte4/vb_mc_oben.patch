@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..5270aba 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -159,7 +159,7 @@ impl VarioBarRenderer<'_> {
+         // clip MC value
+         let mut mc_val = info.mc;
+         if mc_val > 5.0 {
+-            mc_val = 5.0;
++            mc_val = 4.9;
+         }
+         if mc_val <= 0.0 {
+             dy_variobar_mc = (text_size.height as i32).wrapping_add(2);

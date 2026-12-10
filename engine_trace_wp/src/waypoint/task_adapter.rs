@@ -59,14 +59,14 @@ fn origin_from_task(o: u8) -> WaypointOrigin {
 
 fn to_task(w: &Waypoint) -> tw::Waypoint {
     let mut r = tw::Waypoint::new(w.location);
-    r.flat_location = w.flat_location;
+    r.flat_location = std::cell::Cell::new(w.flat_location);
     r.elevation = w.elevation;
     r.has_elevation = w.has_elevation;
     r.shortname = w.shortname.clone();
     r.name = w.name.clone();
     r.comment = w.comment.clone();
     r.details = w.details.clone();
-    r.id = w.id;
+    r.id = std::cell::Cell::new(w.id);
     r.original_id = w.original_id;
     r.flags = tw::WaypointFlags {
         turn_point: w.flags.turn_point,
@@ -82,14 +82,14 @@ fn to_task(w: &Waypoint) -> tw::Waypoint {
 
 fn from_task(w: &tw::Waypoint) -> Waypoint {
     let mut r = Waypoint::new(w.location);
-    r.flat_location = w.flat_location;
+    r.flat_location = w.flat_location.get();
     r.elevation = w.elevation;
     r.has_elevation = w.has_elevation;
     r.shortname = w.shortname.clone();
     r.name = w.name.clone();
     r.comment = w.comment.clone();
     r.details = w.details.clone();
-    r.id = w.id;
+    r.id = w.id.get();
     r.original_id = w.original_id;
     r.flags.turn_point = w.flags.turn_point;
     r.flags.home = w.flags.home;

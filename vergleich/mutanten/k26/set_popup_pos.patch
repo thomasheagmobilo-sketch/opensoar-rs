@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -31,7 +31,7 @@
+ /// `ThermalAssistantPosition::BOTTOM_LEFT_AVOID_IB`
+ pub const THERMAL_ASSISTANT_BOTTOM_LEFT_AVOID_IB: u8 = 2;
+ /// `PopupMessagePosition::TOP_LEFT`
+-pub const POPUP_MESSAGE_TOP_LEFT: u8 = 1;
++pub const POPUP_MESSAGE_TOP_LEFT: u8 = 0;
+ /// `HapticFeedback::DEFAULT`
+ pub const HAPTIC_FEEDBACK_DEFAULT: u8 = 0;
+ /// `DarkMode::AUTO`

@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..1587385 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -120,7 +120,6 @@ impl<P: Port> Port for DumpPort<P> {
+             Ok(n) => n,
+             Err(e) => {
+                 if enabled {
+-                    self.log.push(format!("Write({})=error", src.len()));
+                 }
+                 return Err(e);
+             }

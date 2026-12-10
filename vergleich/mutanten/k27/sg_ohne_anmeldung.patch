@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/scope_gps_listener.rs b/blackboard/src/scope_gps_listener.rs
+index 34701ec..9c4081c 100644
+--- a/blackboard/src/scope_gps_listener.rs
++++ b/blackboard/src/scope_gps_listener.rs
+@@ -31,7 +31,7 @@ pub struct ScopeGpsListener {
+ impl ScopeGpsListener {
+     pub fn new(blackboard: Rc<RefCell<InterfaceBlackboard>>, function: Box<dyn FnMut(&MoreData)>) -> Self {
+         let me: ListenerRef = Rc::new(RefCell::new(Inner { function }));
+-        blackboard.borrow_mut().add_listener(me.clone());
++
+         Self { blackboard, me }
+     }
+ }

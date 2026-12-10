@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/task.rs
++++ b/infoboxen/src/content/task.rs
+@@ -378,7 +378,7 @@
+         data.set_invalid();
+         return;
+     }
+-    let diff = ts.total.time_remaining_start - cs.aat_time_remaining;
++    let diff = cs.aat_time_remaining - ts.total.time_remaining_start;
+     data.set_value_from_time_two_lines(diff as i64);
+     data.set_value_color(if diff < 0.0 {
+         1

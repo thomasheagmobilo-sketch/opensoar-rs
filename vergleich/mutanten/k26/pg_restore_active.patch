@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -117,7 +117,7 @@
+                 self.map.circling_scale = page.circling_scale;
+             }
+             self.map.auto_zoom_enabled = page.auto_zoom_enabled;
+-            if self.host.map_active() {
++            if !self.host.map_active() {
+                 self.host.restore_map_scale();
+                 self.host.quick_redraw();
+             }

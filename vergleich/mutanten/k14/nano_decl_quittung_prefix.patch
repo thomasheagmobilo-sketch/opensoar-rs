@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..ac20c1f 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -28,7 +28,7 @@ fn write_decl(reader: &mut PortNmeaReader, row: u32, n_rows: u32, content: &[u8]
+         let (port, env) = reader.port_env();
+         port_write_nmea(port, &buffer, env)?;
+     }
+-    let expected = format!("PLXVC,DECL,C,{}", row).into_bytes();
++    let expected = format!("PLXVC,DECL,A,{}", row).into_bytes();
+     let response = reader.expect_line(&expected, TimeoutClock::new(2 * SEC))?;
+     Ok(match response {
+         Some(r) => r.is_empty() || r[0] == b',',

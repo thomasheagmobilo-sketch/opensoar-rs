@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/task.rs
++++ b/infoboxen/src/content/task.rs
+@@ -620,7 +620,7 @@
+     } else if pev_closed < t {
+         data.set_value_invalid();
+         new_title = b"PEV Closed";
+-    } else if pev_open < t {
++    } else if pev_open <= t {
+         let seconds = (pev_closed - t) as u32;
+         data.fmt_value(&hhmm((seconds / 60) as i64, (seconds % 60) as i64));
+         data.set_value_color(3);

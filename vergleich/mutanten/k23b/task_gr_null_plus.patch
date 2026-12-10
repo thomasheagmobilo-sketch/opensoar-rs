@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/task.rs
++++ b/infoboxen/src/content/task.rs
+@@ -220,7 +220,7 @@
+ 
+ /// Gemeinsamer Teil von UpdateInfoBoxNextGR/FinalGR
+ fn set_gr(data: &mut InfoBoxData, gradient: f64) {
+-    if gradient <= 0.0 {
++    if gradient < 0.0 {
+         data.set_value(b"+++");
+         return;
+     }

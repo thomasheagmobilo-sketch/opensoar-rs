@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -205,7 +205,7 @@
+ 
+     pub fn check(&mut self, w: &mut World) {
+         /* as soon as another wind setting is used, clear the manual wind */
+-        if w.calculated.wind_available.modified(&w.wind.manual_wind_available) {
++        if w.calculated.wind_available.is_valid() {
+             w.wind.manual_wind_available.clear();
+         }
+     }

@@ -1,0 +1,15 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..2dcde8c 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -115,9 +115,7 @@ impl<H: InputHost> InputEvents<H> {
+     /// `setMode(const char *)`
+     pub fn set_mode_name(&mut self, name: &[u8]) {
+         let m = self.config.lookup_mode(cstr(name));
+-        if m >= 0 {
+-            self.set_mode(m as usize);
+-        }
++        self.set_mode(m.max(0) as usize);
+     }
+ 
+     /// `UpdatePan()`: leer

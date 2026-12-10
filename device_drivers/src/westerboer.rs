@@ -77,7 +77,7 @@ fn pwes1(line: &mut NmeaInputLine, info: &mut NmeaInfo) -> bool {
         info.settings.provide_wing_loading(i as f64 / 10., clock);
     }
     if let Some(i) = rc_int(line) {
-        info.settings.provide_bugs((100 - i) as f64 / 100., clock);
+        info.settings.provide_bugs(100i32.wrapping_sub(i) as f64 / 100., clock);
     }
     true
 }
@@ -95,6 +95,32 @@ impl Device for WesterboerDevice {
             pwes1(&mut line, info)
         } else {
             false
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn satz(rumpf: &str) -> Vec<u8> {
+        let sum = rumpf.bytes().fold(0u8, |a, b| a ^ b);
+        format!("${rumpf}*{sum:02X}").into_bytes()
+    }
+
+    /// Westerboer.cpp:113 `100 - i` laeuft im arm64-Original um (Wert ausserhalb 0.5..1, also abgelehnt).
+    #[test]
+    fn pwes1_bugs_ueberlauf_laeuft_um() {
+        let lies = |i: &str| {
+            let mut info = NmeaInfo::zeroed();
+            info.clock = basis_core::TimeStamp::new(100.);
+            assert!(WesterboerDevice.parse_nmea(&satz(&format!("PWES1,x,10,0,a,b,c,300,{i}")), &mut info));
+            info.settings.bugs_available.is_valid().then_some(info.settings.bugs)
+        };
+        // Gegenprobe: ein gueltiger Wert kommt an.
+        assert_eq!(lies("10"), Some(0.9));
+        for i in ["-2147483648", "-2147483549", "2147483647"] {
+            assert_eq!(lies(i), None, "{i}");
         }
     }
 }

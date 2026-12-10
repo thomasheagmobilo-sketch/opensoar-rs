@@ -1,0 +1,9 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -79,5 +79,5 @@
+         data.set_value_invalid();
+     }
+     comment_callsign(data, settings);
+-    data.set_comment_color(if calc.team.flarm_teammate_code_current { 2 } else { 1 });
++    data.set_comment_color(if calc.team.flarm_teammate_code_current { 1 } else { 2 });
+ }

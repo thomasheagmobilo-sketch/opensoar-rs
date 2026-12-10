@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/wind.rs b/computer/src/condition_monitor/wind.rs
+--- a/computer/src/condition_monitor/wind.rs
++++ b/computer/src/condition_monitor/wind.rs
+@@ -45,7 +45,7 @@
+         let mag_change = (self.wind.norm - self.last_wind.norm).abs();
+         let dir_change = (self.wind.bearing - self.last_wind.bearing).as_delta().absolute();
+ 
+-        if mag_change > 2.5 {
++        if mag_change > 2.6 {
+             return true;
+         }
+ 

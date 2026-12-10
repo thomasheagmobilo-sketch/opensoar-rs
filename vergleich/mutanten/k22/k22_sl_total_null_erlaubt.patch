@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.766196731 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.766400315 +0100
+@@ -104,7 +104,7 @@
+         let diff_busy = current.busy.wrapping_sub(last.busy);
+         let diff_idle = current.idle.wrapping_sub(last.idle);
+         let total = diff_busy.wrapping_add(diff_idle);
+-        if total <= 0 {
++        if total < 0 {
+             return None;
+         }
+         let r = (diff_busy.wrapping_mul(100) / total) as u8;

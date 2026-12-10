@@ -43,19 +43,21 @@ pub struct WaypointFlags {
 #[derive(Clone, Debug)]
 pub struct Waypoint {
     pub location: GeoPoint,
-    pub flat_location: FlatGeoPoint,
+    pub flat_location: std::cell::Cell<FlatGeoPoint>,
     pub elevation: f64,
     pub has_elevation: bool,
-    pub shortname: String,
-    pub name: String,
-    pub comment: String,
-    pub details: String,
-    pub id: u32,
+    pub shortname: Vec<u8>,
+    pub name: Vec<u8>,
+    pub comment: Vec<u8>,
+    pub details: Vec<u8>,
+    pub id: std::cell::Cell<u32>,
     pub original_id: u32,
     pub flags: WaypointFlags,
     pub waypoint_type: WaypointType,
     /// Index von `WaypointOrigin` (nur durchgereicht, damit `Waypoints::Append` das `watched`-Flag wie das Original setzt)
     pub origin: u8,
+    /// Funkfrequenz in kHz (0 = nicht definiert), entspricht `RadioFrequency::GetKiloHertz()` des Originals
+    pub radio_khz: u32,
 }
 
 pub type WaypointPtr = Rc<Waypoint>;
@@ -64,18 +66,19 @@ impl Waypoint {
     pub fn new(location: GeoPoint) -> Self {
         Self {
             location,
-            flat_location: FlatGeoPoint::new(0, 0),
+            flat_location: std::cell::Cell::new(FlatGeoPoint::new(0, 0)),
             elevation: 0.0,
             has_elevation: false,
-            shortname: String::new(),
-            name: String::new(),
-            comment: String::new(),
-            details: String::new(),
-            id: 0,
+            shortname: Vec::new(),
+            name: Vec::new(),
+            comment: Vec::new(),
+            details: Vec::new(),
+            id: std::cell::Cell::new(0),
             original_id: 0,
             flags: WaypointFlags::default(),
             waypoint_type: WaypointType::NORMAL,
             origin: 0,
+            radio_khz: 0,
         }
     }
 
@@ -104,8 +107,8 @@ impl Waypoint {
         if self.has_elevation { self.elevation } else { 0.0 }
     }
 
-    pub fn project(&mut self, projection: &FlatProjection) {
-        self.flat_location = projection.project_integer(&self.location);
+    pub fn project(&self, projection: &FlatProjection) {
+        self.flat_location.set(projection.project_integer(&self.location));
     }
 
     pub fn is_close_to(&self, location: GeoPoint, range: f64) -> bool {
@@ -113,6 +116,26 @@ impl Waypoint {
     }
 
     pub fn same_id(&self, other: &Waypoint) -> bool {
-        self.id == other.id
+        self.id.get() == other.id.get()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// w22: `Waypoints::Append`/`Optimise` des Originals schreiben `id` und `flat_location` per const_cast am
+    /// geteilten Wegpunkt. In Rust geht das nur ueber `Cell` im Wegpunkt (kein Schreiben durch `Rc::as_ptr`).
+    /// Alle Halter muessen die Aenderung sehen.
+    #[test]
+    fn geteilter_wegpunkt_zeigt_aenderung_allen_haltern() {
+        let a: WaypointPtr = Rc::new(Waypoint::new(GeoPoint::zero()));
+        let b = a.clone();
+        a.id.set(7);
+        a.flat_location.set(FlatGeoPoint::new(3, -4));
+        assert_eq!(b.id.get(), 7);
+        assert_eq!(b.flat_location.get(), FlatGeoPoint::new(3, -4));
+        assert!(a.same_id(&b));
+        assert_eq!(Rc::strong_count(&a), 2);
     }
 }

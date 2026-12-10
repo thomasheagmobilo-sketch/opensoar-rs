@@ -41,8 +41,7 @@ fn calc_c(cos_sq_alpha: f64) -> f64 {
 }
 
 fn intermediate_point_angle(loc1: &GeoPoint, loc2: &GeoPoint, dthis: Angle, dtotal: Angle) -> GeoPoint {
-    assert!(loc1.is_valid());
-    assert!(loc2.is_valid());
+    // Original: assert(loc1.is_valid(), loc2.is_valid()); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
 
     if loc1.longitude == loc2.longitude && loc1.latitude == loc2.latitude {
         return *loc1;
@@ -215,9 +214,7 @@ pub fn projected_distance(loc1: &GeoPoint, loc2: &GeoPoint, loc3: &GeoPoint) -> 
 }
 
 pub fn double_distance(loc1: &GeoPoint, loc2: &GeoPoint, loc3: &GeoPoint) -> f64 {
-    assert!(loc1.is_valid());
-    assert!(loc2.is_valid());
-    assert!(loc3.is_valid());
+    // Original: assert(loc1.is_valid(), loc2.is_valid(), loc3.is_valid()); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
 
     let cos_loc1_lat = loc1.latitude.cos();
     let cos_loc2_lat = loc2.latitude.cos();
@@ -236,8 +233,8 @@ pub fn double_distance(loc1: &GeoPoint, loc2: &GeoPoint, loc3: &GeoPoint) -> f64
 
 #[allow(unused_assignments)] // Zuweisungsfolge wie C++ (Treiber/Port 1:1)
 pub fn find_latitude_longitude(loc: &GeoPoint, bearing: Angle, distance: f64) -> GeoPoint {
-    assert!(loc.is_valid());
-    assert!(distance >= 0.0);
+    // Math.cpp:287 `assert(loc.IsValid())`, `assert(distance >= 0)`: im Android-Release (NDEBUG) laeuft das Original
+    // weiter, z. B. mit `latitude="999"` aus einer Aufgabendatei (w31).
 
     if distance <= 0.0 {
         return *loc;
@@ -267,6 +264,7 @@ pub fn find_latitude_longitude(loc: &GeoPoint, bearing: Angle, distance: f64) ->
     let mut sin_sigma;
     let mut cos_sigma;
     let mut cos_2_sigma_m = 0.0;
+    let mut steps = 0;
 
     loop {
         cos_2_sigma_m = (2.0 * sigma1 + sigma).cos();
@@ -281,9 +279,15 @@ pub fn find_latitude_longitude(loc: &GeoPoint, bearing: Angle, distance: f64) ->
         sigma_p = sigma;
         sigma = distance / (wgs84::POLE_RADIUS * a) + delta_sigma;
 
-        if (sigma - sigma_p).abs() <= 1e-7 {
-            break;
+        // C++: while (fabs(sigma - sigmaP) > 1e-7); bei NaN ist der Vergleich falsch -> Schleife endet
+        // Abweichung vom Original (w32): Ab etwa 1e16 m liegt zwischen zwei Gleitkommazahlen mehr als 1e-7, die
+        // Näherung kann dann zwischen Nachbarwerten pendeln (Beispiel 6,79e16 m) und das Original endet nie.
+        // Wo sie endet, braucht sie höchstens eine Handvoll Schritte.
+        steps += 1;
+        if (sigma - sigma_p).abs() > 1e-7 && steps < 100 {
+            continue;
         }
+        break;
     }
 
     let tmp = sin_u1 * sin_sigma - cos_u1 * cos_sigma * cos_alpha1;

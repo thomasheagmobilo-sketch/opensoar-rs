@@ -1,0 +1,12 @@
+diff --git a/flarm/src/name_database.rs b/flarm/src/name_database.rs
+--- a/flarm/src/name_database.rs
++++ b/flarm/src/name_database.rs
+@@ -37,7 +37,7 @@
+ 
+     fn find_name(&self, name: &[u8]) -> Option<usize> {
+         let name = c_str(name);
+-        self.data.iter().position(|r| string_is_equal(r.name.as_bytes(), name))
++        self.data.iter().rposition(|r| string_is_equal(r.name.as_bytes(), name))
+     }
+ 
+     pub fn get_by_id(&self, id: u32) -> Option<&[u8]> {
