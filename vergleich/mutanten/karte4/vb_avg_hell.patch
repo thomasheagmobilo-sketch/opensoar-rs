@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..4a61372 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -35,7 +35,7 @@ impl VarioBarLook {
+             brush_sink_avg: Brush::new(light_color(red).with_alpha(alpha)),
+             pen_sink: Pen::solid(layout.scale_pen_width(1), dark_color(red)),
+             brush_climb: Brush::new(green.with_alpha(alpha)),
+-            brush_climb_avg: Brush::new(light_color(light_color(green)).with_alpha(alpha)),
++            brush_climb_avg: Brush::new(light_color(green).with_alpha(alpha)),
+             pen_climb: Pen::solid(layout.scale_pen_width(1), dark_color(green)),
+             brush_mc: Brush::new(gray.with_alpha(alpha)),
+             pen_mc: Pen::solid(layout.scale_pen_width(1), dark_color(gray)),

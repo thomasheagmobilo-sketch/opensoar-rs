@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/f_record.rs b/fluglogger/src/f_record.rs
+index c6d4864..11025c4 100644
+--- a/fluglogger/src/f_record.rs
++++ b/fluglogger/src/f_record.rs
+@@ -9,7 +9,7 @@ use nmea::gps_state::{GpsState, MAXSATELLITES};
+ 
+ /// 4,5 Minuten
+ pub const DEFAULT_UPDATE_TIME: f64 = 270.0;
+-pub const ACCELERATED_UPDATE_TIME: f64 = 30.0;
++pub const ACCELERATED_UPDATE_TIME: f64 = 31.0;
+ 
+ pub struct LoggerFRecord {
+     clock: GpsClock,

@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/units_fmt.rs b/einheiten/src/units_fmt.rs
+index a9e1cb4..fbafbb9 100644
+--- a/einheiten/src/units_fmt.rs
++++ b/einheiten/src/units_fmt.rs
+@@ -172,7 +172,7 @@ pub fn format_temperature(value: f64, unit: Unit, include_unit: bool) -> Vec<u8>
+ /// GetPressureFormat(unit, include_unit)
+ pub fn get_pressure_format(unit: Unit, include_unit: bool) -> &'static str {
+     if include_unit {
+-        if unit == Unit::InchMercury { "%.2f %s" } else { "%.f %s" }
++        if unit == Unit::InchMercury { "%.3f %s" } else { "%.f %s" }
+     } else if unit == Unit::InchMercury {
+         "%.2f"
+     } else {

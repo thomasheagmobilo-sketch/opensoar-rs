@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.528256649 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.528552775 +0100
+@@ -226,7 +226,7 @@
+         self.comment.assign(&s);
+     }
+     pub fn set_comment_from_alternate_altitude(&mut self, v: f64) {
+-        self.comment.assign(&uu::format_alternate_user_altitude(v, true));
++        self.comment.assign(&uu::format_user_altitude(v, true));
+     }
+     pub fn set_comment_from_speed(&mut self, v: f64, precision: bool) {
+         self.comment.assign(&uu::format_user_speed(v, true, precision));

@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..907249c 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -240,7 +240,6 @@ impl DeviceBlackboard {
+             }
+ 
+             basic.update_clock(now);
+-            basic.expire();
+             self.real_data.complement(basic);
+         }
+ 

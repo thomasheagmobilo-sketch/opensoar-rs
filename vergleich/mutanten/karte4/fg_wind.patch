@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..95767a7 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -71,7 +71,7 @@ impl FinalGlideSolution {
+ 
+     /// `SelectAltitudeDifference(GlideSettings)`
+     fn select_altitude_difference(&self, predict_wind_drift: bool) -> f64 {
+-        if predict_wind_drift {
++        if !predict_wind_drift {
+             self.altitude_difference
+         } else {
+             self.pure_glide_altitude_difference

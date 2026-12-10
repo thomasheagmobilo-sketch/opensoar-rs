@@ -1,0 +1,7 @@
+Logger/LoggerImpl.cpp
+Logger/LoggerFRecord.cpp
+Logger/FlightLogger.cpp
+Logger/FlightParser.cpp
+Logger/NMEALogger.cpp
+Formatter/IGCFilenameFormatter.cpp
+Simulator.cpp

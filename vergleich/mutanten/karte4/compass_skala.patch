@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/compass_renderer.rs b/renderer_core/src/compass_renderer.rs
+index acba5c0..958d5be 100644
+--- a/renderer_core/src/compass_renderer.rs
++++ b/renderer_core/src/compass_renderer.rs
+@@ -76,7 +76,7 @@ impl<'a> CompassRenderer<'a> {
+         canvas.select_brush(self.look.compass_brush);
+ 
+         let _alpha_blend = ScopeAlphaBlend::new(gl);
+-        let scale = layout.scale_unsigned(100) as i32;
++        let scale = layout.scale_unsigned(110) as i32;
+ 
+         // North arrow
+         let arrow = rotated(&[(0, -13), (-6, 10), (0, 4), (6, 10)], pos, -screen_angle, scale);

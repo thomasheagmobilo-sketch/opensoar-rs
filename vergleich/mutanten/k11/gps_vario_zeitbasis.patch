@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -228,7 +228,7 @@
+         && basic.time_available.is_valid()
+         && last_gps.time_available.is_valid()
+     {
+-        let delta_t = basic.time - last_gps.time;
++        let delta_t = basic.time - last.time;
+ 
+         if delta_t > 0.0 {
+             let delta_h = basic.gps_altitude - last_gps.gps_altitude;

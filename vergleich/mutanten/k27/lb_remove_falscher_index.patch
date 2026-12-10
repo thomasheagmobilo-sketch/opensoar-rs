@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/live_blackboard.rs b/blackboard/src/live_blackboard.rs
+index f6bb9a4..e0025d1 100644
+--- a/blackboard/src/live_blackboard.rs
++++ b/blackboard/src/live_blackboard.rs
+@@ -64,7 +64,7 @@ impl LiveBlackboard {
+         assert!(!self.calling_listeners);
+         let i = self.listeners.iter().position(|l| Rc::ptr_eq(l, listener));
+         let i = i.expect("listener not registered");
+-        self.listeners.remove(i);
++        self.listeners.swap_remove(i);
+     }
+ 
+     pub fn broadcast_gps_update(&mut self) {

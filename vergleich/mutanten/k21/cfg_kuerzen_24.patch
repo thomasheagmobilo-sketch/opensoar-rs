@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.683862767 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.684003351 +0100
+@@ -119,7 +119,7 @@
+ 
+ /// Kürzung wie StaticString<cap>::assign (CopyString): höchstens cap-1 Bytes, ohne Rücksicht auf UTF-8
+ pub fn truncate_static(src: &[u8], cap: usize) -> Vec<u8> {
+-    src[..src.len().min(cap - 1)].to_vec()
++    src[..src.len().min(cap)].to_vec()
+ }
+ 
+ pub struct InputConfig {

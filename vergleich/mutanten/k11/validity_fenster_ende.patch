@@ -1,0 +1,12 @@
+diff --git a/nmea/src/validity.rs b/nmea/src/validity.rs
+--- a/nmea/src/validity.rs
++++ b/nmea/src/validity.rs
+@@ -44,7 +44,7 @@
+     pub fn expire(&mut self, now_ts: TimeStamp, max_age_ns: i64) -> bool {
+         let now = Self::import(now_ts);
+         let max_age = max_age_ticks(max_age_ns);
+-        if self.is_valid() && (now < self.last || now > self.last.wrapping_add(max_age)) {
++        if self.is_valid() && (now < self.last || now >= self.last.wrapping_add(max_age)) {
+             self.clear();
+             true
+         } else {

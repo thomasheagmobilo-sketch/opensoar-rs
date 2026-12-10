@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -151,7 +151,7 @@
+                     }
+                     n = if z.c < o.c { z } else { o };
+                     n.c = z.c.min(o.c);
+-                    n.h = z.h.max(o.h);
++                    n.h = o.h;
+                     self.rows[i].lebt = false;
+                 }
+                 self.rows.push(n);

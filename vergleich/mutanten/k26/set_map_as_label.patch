@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -103,7 +103,7 @@
+         if !has_colors {
+             renderer.classes[AirspaceClass::AATASK as usize].set_colors(RGB8_MAGENTA);
+         }
+-        Self { enable: true, renderer, altitude_mode: 0, clip_altitude: 1000, fill_mode: 0, label_selection: 1 }
++        Self { enable: true, renderer, altitude_mode: 0, clip_altitude: 1000, fill_mode: 0, label_selection: 0 }
+     }
+ }
+ 

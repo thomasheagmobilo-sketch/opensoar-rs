@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.831884384 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.832167093 +0100
+@@ -27,7 +27,7 @@
+ 
+ /// ToQuarterHours(BrokenTime)
+ const fn to_quarter_hours(t: BrokenTime) -> u32 {
+-    t.hour as u32 * 4 + t.minute as u32 / 15
++    t.hour as u32 * 3 + t.minute as u32 / 15
+ }
+ 
+ /// class RaspCache

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -135,7 +135,7 @@
+                 b.append(" ")?;
+                 b.append("Auto")?;
+             } else {
+-                b.append(" (")?;
++                b.append("(")?;
+                 b.append("Auto")?;
+                 b.append(")")?;
+             }

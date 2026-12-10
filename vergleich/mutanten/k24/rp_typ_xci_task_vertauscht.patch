@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.240746005 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.240909297 +0100
+@@ -242,7 +242,7 @@
+                 b"waypoint" => file.file_type = FileType::Waypoint,
+                 b"map" => file.file_type = FileType::Map,
+                 b"flarmnet" => file.file_type = FileType::Flarmnet,
+-                b"xci" => file.file_type = FileType::Xci,
++                b"xci" => file.file_type = FileType::Task,
+                 b"task" => file.file_type = FileType::Task,
+                 _ => {}
+             }

@@ -4,6 +4,7 @@
 // Reihenfolge der Abfrageergebnisse = Tiefensuche des Baums (wie qbegin/qend in Boost).
 // Nicht übersetzt: SetGroundLevels(RasterTerrain) (AirspacesTerrain.cpp).
 
+use std::cell::Cell;
 use std::collections::VecDeque;
 
 use basis_core::AtmosphericPressure;
@@ -23,8 +24,9 @@ pub fn to_flat_box(b: &FlatBoundingBox) -> FlatBox {
 }
 
 pub struct Airspaces {
-    qnh: AtmosphericPressure,
-    activity_mask: AirspaceActivity,
+    // Cell: WarningComputer ruft SetFlightLevels/SetActivity, waehrend der AirspaceWarningManager die Airspaces haelt (C++: Referenz auf dasselbe Objekt)
+    qnh: Cell<AtmosphericPressure>,
+    activity_mask: Cell<AirspaceActivity>,
     tree: RTree,
     items: Vec<Airspace>,
     task_projection: TaskProjection,
@@ -36,8 +38,8 @@ impl Airspaces {
     #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
-            qnh: AtmosphericPressure::zero(),
-            activity_mask: AirspaceActivity::new(),
+            qnh: Cell::new(AtmosphericPressure::zero()),
+            activity_mask: Cell::new(AirspaceActivity::new()),
             tree: RTree::new(),
             items: Vec::new(),
             task_projection: TaskProjection::default(),
@@ -62,8 +64,10 @@ impl Airspaces {
     }
 
     pub fn add(&mut self, airspace: AirspacePtr) {
-        self.qnh = AtmosphericPressure::zero();
-        self.activity_mask.set_all();
+        self.qnh.set(AtmosphericPressure::zero());
+        let mut m = self.activity_mask.get();
+        m.set_all();
+        self.activity_mask.set(m);
         let loc = airspace.borrow().get_reference_location();
         if self.is_empty() {
             self.task_projection.reset(loc);
@@ -105,18 +109,18 @@ impl Airspaces {
         self.tree.is_empty() && self.tmp_as.is_empty()
     }
 
-    pub fn set_flight_levels(&mut self, press: AtmosphericPressure) {
-        if press.get_hecto_pascal() as i32 != self.qnh.get_hecto_pascal() as i32 {
-            self.qnh = press;
+    pub fn set_flight_levels(&self, press: AtmosphericPressure) {
+        if press.get_hecto_pascal() as i32 != self.qnh.get().get_hecto_pascal() as i32 {
+            self.qnh.set(press);
             for v in self.query_all() {
                 v.set_flight_level(press);
             }
         }
     }
 
-    pub fn set_activity(&mut self, mask: AirspaceActivity) {
-        if !mask.equals(self.activity_mask) {
-            self.activity_mask = mask;
+    pub fn set_activity(&self, mask: AirspaceActivity) {
+        if !mask.equals(self.activity_mask.get()) {
+            self.activity_mask.set(mask);
             for v in self.query_all() {
                 v.set_activity(mask);
             }
@@ -214,8 +218,8 @@ impl Airspaces {
         range: f64,
         condition: &dyn Fn(&crate::abstract_airspace::AbstractAirspace) -> bool,
     ) -> bool {
-        self.qnh = master.qnh;
-        self.activity_mask = master.activity_mask;
+        self.qnh.set(master.qnh.get());
+        self.activity_mask.set(master.activity_mask.get());
         self.task_projection = master.task_projection;
 
         let mut contents_master: Vec<Airspace> = Vec::new();

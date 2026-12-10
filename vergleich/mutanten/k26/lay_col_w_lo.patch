@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -447,7 +447,7 @@
+ fn column_width(screen_width: u32, control_height: u32) -> u32 {
+     clamp(
+         (f64::from(screen_width) / CONTROLHEIGHTRATIO * 1.3) as u32,
+-        control_height,
++        control_height.wrapping_add(1),
+         control_height.wrapping_mul(7) / 5,
+     )
+ }

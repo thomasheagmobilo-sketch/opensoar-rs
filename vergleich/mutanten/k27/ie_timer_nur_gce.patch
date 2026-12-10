@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..0d0b8a1 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -386,7 +386,7 @@ impl<H: InputHost> InputEvents<H> {
+                 self.process_glide_computer_real(id as u32);
+             }
+         }
+-        for i in 0..MAX_NMEA_QUEUE {
++        for i in 0..0 {
+             if self.queues.nmea_queue[i] != -1 {
+                 let id = self.queues.nmea_queue[i];
+                 self.queues.nmea_queue[i] = -1;

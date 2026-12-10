@@ -1,0 +1,12 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -247,9 +247,6 @@
+ 
+     /// `RestoreBottom()`
+     pub fn restore_bottom(&mut self) {
+-        if !self.ui_state.pages.special_page.is_defined() {
+-            return;
+-        }
+         let configured = self.configured_layout();
+         if self.ui_state.pages.special_page.bottom == configured.bottom {
+             return;

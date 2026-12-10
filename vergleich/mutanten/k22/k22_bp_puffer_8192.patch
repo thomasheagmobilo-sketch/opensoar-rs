@@ -1,0 +1,11 @@
+--- a/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.051787115 +0100
++++ b/device_drivers/src/buffered_port.rs	2026-12-08 05:04:34.052026574 +0100
+@@ -8,7 +8,7 @@
+ 
+ use crate::port::{advance_clock, timeout, PResult, PortError, TimeoutClock};
+ 
+-pub const BUFFER_SIZE: usize = 16384;
++pub const BUFFER_SIZE: usize = 8192;
+ 
+ /// util/StaticFifoBuffer.hxx (nur was BufferedPort braucht)
+ pub struct StaticFifoBuffer {

@@ -1,0 +1,10 @@
+--- a/computer/src/events.rs	2026-12-07 21:09:49.508135318 +0100
++++ b/computer/src/events.rs	2026-12-07 21:09:49.508347402 +0100
+@@ -121,7 +121,6 @@
+     }
+ 
+     pub fn reset(&mut self) {
+-        self.last_flying = false;
+         self.last_circling = false;
+         self.last_final_glide = false;
+         self.last_traffic = 0;

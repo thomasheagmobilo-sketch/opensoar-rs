@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.414661989 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.414865240 +0100
+@@ -169,7 +169,7 @@
+     }
+ 
+     pub fn clear_airspaces(&mut self) {
+-        self.task_computer.clear_airspaces();
++        let _ = &self.task_computer;
+     }
+ 
+     pub fn set_contest_incremental(&mut self, incremental: bool) {

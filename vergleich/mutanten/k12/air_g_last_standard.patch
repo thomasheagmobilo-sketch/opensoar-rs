@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.142734054 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.142938221 +0100
+@@ -192,7 +192,7 @@
+     }
+ 
+     fn netto_vario(basic: &MoreData, calculated: &mut DerivedInfo, settings: &ComputerSettings) {
+-        let g_load = if basic.acceleration.available { basic.acceleration.g_load } else { 1.0 };
++        let g_load = if basic.acceleration.available { basic.acceleration.g_load } else { 0.0 };
+         let polar = &settings.polar.glide_polar_task;
+ 
+         calculated.vario.sink_rate =

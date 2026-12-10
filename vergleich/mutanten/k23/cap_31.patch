@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.291889775 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.292283485 +0100
+@@ -12,7 +12,7 @@
+ use math_core::Angle;
+ use profile_core::utf8::crop_incomplete_utf8;
+ 
+-pub const CAP: usize = 32;
++pub const CAP: usize = 31;
+ pub const COLOR_COUNT: u32 = 6;
+ 
+ /// StaticString<32>: Bytes bis zum ersten NUL.

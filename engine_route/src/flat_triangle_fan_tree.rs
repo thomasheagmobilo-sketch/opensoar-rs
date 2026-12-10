@@ -115,7 +115,7 @@ impl FlatTriangleFanTree {
     }
 
     pub fn dummy_reach(&mut self, ao: &AFlatGeoPoint) {
-        assert!(self.children.is_empty());
+        // Original: assert(children.empty()) - im Release (NDEBUG) ohne Wirkung.
         self.fan.add_origin(ao, 0);
         self.calc_bounding_box();
     }

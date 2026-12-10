@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..b66d43e 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -340,7 +340,7 @@ fn draw_para_glider<C: Canvas>(
+         canvas.select_white_brush();
+         canvas.select_black_pen();
+     }
+-    canvas.draw_polygon(&AIRCRAFT[..AIRCRAFT.len() - 3]);
++    canvas.draw_polygon(&AIRCRAFT[..AIRCRAFT.len() - 2]);
+     canvas.select_null_pen();
+     if inverse {
+         canvas.select_white_brush();

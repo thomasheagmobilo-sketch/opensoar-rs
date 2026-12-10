@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -492,7 +492,7 @@
+                 h = sh / count;
+                 w = column_width(sw, h);
+             } else {
+-                w = sw / count;
++                w = sw / (count + 1);
+                 h = row_height(sh, w);
+             }
+         }

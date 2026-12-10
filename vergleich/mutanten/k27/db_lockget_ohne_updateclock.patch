@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..19d684b 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -111,7 +111,6 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn lock_get_device_data_update_clock(&mut self, i: usize, now: TimeStamp) -> NmeaInfo {
+-        self.per_device_data[i].update_clock(now);
+         self.per_device_data[i].clone()
+     }
+ 

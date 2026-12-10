@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 21:09:49.398006987 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 21:09:49.398329030 +0100
+@@ -464,7 +464,6 @@
+ 
+     pub fn on_start_task(&mut self) {
+         self.bb.start_task();
+-        self.air_data_computer.reset_stats();
+         self.stats_computer.start_task(&self.bb.gps_info);
+         self.log_computer.start_task(&self.bb.gps_info, &mut self.events);
+     }

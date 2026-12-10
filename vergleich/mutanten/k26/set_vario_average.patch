@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -86,7 +86,7 @@
+ impl VarioSettings {
+     pub const fn defaults() -> Self {
+         Self {
+-            show_average: false,
++            show_average: true,
+             show_mc: false,
+             show_speed_to_fly: false,
+             show_ballast: false,

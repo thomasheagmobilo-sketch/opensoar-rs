@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/dda.rs b/terrain_core/src/dda.rs
+index 7b746ab..7e84b37 100644
+--- a/terrain_core/src/dda.rs
++++ b/terrain_core/src/dda.rs
+@@ -63,7 +63,7 @@ impl Dda {
+         if self.fast {
+             let v = self.sq;
+             let r = self.r + self.rem;
+-            if r >= self.n {
++            if r > self.n {
+                 self.r = r - self.n;
+                 self.sq = self.sq.wrapping_add(self.base_s).wrapping_add(self.sgn);
+             } else {

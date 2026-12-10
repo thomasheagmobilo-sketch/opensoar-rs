@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.581919910 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.582087119 +0100
+@@ -60,7 +60,7 @@
+             return false;
+         }
+ 
+-        glide_polar.set_ballast(ballast);
++        glide_polar.set_ballast_litres(ballast);
+         true
+     }
+ }

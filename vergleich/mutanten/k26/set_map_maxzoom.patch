@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -151,7 +151,7 @@
+     pub fn defaults_with(has_colors: bool) -> Self {
+         Self {
+             circle_zoom_enabled: true,
+-            max_auto_zoom_distance: 100000.0, // 100 km
++            max_auto_zoom_distance: 10000.0, // 100 km
+             topography_enabled: true,
+             terrain: TerrainRendererSettings::default(),
+             aircraft_symbol: AIRCRAFT_SYMBOL_DETAILED,

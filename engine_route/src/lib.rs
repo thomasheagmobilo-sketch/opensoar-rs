@@ -15,3 +15,4 @@ pub mod astar;
 pub mod route_planner;
 pub mod terrain_route;
 pub mod airspace_route;
+pub mod reward;

@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -523,7 +523,7 @@
+         self.next_id = d.read32()?;
+         while d.read8()? != 0 {
+             let c = CloudClient::load(d)?;
+-            self.list.push_front(c);
++            self.list.push_back(c);
+         }
+         d.read8()?;
+         Ok(())

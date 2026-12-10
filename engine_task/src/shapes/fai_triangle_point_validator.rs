@@ -104,7 +104,7 @@ impl<'a> FAITrianglePointValidator<'a> {
                     settings,
                 );
             } else if self.t_size == 4 {
-                return wp.id == task.waypoint_id(3)
+                return wp.id.get() == task.waypoint_id(3)
                     && Self::test_fai_triangle(
                         p.distance(&task.point_location(1)),
                         self.leg2,
@@ -164,7 +164,7 @@ impl<'a> FAITrianglePointValidator<'a> {
         }
 
         // t_index == 3 (C++ :157); t_index > 3 liefert schon oben fai_triangle_point_invalid
-        wp.id == task.waypoint_id(0)
+        wp.id.get() == task.waypoint_id(0)
             && Self::test_fai_triangle(
                 self.leg1,
                 self.leg2,

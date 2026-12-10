@@ -55,9 +55,8 @@ impl TaskStats {
         self.effective_mc = 0.0;
         self.mc_best = 0.0;
         self.distance_nominal = 0.0;
-        // TaskStats.cpp:13-40: das Original setzt distance_max_total hier NIE (vor dem ersten
-        // Voll-Update uninitialisiert = Original-UB); der Port legt 0 fest.
-        self.distance_max_total = 0.0;
+        // TaskStats.cpp:13-40: das Original setzt distance_max_total hier NIE, der Wert des letzten
+        // Voll-Updates bleibt stehen (vor dem ersten uninitialisiert = Original-UB; Port: Default 0).
         self.distance_max = 0.0;
         self.distance_min = 0.0;
         self.distance_scored = 0.0;
@@ -135,5 +134,23 @@ impl Default for TaskStats {
         };
         result.reset();
         result
+    }
+}
+
+#[cfg(test)]
+mod tests_w27 {
+    use super::*;
+
+    /// TaskStats.cpp reset(): distance_max_total wird nicht angefasst, der Wert des letzten
+    /// Voll-Updates bleibt über ein Rücksetzen hinweg stehen.
+    #[test]
+    fn reset_laesst_distance_max_total_stehen() {
+        let mut s = TaskStats::default();
+        assert_eq!(s.distance_max_total, 0.0);
+        s.distance_max_total = 41_234.5;
+        s.distance_nominal = 1.0;
+        s.reset();
+        assert_eq!(s.distance_nominal, 0.0);
+        assert_eq!(s.distance_max_total, 41_234.5);
     }
 }

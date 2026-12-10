@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.597866059 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.598040434 +0100
+@@ -94,7 +94,7 @@
+                 continue;
+             }
+             let mode_id = mode_id as usize;
+-            if self.location > 0 {
++            if self.location >= 0 {
+                 if new_label.is_none() {
+                     new_label = Some(unescape_backslash(&self.label));
+                 }

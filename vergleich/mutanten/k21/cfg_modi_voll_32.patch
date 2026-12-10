@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.679008797 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.679136089 +0100
+@@ -183,7 +183,7 @@
+ 
+     /// AppendMode(): -1, wenn die Tabelle voll ist
+     pub fn append_mode(&mut self, name: &[u8]) -> i32 {
+-        if self.modes.len() >= MAX_MODE {
++        if self.modes.len() > MAX_MODE {
+             return -1;
+         }
+         self.modes.push(truncate_static(name, MAX_MODE_STRING));

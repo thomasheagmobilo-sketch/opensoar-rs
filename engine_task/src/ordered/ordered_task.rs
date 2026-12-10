@@ -180,6 +180,11 @@ impl OrderedTask {
         &self.task_advance
     }
 
+    /// `OrderedTask::SetTaskAdvance` (k9: Ueberwachung/TaskAdvanceMonitor)
+    pub fn set_task_advance(&mut self) -> &mut SmartTaskAdvance {
+        &mut self.task_advance
+    }
+
     pub fn get_task_behaviour(&self) -> &TaskBehaviour {
         &self.base.task_behaviour
     }
@@ -1185,7 +1190,7 @@ impl OrderedTaskLike for OrderedTask {
     }
 
     fn waypoint_id(&self, index: u32) -> u32 {
-        self.task_points[index as usize].get_waypoint_ptr().id
+        self.task_points[index as usize].get_waypoint_ptr().id.get()
     }
 
     fn settings(&self) -> &OrderedTaskSettings {

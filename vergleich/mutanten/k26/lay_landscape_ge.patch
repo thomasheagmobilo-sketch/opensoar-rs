@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -174,7 +174,7 @@
+     let sh = rc.bottom.wrapping_sub(rc.top) as u32;
+ 
+     let geometry = validate_geometry(geometry, sw, sh);
+-    let landscape = sw > sh;
++    let landscape = sw >= sh;
+     let count = u32::from(GEOMETRY_COUNTS[geometry as usize]);
+     let (mut w, h) = calc_info_box_sizes(sw, sh, geometry, count);
+ 
