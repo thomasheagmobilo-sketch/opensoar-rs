@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..1ebee6a 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -464,7 +464,7 @@ pub fn dollar_expand(src: &[u8], dest: &mut [u8], mut lookup: impl FnMut(&[u8])
+         src = &src[closing + 1..];
+ 
+         if let Some(ex) = lookup(name) {
+-            if ex.len() >= dest.len() {
++            if ex.len() + 1 >= dest.len() {
+                 break;
+             }
+             dest[..ex.len()].copy_from_slice(&ex);

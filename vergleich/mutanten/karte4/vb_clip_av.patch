@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..3465b10 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -148,7 +148,7 @@ impl VarioBarRenderer<'_> {
+             dy_variobar_av = (text_size.height as i32).wrapping_add(2);
+         } else {
+             set(&mut vario_bar_avg[1].y, -layout.scale_int(9));
+-            for i in [1usize, 2, 3] {
++            for i in [1usize, 2] {
+                 let y = -(clipping_arrow_av[i].y as i32);
+                 set(&mut clipping_arrow_av[i].y, y);
+             }

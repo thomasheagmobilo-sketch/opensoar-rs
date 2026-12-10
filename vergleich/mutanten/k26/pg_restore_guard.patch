@@ -1,0 +1,12 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -231,9 +231,6 @@
+ 
+     /// `Restore()`
+     pub fn restore(&mut self) {
+-        if !self.ui_state.pages.special_page.is_defined() {
+-            return;
+-        }
+         self.ui_state.pages.special_page.set_undefined();
+         let l = self.configured_layout();
+         self.load_layout(&l);

@@ -16,3 +16,12 @@ _mac_zweitport/kreuz/zweit_build/
 target*/
 ref/objt_*/
 ref/android_*/
+vergleich/__pycache__/
+__pycache__/
+ref/out_k24/
+ref/k21_gen/
+
+# Referenzstand des alten Reward-Codes nur lokal (Eigentümer 09.12.: nicht oeffentlich)
+vergleich/ci/opensoar_reward_stand.patch
+vergleich/drv_reward.cpp
+vergleich/reward_vergleich.py

@@ -25,3 +25,20 @@ for _ in range(N):
         else:
             ops.append(f"a {random.choice([h(0.0), h(2.0), NAN, h(1e9)])}")
     print(f"kal1 {mode} {va} {n} " + " ".join(ops))
+
+# w16: KalmanFilter1d direkt mit beliebigem dt (auch <= 0, NaN, 0, -0, inf, riesig): Original-assert ist im Release wirkungslos
+DTS = [0.0, -0.0, -1.0, -1e-9, 1e-9, 1.0, 0.5, 1e300, -1e300, float('inf'), float('-inf')]
+for _ in range(max(250, N // 4)):
+    va = random.choice([h(0.0), h(1.0), h(0.25), h(1e-9), h(1e9), NAN])
+    n = random.randint(1, 10)
+    ops = []
+    for __ in range(n):
+        r = random.random()
+        if r < 0.85:
+            dt = random.choice([h(d) for d in DTS] + [NAN, h(random.uniform(-3, 3)), h(random.uniform(0.001, 5))])
+            ops.append(f"u {zv()} {vv()} {dt}")
+        elif r < 0.93:
+            ops.append(f"r {zv()} {random.choice([h(0.0), h(1.5), NAN])}")
+        else:
+            ops.append(f"a {random.choice([h(0.0), h(2.0), NAN, h(1e9)])}")
+    print(f"kal2 {va} {n} " + " ".join(ops))

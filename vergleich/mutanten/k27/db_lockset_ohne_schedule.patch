@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..4b43f70 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -117,7 +117,6 @@ impl DeviceBlackboard {
+ 
+     pub fn lock_set_device_data_schedule_merge(&mut self, i: usize, src: &NmeaInfo) {
+         self.per_device_data[i] = src.clone();
+-        self.schedule_merge();
+     }
+ 
+     pub fn set_simulator_state(&mut self) -> &mut NmeaInfo {

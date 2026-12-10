@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.584025803 +0100
++++ b/infoboxen/src/content/altitude.rs	2026-12-08 04:11:14.584400638 +0100
+@@ -32,7 +32,6 @@
+         return;
+     }
+     data.set_value_from_altitude(calc.terrain.altitude_agl);
+-    data.set_comment_from_alternate_altitude(calc.terrain.altitude_agl);
+     data.set_value_color(if calc.terrain.altitude_agl < settings.task.route_planner.safety_height_terrain { 1 } else { 0 });
+ }
+ 

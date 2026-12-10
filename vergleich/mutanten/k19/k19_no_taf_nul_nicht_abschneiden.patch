@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.364585328 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.364932080 +0100
+@@ -247,7 +247,7 @@
+ /// Rest von DownloadTAF nach dem Abruf
+ pub fn parse_taf_response(body: &[u8], now_unix: i64) -> Result<Taf, &'static str> {
+     // response.body.c_str(): am ersten NUL ist Schluss
+-    let mut buf = cstr_ab(body, 0).to_vec();
++    let mut buf = body.to_vec();
+     buf.push(0);
+     let mut taf = Taf::default();
+     let mut p = 0usize;

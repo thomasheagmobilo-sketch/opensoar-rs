@@ -1,0 +1,11 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.825342693 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.825475485 +0100
+@@ -34,7 +34,7 @@
+     fn write(&mut self) -> usize {
+         if self.empty() {
+             self.clear();
+-        } else if self.tail == SIZE {
++        } else if false {
+             self.shift();
+         }
+         SIZE - self.tail

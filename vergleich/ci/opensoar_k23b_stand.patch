@@ -1,0 +1,42 @@
+diff --git a/src/InfoBoxes/Content/Task.cpp b/src/InfoBoxes/Content/Task.cpp
+index bf1d483b02..7965629589 100644
+--- a/src/InfoBoxes/Content/Task.cpp
++++ b/src/InfoBoxes/Content/Task.cpp
+@@ -853,8 +853,9 @@ UpdateInfoBoxStartOpen(InfoBoxData &data, bool is_arrival) noexcept
+       data.SetInvalid();
+       return;
+     }
+-    const auto time_s = basic.time + (is_arrival ? FloatDuration() :
+-      task_stats.current_leg.solution_remaining.time_elapsed);
++    const auto time_s = basic.time + (is_arrival ?
++      task_stats.current_leg.solution_remaining.time_elapsed :
++      FloatDuration());
+     const RoughTime time_r{ time_s };
+ 
+     if (open.HasEnded(time_r)) {
+diff --git a/src/InfoBoxes/Content/Radio.cpp b/src/InfoBoxes/Content/Radio.cpp
+index 7dd2198364..91ee0550cf 100644
+--- a/src/InfoBoxes/Content/Radio.cpp
++++ b/src/InfoBoxes/Content/Radio.cpp
+@@ -4,6 +4,7 @@
+ #include "InfoBoxes/Panel/Panel.hpp"
+ #include "InfoBoxes/Content/Radio.hpp"
+ #include "InfoBoxes/Panel/RadioEdit.hpp"
++#include "Dialogs/FrequencyBrowserDialog.hpp"
+ #include "InfoBoxes/Data.hpp"
+ #include "Interface.hpp"
+ #include "Units/Units.hpp"
+@@ -67,11 +68,13 @@ UpdateInfoBoxTransponderCode(InfoBoxData &data,
+ 
+ static constexpr InfoBoxPanel active_frequency_panels[] = {
+   { N_("Edit"), LoadActiveRadioFrequencyEditPanel },
++  { N_("Browse"), LoadFrequencyBrowserPanel },
+   { nullptr, nullptr }
+ };
+ 
+ static constexpr InfoBoxPanel standby_frequency_panels[] = {
+   { N_("Edit"), LoadStandbyRadioFrequencyEditPanel },
++  { N_("Browse"), LoadFrequencyBrowserPanel },
+   { nullptr, nullptr }
+ };
+ 

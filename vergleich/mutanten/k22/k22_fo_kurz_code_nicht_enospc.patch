@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.839824552 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.840021303 +0100
+@@ -96,7 +96,7 @@
+         // wie fd.Write(): genau ein write(2); kurzes Schreiben gilt als ENOSPC
+         match f.write(src) {
+             Ok(n) if n >= src.len() => Ok(()),
+-            Ok(_) => Err(FileError::Errno { code: 28, msg: format!("Failed to write to {}", lossy(&self.path)) }),
++            Ok(_) => Err(FileError::Errno { code: 5, msg: format!("Failed to write to {}", lossy(&self.path)) }),
+             Err(e) => Err(FileError::Errno { code: errno_of(&e).max(1), msg: format!("Failed to write to {}", lossy(&self.path)) }),
+         }
+     }

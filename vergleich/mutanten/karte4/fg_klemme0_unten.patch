@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..3105be4 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -181,7 +181,7 @@ impl FinalGlideBarRenderer<'_> {
+             altitude_difference0 = 468;
+         }
+         if altitude_difference0 < -468 {
+-            altitude_difference0 = -468;
++            altitude_difference0 = -467;
+         }
+ 
+         let mut offset0 = altitude_difference0 / size_divisor;

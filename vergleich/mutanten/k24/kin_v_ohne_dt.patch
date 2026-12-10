@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.457368500 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.457621917 +0100
+@@ -56,7 +56,7 @@
+         self.clock.update(now);
+ 
+         let dx = x - self.last;
+-        self.v = dx as f64 / to_float_seconds(dt);
++        self.v = dx as f64 / 0.015;
+         self.last = x;
+     }
+ 

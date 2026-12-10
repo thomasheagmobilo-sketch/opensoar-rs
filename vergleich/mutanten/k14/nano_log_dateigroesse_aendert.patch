@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..faa5e80 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -211,7 +211,7 @@ fn handle_flight_line(l: &[u8], os: &mut Os, i: &mut u32, row_count_r: &mut u32)
+     }
+     if *row_count_r == 0 {
+         *row_count_r = row_count;
+-    } else if row_count != *row_count_r {
++    } else if row_count == 0 {
+         // Änderungen der Dateigröße nicht erlaubt
+         return Ok(false);
+     }

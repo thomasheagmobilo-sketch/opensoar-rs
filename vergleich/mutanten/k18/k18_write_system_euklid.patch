@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -315,7 +315,7 @@
+     }
+     /// operator<<(system_clock::time_point): to_time_t = auf ganze Sekunden zur Null hin.
+     pub fn write_system(&mut self, t_us: i64) {
+-        self.write64((t_us / 1_000_000) as u64);
++        self.write64(t_us.div_euclid(1_000_000) as u64);
+     }
+     /// operator<<(steady_clock::time_point)
+     pub fn write_steady(&mut self, t_ns: i64) {

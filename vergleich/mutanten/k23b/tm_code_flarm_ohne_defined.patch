@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -21,7 +21,7 @@
+     // Set Value
+     data.set_value(calc.team.own_teammate_code.get_code());
+     // Set Comment
+-    if calc.team.flarm_teammate_code.is_defined() {
++    if true {
+         data.set_comment(calc.team.flarm_teammate_code.get_code());
+         data.set_comment_color(if calc.team.flarm_teammate_code_current { 2 } else { 1 });
+     } else if settings.team_code.is_defined() {

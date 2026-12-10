@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/trail_look.rs b/renderer_core/src/trail_look.rs
+index 3fb6b84..a8fc603 100644
+--- a/renderer_core/src/trail_look.rs
++++ b/renderer_core/src/trail_look.rs
+@@ -121,7 +121,7 @@ impl TrailLook {
+                 minwidth
+             } else {
+                 minwidth.max(
+-                    ((i - NUMSNAILCOLORS / 2) as u32).wrapping_mul(layout.scale_pen_width(16)) / NUMSNAILCOLORS as u32,
++                    ((i - NUMSNAILCOLORS / 2) as u32).wrapping_mul(layout.scale_pen_width(15)) / NUMSNAILCOLORS as u32,
+                 )
+             };
+             look.trail_widths[i] = iwidth;

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.153499439 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.153670731 +0100
+@@ -103,7 +103,7 @@
+ 
+ /// `StripLeft(const char *)`: `IsWhitespaceNotNull` (1..=0x20; NUL endet den C-String).
+ fn strip_left(s: &[u8]) -> &[u8] {
+-    let n = s.iter().take_while(|&&c| c > 0 && c <= 0x20).count();
++    let n = s.iter().take_while(|&&c| c > 0 && c < 0x20).count();
+     &s[n..]
+ }
+ 

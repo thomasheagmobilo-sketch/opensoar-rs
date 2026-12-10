@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..4a3d9d0 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -269,7 +269,7 @@ impl<H: InputHost> InputEvents<H> {
+             return false;
+         }
+         let event_id = self.config.n2event[ne_id as usize];
+-        if event_id > 0 {
++        if event_id >= 0 {
+             self.process_go(event_id as u32);
+             return true;
+         }

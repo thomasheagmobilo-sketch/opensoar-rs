@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -139,7 +139,7 @@
+         "Disconnected"
+     } else if !basic.location_available.is_valid() {
+         "Fix invalid"
+-    } else if !basic.gps_altitude_available.is_valid() {
++    } else if false {
+         "2D fix"
+     } else {
+         "3D fix"

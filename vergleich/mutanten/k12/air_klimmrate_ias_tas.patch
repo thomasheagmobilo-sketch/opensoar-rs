@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.165300837 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.165455171 +0100
+@@ -215,7 +215,7 @@
+                 || (basic.acceleration.g_load - 1.0).abs() <= CLIMB_RATE_G_MIN)
+         {
+             let ias_to_tas = basic.indicated_airspeed / basic.true_airspeed;
+-            let w_tas = basic.total_energy_vario * ias_to_tas;
++            let w_tas = basic.total_energy_vario;
+ 
+             calculated.climb_history.add(uround(basic.indicated_airspeed), w_tas);
+         }

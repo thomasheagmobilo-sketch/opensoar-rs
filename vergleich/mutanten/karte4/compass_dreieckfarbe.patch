@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/compass_renderer.rs b/renderer_core/src/compass_renderer.rs
+index acba5c0..285eabc 100644
+--- a/renderer_core/src/compass_renderer.rs
++++ b/renderer_core/src/compass_renderer.rs
+@@ -26,7 +26,7 @@ impl CompassLook {
+         Self {
+             compass_brush: Brush::new(Color::rgb(207, 207, 207).with_alpha(alpha)),
+             compass_pen: Pen::solid(layout.scale_pen_width(1), Color::gray()),
+-            compass_triangle_brush: Brush::new(Color::rgb(50, 50, 50).with_alpha(alpha)),
++            compass_triangle_brush: Brush::new(Color::rgb(50, 50, 51).with_alpha(alpha)),
+             compass_triangle_pen: Pen::solid(layout.scale_pen_width(1), Color::gray()),
+         }
+     }

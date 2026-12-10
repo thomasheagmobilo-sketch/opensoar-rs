@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -164,7 +164,7 @@
+         Self {
+             display: DisplaySettings::defaults(),
+             menu_timeout: 8 * 4,
+-            scale: 100,
++            scale: 101,
+             custom_dpi: 0, // automatisch
+             thermal_assistant_position: THERMAL_ASSISTANT_BOTTOM_LEFT_AVOID_IB,
+             enable_airspace_warning_dialog: true,

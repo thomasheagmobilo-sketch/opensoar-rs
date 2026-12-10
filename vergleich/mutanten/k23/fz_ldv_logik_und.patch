@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/glide.rs	2026-12-08 04:11:15.025135106 +0100
++++ b/infoboxen/src/content/glide.rs	2026-12-08 04:11:15.025335316 +0100
+@@ -46,7 +46,7 @@
+ 
+ /// UpdateInfoBoxLDVario
+ pub fn update_ld_vario(data: &mut InfoBoxData, basic: &MoreData, calc: &DerivedInfo) {
+-    if !gradient_valid(calc.vario.ld_vario) || !basic.total_energy_vario_available.is_valid() || !basic.airspeed_available.is_valid() {
++    if !gradient_valid(calc.vario.ld_vario) || !basic.total_energy_vario_available.is_valid() && !basic.airspeed_available.is_valid() {
+         data.set_invalid();
+         return;
+     }

@@ -1,0 +1,11 @@
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -565,7 +565,7 @@
+             task_constraints: TaskConstraintsMonitor::default(),
+             task_advance: TaskAdvanceMonitor::default(),
+             mat_task: MatTaskMonitor::default(),
+-            limiter: RateLimiter::new(500 * MS_NS, 25 * MS_NS),
++            limiter: RateLimiter::new(501 * MS_NS, 25 * MS_NS),
+         };
+         m.reset(w);
+         m

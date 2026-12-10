@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_declare.rs b/device_drivers/src/nano_declare.rs
+index bc6dd0d..f9ab670 100644
+--- a/device_drivers/src/nano_declare.rs
++++ b/device_drivers/src/nano_declare.rs
+@@ -55,7 +55,7 @@ fn begin_declaration(reader: &mut PortNmeaReader, d: &Declaration, total_size: u
+     if !write_decl_meta(reader, d, total_size)? {
+         return Ok(false);
+     }
+-    let buffer = format_igc_task_timestamp(now, total_size - 2);
++    let buffer = format_igc_task_timestamp(now, total_size - 1);
+     if !write_decl(reader, 7, total_size, &buffer)? {
+         return Ok(false);
+     }

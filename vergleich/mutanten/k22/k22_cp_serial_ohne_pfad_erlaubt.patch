@@ -1,0 +1,12 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.217550861 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.217782112 +0100
+@@ -85,9 +85,6 @@
+     match cfg.port_type {
+         Some(Disabled) => return err("Port is disabled"),
+         Some(Serial) => {
+-            if cfg.path.is_empty() {
+-                return err("No port path configured");
+-            }
+             path = Some(&cfg.path);
+         }
+         Some(BleHm10) | Some(BleSensor) | Some(Rfcomm) | Some(RfcommServer) => return err("Bluetooth not available"),

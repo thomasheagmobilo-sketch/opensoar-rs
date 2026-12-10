@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -285,7 +285,7 @@
+ 
+     /// `ShowTrafficRadar()`
+     pub fn show_traffic_radar(&mut self) {
+-        self.show_special(Main::FlarmRadar);
++        self.show_special(Main::ThermalAssistant);
+     }
+ 
+     /// `ShowThermalAssistant()`

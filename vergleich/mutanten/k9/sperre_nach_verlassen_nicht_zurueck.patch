@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -292,7 +292,7 @@
+                 w.events.push(MonEvent::Message(msg));
+             }
+         } else {
+-            self.max_start_speed_clock.reset();
++            ;
+         }
+     }
+ }

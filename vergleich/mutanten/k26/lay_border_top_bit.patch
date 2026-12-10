@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -5,7 +5,7 @@
+ //! (`add_u`/`sub_u`). Die „obsoleten“ Geometrien erreichen in C++ `gcc_unreachable()` (undefiniertes Verhalten):
+ //! hier `unreachable!()`, der Treiber erzeugt sie nie.
+ 
+-pub const BORDER_TOP: i32 = 1 << 1;
++pub const BORDER_TOP: i32 = 1 << 5;
+ pub const BORDER_RIGHT: i32 = 1 << 2;
+ pub const BORDER_BOTTOM: i32 = 1 << 3;
+ pub const BORDER_LEFT: i32 = 1 << 4;

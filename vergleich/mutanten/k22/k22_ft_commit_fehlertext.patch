@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.903380175 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.903519051 +0100
+@@ -39,7 +39,7 @@
+     pub fn commit(&mut self) -> Result<(), FileError> {
+         let t = self.temporary_path.as_ref().expect("Transaktion offen");
+         if let Err(code) = replace(t, &self.final_path) {
+-            return Err(FileError::Errno { code, msg: "Failed to commit %s".to_string() });
++            return Err(FileError::Errno { code, msg: "Failed to commit".to_string() });
+         }
+         self.temporary_path = None;
+         Ok(())

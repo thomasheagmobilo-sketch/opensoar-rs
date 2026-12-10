@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.120637730 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.120825313 +0100
+@@ -384,7 +384,7 @@
+         }
+ 
+         let duration = calculated.circling_info.cruise_start_time - calculated.circling_info.climb_start_time;
+-        if duration < THERMAL_TIME_MIN {
++        if duration <= THERMAL_TIME_MIN {
+             return;
+         }
+ 

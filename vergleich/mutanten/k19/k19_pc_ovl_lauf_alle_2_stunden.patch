@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.696788008 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.697332426 +0100
+@@ -354,7 +354,7 @@
+     now_utc: BrokenDateTime,
+     settings: &PcmetSettings,
+ ) -> Result<Overlay, &'static str> {
+-    let run_hour = (now_utc.time.hour as u32 / 3) * 3;
++    let run_hour = (now_utc.time.hour as u32 / 2) * 2;
+     let run = (now_utc.time.hour as u32 / 3) * 300;
+ 
+     let mut url = StaticString::<256>::new();
