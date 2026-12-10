@@ -1,0 +1,16 @@
+# w17: Gegenversuche zu exakten Werten, stetigem Steigen und Schranken; <name> <modul> rot|gleich <Begruendung bei gleich>
+# Pruefung ueber cargo test (engine_route/tests/reward_w17.rs): lokal vergleich/mutanten_rust/w17/pruefe.sh
+gebietsregel_entfernt reward_w17 rot
+oben_dominanz_oder reward_w17 rot
+schranken_vertauscht reward_w17 rot
+sperrung_ignoriert reward_w17 rot
+steigdecke_ignoriert reward_w17 rot
+steigzeit_zu_kurz reward_w17 rot
+stetig_menge_zu_klein reward_w17 rot
+stetig_ohne_zielmenge reward_w17 rot
+unten_hoehe_nicht_verschmolzen reward_w17 rot
+unten_kosten_max reward_w17 rot
+versatz_null reward_w17 rot
+wert_verlust_aufgerundet reward_w17 rot
+zeithorizont_ignoriert reward_w17 rot
+zuschlag_weg reward_w17 rot

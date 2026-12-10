@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.197998267 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.198172767 +0100
+@@ -214,7 +214,7 @@
+ 
+     while let Some(raw) = reader.read_line() {
+         let line = strip_left(cstr(&raw));
+-        if line.is_empty() || line[0] == b'#' {
++        if line.is_empty() {
+             continue;
+         }
+ 

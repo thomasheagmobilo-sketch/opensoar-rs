@@ -1,0 +1,12 @@
+diff --git a/engine_task/src/observation_zones/cylinder_zone.rs b/engine_task/src/observation_zones/cylinder_zone.rs
+--- a/engine_task/src/observation_zones/cylinder_zone.rs
++++ b/engine_task/src/observation_zones/cylinder_zone.rs
+@@ -16,7 +16,7 @@
+ }
+ 
+ impl CylinderZone {
+-    pub const MAT_RADIUS: f64 = 1609.344;
++    pub const MAT_RADIUS: f64 = 1580.0;
+ 
+     pub fn new(loc: GeoPoint, radius: f64) -> Self {
+         Self::new_with_shape(Shape::CYLINDER, true, loc, radius)

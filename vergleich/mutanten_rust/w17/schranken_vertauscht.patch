@@ -1,0 +1,13 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -368,8 +368,8 @@
+ pub fn plane_schranken(p: &Parameter, a: &Aufgabe, f: &Felder<'_>, marke: Option<&dyn Fn() -> bool>) -> Result<Schranken, PlanerFehler> {
+     let q = Parameter { genau: Genau { wert_exakt: true, ..p.genau }, ..*p };
+     q.pruefe(a)?;
+-    let unten = plane_wert(&q, a, f, marke, Modus::Unten);
+-    let oben = plane_wert(&q, a, f, marke, Modus::Oben);
++    let unten = plane_wert(&q, a, f, marke, Modus::Oben);
++    let oben = plane_wert(&q, a, f, marke, Modus::Unten);
+     let abbruch = if unten.abbruch != Abbruch::Keiner { unten.abbruch } else { oben.abbruch };
+     Ok(Schranken { untere_kosten_s: unten.kosten_s, obere_kosten_s: oben.kosten_s, expandiert_unten: unten.expandiert, oben, abbruch })
+ }

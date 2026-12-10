@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..f43440e 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -137,7 +137,7 @@ impl<H: InputHost> InputEvents<H> {
+         match (&self.flavour, flavour) {
+             (None, f) => f.is_none(),
+             (Some(_), None) => false,
+-            (Some(a), Some(b)) => a.as_slice() == cstr(b),
++            (Some(a), Some(b)) => a.as_slice() == b,
+         }
+     }
+ 

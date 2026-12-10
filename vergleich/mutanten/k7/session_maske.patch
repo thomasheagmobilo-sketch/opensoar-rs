@@ -1,0 +1,13 @@
+diff --git a/verfolgung/src/livetrack24.rs b/verfolgung/src/livetrack24.rs
+index f6f02ff..cb0a0ac 100644
+--- a/verfolgung/src/livetrack24.rs
++++ b/verfolgung/src/livetrack24.rs
+@@ -39,7 +39,7 @@ pub mod vehicle_type {
+ 
+ /// GenerateSessionID(): `r` ist das Ergebnis von rand().
+ pub fn generate_session_id(r: i32) -> SessionId {
+-    ((r & 0x7F00_0000) as u32) | 0x8000_0000
++    ((r & 0x7FFF_0000) as u32) | 0x8000_0000
+ }
+ 
+ pub fn generate_session_id_with_user(r: i32, user_id: UserId) -> SessionId {

@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/cfmt.rs b/einheiten/src/cfmt.rs
+index cfe55d3..f4b2f7f 100644
+--- a/einheiten/src/cfmt.rs
++++ b/einheiten/src/cfmt.rs
+@@ -170,7 +170,7 @@ pub fn lround_c(x: f64) -> i64 {
+ 
+ /// `(unsigned)(x + 0.5)` (`uround`).
+ pub fn uround_c(x: f64) -> u32 {
+-    (x + 0.5) as u32
++    x as u32
+ }
+ 
+ /// Bis zum ersten NUL (strlen-Sicht eines Puffers).

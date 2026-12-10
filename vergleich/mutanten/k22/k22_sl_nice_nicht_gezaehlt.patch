@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.745477706 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.745712206 +0100
+@@ -94,7 +94,7 @@
+     /// `SystemLoadCPU()`, wobei `stat` das Ergebnis von `ReadString("/proc/stat", 256)` ist.
+     pub fn cpu(&mut self, stat: Option<&[u8]>) -> Option<u8> {
+         let (user, nice, system, idle) = parse_cpu_line(stat?)?;
+-        let current = Cpu { busy: user.wrapping_add(nice).wrapping_add(system), idle };
++        let current = Cpu { busy: user.wrapping_add(system), idle };
+         let last = self.history[0];
+         self.history.copy_within(1.., 0);
+         self.history[HISTORY_LENGTH - 1] = current;

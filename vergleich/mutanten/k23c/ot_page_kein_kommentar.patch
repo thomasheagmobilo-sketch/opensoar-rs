@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -169,7 +169,7 @@
+         PageMain::Horizon => b"Horizon",
+         PageMain::Max => b"unknown",
+     };
+-    data.set_comment(text);
++    let _ = text;
+ 
+     let mut s = fmt_i(0, current_index.wrapping_add(1) as i64);
+     s.extend_from_slice(b" / ");

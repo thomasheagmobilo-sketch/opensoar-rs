@@ -1,0 +1,12 @@
+diff --git a/basis_core/src/atmosphere/cu_sonde.rs b/basis_core/src/atmosphere/cu_sonde.rs
+--- a/basis_core/src/atmosphere/cu_sonde.rs
++++ b/basis_core/src/atmosphere/cu_sonde.rs
+@@ -244,7 +244,7 @@
+         if dti.absolute() < Temperature::from_kelvin(0.001) {
+             return;
+         }
+-        let dlevel = -(self.cslevels[l].dry_temperature - self.cslevels[l].dewpoint).to_kelvin()
++        let dlevel = (self.cslevels[l].dry_temperature - self.cslevels[l].dewpoint).to_kelvin()
+             / dti.to_kelvin();
+         let dcloudbase = (level as f64 + dlevel) * HEIGHT_STEP as f64;
+         if dlevel > 1.0

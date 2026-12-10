@@ -1,0 +1,10 @@
+diff --git a/engine_task/src/factory/fai_triangle_task_factory.rs b/engine_task/src/factory/fai_triangle_task_factory.rs
+index 5ccefdc..903b644 100644
+--- a/engine_task/src/factory/fai_triangle_task_factory.rs
++++ b/engine_task/src/factory/fai_triangle_task_factory.rs
+@@ -6,4 +6,4 @@
+ use super::constraints::{TaskFactoryConstraints, c};
+ 
+ pub const FAI_TRIANGLE_CONSTRAINTS: TaskFactoryConstraints =
+-    c(true, true, false, false, false, 4, 4);
++    c(true, true, false, false, false, 3, 4);

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -42,7 +42,7 @@
+ 
+ /// UpdateInfoBoxGLoad
+ pub fn update_g_load(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.acceleration.available {
++    if basic.acceleration.available {
+         data.set_invalid();
+         return;
+     }

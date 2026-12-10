@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..51f8c63 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -288,7 +288,7 @@ fn expand_traffic_macros(name: &[u8], s: &MenuState) -> Option<&'static str> {
+     if name == b"TrafficZoomAutoToggleActionName" {
+         Some(if s.traffic_auto_zoom { "Manual" } else { "Auto" })
+     } else if name == b"TrafficNorthUpToggleActionName" {
+-        Some(if s.traffic_north_up { "Track up" } else { "North up" })
++        Some(if s.traffic_north_up { "North up" } else { "Track up" })
+     } else {
+         None
+     }

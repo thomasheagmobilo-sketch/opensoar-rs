@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/parameter.rs b/engine_route/src/reward/parameter.rs
+index 41548b8..df3df8e 100644
+--- a/engine_route/src/reward/parameter.rs
++++ b/engine_route/src/reward/parameter.rs
+@@ -77,7 +77,7 @@ impl Risiko {
+         if self.gewicht_s == 0.0 {
+             return 0.0;
+         }
+-        self.gewicht_s * (1.0 - n as f64 / self.schwelle).max(0.0)
++        self.gewicht_s * (n as f64 / self.schwelle).min(1.0)
+     }
+ }
+ 

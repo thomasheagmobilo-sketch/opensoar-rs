@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.702837105 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.702975188 +0100
+@@ -39,7 +39,7 @@
+     /// Enthält die Beschriftung "$(" ?
+     pub fn is_dynamic(&self) -> bool {
+         match &self.label {
+-            Some(l) => l.windows(2).any(|w| w == b"$("),
++            Some(l) => l.windows(2).any(|w| w == b"$$"),
+             None => false,
+         }
+     }

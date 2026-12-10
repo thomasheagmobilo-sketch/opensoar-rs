@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.374097077 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.374311244 +0100
+@@ -33,7 +33,7 @@
+     /// Zahlenwert wie `uint8_t`-Aufzählung; ungültige Werte → `None` (Original: kein `case`, fällt auf "No port path configured").
+     pub fn from_u8(v: u8) -> Option<Self> {
+         use PortType::*;
+-        const ALL: [PortType; 19] = [Disabled, Serial, Rfcomm, RfcommServer, IoioUart, DroidsoarV2, Nunchuck, I2cPressureSensor, IoioVoltage, Auto, Internal, TcpClient, TcpListener, UdpListener, Pty, BleSensor, BleHm10, GliderLink, UsbSerial];
++        const ALL: [PortType; 19] = [Disabled, Serial, Rfcomm, RfcommServer, IoioUart, DroidsoarV2, Nunchuck, I2cPressureSensor, IoioVoltage, Auto, Internal, TcpClient, TcpListener, UdpListener, Pty, BleHm10, BleSensor, GliderLink, UsbSerial];
+         ALL.get(v as usize).copied()
+     }
+ }

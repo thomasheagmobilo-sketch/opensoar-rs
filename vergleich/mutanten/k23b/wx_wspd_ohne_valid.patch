@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -36,7 +36,7 @@
+ 
+ /// UpdateInfoBoxWindSpeed
+ pub fn update_wind_speed(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if !calc.wind_available.is_valid() {
++    if false {
+         data.set_invalid();
+         return;
+     }

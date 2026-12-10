@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.153123640 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.153377183 +0100
+@@ -67,7 +67,7 @@
+ 
+ /// UpdateInfoBoxThermalAllAvg
+ pub fn update_thermal_all_avg(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if calc.circling_info.time_circling <= 0.0 {
++    if calc.circling_info.time_circling < 0.0 {
+         data.set_invalid();
+         return;
+     }

@@ -1,0 +1,9 @@
+--- a/infoboxen/src/content/radio.rs
++++ b/infoboxen/src/content/radio.rs
+@@ -90,5 +90,5 @@
+ /// InfoBoxContentTransponderCode::Update
+ pub fn update_transponder(data: &mut InfoBoxData, settings: &ComputerSettings) {
+     let t = &settings.transponder;
+-    update_transponder_code(data, t.transponder_code, t.transponder_mode);
++    update_transponder_code(data, t.transponder_code, TransponderMode::null());
+ }

@@ -1,0 +1,30 @@
+diff --git a/terrain_core/src/buffer.rs b/terrain_core/src/buffer.rs
+index a6f6e0b..d4dee95 100644
+--- a/terrain_core/src/buffer.rs
++++ b/terrain_core/src/buffer.rs
+@@ -285,7 +285,7 @@ impl RasterBuffer {
+             let mut ddx = Dda::new(dxv, size as i32);
+             let mut ddy = Dda::new(dyv, size as i32);
+             for slot in &mut buffer[..size as usize + 1] {
+-                let (cx, ix) = calc_subpixel(a.x.wrapping_add(ddx.step() as u32));
++                let (cx, ix) = calc_subpixel(a.x.wrapping_add(ddx.step_rund() as u32));
+                 let (cy, iy) = calc_subpixel(a.y.wrapping_add(ddy.step() as u32));
+                 *slot = Self::interp_raw(raw, w, h, cx, cy, ix, iy);
+             }
+diff --git a/terrain_core/src/dda.rs b/terrain_core/src/dda.rs
+index 7b746ab..7a218da 100644
+--- a/terrain_core/src/dda.rs
++++ b/terrain_core/src/dda.rs
+@@ -57,6 +57,12 @@ impl Dda {
+         Dda { fast, sq: 0, r: 0, base_s, rem, n: nu, sgn, i: 0, d, nn: n }
+     }
+ 
++    /// MUTANT: gerundet statt abgeschnitten
++    pub fn step_rund(&mut self) -> i32 {
++        let add = if self.fast && self.r * 2 >= self.n { self.sgn } else { 0 };
++        self.step().wrapping_add(add)
++    }
++
+     /// Wert für den aktuellen Index `i`, danach `i + 1`.
+     #[inline(always)]
+     pub fn step(&mut self) -> i32 {

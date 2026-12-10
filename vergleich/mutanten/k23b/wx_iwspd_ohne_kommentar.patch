@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -63,7 +63,6 @@
+     }
+     data.fmt_value(&fmt_f(2, 0, to_user_wind_speed(basic.external_instantaneous_wind.norm)));
+     data.set_value_unit(current().wind_speed_unit);
+-    data.set_comment_angle(basic.external_instantaneous_wind.bearing, b"");
+ }
+ 
+ /// UpdateInfoBoxInstWindBearing

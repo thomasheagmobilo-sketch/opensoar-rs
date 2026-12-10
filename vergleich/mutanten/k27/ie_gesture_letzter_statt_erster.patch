@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..781ef80 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -237,7 +237,7 @@ impl<H: InputHost> InputEvents<H> {
+             .gesture2event
+             .pairs()
+             .into_iter()
+-            .find(|(k, _)| *k == key)
++            .rfind(|(k, _)| *k == key)
+             .map(|(_, v)| v)
+             .unwrap_or(0)
+     }

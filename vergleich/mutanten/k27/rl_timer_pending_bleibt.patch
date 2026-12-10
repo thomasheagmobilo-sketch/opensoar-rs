@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..35399a8 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -77,7 +77,6 @@ impl RateLimitedBlackboardListener {
+ 
+     /// `RateLimiter::OnTimer()`: `clock.Update(); Run();`
+     pub fn fire_timer(&mut self, basic: &MoreData, calculated: &DerivedInfo) {
+-        self.limiter.timer_pending = false;
+         self.limiter.clock.update(self.now.get());
+         self.run(basic, calculated);
+     }

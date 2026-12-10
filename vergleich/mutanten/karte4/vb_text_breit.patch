@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..2489fbe 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -267,7 +267,7 @@ impl VarioBarRenderer<'_> {
+             move_in_view: true,
+             ..TextInBoxMode::default()
+         };
+-        if text_size.width < layout.scale_unsigned(18) {
++        if text_size.width < layout.scale_unsigned(30) {
+             style.align = Alignment::Right;
+             text_in_box(canvas, gl, layout, &value, PixelPoint::new(rc.right, y0), style, rc, None);
+         } else {

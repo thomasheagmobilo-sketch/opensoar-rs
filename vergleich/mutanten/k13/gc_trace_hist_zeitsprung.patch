@@ -1,0 +1,10 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.717926634 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.718335801 +0100
+@@ -326,7 +326,6 @@
+                 });
+             } else if dt < 0.0 {
+                 /* time warp */
+-                self.bb.calculated_info.trace_history.clear();
+             }
+         }
+ 

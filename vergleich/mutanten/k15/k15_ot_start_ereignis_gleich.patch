@@ -1,0 +1,11 @@
+--- a/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.481476998 +0100
++++ b/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.481752957 +0100
+@@ -1378,7 +1378,7 @@
+         }
+ 
+         if let Some(ev) = &self.base.task_events {
+-            if self.base.stats.start.get_started_time() > last_started_time {
++            if self.base.stats.start.get_started_time() >= last_started_time {
+                 ev.borrow_mut().task_start();
+             }
+             if self.base.stats.task_finished && !last_finished {

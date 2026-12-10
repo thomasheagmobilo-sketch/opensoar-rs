@@ -1,0 +1,12 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..2821953 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -89,7 +89,6 @@ pub fn download_flight(
+             env.set_progress_position(progress.floor() as u32);
+             block_id = block_id.wrapping_add(1);
+         }
+-        port.flush();
+         // Flush buffered data to the file before committing, otherwise the last bytes are lost.
+         bos.commit().map_err(|e| runtime(&e))?;
+         env.set_progress_position(100);

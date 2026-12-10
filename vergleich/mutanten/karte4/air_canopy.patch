@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index d3acb04..2291126 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -253,7 +253,7 @@ fn draw_detailed_aircraft<C: Canvas>(
+         draw_mirrored_polygon(&AIRCRAFT, canvas, log, layout, angle, pos);
+     }
+     {
+-        const CANOPY: [BulkPixelPoint; 4] = [p(0, -7), p(-1, -7), p(-1, -2), p(0, -1)];
++        const CANOPY: [BulkPixelPoint; 4] = [p(0, -7), p(-1, -7), p(-1, -2), p(0, 0)];
+         canvas.select_pen(look.canopy_pen);
+         canvas.select_brush(look.canopy_brush);
+         draw_mirrored_polygon(&CANOPY, canvas, log, layout, angle, pos);

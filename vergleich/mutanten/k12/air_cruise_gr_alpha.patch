@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.106849293 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.107045668 +0100
+@@ -262,7 +262,7 @@
+                     calculated.vario.cruise_gr,
+                     distance_flown,
+                     calculated.circling_info.cruise_start_altitude - basic.nav_altitude,
+-                    0.5,
++                    0.4,
+                 );
+             }
+         }

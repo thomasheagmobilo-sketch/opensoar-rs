@@ -1,0 +1,11 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.184594657 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.184753157 +0100
+@@ -26,7 +26,7 @@
+         RoughAltitude::from_double(basic.nav_altitude),
+         RoughVSpeed::new(basic.netto_vario),
+         // double -> uint16_t: bei negativer Höhe (Sigmoid < 0) wie arm64 über int32 (Original: undefiniertes Verhalten)
+-        (sigmoid(basic.nav_altitude / 100.0) * 256.0) as i32 as u32,
++        (sigmoid(basic.nav_altitude / 100.0) * 255.0) as i32 as u32,
+     );
+     p.search_point = geo_core::SearchPoint::new(basic.location);
+     p.engine_noise_level =

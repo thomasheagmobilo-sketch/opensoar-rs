@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/team.rs
++++ b/infoboxen/src/content/team.rs
+@@ -52,7 +52,7 @@
+ /// UpdateInfoBoxTeamBearing
+ pub fn update_team_bearing(data: &mut InfoBoxData, settings: &TeamCodeSettings, basic: &MoreData, calc: &DerivedInfo) {
+     if calc.team.teammate_available {
+-        data.set_value_angle(calc.team.teammate_vector.bearing, b"");
++        data.set_value_angle(basic.track, b"");
+     } else {
+         data.set_value_invalid();
+     }

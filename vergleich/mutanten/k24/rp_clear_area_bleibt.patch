@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.326475441 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.326616192 +0100
+@@ -73,7 +73,6 @@
+     pub fn clear(&mut self) {
+         self.name.clear();
+         self.uri.clear();
+-        self.area.clear();
+         self.file_type = FileType::Unknown;
+         self.update_date = BrokenDate::invalid();
+         self.sha256_hash = [0; 32];

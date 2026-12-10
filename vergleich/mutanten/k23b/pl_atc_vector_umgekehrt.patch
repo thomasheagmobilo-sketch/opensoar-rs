@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -87,7 +87,7 @@
+         return;
+     }
+ 
+-    let vector = GeoVector::from_points(reference, &basic.location);
++    let vector = GeoVector::from_points(&basic.location, reference);
+ 
+     let mag_bearing = vector.bearing - declination;
+     data.set_value_angle(mag_bearing, b"");

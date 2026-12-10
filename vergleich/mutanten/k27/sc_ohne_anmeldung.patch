@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/scope_calculated_listener.rs b/blackboard/src/scope_calculated_listener.rs
+index 3f16129..a50af84 100644
+--- a/blackboard/src/scope_calculated_listener.rs
++++ b/blackboard/src/scope_calculated_listener.rs
+@@ -37,7 +37,7 @@ impl ScopeCalculatedListener {
+         function: CalculatedFn,
+     ) -> Self {
+         let me: ListenerRef = Rc::new(RefCell::new(Inner { function }));
+-        blackboard.borrow_mut().add_listener(me.clone());
++
+         Self { blackboard, me }
+     }
+ }

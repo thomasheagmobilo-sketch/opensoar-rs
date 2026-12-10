@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -420,7 +420,7 @@
+ 
+ /// Kantendauer: in Stufe D auf Zeitstufen aufgerundet (Zeitstufen, Sekunden); sonst (0, Sekunden).
+ fn kantendauer(ctx: &Kontext<'_>, dauer: f64) -> (i64, f64) {
+-    if ctx.p.stufen.zeit && ctx.p.genau.zeit_exakt {
++    if false && ctx.p.stufen.zeit && ctx.p.genau.zeit_exakt {
+         (0, dauer)
+     } else if ctx.p.stufen.zeit {
+         let n = aufrunden(dauer / ctx.p.zeitstufe_s).max(1);

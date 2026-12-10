@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.744467122 +0100
++++ b/eingabe/src/input_defaults.rs	2026-12-08 02:22:40.744564497 +0100
+@@ -17,7 +17,7 @@
+         config.events[i + 1] = Event { event: *event, misc: misc.to_vec(), next: *next };
+     }
+     for (_mode, event, data) in DEFAULT_GESTURES.iter() {
+-        config.gesture2event.add(data.as_bytes(), *event as u32);
++        config.gesture2event.add(data.as_bytes(), *event as u32 + 1);
+     }
+     for (mode, key, event) in DEFAULT_KEY2EVENT.iter() {
+         config.set_key_event(*mode as usize, key & DEFAULT_KEY_MASK, *event as u32);

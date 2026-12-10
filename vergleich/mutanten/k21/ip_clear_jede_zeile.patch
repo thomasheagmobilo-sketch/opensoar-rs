@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.517631572 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.517832406 +0100
+@@ -159,7 +159,7 @@
+         line += 1;
+         let ln = line.to_string().into_bytes();
+ 
+-        if line == 1 && buffer == b"#CLEAR" {
++        if buffer == b"#CLEAR" {
+             config.set_defaults();
+         } else if buffer.is_empty() {
+             current.commit(config, line, logs);

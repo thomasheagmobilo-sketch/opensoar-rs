@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.210441796 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.210685047 +0100
+@@ -83,7 +83,7 @@
+     use PortType::*;
+     let mut path: Option<&str> = None;
+     match cfg.port_type {
+-        Some(Disabled) => return err("Port is disabled"),
++        Some(Disabled) => return err("Port disabled"),
+         Some(Serial) => {
+             if cfg.path.is_empty() {
+                 return err("No port path configured");

@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/simulator.rs b/blackboard/src/simulator.rs
+index 3cbe806..0196883 100644
+--- a/blackboard/src/simulator.rs
++++ b/blackboard/src/simulator.rs
+@@ -30,7 +30,6 @@ impl Simulator {
+         basic.gps.simulator = true;
+         basic.gps.real = false;
+ 
+-        basic.location_available.update(basic.clock);
+         basic.track_available.update(basic.clock);
+         basic.ground_speed_available.update(basic.clock);
+         basic.gps_altitude_available.update(basic.clock);

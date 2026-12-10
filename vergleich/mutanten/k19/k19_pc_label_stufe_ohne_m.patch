@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.615615197 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.616008907 +0100
+@@ -294,7 +294,7 @@
+ pub fn make_overlay_label(info: &mut OverlayInfo) {
+     let mut label = StaticString::<64>::new();
+     let text = format!(
+-        "{} {} {}m +{}h",
++        "{} {} {} +{}h",
+         TYPE_LABELS[info.type_ as usize], AREA_LABELS[info.area as usize], info.level, info.step
+     );
+     label.format(text.as_bytes());

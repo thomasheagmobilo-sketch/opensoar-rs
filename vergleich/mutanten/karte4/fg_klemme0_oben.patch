@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..c53d46a 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -178,7 +178,7 @@ impl FinalGlideBarRenderer<'_> {
+         }
+ 
+         if altitude_difference0 > 468 {
+-            altitude_difference0 = 468;
++            altitude_difference0 = 467;
+         }
+         if altitude_difference0 < -468 {
+             altitude_difference0 = -468;

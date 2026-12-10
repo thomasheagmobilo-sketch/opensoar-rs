@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..d745a23 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -281,7 +281,7 @@ impl FinalGlideBarRenderer<'_> {
+             canvas.select_brush(look.brush_above_mc0);
+         }
+ 
+-        if (altitude_difference != altitude_difference0 || altitude_difference0 < 0) && final_glide_bar_mc0_enabled {
++        if (altitude_difference != altitude_difference0 || altitude_difference0 < 0) || final_glide_bar_mc0_enabled {
+             canvas.draw_polygon(&glide_bar0);
+             if altitude_difference0 <= -468 || altitude_difference0 >= 468 {
+                 canvas.draw_polygon(&clipping_arrow0);
