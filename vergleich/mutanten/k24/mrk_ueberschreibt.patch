@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/markers.rs	2026-12-08 05:55:49.644754429 +0100
++++ b/oberflaeche/src/markers.rs	2026-12-08 05:55:49.644964972 +0100
+@@ -27,7 +27,7 @@
+ /// Hängt die Zeile an `<data_dir>/xcsoar-marks.txt` an (anlegen, falls nötig).
+ pub fn mark_location(data_dir: &Path, loc: &GeoPoint, time: &BrokenDateTime) {
+     let _ = (|| -> std::io::Result<()> {
+-        let mut f = std::fs::OpenOptions::new().append(true).create(true).open(data_dir.join("xcsoar-marks.txt"))?;
++        let mut f = std::fs::OpenOptions::new().write(true).create(true).open(data_dir.join("xcsoar-marks.txt"))?;
+         f.write_all(format_mark(loc, time).as_bytes())
+     })();
+ }

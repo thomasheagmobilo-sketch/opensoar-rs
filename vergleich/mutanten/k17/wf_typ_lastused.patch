@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:01.960714583 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:01.961195085 +0100
+@@ -76,7 +76,7 @@
+         TypeFilter::File1 => waypoint.origin == WaypointOrigin::Primary,
+         TypeFilter::File2 => waypoint.origin == WaypointOrigin::Additional,
+         TypeFilter::Map => waypoint.origin == WaypointOrigin::Map,
+-        TypeFilter::LastUsed => false,
++        TypeFilter::LastUsed => true,
+     }
+ }
+ 

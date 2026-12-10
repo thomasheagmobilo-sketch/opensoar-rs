@@ -1,0 +1,13 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.165989735 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.166176653 +0100
+@@ -25,10 +25,6 @@
+ pub fn check_tty_name(name: &[u8]) -> bool {
+     if let Some(t) = name.strip_prefix(b"tty") {
+         let at = |i: usize| t.get(i).copied().unwrap_or(0);
+-        if at(0) == 0 {
+-            // "/dev/tty" selbst
+-            return false;
+-        }
+         // Pseudo-Terminal-Slaves
+         if ((b'a'..=b'e').contains(&at(0)) || (b'p'..=b'z').contains(&at(0))) && is_lower_hex(at(1)) && at(2) == 0 {
+             return false;

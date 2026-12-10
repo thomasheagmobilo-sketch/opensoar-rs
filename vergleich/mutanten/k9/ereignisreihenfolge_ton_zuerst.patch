@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -519,8 +519,8 @@
+             });
+         }
+         // un-blank the display, play a sound
++        w.events.push(MonEvent::PlaySound("IDR_WAV_BEEPBWEEP"));
+         w.events.push(MonEvent::ResetUserIdle);
+-        w.events.push(MonEvent::PlaySound("IDR_WAV_BEEPBWEEP"));
+     }
+ 
+     /// Schaltfläche des Widgets (0 = "ACK", 1 = "ACK Day", 2 = "More")

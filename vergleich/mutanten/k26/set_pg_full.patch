@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -95,7 +95,7 @@
+     /// `PageLayout::FullScreen()`
+     pub const fn full_screen() -> Self {
+         let mut pl = Self::default_page();
+-        pl.infobox_config.enabled = false;
++        pl.infobox_config.enabled = true;
+         pl
+     }
+ 

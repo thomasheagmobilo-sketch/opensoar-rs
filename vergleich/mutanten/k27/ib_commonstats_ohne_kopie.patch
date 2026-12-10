@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/interface_blackboard.rs b/blackboard/src/interface_blackboard.rs
+index c68393c..d7a5cba 100644
+--- a/blackboard/src/interface_blackboard.rs
++++ b/blackboard/src/interface_blackboard.rs
+@@ -48,6 +48,6 @@ impl InterfaceBlackboard {
+     }
+ 
+     pub fn read_common_stats(&mut self, common_stats: &CommonStats) {
+-        self.live.calculated_info.common_stats = common_stats.clone();
++
+     }
+ }

@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/flight_logger.rs b/fluglogger/src/flight_logger.rs
+index 56a8aa2..1158294 100644
+--- a/fluglogger/src/flight_logger.rs
++++ b/fluglogger/src/flight_logger.rs
+@@ -126,7 +126,7 @@ impl FlightLogger {
+             if jump {
+                 /* reset on time warp (positive or negative) */
+                 self.reset();
+-            } else if time_delta < 0.5 {
++            } else if time_delta < 0.6 {
+                 /* not enough time has passed since the last call: ignore this
+                    GPS fix, don't update last_time, just return */
+                 return;

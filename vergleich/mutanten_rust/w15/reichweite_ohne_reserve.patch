@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/risiko.rs b/engine_route/src/reward/risiko.rs
+index 35ed7c6..7602c21 100644
+--- a/engine_route/src/reward/risiko.rs
++++ b/engine_route/src/reward/risiko.rs
+@@ -59,7 +59,7 @@ impl<'a> Grad<'a> {
+     /// Knotengrad an Knoten (ix, iy) bei Hoehe `h_m` (m MSL).
+     pub(crate) fn grad(&self, ix: i32, iy: i32, h_m: f64) -> usize {
+         let boden = self.f.gelaende.map_or(0.0, |g| g.hoehe(self.pt(ix, iy)));
+-        let reichweite = (h_m - boden - self.p.aussenlande_reserve_m).max(0.0) * self.p.polare.gleitzahl / self.p.polare.sinkfaktor;
++        let reichweite = (h_m - boden).max(0.0) * self.p.polare.gleitzahl / self.p.polare.sinkfaktor;
+         let i = (iy * self.a.gebiet.nx + ix) as usize;
+         let mut t = self.tab.borrow_mut();
+         if t[i].is_none() {

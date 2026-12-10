@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.383458481 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.383616315 +0100
+@@ -75,7 +75,7 @@
+         }
+ 
+         if (self.gesture.is_empty() || *self.gesture.last().unwrap() != direction)
+-            && self.gesture.len() < GESTURE_CAPACITY
++            && self.gesture.len() < 11
+         {
+             self.gesture.push(direction);
+         }

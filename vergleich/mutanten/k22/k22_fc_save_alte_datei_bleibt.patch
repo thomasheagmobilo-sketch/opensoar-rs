@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:34.004838254 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:34.005072963 +0100
+@@ -113,7 +113,6 @@
+         };
+         directory_create(&self.cache_path);
+         let path = self.make_cache_path(name);
+-        delete(&path);
+         let mut os = FileOutputStream::create(&path)?;
+         os.write(&FILE_CACHE_MAGIC.to_le_bytes())?;
+         os.write(&original_info.to_bytes())?;

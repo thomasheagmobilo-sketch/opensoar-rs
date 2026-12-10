@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -208,7 +208,7 @@
+             self.pages[i] = PageLayout::undefined();
+             i += 1;
+         }
+-        self.n_pages = 2;
++        self.n_pages = 3;
+         self.distinct_zoom = true;
+     }
+ 

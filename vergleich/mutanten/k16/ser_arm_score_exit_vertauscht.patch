@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -158,7 +158,7 @@
+     let fc = &data.finish_constraints;
+     // `std::chrono::duration<unsigned>`: ganze Sekunden
+     node.set_attribute_duration_unsigned(b"aat_min_time", data.aat_min_time as u32);
+-    node.set_attribute_bool(b"start_requires_arm", sc.require_arm);
++    node.set_attribute_bool(b"start_requires_arm", sc.score_exit);
+     node.set_attribute_bool(b"start_score_exit", sc.score_exit);
+     node.set_attribute_f64(b"start_max_speed", sc.max_speed);
+     node.set_attribute_u32(b"start_max_height", sc.max_height);

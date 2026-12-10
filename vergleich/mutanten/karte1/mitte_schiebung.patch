@@ -1,0 +1,13 @@
+diff --git a/projection_core/src/dim.rs b/projection_core/src/dim.rs
+index 843f59e..16218cf 100644
+--- a/projection_core/src/dim.rs
++++ b/projection_core/src/dim.rs
+@@ -213,7 +213,7 @@ impl PixelRect {
+ 
+     pub const fn get_center(&self) -> PixelPoint {
+         PixelPoint {
+-            x: self.left.wrapping_add(self.right) / 2,
++            x: self.left.wrapping_add(self.right) >> 1,
+             y: self.top.wrapping_add(self.bottom) / 2,
+         }
+     }

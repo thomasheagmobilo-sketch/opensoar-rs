@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.340385200 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.340558534 +0100
+@@ -92,7 +92,6 @@
+ 
+     /// `name` ist ein C-String.
+     pub fn find_by_name(&self, name: &[u8]) -> Option<&AvailableFile> {
+-        let name = cstr(name);
+         self.files.iter().find(|f| f.name == name)
+     }
+ }

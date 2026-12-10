@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -216,7 +216,7 @@
+             if geometry == G::Bottom8Vario {
+                 l.vario.left = sub_u(rc.right, w);
+                 l.vario.right = rc.right;
+-                l.vario.top = sub_u(rc.bottom, h.wrapping_mul(2));
++                l.vario.top = sub_u(rc.bottom, h);
+                 l.vario.bottom = rc.bottom;
+                 right = l.vario.left;
+             }

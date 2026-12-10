@@ -320,6 +320,43 @@ fn main() {
                 r2.clear();
                 o.pi(r2.terrain_valid as i64);
             }
+            "tnear" => {
+                // w30: DIREKTER Aufruf von add_nearby_terrain mit vorgegebener Projektion (nicht ueber Solve erreichbar),
+                // damit der Zweig "nicht kurze Kante, aber d <= 0 bzw. NaN" gegen C++ laeuft.
+                let mut x = read_ctx(&mut a);
+                // ohne Steigflug und mit p weit unter e1 ist die Kante e1->p nicht erreichbar: Rueckkehr vor link_cleared
+                // (dort braeuchte der A*-Baum den Knoten e1; C++ stuerzt sonst ab). Die Sweeps laufen vorher.
+                x.cfg.allow_climb = false;
+                let centre = a.gp();
+                let (cos, r_cos, scale) = (a.n(), a.n(), a.n());
+                let mut v = [0i32; 12];
+                for e in v.iter_mut() {
+                    *e = a.i();
+                }
+                let pt = |k: usize| RoutePoint::new(v[3 * k], v[3 * k + 1], v[3 * k + 2]);
+                let (e1, e2, p, goal) = (pt(0), pt(1), pt(2), pt(3));
+                let mut tr = RoutePlanner::<TerrainRoute>::new_terrain();
+                tr.reset();
+                tr.update_polar_terrain(&x.gs, &x.cfg, &x.polar, &x.safety, &x.wind, 0);
+                tr.core.rpolars_route.set_config(&x.cfg, 100_000_000, 100_000_000);
+                tr.core.projection = FlatProjection { center: centre, cos, r_cos, approx_scale: scale };
+                tr.core.astar_goal = goal;
+                let e = RouteLink::new(e1, e2, &tr.core.projection);
+                engine_route::terrain_route::add_nearby_terrain(&mut tr.d, &mut tr.core, &p, &e);
+                let cl = RouteLink::new(e1, p, &tr.core.projection);
+                o.b(cl.base.is_short());
+                o.sp();
+                o.b(cl.d > 0.0);
+                o.sp();
+                o.b(tr.core.is_set_unique(&cl.base));
+                for sign in [1, -1] {
+                    let ld = tr.core.rpolars_route.neighbour_link(&e1, &p, &tr.core.projection, sign);
+                    o.sp();
+                    o.or(&ld.second());
+                    o.sp();
+                    o.b(tr.core.is_set_unique(&ld.base));
+                }
+            }
             "rmisc" => {
                 use engine_route::astar::AStar;
                 use engine_route::route_planner::StaticRoute;

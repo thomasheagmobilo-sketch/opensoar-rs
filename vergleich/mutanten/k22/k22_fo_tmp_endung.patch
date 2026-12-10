@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.811971462 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.812183379 +0100
+@@ -78,7 +78,7 @@
+ impl FileOutputStream {
+     pub fn create(path: &[u8]) -> Result<Self, FileError> {
+         let mut tmp = path.to_vec();
+-        tmp.extend_from_slice(b".tmp");
++        tmp.extend_from_slice(b".temp");
+         delete(&tmp);
+         if let Ok(f) = OpenOptions::new().write(true).create_new(true).mode(0o666).open(path_of(&tmp)) {
+             return Ok(FileOutputStream { file: Some(f), path: path.to_vec(), tmp_path: Some(tmp) });

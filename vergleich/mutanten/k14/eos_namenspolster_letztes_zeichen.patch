@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..f335448 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -23,7 +23,7 @@ pub fn write_and_wait_for_ack(port: &mut dyn Port, message: &[u8], env: &mut dyn
+ pub fn copy_string_space_padded(src: &[u8], len: usize) -> Vec<u8> {
+     let mut dest = Vec::with_capacity(len);
+     let mut end_reached = false;
+-    for i in 0..len - 1 {
++    for i in 0..len - 2 {
+         if !end_reached && (i >= src.len() || src[i] == 0) {
+             end_reached = true;
+         }

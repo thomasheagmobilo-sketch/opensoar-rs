@@ -1,0 +1,11 @@
+--- a/computer/src/events.rs	2026-12-07 13:08:28.261706067 +0100
++++ b/computer/src/events.rs	2026-12-07 13:08:28.262152359 +0100
+@@ -171,7 +171,7 @@
+                 self.last_teammate_in_sector = true;
+                 // Raise GCE_TEAM_POS_REACHED event
+                 events.push(Event::Gce(Gce::TeamPosReached));
+-            } else if calculated.team.teammate_vector.distance > 300.0 {
++            } else if calculated.team.teammate_vector.distance > 100.0 {
+                 // Reset "event" when distance is greater than 300m again
+                 self.last_teammate_in_sector = false;
+             }

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.298545007 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.298709132 +0100
+@@ -143,7 +143,7 @@
+ 
+ /// `ParseHexString<32>`: `None` bei falscher Länge oder ungültiger Hexziffer (Ausnahme im Original).
+ fn parse_hex_string32(hex: &[u8]) -> Option<[u8; 32]> {
+-    if hex.len() != 64 {
++    if hex.len() < 64 {
+         return None;
+     }
+     let digit = |c: u8| -> Option<u8> {

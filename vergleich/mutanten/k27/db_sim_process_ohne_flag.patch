@@ -1,0 +1,14 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..f3e7f1a 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -167,9 +167,6 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn process_simulation(&mut self, now: TimeStamp) {
+-        if !self.simulator {
+-            return;
+-        }
+         self.simulator_flag.process(&mut self.simulator_data, now);
+         self.schedule_merge();
+     }

@@ -1,0 +1,59 @@
+diff --git a/src/Task/PolylineDecoder.cpp b/src/Task/PolylineDecoder.cpp
+index cd717d190a..486a4f3c58 100644
+--- a/src/Task/PolylineDecoder.cpp
++++ b/src/Task/PolylineDecoder.cpp
+@@ -37,6 +37,12 @@ ReadPolylineInt(std::string_view &src)
+     int_fast32_t i = static_cast<int_fast32_t>(ch - 63);
+     more = i & ~0x1f;
+ 
++    /* a valid encoded value fits in 32 bits (7 chunks, shift 0..30);
++       reject anything longer to avoid an out-of-range (undefined) shift
++       on malformed/attacker-controlled input */
++    if (shift >= 32)
++      throw std::invalid_argument{"Polyline int too long"};
++
+     value |= int_fast32_t(i & 0x1f) << shift;
+     shift += 5;
+   } while (more);
+diff --git a/src/Task/TaskFileIGC.cpp b/src/Task/TaskFileIGC.cpp
+index 835b0ac30e..b5cbe186c1 100644
+--- a/src/Task/TaskFileIGC.cpp
++++ b/src/Task/TaskFileIGC.cpp
+@@ -145,6 +145,11 @@ TaskFileIGC::GetList() const
+       task_name.clear();
+       task_name.UnsafeAppendASCII(header.task_name.c_str());
+       result.emplace_back(task_name.c_str());
++    } else {
++      // No individual task name (empty or generic "Task", as written by
++      // XCSoar's own IGC logger): still add an unnamed entry so TaskStore
++      // lists the declared task instead of dropping the file entirely.
++      result.emplace_back();
+     }
+ 
+     return result;
+diff --git a/src/Waypoint/WaypointReaderSeeYou.cpp b/src/Waypoint/WaypointReaderSeeYou.cpp
+index 7fe8653a04..242b5296a8 100644
+--- a/src/Waypoint/WaypointReaderSeeYou.cpp
++++ b/src/Waypoint/WaypointReaderSeeYou.cpp
+@@ -300,7 +300,7 @@ bool ParseSeeYou(WaypointFactory factory, Waypoints &waypoints, BufferedReader &
+            rwlen > 0 && rwlen <= 30000)
+         new_waypoint.runway.SetLength(uround(rwlen));
+ 
+-      if ( params_num > iRWLen &&
++      if ( params_num > iRWDir &&
+            !params[iRWDir].empty()) {
+         if (auto value = ParseInteger<unsigned>(params[iRWDir])) {
+           unsigned direction = *value;
+diff --git a/src/io/BufferedCsvReader.cpp b/src/io/BufferedCsvReader.cpp
+index 5466dc1a22..e9872bf474 100644
+--- a/src/io/BufferedCsvReader.cpp
++++ b/src/io/BufferedCsvReader.cpp
+@@ -38,7 +38,7 @@ ReadCsvRecord(BufferedReader &reader, std::span<std::string_view> views) {
+       if ( field_end )
+         field_end = input.data() + (field_end - input_data_prev);
+ 
+-      for ( auto &view : views.subspan(0,fields_parsed) )
++      for ( auto &view : views.subspan(0, std::min(fields_parsed, views.size())) )
+         view = std::string_view(reinterpret_cast<const char*>
+                                 (input.data() + (reinterpret_cast<const std::byte*>(view.data()) - input_data_prev)),
+                                 view.size());

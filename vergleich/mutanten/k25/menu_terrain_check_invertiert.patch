@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..501b280 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -338,7 +338,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         *invalid |= s.no_http;
+         None
+     } else if name == b"CheckTerrain" {
+-        *invalid |= !s.terrain_valid;
++        *invalid |= s.terrain_valid;
+         None
+     } else if name == b"CheckSTF" {
+         lit(if s.stf_mode == TriState::True { "-> Vario" } else { "-> STF" })

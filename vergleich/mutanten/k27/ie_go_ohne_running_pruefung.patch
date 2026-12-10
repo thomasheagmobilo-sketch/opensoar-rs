@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..24721f5 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -304,7 +304,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `processGo()`: Kette über `next`, solange `global_running` gilt
+     fn process_go(&mut self, mut eventid: u32) {
+-        while self.host.global_running() && eventid > 0 {
++        while eventid > 0 {
+             let ev = self.config.events[eventid as usize].clone();
+             self.call_event(ev.event as usize, &ev.misc);
+             eventid = ev.next;

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 
-use std::collections::HashMap;
+use std::collections::hash_map::{Entry, HashMap};
 use std::hash::Hash;
 use std::ops::Add;
+
+use super::key_hash::KeyBuildHasher;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Edge<Node, Value> {
@@ -134,7 +136,7 @@ where
     Node: Copy + Eq + Hash,
     Value: Ord + Copy + Default + Add<Output = Value>,
 {
-    edges: HashMap<Node, Edge<Node, Value>>,
+    edges: HashMap<Node, Edge<Node, Value>, KeyBuildHasher>,
     /// Einfuegereihenfolge neuer Knoten (fuer die libc++-`unordered_map`-Simulation)
     insertion_log: Vec<Node>,
     queue: CppHeap<Node, Value>,
@@ -149,7 +151,7 @@ where
     #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
     pub fn new() -> Self {
         Self {
-            edges: HashMap::with_capacity(4093),
+            edges: HashMap::with_capacity_and_hasher(4093, KeyBuildHasher::default()),
             insertion_log: Vec::new(),
             queue: CppHeap::new(),
             current_value: Value::default(),
@@ -168,7 +170,7 @@ where
         &self.insertion_log
     }
 
-    pub fn get_edge_map(&self) -> &HashMap<Node, Edge<Node, Value>> {
+    pub fn get_edge_map(&self) -> &HashMap<Node, Edge<Node, Value>, KeyBuildHasher> {
         &self.edges
     }
 
@@ -222,17 +224,17 @@ where
     }
 
     fn push(&mut self, node: Node, parent: Node, edge_value: Value) -> bool {
-        match self.edges.get_mut(&node) {
-            Some(edge) => {
-                if edge.value > edge_value {
-                    *edge = Edge::new(parent, edge_value);
+        match self.edges.entry(node) {
+            Entry::Occupied(mut slot) => {
+                if slot.get().value > edge_value {
+                    slot.insert(Edge::new(parent, edge_value));
                 } else {
                     return false;
                 }
             }
-            None => {
+            Entry::Vacant(slot) => {
                 self.insertion_log.push(node);
-                self.edges.insert(node, Edge::new(parent, edge_value));
+                slot.insert(Edge::new(parent, edge_value));
             }
         }
 

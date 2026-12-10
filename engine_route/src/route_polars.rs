@@ -61,7 +61,8 @@ impl RoutePolars {
         self.polar_glide.initialise(settings, polar, wind, true);
         self.polar_cruise.initialise(settings, polar, wind, false);
         self.inv_mc = MC_CEILING_PENALTY_FACTOR * polar.get_inv_mc();
-        self.height_min_working = std::cmp::max(0, height_min_working - self.get_safety_height());
+        // C++: int-Differenz (signed, UB bei Ueberlauf; arm64 rechnet modulo 2^32)
+        self.height_min_working = std::cmp::max(0, height_min_working.wrapping_sub(self.get_safety_height()));
     }
 
     pub fn round_time(val: u32) -> u32 {
@@ -242,5 +243,28 @@ impl RoutePolars {
             fp.y = flat_origin.point.y;
         }
         fp
+    }
+}
+
+#[cfg(test)]
+mod tests_w20 {
+    use super::*;
+    use engine_glide::GlideSettings;
+    use engine_task::route_config::RoutePlannerConfig;
+    use geo_core::SpeedVector;
+    use math_core::Angle;
+
+    /// Sicherheitshoehe saettigt auf i32::MAX: `hmin - safety` laeuft wie in C++ (arm64) modulo 2^32 um, statt
+    /// mit overflow-checks zu paniken (Differenzlauf w20, drv_route). hmin = -10: -10 - MAX = MIN-9 -> wrappt auf MAX-8.
+    #[test]
+    fn riesige_sicherheitshoehe_in_initialise_laeuft_um() {
+        let cfg = RoutePlannerConfig { safety_height_terrain: 3.0e9, ..Default::default() };
+        let mut rp = RoutePolars::new();
+        rp.set_config(&cfg, 3000, 3000);
+        let gs = GlideSettings::new();
+        let polar = GlidePolar::new(0.0, 1.0, 0.0);
+        let wind = SpeedVector { bearing: Angle::native(0.0), norm: 0.0 };
+        rp.initialise(&gs, &polar, &wind, -10);
+        assert_eq!(rp.get_floor(), i32::MAX - 8);
     }
 }

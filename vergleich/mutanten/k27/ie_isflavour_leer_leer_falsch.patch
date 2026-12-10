@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..2c87a58 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -135,7 +135,7 @@ impl<H: InputHost> InputEvents<H> {
+     /// `IsFlavour()`
+     pub fn is_flavour(&self, flavour: Option<&[u8]>) -> bool {
+         match (&self.flavour, flavour) {
+-            (None, f) => f.is_none(),
++            (None, _) => false,
+             (Some(_), None) => false,
+             (Some(a), Some(b)) => a.as_slice() == cstr(b),
+         }

@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -292,7 +292,7 @@
+     marke: Option<&dyn Fn() -> bool>,
+ ) -> Result<Ergebnis, PlanerFehler> {
+     p.pruefe(a)?;
+-    if p.genau.exakt {
++    if false && p.genau.exakt {
+         return Ok(super::planer_exakt::plane_exakt(p, a, felder, marke));
+     }
+     let mut ctx = Kontext {

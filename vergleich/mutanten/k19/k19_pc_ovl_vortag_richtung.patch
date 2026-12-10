@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.767949872 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.768268706 +0100
+@@ -377,7 +377,7 @@
+ 
+     let mut run_time = BrokenDateTime::from_date_time(now_utc.date, BrokenTime::new(run_hour, 0, 0));
+     if run_hour < now_utc.time.hour as u32 {
+-        run_time.date.decrement_day();
++        run_time.date.increment_day();
+     }
+ 
+     let mut valid_time = run_time;

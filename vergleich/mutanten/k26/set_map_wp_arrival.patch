@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -72,7 +72,7 @@
+     pub const fn defaults() -> Self {
+         Self {
+             display_text_type: 2,
+-            arrival_height_display: 1,
++            arrival_height_display: 2,
+             label_selection: 0,
+             landable_render_mode: 5,
+             landable_style: 0,

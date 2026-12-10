@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.113920178 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.114134220 +0100
+@@ -389,7 +389,7 @@
+         }
+ 
+         let gain = calculated.circling_info.cruise_start_altitude_te - calculated.circling_info.climb_start_altitude_te;
+-        if gain <= 0.0 {
++        if false {
+             return;
+         }
+ 

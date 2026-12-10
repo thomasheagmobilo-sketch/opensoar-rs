@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..39be792 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -220,7 +220,7 @@ impl FinalGlideBarRenderer<'_> {
+         if altitude_difference0 >= altitude_difference && altitude_difference > 0 {
+             // both above and mc0 arrow larger than mc arrow
+             glide_bar0[2].y = glide_bar[1].y;
+-            glide_bar0[3].y = glide_bar[0].y;
++            glide_bar0[3].y = glide_bar[1].y;
+         }
+ 
+         // prepare clipping arrow

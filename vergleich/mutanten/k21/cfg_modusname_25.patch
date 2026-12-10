@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_config.rs	2026-12-08 02:22:40.656714659 +0100
++++ b/eingabe/src/input_config.rs	2026-12-08 02:22:40.656858035 +0100
+@@ -7,7 +7,7 @@
+ use std::collections::BTreeMap;
+ 
+ pub const MAX_MODE: usize = 32;
+-pub const MAX_MODE_STRING: usize = 24;
++pub const MAX_MODE_STRING: usize = 25;
+ pub const MAX_EVENTS: usize = 2048;
+ pub const MAX_MENU_ITEMS: usize = 64;
+ 

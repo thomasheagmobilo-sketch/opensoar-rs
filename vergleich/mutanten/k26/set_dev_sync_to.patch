@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -228,7 +228,7 @@
+             press_use: 2,
+             enabled: true,
+             sync_from_device: true,
+-            sync_to_device: true,
++            sync_to_device: false,
+             k6bt: false,
+             engine_type: 0,
+             path: String::new(),

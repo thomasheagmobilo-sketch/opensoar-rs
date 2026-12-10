@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/validation_strings.rs b/taskdateien/src/validation_strings.rs
+--- a/taskdateien/src/validation_strings.rs
++++ b/taskdateien/src/validation_strings.rs
+@@ -14,7 +14,7 @@
+     "Task not closed",
+     "All turnpoints not the same type",
+     "Incorrect number of turnpoints",
+-    "Too many turnpoints",
++    "Too many turn points",
+     "Not enough turnpoints",
+     "Turnpoints not unique",
+     "Empty task",

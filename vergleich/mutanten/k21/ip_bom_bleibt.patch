@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.504684666 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.504877583 +0100
+@@ -18,7 +18,7 @@
+ /// StringConverter(UTF8).Convert(string_view): entfernt eine UTF-8-Kennung am Anfang; ungültiges UTF-8 ist ein Fehler
+ /// (im Original std::runtime_error("Invalid UTF-8"))
+ fn convert(src: &[u8]) -> Result<&[u8], UngueltigesUtf8> {
+-    let src = src.strip_prefix(UTF8_BOM).unwrap_or(src);
++    let src = src;
+     if src.is_empty() {
+         return Ok(src);
+     }

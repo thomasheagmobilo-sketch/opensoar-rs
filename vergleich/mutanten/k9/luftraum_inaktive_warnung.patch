@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -494,7 +494,7 @@
+             return;
+         }
+         let top = match &w.top {
+-            Some(t) if t.active => t.clone(),
++            Some(t) => t.clone(),
+             _ => {
+                 Self::hide_widget(w);
+                 return;

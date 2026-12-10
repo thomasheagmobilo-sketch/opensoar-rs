@@ -180,6 +180,11 @@ impl OrderedTask {
         &self.task_advance
     }
 
+    /// `OrderedTask::SetTaskAdvance` (k9: Ueberwachung/TaskAdvanceMonitor)
+    pub fn set_task_advance(&mut self) -> &mut SmartTaskAdvance {
+        &mut self.task_advance
+    }
+
     pub fn get_task_behaviour(&self) -> &TaskBehaviour {
         &self.base.task_behaviour
     }
@@ -1145,6 +1150,10 @@ impl OrderedTask {
             let active = self.base.active_task_point as usize;
             if self.base.task_behaviour.optimise_targets_bearing
                 && self.task_points[active].get_type() == TaskPointType::AAT
+                // Abweichung vom Original: ein Gebiet ohne Vorgaenger oder Nachfolger (Datei ohne Ziel)
+                // fuehrt dort in AATIsoline zum Segfault; hier wird das Ziel nicht optimiert.
+                && self.task_points[active].get_previous().is_some()
+                && self.task_points[active].get_next().is_some()
             {
                 let ap = self.task_points[active].clone();
                 let mut tot = TaskOptTarget::new(
@@ -1185,7 +1194,7 @@ impl OrderedTaskLike for OrderedTask {
     }
 
     fn waypoint_id(&self, index: u32) -> u32 {
-        self.task_points[index as usize].get_waypoint_ptr().id
+        self.task_points[index as usize].get_waypoint_ptr().id.get()
     }
 
     fn settings(&self) -> &OrderedTaskSettings {

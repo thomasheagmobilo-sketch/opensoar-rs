@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/catmull_rom.rs b/wiedergabe/src/catmull_rom.rs
+index 27be57e..a37dad6 100644
+--- a/wiedergabe/src/catmull_rom.rs
++++ b/wiedergabe/src/catmull_rom.rs
+@@ -82,7 +82,7 @@ impl CatmullRomInterpolator {
+         let u3 = u2 * u;
+         let c = [
+             -t * u3 + 2.0 * t * u2 - t * u,
+-            (2.0 - t) * u3 + (t - 3.0) * u2 + 1.0,
++            (2.0 - t) * u3 + (t - 3.0) * u2 + 1.5,
+             (t - 2.0) * u3 + (3.0 - 2.0 * t) * u2 + t * u,
+             t * u3 - t * u2,
+         ];

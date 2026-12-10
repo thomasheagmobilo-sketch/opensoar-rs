@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -169,7 +169,7 @@
+             thermal_assistant_position: THERMAL_ASSISTANT_BOTTOM_LEFT_AVOID_IB,
+             enable_airspace_warning_dialog: true,
+             show_menu_button: platform.kobo,
+-            show_zoom_button: false,
++            show_zoom_button: true,
+             popup_message_position: POPUP_MESSAGE_TOP_LEFT,
+             haptic_feedback: HAPTIC_FEEDBACK_DEFAULT,
+             dark_mode: DARK_MODE_AUTO,

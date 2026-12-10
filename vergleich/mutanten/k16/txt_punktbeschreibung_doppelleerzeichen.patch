@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/type_strings.rs b/taskdateien/src/type_strings.rs
+--- a/taskdateien/src/type_strings.rs
++++ b/taskdateien/src/type_strings.rs
+@@ -35,7 +35,7 @@
+     "A straight line start gate.  Cross start gate from inside area to start.",
+     "A cylinder.  Exit area to start.",
+     "A 90 degree sector with 'infinite' length sides.  Cross any edge, scored from corner point.",
+-    "A keyhole.  Scored from center.",
++    "A keyhole. Scored from center.",
+     "(German rules) Any point within 1/2 km of center or 10km of a 90 degree sector.  Scored from center.",
+     "(British rules) Any point within 1/2 km of center or 20km of a 90 degree sector.  Scored from center.",
+     "(British rules) Any point within 1/2 km of center or 10km of a 180 degree sector.  Scored from center.",

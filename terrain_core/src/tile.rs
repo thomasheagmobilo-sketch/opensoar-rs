@@ -7,11 +7,32 @@ use crate::types::{
     ByteReader, CacheError, RasterLocation, SUBPIXEL_BITS, SignedRasterLocation, TerrainHeight,
 };
 
-/// Eine Matrix wie `jas_matrix` (nur Zeilen/Spalten und Werte).
+/// Eine Matrix wie `jas_matrix`: `numrows` mal `numcols` Werte lückenlos Zeile an Zeile in
+/// einem Block (dort `data_`; `rows_[y]` zeigt auf `data_ + y * numcols`).
+/// tempo3: vorher `&[Vec<i32>]` (eine Allokation je Zeile) - anderer Aufbau als im Original.
 pub struct HeightMatrixIn<'a> {
     pub numrows: u32,
     pub numcols: u32,
-    pub rows: &'a [Vec<i32>],
+    pub data: &'a [i32],
+}
+
+impl<'a> HeightMatrixIn<'a> {
+    /// Zeile `y` (wie `rows_[y]`, aber auf `numcols` begrenzt).
+    pub fn row(&self, y: usize) -> &'a [i32] {
+        let w = self.numcols as usize;
+        &self.data[y * w..][..w]
+    }
+}
+
+/// i32 -> i16 (Kürzung wie `TerrainHeight(src[i])` im Original), ein Durchlauf über gleich
+/// lange Slices. Eigene Funktion, damit Ziel und Quelle für den Übersetzer sicher getrennt
+/// sind (keine Überlappungsprüfung zur Laufzeit) und die Schleife vektorisiert wird.
+#[inline(never)]
+pub fn narrow_into(dst: &mut [TerrainHeight], src: &[i32]) {
+    assert_eq!(dst.len(), src.len());
+    for (d, &s) in dst.iter_mut().zip(src) {
+        *d = TerrainHeight::new(s as i16);
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -99,22 +120,16 @@ impl RasterTile {
         self.check_tile_visibility(view, radius)
     }
 
-    #[allow(clippy::needless_range_loop)] // bitgleich zu C++: Indexschleife wie Original
+    /// Kachel einsetzen. tempo3: Quelle ist ein Block (wie `jas_matrix`), also ein einziger
+    /// Durchlauf über `width * height` Werte statt einer Schleife je Zeile;
+    /// Ergebnis (Kürzung i32 -> i16, lückenlose Ablage Zeile an Zeile) unverändert.
     pub fn copy_from(&mut self, m: &HeightMatrixIn) {
         if !self.is_defined() {
             return;
         }
         self.buffer.resize(self.size);
-        let width = m.numcols as usize;
-        let height = m.numrows as usize;
-        let mut dest = 0usize;
-        for y in 0..height {
-            let src = &m.rows[y];
-            for i in 0..width {
-                self.buffer.data.raw_mut()[dest] = TerrainHeight::new(src[i] as i16);
-                dest += 1;
-            }
-        }
+        let n = m.numcols as usize * m.numrows as usize;
+        narrow_into(&mut self.buffer.data.raw_mut()[..n], &m.data[..n]);
     }
 
     pub fn get_height(&self, p: RasterLocation) -> TerrainHeight {
@@ -149,5 +164,92 @@ impl RasterTile {
         let off = self.start.shl(SUBPIXEL_BITS);
         self.buffer
             .scan_line(a.wrapping_sub(off), b.wrapping_sub(off), dest, dest_size, interpolate);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Lcg(u64);
+    impl Lcg {
+        fn step(&mut self) -> u64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            self.0 >> 11
+        }
+        /// Werte auch ausserhalb von i16 (Kürzung) und an den Grenzen
+        fn wert(&mut self) -> i32 {
+            const TAB: [i32; 8] = [0, -1, 32767, 32768, -32768, -32769, 65543, i32::MIN];
+            let r = self.step();
+            if r.is_multiple_of(5) { TAB[(r >> 8) as usize % 8] } else { (r >> 8) as i32 }
+        }
+    }
+
+    /// Jede Länge 0..=200 (alle Reste zu 32er-, 4er- und Einzelschritt), gegen Einzelzuweisung.
+    #[test]
+    fn narrow_into_gleich_einzeln() {
+        let mut g = Lcg(7);
+        for n in 0..=200usize {
+            let src: Vec<i32> = (0..n).map(|_| g.wert()).collect();
+            let mut dst = vec![TerrainHeight::new(123); n];
+            narrow_into(&mut dst, &src);
+            for i in 0..n {
+                assert_eq!(dst[i].get_value(), src[i] as i16, "n={n} i={i}");
+            }
+        }
+    }
+
+    #[test]
+    #[should_panic]
+    fn narrow_into_ungleiche_laenge() {
+        narrow_into(&mut [TerrainHeight::new(0); 3], &[1, 2]);
+    }
+
+    /// copy_from gegen den Zeilenweg des Originals (`rows_[y][i]`), Breiten/Höhen 1..=67
+    /// in Stichprobe; Zellen hinter dem beschriebenen Bereich bleiben unberührt.
+    #[test]
+    fn copy_from_gleich_zeilenweg() {
+        let mut g = Lcg(11);
+        for &(w, h) in &[(1u32, 1u32), (1, 9), (9, 1), (2, 3), (15, 4), (16, 16), (17, 5), (31, 2), (32, 3), (33, 7), (67, 3)] {
+            let data: Vec<i32> = (0..w * h + 1).map(|_| g.wert()).collect();
+            let mut t = RasterTile::new();
+            t.set(RasterLocation::new(5, 6), RasterLocation::new(5 + w, 6 + h));
+            // Puffer größer vorbelegen, dann schrumpft die Kachel nicht (GrowDiscard)
+            t.buffer.resize(RasterLocation::new(w + 3, h + 2));
+            for c in t.buffer.data.raw_mut() {
+                *c = TerrainHeight::new(-7);
+            }
+            t.copy_from(&HeightMatrixIn { numrows: h, numcols: w, data: &data });
+            let m = HeightMatrixIn { numrows: h, numcols: w, data: &data };
+            let raw = t.buffer.data.raw();
+            let mut k = 0;
+            for y in 0..h as usize {
+                let row = m.row(y);
+                assert_eq!(row.len(), w as usize);
+                for &s in row {
+                    assert_eq!(raw[k].get_value(), s as i16, "w={w} h={h} k={k}");
+                    k += 1;
+                }
+            }
+            assert!(raw[k..].iter().all(|c| c.get_value() == -7));
+            assert_eq!(t.buffer.get_size(), RasterLocation::new(w, h));
+        }
+    }
+
+    /// Nicht definierte Kachel: nichts geschieht (kein Puffer).
+    #[test]
+    fn copy_from_undefiniert() {
+        let mut t = RasterTile::new();
+        t.copy_from(&HeightMatrixIn { numrows: 1, numcols: 1, data: &[5] });
+        assert!(!t.is_loaded());
+    }
+
+    /// Zu kurzer Block: Panik statt Lesen hinter dem Ende.
+    #[test]
+    #[should_panic]
+    fn copy_from_block_zu_kurz() {
+        let mut t = RasterTile::new();
+        t.set(RasterLocation::new(0, 0), RasterLocation::new(4, 4));
+        t.copy_from(&HeightMatrixIn { numrows: 4, numcols: 4, data: &[0; 15] });
     }
 }

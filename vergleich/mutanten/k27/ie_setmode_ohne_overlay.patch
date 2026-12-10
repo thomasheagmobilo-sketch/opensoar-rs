@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..e609310 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -109,7 +109,6 @@ impl<H: InputHost> InputEvents<H> {
+             return;
+         }
+         self.current_mode = mode;
+-        self.update_overlay_mode();
+     }
+ 
+     /// `setMode(const char *)`

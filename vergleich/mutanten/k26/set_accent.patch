@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -37,7 +37,7 @@
+ /// `DarkMode::AUTO`
+ pub const DARK_MODE_AUTO: u8 = 2;
+ /// `MenuAccent::CYAN`
+-pub const MENU_ACCENT_CYAN: u8 = 7;
++pub const MENU_ACCENT_CYAN: u8 = 6;
+ /// `CoordinateFormat::DDMMSS`
+ pub const COORDINATE_FORMAT_DDMMSS: u8 = 0;
+ 

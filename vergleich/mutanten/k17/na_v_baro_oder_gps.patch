@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.295212655 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.295464030 +0100
+@@ -56,7 +56,7 @@
+         airspace_database: &Airspaces,
+     ) -> Self {
+         if !basic.location_available.is_valid()
+-            || (!basic.baro_altitude_available.is_valid() && !basic.gps_altitude_available.is_valid())
++            || (!basic.baro_altitude_available.is_valid() || !basic.gps_altitude_available.is_valid())
+         {
+             /* can't check for airspaces without a GPS fix and altitude value */
+             return Self::default();

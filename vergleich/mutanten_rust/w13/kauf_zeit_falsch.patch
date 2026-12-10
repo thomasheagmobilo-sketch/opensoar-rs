@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -366,7 +366,7 @@
+         }
+         pfad.push(Pfadpunkt { x: o.x, y: o.y, hoehe_m: h, zeit_s: m.p.uhr_versatz_s + g, art: if k == 0 { Art::Start } else { Art::Gleiten } });
+         if gekauft[k] > 0.0 {
+-            g += gekauft[k] / z.r_an_knoten(m);
++            g += gekauft[k] / (z.r_an_knoten(m) * 1.1);
+             h += gekauft[k];
+             pfad.push(Pfadpunkt { x: o.x, y: o.y, hoehe_m: h, zeit_s: m.p.uhr_versatz_s + g, art: Art::Steigen });
+         }

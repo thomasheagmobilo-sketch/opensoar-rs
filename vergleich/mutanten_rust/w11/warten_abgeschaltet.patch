@@ -1,0 +1,12 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -387,7 +387,7 @@
+             }
+         }
+         // Wartekante (w12: nur im nutzbaren Steigen; ohne Steigen koennte das Flugzeug die Hoehe nicht halten)
+-        if p.stufen.zeit && rate >= p.min_steigrate_ms && rate.is_finite() && !ctx.gesperrt(z.ix, z.iy, z.ix, z.iy, t0, p.zeitstufe_s) {
++        if false && p.stufen.zeit && rate >= p.min_steigrate_ms && rate.is_finite() && !ctx.gesperrt(z.ix, z.iy, z.ix, z.iy, t0, p.zeitstufe_s) {
+             neu.push((Zustand { t: z.t + 1, ..z }, t0 + p.zeitstufe_s, Art::Warten));
+         }
+ 

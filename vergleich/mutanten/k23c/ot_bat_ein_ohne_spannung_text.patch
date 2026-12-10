@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -65,7 +65,7 @@
+         }
+         ExternalPower::On => {
+             if !basic.voltage_available.is_valid() {
+-                data.set_comment(b"AC ON");
++                data.set_comment(b"AC On");
+             } else {
+                 display_supply_voltage_as_value = true;
+                 data.set_value_from_voltage(basic.voltage);

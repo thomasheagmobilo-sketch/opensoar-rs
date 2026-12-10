@@ -73,10 +73,7 @@ impl ScoredTaskPointHooks for OzHooks {
     fn entry_precondition(&self) -> bool {
         self.with_owner(|o| {
             if o.task_point_type == TaskPointType::FINISH {
-                o.tp_previous
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|p| p.has_entered())
+                o.get_previous().is_some_and(|p| p.has_entered())
             } else {
                 true
             }
@@ -101,7 +98,9 @@ pub struct OrderedTaskPoint {
     pub(crate) leg: TaskLeg,
     pub(crate) oz: RefCell<Box<dyn ObservationZonePoint>>,
     pub(crate) active_state: Cell<ActiveState>,
-    pub(crate) tp_previous: RefCell<Option<Rc<OrderedTaskPoint>>>,
+    /// Schwach: Vorgaenger und Nachfolger wuerden sich sonst gegenseitig festhalten
+    /// (Rc-Zyklus, C++: rohe Zeiger). Die Aufgabe haelt alle Punkte stark.
+    pub(crate) tp_previous: RefCell<Option<Weak<OrderedTaskPoint>>>,
     pub(crate) tp_next: RefCell<Option<Rc<OrderedTaskPoint>>>,
     pub(crate) flat_bb: RefCell<FlatBoundingBox>,
     pub(crate) safety_height: Cell<f64>,
@@ -171,7 +170,8 @@ impl OrderedTaskPoint {
                 }),
             }
         });
-        result.leg.bind(result.clone());
+        let ziel: Weak<OrderedTaskPoint> = Rc::downgrade(&result);
+        result.leg.bind(ziel);
         result
     }
 
@@ -288,13 +288,13 @@ impl OrderedTaskPoint {
         previous: Option<Rc<OrderedTaskPoint>>,
         next: Option<Rc<OrderedTaskPoint>>,
     ) {
-        *self.tp_previous.borrow_mut() = previous;
+        *self.tp_previous.borrow_mut() = previous.as_ref().map(Rc::downgrade);
         *self.tp_next.borrow_mut() = next;
         self.update_geometry();
     }
 
     pub fn get_previous(&self) -> Option<Rc<OrderedTaskPoint>> {
-        self.tp_previous.borrow().clone()
+        self.tp_previous.borrow().as_ref().and_then(Weak::upgrade)
     }
 
     pub fn get_next(&self) -> Option<Rc<OrderedTaskPoint>> {
@@ -321,7 +321,7 @@ impl OrderedTaskPoint {
         if std::ptr::eq(atp, self) {
             self.active_state.set(ActiveState::CURRENT_ACTIVE);
         } else {
-            let previous = self.tp_previous.borrow().clone();
+            let previous = self.get_previous();
             let state = previous.map_or(ActiveState::BEFORE_ACTIVE, |previous| {
                 let state = previous.get_active_state();
                 if state == ActiveState::CURRENT_ACTIVE || state == ActiveState::AFTER_ACTIVE {
@@ -460,10 +460,14 @@ impl OrderedTaskPoint {
 
     pub fn reset(&self) {
         self.scored.borrow_mut().reset();
+        // FinishPoint::Reset
+        if let Some(fin) = &self.finish {
+            fin.fai_finish_height.set(0.0);
+        }
     }
 
     pub fn update_geometry(&self) {
-        let previous = self.tp_previous.borrow().clone().map(|tp| tp.get_location());
+        let previous = self.get_previous().map(|tp| tp.get_location());
         let next = self.tp_next.borrow().clone().map(|tp| tp.get_location());
         self.oz.borrow_mut().set_legs(previous, next);
     }
@@ -721,7 +725,7 @@ impl OrderedTaskPoint {
 
     /// `OrderedTaskPoint::DoubleLegDistance` (C++: assert(tp_previous), assert(tp_next)).
     pub fn double_leg_distance(&self, reference: &GeoPoint) -> f64 {
-        let previous = self.tp_previous.borrow().clone().expect("kein Vorgaenger");
+        let previous = self.get_previous().expect("kein Vorgaenger");
         let next = self.tp_next.borrow().clone().expect("kein Nachfolger");
         geo_core::double_distance(
             &previous.get_location_remaining(),
@@ -846,9 +850,7 @@ impl LegPoint for OrderedTaskPoint {
     }
 
     fn previous(&self) -> Option<Rc<dyn LegPoint>> {
-        self.tp_previous
-            .borrow()
-            .clone()
+        self.get_previous()
             .map(|previous| previous as Rc<dyn LegPoint>)
     }
 
@@ -935,5 +937,36 @@ impl OrderedTaskPointLike for OrderedTaskPoint {
 
     fn vector_travelled(&self) -> GeoVector {
         OrderedTaskPoint::get_vector_travelled(self)
+    }
+}
+
+#[cfg(test)]
+mod tests_w27 {
+    use super::*;
+    use crate::observation_zones::CylinderZone;
+    use crate::waypoint::Waypoint;
+
+    /// FinishPoint::Reset() setzt neben dem Wertungszustand auch fai_finish_height auf 0;
+    /// sonst behält das Ziel nach einem Rücksetzen die Mindesthöhe des alten Starts.
+    #[test]
+    fn reset_loescht_fai_zielhoehe() {
+        let loc = GeoPoint::invalid();
+        let mut wp = Waypoint::new(loc);
+        wp.elevation = 400.0;
+        wp.has_elevation = true;
+        let behaviour = TaskBehaviour::default();
+        let p = OrderedTaskPoint::new(
+            TaskPointType::FINISH,
+            Box::new(CylinderZone::new(loc, 500.0)),
+            std::rc::Rc::new(wp),
+            &behaviour,
+            true,
+        );
+        let ohne = p.elevation();
+        p.finish.as_ref().unwrap().constraints.borrow_mut().fai_finish = true;
+        p.set_fai_finish_height(1500.0);
+        assert_eq!(p.elevation(), 1500.0);
+        p.reset();
+        assert_eq!(p.elevation(), ohne);
     }
 }

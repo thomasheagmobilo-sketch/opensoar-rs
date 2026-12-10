@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/type_strings.rs b/taskdateien/src/type_strings.rs
+--- a/taskdateien/src/type_strings.rs
++++ b/taskdateien/src/type_strings.rs
+@@ -66,7 +66,7 @@
+     "Area cylinder",
+     "Area sector",
+     "FAI finish quadrant",
+-    "Finish line",
++    "Finish Line",
+     "Finish cylinder",
+     "BGA start sector",
+     "Area sector with inner radius",

@@ -1,0 +1,10 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -274,7 +274,6 @@
+                 self.open_layout(&layout);
+             }
+         }
+-        self.host.activate_map();
+     }
+ 
+     /// `ShowOnlyMap()`

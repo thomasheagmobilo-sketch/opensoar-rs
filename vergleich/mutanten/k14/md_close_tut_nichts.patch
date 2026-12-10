@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..ff92549 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -77,7 +77,7 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn close(&mut self) {
+         for d in &mut self.devices {
+-            d.close();
++            let _ = &d;
+         }
+     }
+ 

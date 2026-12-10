@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..2024fd0 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -433,7 +433,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         lit(if s.traffic_gauge { "Off" } else { "On" })
+     } else if name == b"NextPageName" {
+         // static char label[64]; MakeTitle schreibt den Titel (gekürzt) hinein
+-        let mut label = [0u8; 64];
++        let mut label = [0u8; 65];
+         let n = copy_truncate_string(&mut label, &s.next_page_title);
+         Some(label[..n].to_vec())
+     } else {

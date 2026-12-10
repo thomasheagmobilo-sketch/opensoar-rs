@@ -481,4 +481,18 @@ for _ in range(300):
     pc = rnd.choice([1e-6, 0.01, 0.5, 1.48, 5.0, 50.0, 1000.0, rnd.uniform(0.1, 10)])
     lines.append("rpolarx %d %s %s %s %s %s %s %s %s %d" % (rnd.choice([0, 1]), h(rnd.choice([0.0, 0.5, 1.0, 5.0, 50.0, rnd.uniform(0, 12)])), h(rnd.choice([1.0, 0.95, 0.5, 0.1])),
         h(rnd.choice([0.0, 0.5, 3.0])), h(pa), h(pb), h(pc), h(rnd.uniform(-10, 100)), h(rnd.choice([0.0, 10.0, 80.0, 150.0, 300.0, rnd.uniform(0, 400)])), rnd.choice([0, 1])))
+# w30: Direktaufruf add_nearby_terrain (tnear). approx_scale 0/-0/negativ erreicht "nicht kurz, aber nicht d > 0"
+# (ueber Solve nicht erreichbar: dort ist der Massstab rund 111 m); positive Werte sind die Kontrolle (Ausweichkanten werden angelegt).
+# Kein NaN: (int)NaN ist in C++ undefiniert. p liegt 100 km unter e1, damit die Funktion vor link_cleared zurueckkehrt.
+rnd = random.Random(0x773330)
+for j in range(300):
+    sc = [0.0, -0.0, 0.0, -111.2, 111.2, 111.2][j % 6]
+    bx, by = rnd.randint(-2000, 2000), rnd.randint(-2000, 2000)
+    gx, gy = bx + rnd.choice([-1, 1]) * rnd.randint(200, 900), by + rnd.randint(-900, 900)
+    t = rnd.uniform(0.2, 0.8)
+    px, py = int(bx + t * (gx - bx)) + rnd.randint(-5, 5), int(by + t * (gy - by)) + rnd.randint(-5, 5)
+    a1 = rnd.randint(1500, 2500)
+    e2 = (gx, gy) if j % 4 else (bx + (gx - bx) // 2, by + (gy - by) // 2)
+    lines.append("tnear %s %s %s %s %s %d %d %d %d %d %d %d %d %d %d %d %d" % (ctx_line(), gp(R(8.0), R(47.0)), h(39000.0), h(1.0 / 39000.0), h(sc),
+        bx, by, a1, e2[0], e2[1], a1 - rnd.randint(0, 300), px, py, a1 - 100000 - rnd.randint(0, 300), gx, gy, rnd.randint(0, 800)))
 print("\n".join(lines))

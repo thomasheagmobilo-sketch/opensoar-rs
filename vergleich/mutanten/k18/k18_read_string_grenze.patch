@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -369,7 +369,7 @@
+     }
+     pub fn read_string(&mut self) -> Res<Vec<u8>> {
+         let length = self.read16()? as usize;
+-        if length > 0xff00 {
++        if length >= 0xff00 {
+             return Err(CloudError::MalformedString);
+         }
+         Ok(self.take(length)?.to_vec())

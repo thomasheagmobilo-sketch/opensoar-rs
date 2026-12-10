@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -35,7 +35,7 @@
+ /// `HapticFeedback::DEFAULT`
+ pub const HAPTIC_FEEDBACK_DEFAULT: u8 = 0;
+ /// `DarkMode::AUTO`
+-pub const DARK_MODE_AUTO: u8 = 2;
++pub const DARK_MODE_AUTO: u8 = 1;
+ /// `MenuAccent::CYAN`
+ pub const MENU_ACCENT_CYAN: u8 = 7;
+ /// `CoordinateFormat::DDMMSS`

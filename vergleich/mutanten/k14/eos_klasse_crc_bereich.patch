@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..a39c2de 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -153,7 +153,7 @@ fn send_competition_class(port: &mut dyn Port, env: &mut dyn Env) -> PResult<()>
+     d[0] = 0x02;
+     d[1] = 0xD0;
+     d[2..11].copy_from_slice(&copy_string_space_padded(b"", 9));
+-    d[11] = update_crc8(&d[2..11], 0xFF);
++    d[11] = update_crc8(&d[2..10], 0xFF);
+     write_and_wait_for_ack(port, &d, env)
+ }
+ 
