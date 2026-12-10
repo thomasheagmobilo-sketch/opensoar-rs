@@ -1,0 +1,10 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -37,7 +37,6 @@
+     /// der Sonderseite bleiben unverändert) und löscht alle Seitenzustände.
+     pub fn clear(&mut self) {
+         self.current_index = 0;
+-        self.special_page.set_undefined();
+         for p in &mut self.pages {
+             p.clear();
+         }

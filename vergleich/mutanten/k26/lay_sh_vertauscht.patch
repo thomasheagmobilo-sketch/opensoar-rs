@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -171,7 +171,7 @@
+ pub fn calculate(mut rc: PixelRect, geometry: u8) -> Layout {
+     use Geometry as G;
+     let sw = rc.right.wrapping_sub(rc.left) as u32;
+-    let sh = rc.bottom.wrapping_sub(rc.top) as u32;
++    let sh = rc.bottom.wrapping_sub(rc.left) as u32;
+ 
+     let geometry = validate_geometry(geometry, sw, sh);
+     let landscape = sw > sh;

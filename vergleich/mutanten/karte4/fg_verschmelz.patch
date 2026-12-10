@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..4b8ed9a 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -217,7 +217,7 @@ impl FinalGlideBarRenderer<'_> {
+             upd(&mut glide_bar0[i].y, |v| v.wrapping_sub(offset0));
+         }
+ 
+-        if altitude_difference0 >= altitude_difference && altitude_difference > 0 {
++        if altitude_difference0 > altitude_difference && altitude_difference > 0 {
+             // both above and mc0 arrow larger than mc arrow
+             glide_bar0[2].y = glide_bar[1].y;
+             glide_bar0[3].y = glide_bar[0].y;

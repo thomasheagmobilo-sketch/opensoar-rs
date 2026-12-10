@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.653621093 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.653736718 +0100
+@@ -337,7 +337,7 @@
+ 
+         // idle_clock.CheckUpdate(500 ms)
+         let now = self.steady_now;
+-        let due = self.idle_clock.check(now, 500 * MS);
++        let due = self.idle_clock.check(now, 400 * MS);
+         if due {
+             self.idle_clock.update(now);
+         }

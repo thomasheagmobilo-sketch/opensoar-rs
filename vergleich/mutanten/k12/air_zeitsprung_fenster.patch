@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.171164512 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.171359221 +0100
+@@ -303,7 +303,7 @@
+     }
+ 
+     pub fn flight_times(&mut self, basic: &MoreData, calculated: &mut DerivedInfo, settings: &ComputerSettings) {
+-        if basic.time_available.is_valid() && self.delta_time.update(basic.time, 0.0, 180.0) < 0.0 {
++        if basic.time_available.is_valid() && self.delta_time.update(basic.time, 0.0, 60.0) < 0.0 {
+             // Zeitsprung: Rechner zurücksetzen
+             self.reset_flight(calculated, true);
+         }

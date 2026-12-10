@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/look.rs b/kreuzschnitt/src/look.rs
+--- a/kreuzschnitt/src/look.rs
++++ b/kreuzschnitt/src/look.rs
+@@ -55,7 +55,7 @@
+         let blue = Color::rgb(0, 50, 255);
+         let red = Color::rgb(200, 50, 50);
+         let green = Color::rgb(0, 255, 0);
+-        let grid = Color::rgb(0xB0, 0xB0, 0xB0);
++        let grid = Color::rgb(0xB0, 0xB0, 0xB1);
+         let pens = [
+             Pen::new(PenStyle::Dash2, width_thin, blue),
+             Pen::new(PenStyle::Dash2, width_normal, blue),

@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -204,7 +204,7 @@
+         return Ergebnis::leer(0, Abbruch::Keiner);
+     }
+     let min_ziel = p.min_ankunft_m.max(0.0);
+-    let hz = |ix: i32, iy: i32| if p.stufen.heuristik { heuristik(p, (ix, iy), a.ziel) } else { 0.0 };
++    let hz = |ix: i32, iy: i32| if p.stufen.heuristik { heuristik(p, (ix, iy), a.ziel) * 1.6 } else { 0.0 };
+     let mut arena: Vec<Zeile> = Vec::new();
+     let mut je: HashMap<(i32, i32), Vec<usize>> = HashMap::new();
+     let mut heap = BinaryHeap::new();

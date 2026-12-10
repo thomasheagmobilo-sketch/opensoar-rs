@@ -1,0 +1,12 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -215,8 +215,8 @@
+             return;
+         }
+         self.host.disable_pan();
++        self.load_bottom(layout.bottom);
+         self.load_info_boxes(&layout.infobox_config);
+-        self.load_bottom(layout.bottom);
+         self.load_main(layout.main);
+         self.host.update_display_mode();
+         self.host.send_ui_state();

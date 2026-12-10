@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..f251ea6 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -384,7 +384,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"FullScreenToggleActionName" {
+         lit(if s.full_screen { "Off" } else { "On" })
+     } else if name == b"ZoomAutoToggleActionName" {
+-        lit(if s.auto_zoom { "Manual" } else { "Auto" })
++        lit(if s.auto_zoom { "Auto" } else { "Manual" })
+     } else if name == b"TopologyToggleActionName" || name == b"TopographyToggleActionName" {
+         lit(if s.topography_enabled { "Hide" } else { "Show" })
+     } else if name == b"TerrainToggleActionName" {

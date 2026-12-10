@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -217,7 +217,7 @@
+                 let mut mengen: Vec<f64> = (1..=jmax).map(|j| j as f64 * self.dh).collect();
+                 if p.genau.drift_stetig && b != (z.ix, z.iy) {
+                     mengen.extend(m.stetige_menge(pa, b, z.g, z.h, rate, p.zentrierverlust_s, p.steigdecke_m - z.h));
+-                    mengen.extend(bis_ziel);
++                    
+                 }
+                 for hub in mengen {
+                     let ts = p.zentrierverlust_s + hub / rate;

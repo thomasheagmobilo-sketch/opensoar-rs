@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..30ec89f 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -304,8 +304,8 @@ fn task_load<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         h.aufruf(Aufruf::OptimiseWaypoints);
+         h.aufruf(Aufruf::SuspendEnde);
+         h.aufruf(Aufruf::TaskCommit);
++        trigger_redraw(h);
+     }
+-    trigger_redraw(h);
+ }
+ 
+ /// `snprintf` in einen Puffer der Größe `n`: höchstens n-1 Bytes

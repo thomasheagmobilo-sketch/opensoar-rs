@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..858481d 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -254,7 +254,6 @@ impl<H: InputHost> InputEvents<H> {
+         }
+         let event_id = self.gesture_to_event(data);
+         if event_id != 0 {
+-            self.process_go(event_id);
+             return true;
+         }
+         false

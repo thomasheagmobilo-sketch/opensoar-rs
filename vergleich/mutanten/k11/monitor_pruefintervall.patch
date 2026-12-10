@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/mod.rs b/computer/src/condition_monitor/mod.rs
+--- a/computer/src/condition_monitor/mod.rs
++++ b/computer/src/condition_monitor/mod.rs
+@@ -62,7 +62,7 @@
+             *restart = true;
+             return true;
+         }
+-        if t >= self.last_time_check + self.interval_check {
++        if t >= self.last_time_check + self.interval_check * 1.1 {
+             return true;
+         }
+         false

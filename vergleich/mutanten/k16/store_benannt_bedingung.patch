@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -150,7 +150,7 @@
+             let mut name = StaticName::new(&file.base_name);
+             // Zusatz bei mehreren Aufgaben oder benannter Aufgabe
+             let saved = &saved_name[..saved_name.iter().position(|&c| c == 0).unwrap_or(saved_name.len())];
+-            if !saved.is_empty() {
++            if saved.is_empty() {
+                 name.append(b": ");
+                 name.append(saved);
+             } else if count > 1 {

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -139,7 +139,7 @@
+ 
+ /// `MakeBottomRow`
+ fn make_bottom_row(w: u32, h: u32, p: &mut [PixelRect], left: i32, right: i32, bottom: i32) -> i32 {
+-    let top = sub_u(bottom, h);
++    let top = sub_u(bottom, w);
+     make_top_row(w, h, p, left, right, top);
+     top
+ }

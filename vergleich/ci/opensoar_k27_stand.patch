@@ -1,0 +1,208 @@
+diff --git a/src/Input/InputEvents.cpp b/src/Input/InputEvents.cpp
+index 01e677b..85eb28f 100644
+--- a/src/Input/InputEvents.cpp
++++ b/src/Input/InputEvents.cpp
+@@ -28,6 +28,7 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
+ #include "InputEvents.hpp"
+ #include "InputConfig.hpp"
+ #include "InputParser.hpp"
++#include "Dialogs/Dialogs.h"  // dlgQuickMenuShowModal: Notnagel in ShowMenu()
+ #include "Interface.hpp"
+ #include "MainWindow.hpp"
+ #include "Protection.hpp"
+@@ -39,7 +40,6 @@ https://xcsoar.readthedocs.io/en/latest/input_events.html
+ #include "io/BufferedReader.hxx"
+ #include "Pan.hpp"
+ #include "Dialogs/LockScreen.hpp"
+-#include "Menu/MenuBar.hpp"
+ #include "MapWindow/GlueMapWindow.hpp"
+ 
+ #ifdef KOBO
+@@ -65,13 +65,6 @@ static Mode current_mode = InputEvents::MODE_DEFAULT;
+  */
+ static Mode overlay_mode = MODE_DEFAULT;
+ 
+-static std::chrono::duration<unsigned> MenuTimeOut{};
+-
+-/**
+- * True if a full menu update was postponed by drawButtons().
+- */
+-static bool menu_dirty = false;
+-
+ [[gnu::pure]]
+ static Mode
+ getModeID() noexcept;
+@@ -83,15 +76,6 @@ UpdateOverlayMode() noexcept;
+ static unsigned
+ gesture_to_event(const char *data) noexcept;
+ 
+-/**
+- * @param full if false, update only the dynamic labels
+- */
+-static void
+-drawButtons(Mode mode, bool full=false) noexcept;
+-
+-static void
+-ProcessMenuTimer() noexcept;
+-
+ static void
+ processGo(unsigned event_id) noexcept;
+ 
+@@ -126,8 +110,6 @@ InputEvents::setMode(Mode mode) noexcept
+ 
+   current_mode = mode;
+   UpdateOverlayMode();
+-
+-  drawButtons(getModeID(), true);
+ }
+ 
+ void
+@@ -141,7 +123,6 @@ InputEvents::setMode(const char *mode) noexcept
+ void
+ InputEvents::UpdatePan() noexcept
+ {
+-  drawButtons(getModeID(), true);
+ }
+ 
+ void
+@@ -156,9 +137,7 @@ InputEvents::SetFlavour(const char *_flavour) noexcept
+   const Mode old_overlay_mode = overlay_mode;
+   UpdateOverlayMode();
+ 
+-  if (overlay_mode != old_overlay_mode)
+-    /* the overlay_mode has changed, update the displayed menu */
+-    drawButtons(getModeID(), true);
++  // overlay_mode change: no menu bar to redraw
+ }
+ 
+ bool
+@@ -179,44 +158,6 @@ InputEvents::IsDefault() noexcept
+   return current_mode == MODE_DEFAULT;
+ }
+ 
+-void
+-InputEvents::drawButtons(Mode mode, bool full) noexcept
+-{
+-  if (!global_running)
+-    return;
+-
+-  if (CommonInterface::main_window->HasDialog()) {
+-    /* don't activate the menu if a modal dialog is visible; the menu
+-       buttons would be put above the dialog, but would not be
+-       accessible; instead, postpone */
+-    if (full)
+-      menu_dirty = true;
+-    return;
+-  }
+-
+-  full |= std::exchange(menu_dirty, false);
+-
+-  const Menu &menu = input_config.menus[mode];
+-  const Menu *const overlay_menu = overlay_mode != MODE_DEFAULT
+-    ? &input_config.menus[overlay_mode]
+-    : NULL;
+-
+-  CommonInterface::main_window->ShowMenu(menu, overlay_menu, full);
+-
+-  GlueMapWindow *map = CommonInterface::main_window->GetMapIfActive();
+-  if (map != nullptr)
+-  {
+-    if (mode != MODE_DEFAULT)
+-    {
+-      /* Adjust the margin to ensure that GlueMapWindow elements,
+-       * such as the scale, are not overdraw by the buttons
+-       * when in Pan mode. */
+-      map->SetBottomMarginFactor(menubar_height_scale_factor);
+-    } else {
+-      map->SetBottomMarginFactor(0);
+-    }
+-  }
+-}
+ 
+ InputEvents::Mode
+ InputEvents::getModeID() noexcept
+@@ -282,16 +223,7 @@ InputEvents::ProcessEvent(unsigned event_id) noexcept
+ {
+   assert(event_id != 0);
+ 
+-  InputEvents::Mode lastMode = getModeID();
+-
+-  int bindex = FindMenuItemByEvent(lastMode, overlay_mode, event_id);
+-  if (bindex < 0 ||
+-      CommonInterface::main_window->IsMenuButtonEnabled(bindex))
+-    InputEvents::processGo(event_id);
+-
+-  // experimental: update button text, macro may change the value
+-  if (lastMode == getModeID() && bindex > 0)
+-    drawButtons(lastMode);
++  InputEvents::processGo(event_id);
+ }
+ 
+ /**
+@@ -450,7 +382,6 @@ InputEvents::processGo(unsigned eventid) noexcept
+     const InputConfig::Event &event = input_config.events[eventid];
+     if (event.event != NULL) {
+       event.event(event.misc);
+-      MenuTimeOut = {};
+     }
+ 
+     eventid = event.next;
+@@ -460,15 +391,26 @@ InputEvents::processGo(unsigned eventid) noexcept
+ void
+ InputEvents::HideMenu() noexcept
+ {
+-  setMode(MODE_DEFAULT);
++  GlueMapWindow *map = CommonInterface::main_window->GetMapIfActive();
++  if (map != nullptr)
++    map->CloseCoPilotMainMenu();
+ }
+ 
+ void
+ InputEvents::ShowMenu() noexcept
+ {
+-  setMode(MODE_MENU);
+-  MenuTimeOut = {};
+-  ProcessMenuTimer();
++  /* Seit 06.09.2026 gibt es nur EIN Menue: das Kachel-Sheet auf der Karte
++     (GlueMapWindowOverlays). Es laesst sich aber nicht immer oeffnen --
++     ohne sichtbare Karte (InfoBox-Vollbild), bei ausgeschalteter
++     CoPilot-Oberflaeche (copilot_on) oder ohne Wetterfunktion (Kobo, macOS,
++     iOS). Dann bleibt der alte QuickMenu-Dialog der Notnagel. Vorher wurde
++     der Fehlschlag hier verschluckt, und F1, die ULDR-Geste und der
++     Doppeltipp oeffneten in diesen Faellen GAR KEIN Menue (Befund 07.09.). */
++  GlueMapWindow *map = CommonInterface::main_window->GetMapIfActive();
++  if (map != nullptr && map->OpenCoPilotMainMenu())
++    return;
++
++  dlgQuickMenuShowModal(*CommonInterface::main_window, nullptr);
+ }
+ 
+ Menu *
+@@ -479,27 +421,10 @@ InputEvents::GetMenu(const char *mode) noexcept
+   else return NULL;
+ }
+ 
+-void
+-InputEvents::ProcessMenuTimer() noexcept
+-{
+-  if (CommonInterface::main_window->HasDialog())
+-    /* no menu updates while a dialog is visible */
+-    return;
+-
+-  if (MenuTimeOut == CommonInterface::GetUISettings().menu_timeout)
+-    HideMenu();
+-
+-  // refresh visible buttons if still visible
+-  drawButtons(getModeID());
+-
+-  MenuTimeOut += std::chrono::seconds{1};
+-}
+-
+ void
+ InputEvents::ProcessTimer() noexcept
+ {
+   DoQueuedEvents();
+-  ProcessMenuTimer();
+ }
+ 
+ void

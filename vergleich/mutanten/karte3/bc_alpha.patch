@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/task_look.rs b/renderer_core/src/task_look.rs
+index 1292907..e0c84fe 100644
+--- a/renderer_core/src/task_look.rs
++++ b/renderer_core/src/task_look.rs
+@@ -47,7 +47,7 @@ impl TaskLook {
+             arrow_inactive_pen: Pen::solid(layout.scale_pen_width(1), task_color),
+             isoline_pen: Pen::new(PenStyle::Dash2, layout.scale_pen_width(1), isoline_color),
+             bearing_pen: Pen::solid(layout.scale_pen_width(2), bearing_color),
+-            best_cruise_track_brush: Brush::new(bearing_color.with_alpha(ALPHA_OVERLAY)),
++            best_cruise_track_brush: Brush::new(bearing_color.with_alpha(ALPHA_OVERLAY + 1)),
+             best_cruise_track_pen: Pen::solid(layout.scale_pen_width(1), dark_color(bearing_color)),
+             highlight_pen: Pen::solid(layout.scale_pen_width(4), Color::black()),
+             target_icon,

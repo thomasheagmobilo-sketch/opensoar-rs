@@ -1,0 +1,13 @@
+--- a/computer/src/contest_computer.rs	2026-12-07 08:10:13.239028153 +0100
++++ b/computer/src/contest_computer.rs	2026-12-07 08:10:13.239179904 +0100
+@@ -44,9 +44,7 @@
+     }
+ 
+     pub fn solve(&mut self, trace: &TraceComputer, settings: &ContestSettings, contest_stats: &mut ContestStatistics) {
+-        if !settings.enable {
+-            return;
+-        }
++
+         self.contest_manager.set_handicap(settings.handicap);
+         self.contest_manager.set_contest(settings.contest);
+         self.contest_manager.update_idle(&contest_traces(trace), false);

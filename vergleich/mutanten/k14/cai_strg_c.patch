@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/cai_gps_nav.rs b/device_drivers/src/cai_gps_nav.rs
+index c5fd2b3..956d32b 100644
+--- a/device_drivers/src/cai_gps_nav.rs
++++ b/device_drivers/src/cai_gps_nav.rs
+@@ -8,7 +8,7 @@ pub const NAME: &str = "CAI GPS-NAV";
+ pub const DISPLAY_NAME: &str = "Cambridge CAI GPS-NAV";
+ pub const FLAGS: u32 = 0;
+ 
+-const CTRL_C: u8 = 0x03;
++const CTRL_C: u8 = 0x04;
+ 
+ pub struct CaiGpsNavDevice<'a> {
+     pub port: &'a mut dyn Port,

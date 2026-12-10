@@ -1,0 +1,10 @@
+--- a/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.724926347 +0100
++++ b/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.725074640 +0100
+@@ -28,6 +28,7 @@
+                     }
+                     b'\\' => {
+                         buf.push(b'\\');
++                        buf.push(b'\\');
+                         i += 1;
+                     }
+                     _ => buf.push(old[i]),

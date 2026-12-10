@@ -1,0 +1,11 @@
+diff --git a/wegpunkte/src/home_glue.rs b/wegpunkte/src/home_glue.rs
+--- a/wegpunkte/src/home_glue.rs
++++ b/wegpunkte/src/home_glue.rs
+@@ -104,7 +104,6 @@
+         last_used.add(w.0.borrow().id);
+     }
+     if reset
+-        || way_points.is_empty()
+         || way_points.lookup_id(team_code_settings.team_code_reference_waypoint as u32).is_none()
+     {
+         team_code_settings.team_code_reference_waypoint = poi_settings.home_waypoint;

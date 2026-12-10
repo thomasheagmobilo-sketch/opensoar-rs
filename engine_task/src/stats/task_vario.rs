@@ -3,7 +3,7 @@
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TaskVario {
-    pub(crate) value: f64,
+    pub value: f64,
 }
 
 impl TaskVario {

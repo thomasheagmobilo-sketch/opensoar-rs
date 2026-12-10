@@ -1,0 +1,12 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -380,7 +380,7 @@
+                     continue;
+                 }
+                 // w12: das Steigen muss auch im letzten Zeitschritt der Kante noch nutzbar sein (Aufwind endet nicht mittendrin)
+-                if p.stufen.zeit && dauer > p.zeitstufe_s + EPS && ctx.steigrate(z.ix, z.iy, t0 + dauer - p.zeitstufe_s) < p.min_steigrate_ms {
++                if false && p.stufen.zeit && dauer > p.zeitstufe_s + EPS && ctx.steigrate(z.ix, z.iy, t0 + dauer - p.zeitstufe_s) < p.min_steigrate_ms {
+                     continue;
+                 }
+                 neu.push((Zustand { ix: z.ix, iy: z.iy, k: z.k + m, t: z.t + dt }, t0 + dauer, Art::Steigen));

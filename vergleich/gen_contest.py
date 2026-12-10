@@ -615,3 +615,68 @@ for c in range(16):
         toks += _trace_tokens(_bt[:npts])
         toks += ['U', 'X', 'G']
         print(' '.join(toks))
+
+# w18: Aktualisierung ohne neue Punkte (TraceManager::UpdateTraceTail liefert false), Folgen aus U/X
+for c in range(16):
+    for inc in (0, 1):
+        for seq in (['U', 'X', 'U', 'X', 'U', 'G'], ['U', 'X', 'X', 'X', 'G'], ['U', 'U', 'U', 'X', 'U', 'X', 'G'], ['X', 'U', 'X', 'U', 'G']):
+            for npts in (0, 1, 2, 5, 12, 16):
+                toks = ['Z', str(c), '0', '100', str(inc)] + _trace_tokens(_bt[:npts]) + seq
+                print(' '.join(toks))
+
+# w18: IsIntegral mit Schwellen (olc_triangle_rules.rs:75 kleines Dreieck, kuerzeste Seite < 27,5 %)
+_rl = random.Random(1818)
+for _i in range(600):
+    _md = _rl.choice([100, 1000, 30000, 200000])
+    _large = _rl.choice([0, 1, _md * 3, _md * 3 + 1, _md * 3 - 1, 2 ** 31, 4294967295, _md * 10])
+    _sh = int(_md * _rl.choice([0.5, 0.8, 0.9, 0.92, 0.97, 1.0, 1.05, 1.3]))
+    _lg = int(_md * _rl.choice([0.9, 1.0, 1.1, 1.3, 1.5, 2.0]))
+    _lon0, _lat0 = _rl.uniform(-30, 30), _rl.uniform(-60, 60)
+    _g = [(_lon0, _lat0), (_lon0 + _rl.uniform(0.01, 0.6), _lat0 + _rl.uniform(0.0, 0.3)), (_lon0 + _rl.uniform(0.0, 0.4), _lat0 + _rl.uniform(0.1, 0.5))]
+    print('L2 %d %d %d %d ' % (_large, _sh, _lg, _md) + ' '.join(h(a) + ' ' + h(b) for a, b in _g))
+
+# w18: Obergrenze laengste Seite (olc_triangle_rules.rs:69, longest*24 > 3*md*11): Werte um die Schwelle
+_r2 = random.Random(1819)
+for _i in range(500):
+    _md = _r2.choice([1000, 24000, 30000, 240000])
+    _large = _r2.choice([0, _md * 3, 2 ** 31])
+    _lg = int(_md * _r2.choice([1.3, 1.37, 1.3749, 1.375, 1.3751, 1.38, 1.40, 1.43, 1.44, 1.5])) + _r2.choice([-1, 0, 0, 1])
+    _sh = int(_md * _r2.choice([0.3, 0.5, 0.7, 0.8]))
+    _lon0, _lat0 = _r2.uniform(-30, 30), _r2.uniform(-60, 60)
+    _g = [(_lon0, _lat0), (_lon0 + _r2.uniform(0.01, 0.6), _lat0 + _r2.uniform(0.0, 0.3)), (_lon0 + _r2.uniform(0.0, 0.4), _lat0 + _r2.uniform(0.1, 0.5))]
+    print('L2 %d %d %d %d ' % (_large, _sh, _lg, _md) + ' '.join(h(a) + ' ' + h(b) for a, b in _g))
+
+# w18: alle Spurpunkte am selben Ort (SISAT: prune_interior laesst < 2 Punkte, contest_dijkstra.rs:316), Sprint mit < 2 Punkten
+for c in range(16):
+    for npts in (1, 2, 3, 10, 40):
+        for inc in (0, 1):
+            toks = ['Z', str(c), '0', '100', str(inc)]
+            for i in range(npts):
+                toks += P((1000 + 30 * i, 9.5, 48.5, 1500.0 + i, 0.0, 0))
+            toks += ['U', 'X', 'U', 'X', 'G']
+            print(' '.join(toks))
+
+# w21: Modus B = eigenstaendiger Basis-TriangleContest (TriangleKind::Base; triangle_contest.rs:512 calculate_result Base,
+# :454 update_trace ohne Neuberechnung: Punkte am gleichen Ort angehaengt, inc=0 oder Loesung unvollstaendig)
+rnd21 = random.Random(2121)
+for kind in ('tri', 'walk', 'static', 'outret', 'zig'):
+    for pt in (0, 1):
+        for inc in (0, 1):
+            for hc in (100, 85):
+                for rep in range(3):
+                    pl = mk_points(track(kind, 40 + 20 * rep), 10)
+                    ops = ['B', str(pt), str(hc), str(inc)]
+                    ops += ['S', '1']                      # leere Spur
+                    for p in pl[:2]: ops += P(p)
+                    ops += ['S', '1']                      # < 3 Punkte
+                    for p in pl[2:]: ops += P(p)
+                    ops += ['S', '0', 'S', '0', 'S', '1', 'S', '1']
+                    q = pl[-1]; t0 = q[0]
+                    for j in range(3):                     # Punkte am gleichen Ort: Master nicht wesentlich veraendert
+                        t0 += 10
+                        ops += P((t0, q[1], q[2], q[3], q[4], q[5]))
+                        ops += ['S', '1']
+                    ops += P((t0 + 5, q[1], q[2], q[3], q[4], q[5])) + ['S', '0']
+                    ops += PD((t0 + 500, q[1] + 0.02, q[2] - 0.01, q[3], q[4], q[5])) + ['S', '1']
+                    ops += ['SI', str(1 - inc), 'S', '1', 'R', 'S', '1']
+                    print(' '.join(ops))

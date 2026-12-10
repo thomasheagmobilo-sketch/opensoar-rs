@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..a389443 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -213,7 +213,7 @@ impl<'a> Kontext<'a> {
+         let a = self.punkt(ix, iy);
+         let b = self.punkt(ix + r.dx, iy + r.dy);
+         let mut m = 0;
+-        for f in STUETZ {
++        for f in [0.0] {
+             let ort = Punkt { x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) };
+             let n = aufrunden((g.hoehe(ort) + self.p.bodenabstand_m) / self.dh + f * r.verlust as f64);
+             m = m.max(n);

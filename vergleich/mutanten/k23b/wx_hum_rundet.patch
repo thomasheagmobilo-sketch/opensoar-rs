@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -15,7 +15,7 @@
+         data.set_invalid();
+         return;
+     }
+-    data.fmt_value(&fmt_i(0, basic.humidity as i32 as i64));
++    data.fmt_value(&fmt_i(0, basic.humidity.round() as i64));
+ }
+ 
+ /// UpdateInfoBoxTemperature

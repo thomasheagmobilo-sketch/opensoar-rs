@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.643740711 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.643888170 +0100
+@@ -84,7 +84,7 @@
+         }
+         let mut new_label: Option<Vec<u8>> = None;
+         let ln = line.to_string().into_bytes();
+-        for token in self.mode.split(|&b| b == b' ') {
++        for token in self.mode.split(|&b| b == b' ').take(1) {
+             if token.is_empty() {
+                 continue;
+             }

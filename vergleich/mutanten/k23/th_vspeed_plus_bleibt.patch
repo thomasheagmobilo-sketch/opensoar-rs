@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.063883993 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.064134035 +0100
+@@ -12,7 +12,7 @@
+ /// SetVSpeed (statisch in Thermal.cpp und MacCready.cpp)
+ pub fn set_vspeed(data: &mut InfoBoxData, value: f64) {
+     let s = format_user_vertical_speed(value, false, false);
+-    let s: &[u8] = if s.first() == Some(&b'+') { &s[1..] } else { &s };
++    let s: &[u8] = &s;
+     data.set_value(s);
+     data.set_value_unit(current().vertical_speed_unit);
+ }

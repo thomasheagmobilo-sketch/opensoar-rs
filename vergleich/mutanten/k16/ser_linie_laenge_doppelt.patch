@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -73,7 +73,7 @@
+         Shape::LINE => {
+             let z = any.downcast_ref::<LineSectorZone>().expect("Linie");
+             node.set_attribute(b"type", b"Line");
+-            node.set_attribute_f64(b"length", z.get_length());
++            node.set_attribute_f64(b"length", z.get_length() * 2.0);
+         }
+         Shape::MAT_CYLINDER => node.set_attribute(b"type", b"MatCylinder"),
+         Shape::CYLINDER => {

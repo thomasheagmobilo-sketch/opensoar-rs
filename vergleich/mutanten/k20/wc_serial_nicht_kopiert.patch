@@ -1,0 +1,10 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.002727597 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.002995097 +0100
+@@ -120,7 +120,6 @@
+     }
+ 
+     pub fn visit_manager(&mut self, awm: &AirspaceWarningManager) {
+-        self.serial = awm.get_serial();
+         for i in awm.iter() {
+             self.visit_warning(i);
+         }

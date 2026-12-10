@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -92,7 +92,7 @@
+         data.set_invalid();
+         return;
+     }
+-    let value = basic.true_airspeed - basic.ground_speed;
++    let value = basic.ground_speed - basic.true_airspeed;
+     data.fmt_value(&fmt_f(2, 0, to_user_wind_speed(value)));
+     data.set_value_unit(current().wind_speed_unit);
+ }

@@ -1,0 +1,15 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..f96d438 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -125,7 +125,9 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     pub fn put_pilot_event(&mut self, env: &mut dyn Env) {
+         for d in &mut self.devices {
+-            d.put_pilot_event(env);
++            if d.is_vega() {
++                d.put_pilot_event(env);
++            }
+         }
+     }
+ 

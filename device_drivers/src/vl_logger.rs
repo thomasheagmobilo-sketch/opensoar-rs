@@ -26,6 +26,9 @@ fn convert_directory_to_recorded_flight_list(
         volkslogger: 0,
         flarm: 0,
         cai302: 0,
+        nano_filename: [0; 16],
+        lx_eos_flight_id: 0,
+        lx_eos_file_size: 0,
     };
     let mut i = 0usize;
     while i < dir.len() && !flight_list.full() {

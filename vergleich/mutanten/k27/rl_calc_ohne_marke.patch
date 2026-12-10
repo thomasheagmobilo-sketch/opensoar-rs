@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..d84f136 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -105,7 +105,6 @@ impl BlackboardListener for RateLimitedBlackboardListener {
+ 
+     fn on_calculated_update(&mut self, _basic: &MoreData, _calculated: &DerivedInfo) {
+         self.basic2 = true;
+-        self.calculated = true;
+         self.limiter.trigger(self.now.get());
+     }
+ 
