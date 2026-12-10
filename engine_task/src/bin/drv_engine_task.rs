@@ -3209,6 +3209,8 @@ fn main() {
                 let c0 = tm.commit(&r.task);
                 b(&mut o, c0);
                 tm.get_ordered_task_mut().update_geometry();
+                // Teilstrecken-Vektor neuer Strecken ist im Original uninitialisiert (UB): einmal scannen
+                AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
                 tm_state(&mut o, &tm, &ev);
                 let nops = a.u();
                 let mut last = AircraftState::blank();
@@ -3219,6 +3221,10 @@ fn main() {
                     if kind == 0 {
                         let nst = a.u();
                         let nidle = a.u();
+                        // vor dem ersten Update ist der Teilstrecken-Vektor neuer Strecken im Original uninitialisiert (UB): einmal scannen
+                        if !have_last {
+                            AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
+                        }
                         for _ in 0..nst {
                             let st = ot_state(&mut a);
                             if !have_last {
@@ -3231,7 +3237,7 @@ fn main() {
                             let ub_exit = ot.task_size() == 0
                                 || (ot.get_point(0).has_entered() && !ot.get_point(0).has_exited());
                             for _ in 0..nidle {
-                                let v = if ub_exit { false } else { tm.update_idle(&st) };
+                                let v = if ub_exit || !st.location.is_valid() { false } else { tm.update_idle(&st) };
                                 b(&mut o, v);
                             }
                             last = st;
@@ -3392,7 +3398,7 @@ fn main() {
                     } else if kind == 31 {
                         let st = ot_state(&mut a);
                         let rf = a.gp();
-                        let ordered_inv = tm.get_active_task() == engine_task::task_manager::ActiveTask::Ordered && !st.location.is_valid();
+                        let ordered_inv = tm.get_active_task() != engine_task::task_manager::ActiveTask::None && !st.location.is_valid();
                         match tm.active_mut() {
                             _ if ordered_inv => u(&mut o, 7778), // Original: assert(aircraft.location.IsValid())
                             Some(at) => {

@@ -2491,6 +2491,8 @@ int main() {
       OtOut o;
       o.b(tm.Commit(*r.task));
       const_cast<OrderedTask &>(tm.GetOrderedTask()).UpdateGeometry();
+      /* Teilstrecken-Vektor neuer Strecken ist im Original uninitialisiert (UB): einmal scannen */
+      const_cast<OrderedTask &>(tm.GetOrderedTask()).ScanDistancePlanned();
       tm_state(o, tm, ev);
       const unsigned nops = UI();
       AircraftState last{};
@@ -2500,13 +2502,15 @@ int main() {
         o.u(kind);
         if (kind == 0) {
           const unsigned nst = UI(), nidle = UI();
+          /* vor dem ersten Update ist der Teilstrecken-Vektor neuer Strecken im Original uninitialisiert (UB): einmal scannen */
+          if (!have_last) const_cast<OrderedTask &>(tm.GetOrderedTask()).ScanDistancePlanned();
           for (unsigned k = 0; k < nst; ++k) {
             const AircraftState st = ot_state();
             if (!have_last) { last = st; have_last = true; }
             o.b(tm.Update(st, last));
             const OrderedTask &ot = tm.GetOrderedTask();
             const bool ub_exit = ot.TaskSize() == 0 || (ot.GetPoint(0).HasEntered() && !ot.GetPoint(0).HasExited());
-            for (unsigned m = 0; m < nidle; ++m) o.b(ub_exit ? false : tm.UpdateIdle(st));
+            for (unsigned m = 0; m < nidle; ++m) o.b((ub_exit || !st.location.IsValid()) ? false : tm.UpdateIdle(st)); /* ungueltiger Ort: Original bricht in GlideState::Remaining per assert ab */
             last = st;
             tm_state(o, tm, ev);
           }
@@ -2583,7 +2587,7 @@ int main() {
         else if (kind == 31) {
           const AircraftState st = ot_state(); const GeoPoint rf = GP();
           AbstractTask *at = const_cast<AbstractTask *>(tm.GetActiveTask());
-          if (at && at == &tm.GetOrderedTask() && !st.location.IsValid()) o.u(7778); /* Original: assert(aircraft.location.IsValid()) */
+          if (at && !st.location.IsValid()) o.u(7778); /* Original: assert(aircraft.location.IsValid()) */
           else if (at) {
             double best = 0;
             o.b(at->CalcBestMC(st, r.gp, best)); o.d(best);
