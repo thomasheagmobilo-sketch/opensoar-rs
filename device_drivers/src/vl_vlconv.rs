@@ -738,7 +738,7 @@ pub struct DirEntry {
 /// `conv_dir`: liefert false bei Fehler; `flights` wird gefüllt.
 pub fn conv_dir(flights: &mut Vec<DirEntry>, bin: &[u8], length: usize) -> bool {
     let end = length;
-    assert!(flights.is_empty());
+    // Original: assert(flights.empty()) - im Release (NDEBUG) ohne Wirkung; vorhandene Eintraege bleiben, es wird angehaengt.
     let zero = BrokenDateTime::from_parts(0, 0, 0, 0, 0, 0, 0);
     let mut de = DirEntry {
         serno: 0,
@@ -861,4 +861,28 @@ pub fn conv_dir(flights: &mut Vec<DirEntry>, bin: &[u8], length: usize) -> bool 
         p += l;
     }
     true
+}
+
+#[cfg(test)]
+mod w16_tests {
+    use super::*;
+
+    #[test]
+    fn conv_dir_mit_vorbelegtem_vektor_panikt_nicht() {
+        // Original: assert(flights.empty()) nur im Debug; im Release bleiben vorhandene Eintraege stehen.
+        let zero = BrokenDateTime::from_parts(0, 0, 0, 0, 0, 0, 0);
+        let eintrag = DirEntry {
+            serno: 7,
+            firsttime: zero,
+            lasttime: zero,
+            recordingtime: 0,
+            takeoff: 0,
+            pilot: Vec::new(),
+            competitionid: Vec::new(),
+            gliderid: Vec::new(),
+        };
+        let mut flights = vec![eintrag];
+        let _ = conv_dir(&mut flights, &[], 0);
+        assert_eq!(flights[0].serno, 7);
+    }
 }

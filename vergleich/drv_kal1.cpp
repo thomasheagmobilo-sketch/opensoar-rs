@@ -33,6 +33,21 @@ int main() {
   while(std::getline(std::cin, line)) {
     std::istringstream is(line);
     std::string cmd; is >> cmd;
+    if(cmd == "kal2") {
+      // w16: KalmanFilter1d::Update(z, var, dt) mit beliebigem dt (auch <= 0 und NaN; das Original prueft nur per assert, im Release ohne Wirkung).
+      std::string sva; int n; is >> sva >> n;
+      KalmanFilter1d kf(H(sva));
+      for(int i = 0; i < n; ++i) {
+        std::string op; is >> op;
+        if(op == "u") { std::string sz, sv, sd; is >> sz >> sv >> sd; kf.Update(H(sz), H(sv), H(sd)); }
+        else if(op == "r") { std::string sx, sv; is >> sx >> sv; kf.Reset(H(sx), H(sv)); }
+        else if(op == "a") { std::string sv; is >> sv; kf.SetAccelerationVariance(H(sv)); }
+        std::printf(" "); D(kf.GetXAbs()); std::printf(" "); D(kf.GetXVel());
+        std::printf(" "); D(kf.GetCovAbsAbs()); std::printf(" "); D(kf.GetCovAbsVel()); std::printf(" "); D(kf.GetCovVelVel());
+      }
+      std::printf("\n");
+      continue;
+    }
     if(cmd != "kal1") { std::printf("UNBEKANNT\n"); continue; }
     using Duration = SelfTimingKalmanFilter1d::Duration;
     int mode, n; std::string sva; is >> mode >> sva >> n;

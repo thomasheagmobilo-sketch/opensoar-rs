@@ -1416,7 +1416,7 @@ fac_sys()
 tm_cases(max(250, N // 8))
 
 
-def tm2_cases(cnt, extra=False, unreach=False, aat_vals=None):
+def tm2_cases(cnt, extra=False, unreach=False, aat_vals=None, w18=False):
     """taskmgr2: echte Wegpunktmenge (Abort/Goto/Alternates), Ziele, AutoMC, Verhalten, Getter."""
     for _ in range(cnt):
         n = 2 if random.random() < 0.2 else random.randint(2, 5)
@@ -1467,7 +1467,7 @@ def tm2_cases(cnt, extra=False, unreach=False, aat_vals=None):
         for _ in range(random.randint(4, 14)):
             op = random.choice([0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 11, 12, 12, 13, 13, 14, 15, 16, 17, 17, 18, 19, 19, 20, 21, 22, 22, 23, 23, 23, 24, 24, 10, 10, 25, 25, 25, 25, 19, 19, 20, 20, 0, 0])
             if extra:
-                op = random.choice([26, 26, 27, 27, 21, 21, 0, 0, 4, 11, 16, 14, 15, 23, 19, 22, 12, 3, 3, 1, 2, 5, 13, 13, 20, 20, 28, 28, 28, 3, 3])
+                op = random.choice(([30, 30, 31, 31, 31, 31, 32, 32, 26, 26, 26, 12, 12, 13, 22, 19] if w18 else []) + [26, 26, 27, 27, 21, 21, 0, 0, 4, 11, 16, 14, 15, 23, 19, 22, 12, 3, 3, 1, 2, 5, 13, 13, 20, 20, 28, 28, 28, 3, 3])
             if os.environ.get("TM2_ONLY"):
                 op = random.choice([int(x) for x in os.environ["TM2_ONLY"].split(",")])
             if op == 0:
@@ -1505,6 +1505,12 @@ def tm2_cases(cnt, extra=False, unreach=False, aat_vals=None):
                 opl.append([u(5), str(random.choice([-2, -1, 1, 1, 2]))])
             elif op == 11:
                 opl.append([u(11), h(random.choice([0.0, 0.5, 1.0, 2.5, random.uniform(0.0, 4.0)]))])
+            elif op == 30:
+                opl.append([u(30), u(random.randint(0, 1))])
+            elif op == 32:
+                opl.append([u(32), u(random.randint(0, 2))])
+            elif op == 31:
+                opl.append([u(31)] + stt(rpos() if random.random() < 0.7 else (0.0, TAU), 1) + [fp(rpos())])
             elif op == 12:
                 opl.append([u(12), u(random.randint(0, nw + 1))])
             elif op == 13:
@@ -1575,6 +1581,8 @@ random.seed(2031)
 tm2_cases(max(200, N // 10), True, True)
 random.seed(2034)
 tm2_cases(max(200, N // 10), True, False, [1, 2, 30, 300, 1800])
+random.seed(2041)
+tm2_cases(max(300, N // 6), True, False, None, True)
 random.setstate(_st)
 
 # cova5: task_factory.rs:214 (EXCEEDS_MAX_TURNPOINTS): viele Punkte in grosser Fabrik (RT/MAT max 30), dann Wechsel auf

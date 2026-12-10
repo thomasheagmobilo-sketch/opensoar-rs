@@ -1482,6 +1482,15 @@ fn main() {
                 boundary(&mut o, &bnd);
                 let clone = oz.clone_with_reference(test);
                 b(&mut o, oz.equals(&*clone));
+                // w18: Winkel-Zugriffe
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                let mut oz = oz;
+                oz.set_start_radial(end);
+                oz.set_end_radial(start);
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                b(&mut o, oz.is_in_sector(test));
                 rp(&mut o, &oz, oz.get_radius());
             }
 
@@ -1589,6 +1598,10 @@ fn main() {
                 for point in bnd.iter().take(n) {
                     p(&mut o, *point);
                 }
+                // w18: Winkel-Zugriffe
+                d(&mut o, keyhole.get_sector_angle().native_value());
+                d(&mut o, keyhole.get_start_radial().native_value());
+                d(&mut o, keyhole.get_end_radial().native_value());
             }
 
             "line" => {
@@ -3196,6 +3209,8 @@ fn main() {
                 let c0 = tm.commit(&r.task);
                 b(&mut o, c0);
                 tm.get_ordered_task_mut().update_geometry();
+                // Teilstrecken-Vektor neuer Strecken ist im Original uninitialisiert (UB): einmal scannen
+                AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
                 tm_state(&mut o, &tm, &ev);
                 let nops = a.u();
                 let mut last = AircraftState::blank();
@@ -3206,6 +3221,10 @@ fn main() {
                     if kind == 0 {
                         let nst = a.u();
                         let nidle = a.u();
+                        // vor dem ersten Update ist der Teilstrecken-Vektor neuer Strecken im Original uninitialisiert (UB): einmal scannen
+                        if !have_last {
+                            AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
+                        }
                         for _ in 0..nst {
                             let st = ot_state(&mut a);
                             if !have_last {
@@ -3218,7 +3237,7 @@ fn main() {
                             let ub_exit = ot.task_size() == 0
                                 || (ot.get_point(0).has_entered() && !ot.get_point(0).has_exited());
                             for _ in 0..nidle {
-                                let v = if ub_exit { false } else { tm.update_idle(&st) };
+                                let v = if ub_exit || !st.location.is_valid() { false } else { tm.update_idle(&st) };
                                 b(&mut o, v);
                             }
                             last = st;
@@ -3369,6 +3388,38 @@ fn main() {
                         tb2.goto_nonlandable = a.u() & 1 != 0;
                         tm.set_task_behaviour(&tb2);
                         r.tb = tb2;
+                    } else if kind == 30 {
+                        use engine_task::ordered::task_advance::TaskAdvance;
+                        let armed = a.u() & 1 != 0;
+                        let ta = tm.set_task_advance();
+                        ta.set_armed(armed);
+                        b(&mut o, ta.is_armed());
+                        u(&mut o, ta.get_state() as u32);
+                    } else if kind == 31 {
+                        let st = ot_state(&mut a);
+                        let rf = a.gp();
+                        let ordered_inv = tm.get_active_task() != engine_task::task_manager::ActiveTask::None && !st.location.is_valid();
+                        match tm.active_mut() {
+                            _ if ordered_inv => u(&mut o, 7778), // Original: assert(aircraft.location.IsValid())
+                            Some(at) => {
+                                let mut best = 0.0;
+                                b(&mut o, at.calc_best_mc(&st, &r.gp, &mut best));
+                                d(&mut o, best);
+                                d(&mut o, at.calc_required_glide(&st, &r.gp));
+                                d(&mut o, at.scan_distance_nominal());
+                                d(&mut o, at.scan_distance_planned());
+                                d(&mut o, at.scan_distance_remaining(&rf));
+                                d(&mut o, at.scan_distance_scored(&rf));
+                                d(&mut o, at.scan_distance_travelled(&rf));
+                            }
+                            None => u(&mut o, 7777),
+                        }
+                    } else if kind == 32 {
+                        let off = a.u() as i32 - 1;
+                        let gt = tm.get_goto_task();
+                        u(&mut o, gt.task_size());
+                        b(&mut o, gt.is_valid_task_point(off));
+                        b(&mut o, gt.is_valid_task_point(0));
                     } else if kind == 29 {
                         let mut tb2 = r.tb.clone();
                         tb2.optimise_targets_margin = a.u() as f64;

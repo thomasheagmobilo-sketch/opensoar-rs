@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
 //! Crate klang = src/Audio (plattformunabhängige Synthese und Mischung).

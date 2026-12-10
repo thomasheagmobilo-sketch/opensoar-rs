@@ -325,6 +325,18 @@ static std::string run_isintegral(std::istringstream &in) {
   return r ? " L1" : " L0";
 }
 
+// Modus "L2" (w18): IsIntegral mit frei waehlbaren Schwellen, L2 <large> <shortest_max> <longest_max> <md> <3x(lon lat)>
+static std::string run_isintegral2(std::istringstream &in) {
+  unsigned large, sh, lo_, md;
+  in >> large >> sh >> lo_ >> md;
+  GeoPoint g[3];
+  for (int i = 0; i < 3; ++i) { std::string lo, la; in >> lo >> la; g[i] = geo(hex_to_double(lo), hex_to_double(la)); }
+  OLCTriangleValidator v(large);
+  bool r = v.IsIntegral(g[0], g[1], g[2], sh, lo_, [md](const GeoPoint &, const GeoPoint &) { return md; },
+                        [](const GeoPoint &p) { return p; });
+  return r ? " L1" : " L0";
+}
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
@@ -337,6 +349,7 @@ int main() {
     else if (mode == "M") res = run_misc(in);
     else if (mode == "E") res = run_edgeorder(in);
     else if (mode == "L") res = run_isintegral(in);
+    else if (mode == "L2") res = run_isintegral2(in);
     std::cout << res << "\n";
   }
   return 0;

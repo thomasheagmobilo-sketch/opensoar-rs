@@ -36,7 +36,7 @@ impl FlatTriangleFan {
     }
 
     pub fn add_origin(&mut self, origin: &AFlatGeoPoint, reserve: usize) {
-        assert!(self.vs.is_empty());
+        // Original: assert(vs.empty()) - im Release (NDEBUG) ohne Wirkung; bei nicht leerem Faecher wird einfach angehaengt.
         self.height = origin.altitude;
         self.vs.reserve(reserve + 1);
         self.vs.push(origin.point);
@@ -129,5 +129,19 @@ impl FlatTriangleFan {
         if bb.overlaps(&self.bounding_box) {
             visitor.visit_fan(self.get_origin().point, self.get_hull(closed));
         }
+    }
+}
+
+#[cfg(test)]
+mod w16_tests {
+    use super::*;
+
+    #[test]
+    fn add_origin_auf_nicht_leerem_faecher_haengt_an() {
+        let mut f = FlatTriangleFan::new();
+        f.add_origin(&AFlatGeoPoint::from_point(FlatGeoPoint::new(1, 2), 10), 0);
+        f.add_origin(&AFlatGeoPoint::from_point(FlatGeoPoint::new(3, 4), 20), 0);
+        assert_eq!(f.vs.len(), 2);
+        assert_eq!(f.height, 20);
     }
 }
