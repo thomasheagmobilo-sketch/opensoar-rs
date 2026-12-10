@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.195216163 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.195449748 +0100
+@@ -68,7 +68,7 @@
+             if !check_tty_name(&name) {
+                 continue;
+             }
+-            let mut path = b"/dev/".to_vec();
++            let mut path = b"/dev".to_vec();
+             path.extend_from_slice(&name);
+             // snprintf(path, 64, ...) >= 64: abgeschnitten, ignorieren
+             if path.len() >= PATH_SIZE {

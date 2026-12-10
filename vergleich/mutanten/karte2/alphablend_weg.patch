@@ -1,0 +1,12 @@
+diff --git a/renderer_core/src/wind_arrow_renderer.rs b/renderer_core/src/wind_arrow_renderer.rs
+index ab3e0ee..4b2968c 100644
+--- a/renderer_core/src/wind_arrow_renderer.rs
++++ b/renderer_core/src/wind_arrow_renderer.rs
+@@ -106,7 +106,6 @@ impl<'a> WindArrowRenderer<'a> {
+         canvas.select_pen(self.look.arrow_pen);
+         canvas.select_brush(*brush);
+         {
+-            let _alpha_blend = ScopeAlphaBlend::new(gl);
+             canvas.draw_polygon(&arrow);
+         }
+ 

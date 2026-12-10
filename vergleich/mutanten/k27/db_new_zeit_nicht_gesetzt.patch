@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..1ca0361 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -60,7 +60,6 @@ impl DeviceBlackboard {
+         // Set GPS assumed time to system time
+         gps_info.update_clock(now);
+         gps_info.date_time_utc = utc;
+-        gps_info.time = TimeStamp::new(utc.time.duration_since_midnight() as f64);
+ 
+         let per_device_data: [NmeaInfo; NUMDEV] = std::array::from_fn(|_| gps_info.info.clone());
+         let real_data = gps_info.info.clone();

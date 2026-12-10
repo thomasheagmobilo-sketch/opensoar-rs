@@ -1,0 +1,11 @@
+diff --git a/einheiten/src/glide_ratio.rs b/einheiten/src/glide_ratio.rs
+index 8c41914..5fc0ed9 100644
+--- a/einheiten/src/glide_ratio.rs
++++ b/einheiten/src/glide_ratio.rs
+@@ -6,5 +6,5 @@ use crate::cfmt::{Arg, snprintf};
+ 
+ pub fn format_glide_ratio(size: usize, gr: f64) -> Vec<u8> {
+     assert!(size >= 8);
+-    snprintf(if gr.abs() < 100. { "%.1f" } else { "%.0f" }, &[Arg::f(gr)], size)
++    snprintf(if gr.abs() <= 100. { "%.1f" } else { "%.0f" }, &[Arg::f(gr)], size)
+ }

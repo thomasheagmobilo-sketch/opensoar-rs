@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/compass_renderer.rs b/renderer_core/src/compass_renderer.rs
+index acba5c0..7dc305c 100644
+--- a/renderer_core/src/compass_renderer.rs
++++ b/renderer_core/src/compass_renderer.rs
+@@ -79,7 +79,7 @@ impl<'a> CompassRenderer<'a> {
+         let scale = layout.scale_unsigned(100) as i32;
+ 
+         // North arrow
+-        let arrow = rotated(&[(0, -13), (-6, 10), (0, 4), (6, 10)], pos, -screen_angle, scale);
++        let arrow = rotated(&[(0, -13), (-6, 10), (0, 4), (6, 10)], pos, screen_angle, scale);
+         canvas.draw_polygon(&arrow);
+ 
+         canvas.select_pen(self.look.compass_triangle_pen);

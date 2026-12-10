@@ -1,0 +1,11 @@
+--- a/computer/src/route_computer.rs	2026-12-07 12:58:20.074919068 +0100
++++ b/computer/src/route_computer.rs	2026-12-07 12:58:20.249805259 +0100
+@@ -111,7 +111,7 @@
+ 
+         let start = AGeoPoint::new(aircraft.location, aircraft.altitude);
+         let h_ceiling = RoughAltitude::from_int(std::cmp::max(
+-            basic.nav_altitude as i32 + 500,
++            basic.nav_altitude as i32 - 3000,
+             calculated.common_stats.height_max_working as i32,
+         ))
+         .as_int();

@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..62c2d28 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -155,7 +155,7 @@ fn common_stats<H: AktionHost + ?Sized>(h: &mut H) {
+ }
+ 
+ fn trigger_redraw<H: AktionHost + ?Sized>(h: &mut H) {
+-    if !h.location_available() {
++    if h.location_available() {
+         h.aufruf(Aufruf::ForceCalculation);
+     }
+     h.aufruf(Aufruf::TriggerMapUpdate);

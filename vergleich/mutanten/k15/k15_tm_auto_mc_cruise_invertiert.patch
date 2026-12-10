@@ -1,0 +1,11 @@
+--- a/engine_task/src/task_manager.rs	2026-12-07 21:09:49.462393656 +0100
++++ b/engine_task/src/task_manager.rs	2026-12-07 21:09:49.462599823 +0100
+@@ -529,7 +529,7 @@
+             return true;
+         }
+ 
+-        if !self.task_behaviour.is_auto_mc_cruise_enabled() {
++        if self.task_behaviour.is_auto_mc_cruise_enabled() {
+             return false;
+         }
+ 

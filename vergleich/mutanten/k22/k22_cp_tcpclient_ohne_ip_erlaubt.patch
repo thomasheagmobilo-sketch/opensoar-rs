@@ -1,0 +1,12 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.254858482 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.255096941 +0100
+@@ -95,9 +95,6 @@
+         Some(Auto) => return err("No GPS detected"),
+         Some(Internal) | Some(DroidsoarV2) | Some(Nunchuck) | Some(I2cPressureSensor) | Some(IoioVoltage) | Some(GliderLink) => {}
+         Some(TcpClient) => {
+-            if cfg.ip_address.is_empty() {
+-                return err("No IP address configured");
+-            }
+             return be.tcp_client(&cfg.ip_address, cfg.tcp_port).map(Some);
+         }
+         Some(TcpListener) => return be.tcp(cfg.tcp_port).map(Some),

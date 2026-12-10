@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -282,7 +282,7 @@
+             let gs = w.basic.ground_speed;
+             if w.basic.ground_speed_available.is_valid()
+                 && !settings.start_constraints.check_speed(gs, None)
+-                && self.max_start_speed_clock.check_update_at(w.now_ns, 30 * SECOND_NS)
++                && self.max_start_speed_clock.check_update_at(w.now_ns, 30 * SECOND_NS + 1)
+             {
+                 let msg = fmt255(format!(
+                     "Maximum start speed exceeded ({} > {})",

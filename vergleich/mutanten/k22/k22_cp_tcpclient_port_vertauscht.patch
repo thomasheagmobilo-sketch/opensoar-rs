@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.262045672 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.262279464 +0100
+@@ -98,7 +98,7 @@
+             if cfg.ip_address.is_empty() {
+                 return err("No IP address configured");
+             }
+-            return be.tcp_client(&cfg.ip_address, cfg.tcp_port).map(Some);
++            return be.tcp_client(&cfg.ip_address, cfg.baud_rate).map(Some);
+         }
+         Some(TcpListener) => return be.tcp(cfg.tcp_port).map(Some),
+         Some(UdpListener) => return be.udp(cfg.tcp_port).map(Some),

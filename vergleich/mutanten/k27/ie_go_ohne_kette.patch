@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..dc5649a 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -307,7 +307,7 @@ impl<H: InputHost> InputEvents<H> {
+         while self.host.global_running() && eventid > 0 {
+             let ev = self.config.events[eventid as usize].clone();
+             self.call_event(ev.event as usize, &ev.misc);
+-            eventid = ev.next;
++            eventid = 0;
+         }
+     }
+ 

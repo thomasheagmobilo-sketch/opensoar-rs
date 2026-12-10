@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..d67791c 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -92,7 +92,7 @@ impl VarioBarRenderer<'_> {
+ 
+         // std::max(a, b) = (a < b) ? b : a (anders als f64::max bei NaN)
+         let a = layout.scale_unsigned(70) as f64 / (rc.bottom.wrapping_sub(rc.top) as u32) as f64;
+-        let size_divisor = if a < 0.15 { 0.15 } else { a };
++        let size_divisor = if a < 0.16 { 0.16 } else { a };
+ 
+         let dy_variobar: i32;
+         let dy_variobar_av: i32;

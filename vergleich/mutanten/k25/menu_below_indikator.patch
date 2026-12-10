@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..8ba8267 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -414,7 +414,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"AirspaceModeAutoShortIndicator" {
+         lit(star(s.airspace_mode == AirspaceMode::Auto))
+     } else if name == b"AirspaceModeBelowShortIndicator" {
+-        lit(star(s.airspace_mode == AirspaceMode::AllBelow))
++        lit(star(s.airspace_mode == AirspaceMode::Inside))
+     } else if name == b"AirspaceModeAllOffIndicator" {
+         lit(star(s.airspace_mode == AirspaceMode::AllOff))
+     } else if name == b"SnailTrailOffShortIndicator" {

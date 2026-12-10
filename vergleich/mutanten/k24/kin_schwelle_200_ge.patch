@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.445427123 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.445547415 +0100
+@@ -62,7 +62,7 @@
+ 
+     pub fn mouse_up(&mut self, x: i32, now: i64) {
+         let dt = self.clock.elapsed(now);
+-        if dt > 200_000_000 {
++        if dt >= 200_000_000 {
+             self.end = x;
+             self.steady = true;
+         } else {

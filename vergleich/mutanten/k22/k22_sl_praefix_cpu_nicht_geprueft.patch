@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.785013251 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.785216501 +0100
+@@ -68,7 +68,7 @@
+ fn parse_cpu_line(line: &[u8]) -> Option<(i64, i64, i64, i64)> {
+     let end = line.iter().position(|&c| c == 0).unwrap_or(line.len());
+     let s = &line[..end];
+-    if !s.starts_with(b"cpu") {
++    if s.len() < 3 {
+         return None;
+     }
+     let mut p = 3;

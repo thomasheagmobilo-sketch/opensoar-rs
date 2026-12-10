@@ -16,6 +16,11 @@ impl DeltaTime {
         result
     }
 
+    /// Lesezugriff auf den letzten Zeitstempel (Differenztest k12).
+    pub fn last_time(&self) -> TimeStamp {
+        self.last_time
+    }
+
     pub fn reset(&mut self) {
         self.last_time = TimeStamp::undefined();
     }
@@ -30,9 +35,12 @@ impl DeltaTime {
         min_delta: f64,
         warp_tolerance: f64,
     ) -> f64 {
-        assert!(current_time.is_defined());
-        assert!(min_delta >= 0.0);
-        assert!(warp_tolerance >= 0.0);
+        // Ungueltige Eingaben (undefinierte Zeit, negative oder NaN-Schwellen)
+        // lassen den Zustand unveraendert und liefern 0.0, statt abzustuerzen.
+        let gueltig = |x: f64| x >= 0.0;
+        if !current_time.is_defined() || !gueltig(min_delta) || !gueltig(warp_tolerance) {
+            return 0.0;
+        }
 
         if !self.is_defined() {
             self.last_time = current_time;
@@ -62,5 +70,33 @@ impl DeltaTime {
 impl Default for DeltaTime {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ungueltige_eingaben_aendern_nichts() {
+        let mut d = DeltaTime::new();
+        assert_eq!(d.update(TimeStamp::undefined(), 0.0, 0.0), 0.0);
+        assert!(!d.is_defined());
+        assert_eq!(d.update(TimeStamp::new(100.0), 0.0, 0.0), 0.0);
+        let t = d.last_time();
+        assert_eq!(d.update(TimeStamp::new(110.0), -1.0, 0.0), 0.0);
+        assert_eq!(d.update(TimeStamp::new(110.0), f64::NAN, 0.0), 0.0);
+        assert_eq!(d.update(TimeStamp::new(110.0), 0.0, f64::NAN), 0.0);
+        assert_eq!(d.update(TimeStamp::undefined(), 0.0, 0.0), 0.0);
+        assert_eq!(d.last_time(), t);
+    }
+
+    #[test]
+    fn gueltiger_pfad_unveraendert() {
+        let mut d = DeltaTime::new();
+        d.update(TimeStamp::new(100.0), 1.0, 5.0);
+        assert_eq!(d.update(TimeStamp::new(110.0), 1.0, 5.0), 10.0);
+        assert_eq!(d.update(TimeStamp::new(108.0), 1.0, 5.0), 0.0);
+        assert_eq!(d.update(TimeStamp::new(50.0), 1.0, 5.0), -1.0);
     }
 }

@@ -1,0 +1,16 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -454,10 +454,10 @@
+ 
+ /// `std::clamp` (libc++: `v < lo ? lo : hi < v ? hi : v`)
+ fn clamp(v: u32, lo: u32, hi: u32) -> u32 {
+-    if v < lo {
++    if hi < v {
++        hi
++    } else if v < lo {
+         lo
+-    } else if hi < v {
+-        hi
+     } else {
+         v
+     }

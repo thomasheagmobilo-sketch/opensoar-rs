@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..8a684a5 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -159,7 +159,6 @@ impl<H: InputHost> InputEvents<H> {
+         match &self.flavour {
+             Some(f) => {
+                 let mut name = self.config.modes[self.current_mode].clone();
+-                name.push(b'.');
+                 name.extend_from_slice(f);
+                 let name = truncate_static(&name, MAX_MODE_STRING + 32);
+                 // StaticString::Format endet an einem NUL; Modus- und Flavour-Namen sind C-Zeichenketten

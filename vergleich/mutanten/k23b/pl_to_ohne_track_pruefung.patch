@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -70,7 +70,7 @@
+     let vector = GeoVector::from_points(&basic.location, &flight.takeoff_location);
+     data.set_value_from_distance(vector.distance);
+ 
+-    if basic.track_available.is_valid() {
++    if true {
+         data.set_comment_from_bearing_difference(vector.bearing - basic.track);
+     } else {
+         data.set_comment_invalid();

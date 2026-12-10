@@ -1,0 +1,11 @@
+--- a/infoboxen/src/infobox_settings.rs
++++ b/infoboxen/src/infobox_settings.rs
+@@ -132,7 +132,7 @@
+             [E_WP_NAME, E_FIN_TIME_LOCAL, E_WP_DISTANCE, E_WP_TIME, E_FIN_DISTANCE, E_FIN_TIME, E_TIME_LOCAL, E_TIME_SINCE_TAKEOFF, E_CC_SPEED],
+         ];
+         self.panels[0].name.set("Circling");
+-        self.panels[1].name.set("Cruise");
++        self.panels[1].name.set("Cruize");
+         self.panels[2].name.set("FinalGlide");
+         for i in PREASSIGNED_PANELS..MAX_PANELS {
+             self.panels[i].name.set(&format!("AUX-{}", i - 2));

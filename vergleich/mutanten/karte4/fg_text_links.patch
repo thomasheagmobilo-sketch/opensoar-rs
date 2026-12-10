@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..4a3d6b7 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -324,7 +324,7 @@ impl FinalGlideBarRenderer<'_> {
+             style.align = Alignment::Right;
+             text_in_box(canvas, gl, layout, &value, PixelPoint::new(layout.scale_int(18), y0), style, rc, None);
+         } else {
+-            text_in_box(canvas, gl, layout, &value, PixelPoint::new(0, y0), style, rc, None);
++            text_in_box(canvas, gl, layout, &value, PixelPoint::new(40, y0), style, rc, None);
+         }
+     }
+ }

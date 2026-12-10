@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..7deab3b 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -344,7 +344,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         lit(if s.stf_mode == TriState::True { "-> Vario" } else { "-> STF" })
+     } else if name == b"AudioVolume" {
+         // log2 über double, wie im Original; Ergebnis in unsigned
+-        let shown: u32 = if volume > 0 { 1 + (f64::from(volume).log2() as u32) } else { 0 };
++        let shown: u32 = if volume > 0 { 1 + (f64::from(volume).log2().round() as u32) } else { 0 };
+         let buffer = snprintf("%u / 7", &[Arg::u(u64::from(shown))], 16);
+         if vario_enabled { Some(buffer) } else { lit("-") }
+     } else if name == b"AudioOnOff" {

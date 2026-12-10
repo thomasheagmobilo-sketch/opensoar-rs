@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.911732154 +0100
++++ b/luftraumleser/src/airspace_glue.rs	2026-12-08 01:08:49.911902154 +0100
+@@ -26,7 +26,7 @@
+ /// ParseAirspaceFile(Airspaces &, Path, OperationEnvironment &): true bei Erfolg.
+ fn parse_source(airspaces: &mut Airspaces, src: &AirspaceSource) -> SourceOutcome {
+     match src {
+-        AirspaceSource::Absent => None,
++        AirspaceSource::Absent => Some(Err(None)),
+         AirspaceSource::Unreadable => Some(Err(None)),
+         AirspaceSource::Text(bytes) => {
+             let mut reader = BufferedReader::new(bytes);

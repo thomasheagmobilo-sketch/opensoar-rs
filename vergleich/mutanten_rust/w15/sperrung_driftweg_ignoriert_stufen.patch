@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index f6a862c..291e8d2 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -341,7 +341,7 @@ impl<'a> Kontext<'a> {
+             if pd.x < -0.45 * p.gitter_m || pd.y < -0.45 * p.gitter_m || pd.x > xm || pd.y > ym {
+                 continue;
+             }
+-            if self.gesperrt_pts(a, pd, t0, ts) || !self.hoehe_ok(a, pd, h0, h1) {
++            if !self.hoehe_ok(a, pd, h0, h1) {
+                 continue;
+             }
+             for dy in -1..=1 {

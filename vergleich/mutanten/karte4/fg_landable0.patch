@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..39d5934 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -271,7 +271,7 @@ impl FinalGlideBarRenderer<'_> {
+         if altitude_difference0 <= 0 && final_glide_bar_mc0_enabled {
+             if calculated.landable_reachable {
+                 canvas.select_pen(look.pen_below_landable);
+-                canvas.select_brush(look.brush_below_landable_mc0);
++                canvas.select_brush(look.brush_below_landable);
+             } else {
+                 canvas.select_pen(look.pen_below);
+                 canvas.select_brush(look.brush_below_mc0);

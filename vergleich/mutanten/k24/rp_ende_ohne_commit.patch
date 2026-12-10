@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.215919248 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.216058416 +0100
+@@ -258,7 +258,7 @@
+         }
+     }
+ 
+-    commit(repository, &mut file)
++    true
+ }
+ 
+ #[cfg(test)]

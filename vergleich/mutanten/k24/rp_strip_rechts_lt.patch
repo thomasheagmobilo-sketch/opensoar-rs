@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.145372243 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.145465076 +0100
+@@ -110,7 +110,7 @@
+ /// `StripRight`: `IsWhitespaceOrNull` (<= 0x20).
+ fn strip_right(s: &[u8]) -> &[u8] {
+     let mut e = s.len();
+-    while e > 0 && s[e - 1] <= 0x20 {
++    while e > 0 && s[e - 1] < 0x20 {
+         e -= 1;
+     }
+     &s[..e]

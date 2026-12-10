@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..d339db7 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -162,7 +162,7 @@ impl VarioBarRenderer<'_> {
+             mc_val = 5.0;
+         }
+         if mc_val <= 0.0 {
+-            dy_variobar_mc = (text_size.height as i32).wrapping_add(2);
++            dy_variobar_mc = (text_size.height as i32).wrapping_add(1);
+         } else {
+             dy_variobar_mc = -1;
+         }

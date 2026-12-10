@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.370198267 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.370367767 +0100
+@@ -63,7 +63,7 @@
+         let dx = p.x - self.drag_last.x;
+         let dy = p.y - self.drag_last.y;
+ 
+-        if compare_squared(dx, dy, self.threshold) != 1 {
++        if compare_squared(dx, dy, self.threshold) < 0 {
+             return false;
+         }
+ 

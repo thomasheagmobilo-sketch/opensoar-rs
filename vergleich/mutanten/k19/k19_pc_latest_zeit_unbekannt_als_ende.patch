@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.606681797 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.606813381 +0100
+@@ -319,7 +319,7 @@
+     let pattern = overlay_pattern(info);
+     for (full, _name) in visit_specific_files(cache_path, &pattern) {
+         // File::GetLastModification: für nicht reguläre Dateien {} = 1970
+-        let last = get_last_modification(&full).unwrap_or(0) as i128 * 1_000_000_000;
++        let last = get_last_modification(&full).unwrap_or(i64::MAX / 4_000_000_000) as i128 * 1_000_000_000;
+         if latest.is_none_or(|l| last > l) && last <= now_ns {
+             latest = Some(last);
+             info.path = Some(full);

@@ -1,0 +1,12 @@
+diff --git a/computer/src/stats_computer.rs b/computer/src/stats_computer.rs
+--- a/computer/src/stats_computer.rs
++++ b/computer/src/stats_computer.rs
+@@ -12,7 +12,7 @@
+ use crate::state::{CirclingMode, DerivedInfo, MoreData};
+ 
+ /// StatsComputer::PERIOD = 1 Minute
+-const PERIOD: f64 = 60.0;
++const PERIOD: f64 = 61.0;
+ 
+ pub struct StatsComputer {
+     pub last_location: GeoPoint,

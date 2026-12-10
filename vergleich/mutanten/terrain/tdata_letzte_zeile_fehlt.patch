@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/tile.rs b/terrain_core/src/tile.rs
+index 7df552d..20fcc12 100644
+--- a/terrain_core/src/tile.rs
++++ b/terrain_core/src/tile.rs
+@@ -128,7 +128,7 @@ impl RasterTile {
+             return;
+         }
+         self.buffer.resize(self.size);
+-        let n = m.numcols as usize * m.numrows as usize;
++        let n = m.numcols as usize * (m.numrows as usize - 1);
+         narrow_into(&mut self.buffer.data.raw_mut()[..n], &m.data[..n]);
+     }
+ 

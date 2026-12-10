@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -56,6 +56,5 @@
+ 
+ /// InfoBoxContentTaskProgress::Update
+ pub fn update_task_progress(data: &mut InfoBoxData, basic: &MoreData) {
+-    // TODO im Original: passende Kennung verwenden
+-    data.set_custom(basic.location_available.to_integer() as u64);
++    let _ = (&data, basic);
+ }

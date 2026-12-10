@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index f6a862c..c2105a7 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -334,7 +334,7 @@ impl<'a> Kontext<'a> {
+         let a = self.punkt(z.ix, z.iy);
+         for m in 1..=(self.decke - z.k) {
+             let ts = p.zentrierverlust_s + m as f64 * self.dh / rate;
+-            let pd = Punkt { x: a.x + w.0 * ts, y: a.y + w.1 * ts };
++            let pd = Punkt { x: a.x, y: a.y };
+             let (h0, h1) = (z.k as f64 * self.dh, (z.k + m) as f64 * self.dh);
+             // Driftpunkt muss im Gebiet (Knotenzellen: bis 0,45 Gitterlaengen ausserhalb der Randknoten) liegen; die Felder kennen nichts weiter draussen.
+             let (xm, ym) = ((f64::from(self.a.gebiet.nx) - 0.55) * p.gitter_m, (f64::from(self.a.gebiet.ny) - 0.55) * p.gitter_m);

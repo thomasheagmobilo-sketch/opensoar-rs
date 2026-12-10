@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..02f4c4b 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -8,7 +8,7 @@ use engine_airspace::radio_frequency::RadioFrequency;
+ use nmea::ext::TransponderCode;
+ 
+ /// Features.hpp: NUMDEV.
+-pub const NUMDEV: usize = 6;
++pub const NUMDEV: usize = 5;
+ 
+ /// PortListener (Device/Port/Listener.hpp).
+ pub trait PortListener {

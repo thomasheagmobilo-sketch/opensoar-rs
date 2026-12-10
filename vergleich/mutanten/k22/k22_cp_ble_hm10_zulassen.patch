@@ -1,0 +1,12 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.224929718 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.225171136 +0100
+@@ -90,7 +90,8 @@
+             }
+             path = Some(&cfg.path);
+         }
+-        Some(BleHm10) | Some(BleSensor) | Some(Rfcomm) | Some(RfcommServer) => return err("Bluetooth not available"),
++        Some(BleSensor) | Some(Rfcomm) | Some(RfcommServer) => return err("Bluetooth not available"),
++        Some(BleHm10) => {}
+         Some(IoioUart) => return err("IOIO driver not available"),
+         Some(Auto) => return err("No GPS detected"),
+         Some(Internal) | Some(DroidsoarV2) | Some(Nunchuck) | Some(I2cPressureSensor) | Some(IoioVoltage) | Some(GliderLink) => {}

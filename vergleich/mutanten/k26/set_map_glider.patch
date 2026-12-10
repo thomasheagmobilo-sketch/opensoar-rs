@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -161,7 +161,7 @@
+             wind_arrow_style: WIND_ARROW_STYLE_ARROW_HEAD,
+             waypoint: WaypointRendererSettings::defaults(),
+             airspace: AirspaceMapSettings::defaults(has_colors),
+-            glider_screen_position: 20, // 20 % von unten
++            glider_screen_position: 21, // 20 % von unten
+             map_shift_bias: MAP_SHIFT_BIAS_NONE,
+             circling_orientation: MAP_ORIENTATION_NORTH_UP,
+             cruise_orientation: MAP_ORIENTATION_NORTH_UP,

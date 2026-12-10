@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/home_glue.rs b/wegpunkte/src/home_glue.rs
+--- a/wegpunkte/src/home_glue.rs
++++ b/wegpunkte/src/home_glue.rs
+@@ -116,7 +116,7 @@
+             dev.set_startup_location(&w.location, if w.has_elevation { w.elevation } else { 0.0 });
+         } else if let Some(t) = terrain {
+             let loc = t.get_terrain_center();
+-            log.log_string(b"Start at terrain center");
++            log.log_string(b"Start at terrain centre");
+             dev.set_startup_location(&loc, t.get_terrain_height(&loc).get_value_or_0() as f64);
+         }
+     }

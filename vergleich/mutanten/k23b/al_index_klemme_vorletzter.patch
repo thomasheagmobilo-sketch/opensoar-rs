@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -11,7 +11,7 @@
+ fn select(alternates: &AlternateList, index: &mut u32) -> Option<usize> {
+     if !alternates.is_empty() {
+         if *index as usize >= alternates.len() {
+-            *index = (alternates.len() - 1) as u32;
++            *index = (alternates.len().saturating_sub(2)) as u32;
+         }
+         Some(*index as usize)
+     } else {

@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/cross_section.rs b/kreuzschnitt/src/cross_section.rs
+--- a/kreuzschnitt/src/cross_section.rs
++++ b/kreuzschnitt/src/cross_section.rs
+@@ -64,7 +64,7 @@
+ 
+         let nav_altitude = if self.gps_info.nav_altitude_available() { self.gps_info.nav_altitude } else { 0.0 };
+         let hmin = if nav_altitude > 3300.0 { nav_altitude - 3300.0 } else { 0.0 }; // fdim
+-        let hmax = f64::max(3300.0, nav_altitude + 1000.0);
++        let hmax = f64::max(3300.0, nav_altitude + 1001.0);
+ 
+         chart.scale_x_from_value(0.0);
+         chart.scale_x_from_value(self.vec.distance);

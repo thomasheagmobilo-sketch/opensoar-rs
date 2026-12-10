@@ -13,59 +13,14 @@ use super::task_point_factory_type::TaskPointFactoryType;
 use super::validation_error::{TaskValidationErrorSet, TaskValidationErrorType};
 use crate::observation_zones::Shape;
 use crate::points::TaskPointType;
-use geo_core::AltitudeReference;
 use std::rc::Rc;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TaskFactoryConstraints {
-    pub start_requires_arm: bool,
-    pub task_scored: bool,
-    pub fai_finish: bool,
-    pub homogeneous_tps: bool,
-    pub is_closed: bool,
-    pub min_points: u32,
-    pub max_points: u32,
-}
-
-impl TaskFactoryConstraints {
-    pub const fn is_fixed_size(&self) -> bool {
-        self.min_points == self.max_points
-    }
-}
-
-const fn c(
-    task_scored: bool,
-    fai_finish: bool,
-    homogeneous_tps: bool,
-    is_closed: bool,
-    start_requires_arm: bool,
-    min_points: u32,
-    max_points: u32,
-) -> TaskFactoryConstraints {
-    TaskFactoryConstraints {
-        start_requires_arm,
-        task_scored,
-        fai_finish,
-        homogeneous_tps,
-        is_closed,
-        min_points,
-        max_points,
-    }
-}
+pub use crate::factory::constraints::TaskFactoryConstraints;
 
 /// Randbedingungen der jeweiligen Fabrik (`*TaskFactory::*_constraints`).
 pub fn constraints_for(t: TaskFactoryType) -> TaskFactoryConstraints {
-    match t {
-        TaskFactoryType::MIXED => c(true, false, false, false, true, 2, 10),
-        TaskFactoryType::AAT => c(true, false, false, false, true, 2, 13),
-        TaskFactoryType::RACING => c(true, false, false, false, false, 2, 30),
-        TaskFactoryType::MAT => c(true, false, false, false, false, 2, 30),
-        TaskFactoryType::FAI_GENERAL => c(true, true, false, false, false, 2, 13),
-        TaskFactoryType::FAI_OR => c(true, true, false, true, false, 3, 3),
-        TaskFactoryType::FAI_GOAL => c(true, true, false, false, false, 2, 2),
-        TaskFactoryType::FAI_TRIANGLE => c(true, true, false, false, false, 4, 4),
-        TaskFactoryType::TOURING | TaskFactoryType::COUNT => c(false, false, true, false, false, 2, 10),
-    }
+    use crate::factory::create::factory_parts;
+    factory_parts(t).0
 }
 
 /// `AbstractTaskFactory::GetType(const OrderedTaskPoint &)`.
@@ -246,17 +201,10 @@ pub fn update_ordered_task_settings(t: TaskFactoryType, to: &mut OrderedTaskSett
         | TaskFactoryType::FAI_OR
         | TaskFactoryType::FAI_GOAL
         | TaskFactoryType::FAI_TRIANGLE => {
-            to.start_constraints.max_speed = 0.0;
-            to.start_constraints.max_height = 0;
-            to.start_constraints.max_height_ref = AltitudeReference::AGL;
-            to.finish_constraints.min_height = 0;
+            crate::factory::fai_task_factory::update_ordered_task_settings(to)
         }
         TaskFactoryType::TOURING => {
-            to.aat_min_time = 0.0;
-            to.start_constraints.max_speed = 0.0;
-            to.start_constraints.max_height = 0;
-            to.start_constraints.max_height_ref = AltitudeReference::AGL;
-            to.finish_constraints.min_height = 0;
+            crate::factory::touring_task_factory::update_ordered_task_settings(to)
         }
         _ => {}
     }

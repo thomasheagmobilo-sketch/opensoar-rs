@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.097274612 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.097457696 +0100
+@@ -33,7 +33,7 @@
+ const THERMAL_SHEAR_RATIO_MAX: f64 = 10.0;
+ const DEFAULT_TAKEOFF_SPEED: f64 = 10.0;
+ const CLIMB_RATE_G_MIN: f64 = 0.25;
+-const LOW_PASS_FILTER_VARIO_LD_ALPHA: f64 = 0.3;
++const LOW_PASS_FILTER_VARIO_LD_ALPHA: f64 = 0.31;
+ const LOW_PASS_FILTER_THERMAL_AVERAGE_ALPHA: f64 = 0.3;
+ 
+ /// Gegenstück zu `RasterTerrain::GetTerrainHeight` (+ Lease für ThermalBase).

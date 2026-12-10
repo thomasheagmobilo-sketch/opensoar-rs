@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..7947ea6 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -453,7 +453,7 @@ pub fn dollar_expand(src: &[u8], dest: &mut [u8], mut lookup: impl FnMut(&[u8])
+         let name = &src[name_start..closing];
+ 
+         let prefix_size = dollar;
+-        if prefix_size >= dest.len() {
++        if prefix_size + 1 >= dest.len() {
+             break;
+         }
+ 
