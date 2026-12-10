@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/airspace_preview.rs b/kreuzschnitt/src/airspace_preview.rs
+--- a/kreuzschnitt/src/airspace_preview.rs
++++ b/kreuzschnitt/src/airspace_preview.rs
+@@ -42,7 +42,7 @@
+     look: &AirspaceLook,
+     settings: &AirspaceRendererSettings,
+ ) -> bool {
+-    if settings.black_outline {
++    if !settings.black_outline {
+         canvas.select_black_pen();
+     } else {
+         if settings.classes[class as usize].border_width == 0 {

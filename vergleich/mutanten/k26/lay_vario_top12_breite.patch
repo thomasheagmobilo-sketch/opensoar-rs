@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -289,7 +289,7 @@
+             rc.bottom = make_bottom_row(w, h, &mut pos[13..18], rc.left, rc.right, rc.bottom);
+         }
+         G::Top12Vario => {
+-            l.vario.left = sub_u(rc.right, w.wrapping_mul(3) / 2);
++            l.vario.left = sub_u(rc.right, w);
+             l.vario.right = rc.right;
+             l.vario.top = rc.top;
+             l.vario.bottom = add_u(rc.top, h.wrapping_mul(4));

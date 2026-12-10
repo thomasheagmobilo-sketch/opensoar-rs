@@ -1,0 +1,16 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..497c1aa 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -325,9 +325,9 @@ impl<H: InputHost> InputEvents<H> {
+             "eventThermalAssistant" => self.host.show_thermal_assistant(),
+             "eventFLARMRadar" => {
+                 if misc == b"ForceToggle" {
+-                    self.host.toggle_force_flarm_radar();
+-                } else {
+                     self.host.toggle_suppress_flarm_radar();
++                } else {
++                    self.host.toggle_force_flarm_radar();
+                 }
+             }
+             "eventFlarmTraffic" => self.host.show_traffic_radar(),

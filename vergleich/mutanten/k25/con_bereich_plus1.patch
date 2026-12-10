@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/console_operation.rs b/ueberwachung/src/console_operation.rs
+index 5f05815..3cf617f 100644
+--- a/ueberwachung/src/console_operation.rs
++++ b/ueberwachung/src/console_operation.rs
+@@ -25,7 +25,7 @@ impl ConsoleOperationEnvironment {
+ 
+ impl ProgressListener for ConsoleOperationEnvironment {
+     fn set_progress_range(&mut self, range: u32) {
+-        self.range = range;
++        self.range = range.wrapping_add(1).max(1);
+     }
+     fn set_progress_position(&mut self, position: u32) {
+         // `position * 100 / range` in unsigned (umlaufend); range == 0 ist im Original undefiniert (hier Panik).

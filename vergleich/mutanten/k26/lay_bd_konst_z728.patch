@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -725,7 +725,7 @@
+         G::Right5 => {
+             border |= BORDER_LEFT;
+             if i != 0 {
+-                border |= BORDER_TOP;
++                border |= BORDER_BOTTOM;
+             }
+         }
+         G::Right16 => {

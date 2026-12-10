@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..e08bfa1 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -44,9 +44,7 @@ impl RateLimiter {
+         self.timer_due_ns = now + schedule;
+     }
+ 
+-    pub fn cancel(&mut self) {
+-        self.timer_pending = false;
+-    }
++    pub fn cancel(&mut self) {}
+ }
+ 
+ pub struct RateLimitedBlackboardListener {

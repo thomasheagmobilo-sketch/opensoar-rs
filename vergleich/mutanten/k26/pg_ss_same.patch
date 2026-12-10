@@ -1,0 +1,13 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -295,9 +295,7 @@
+ 
+     fn show_special(&mut self, main: Main) {
+         let mut layout = self.current_layout();
+-        if layout.main == main {
+-            return; // wird schon gezeigt
+-        }
++        
+         if self.configured_layout().main == main {
+             self.restore();
+         } else {

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -518,7 +518,7 @@
+         }
+         G::Right5 => {
+             w = sw / 5;
+-            h = sh / 5;
++            h = sh / 4;
+         }
+         G::Right16 => {
+             h = sh / 8;

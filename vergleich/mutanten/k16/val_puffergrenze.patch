@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/validation_strings.rs b/taskdateien/src/validation_strings.rs
+--- a/taskdateien/src/validation_strings.rs
++++ b/taskdateien/src/validation_strings.rs
+@@ -35,7 +35,7 @@
+         if v.bits() & (1u32 << i) == 0 {
+             continue;
+         }
+-        if err.len() + current.len() + 1 < limit {
++        if err.len() + current.len() + 1 <= limit {
+             err.push_str(current);
+             err.push('\n');
+         }

@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.482110714 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.482620174 +0100
+@@ -73,7 +73,7 @@
+     pub fn get_position(&mut self, now: i64) -> i32 {
+         let t = self.clock.elapsed(now);
+ 
+-        if t as f64 >= self.stopping_time * 1e9 {
++        if t as f64 > self.stopping_time * 1e9 {
+             self.steady = true;
+             return self.end;
+         }

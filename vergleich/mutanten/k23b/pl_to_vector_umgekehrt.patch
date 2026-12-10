@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -67,7 +67,7 @@
+         return;
+     }
+ 
+-    let vector = GeoVector::from_points(&basic.location, &flight.takeoff_location);
++    let vector = GeoVector::from_points(&flight.takeoff_location, &basic.location);
+     data.set_value_from_distance(vector.distance);
+ 
+     if basic.track_available.is_valid() {

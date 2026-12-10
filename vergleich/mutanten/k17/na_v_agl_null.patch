@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.636509539 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.636745914 +0100
+@@ -64,7 +64,7 @@
+         let altitude = AltitudeState {
+             altitude: basic.nav_altitude,
+             working_band_fraction: 0.0,
+-            altitude_agl: calculated.terrain.altitude_agl,
++            altitude_agl: 0.0,
+         };
+         let mut nearest: Option<AirspacePtr> = None;
+         let mut nearest_delta = 100000.0_f64;

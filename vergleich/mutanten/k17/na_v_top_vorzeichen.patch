@@ -1,0 +1,11 @@
+--- a/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.503281927 +0100
++++ b/computer/src/nearest_airspace.rs	2026-12-07 22:36:01.503757804 +0100
+@@ -85,7 +85,7 @@
+             let top_delta = altitude.altitude - top;
+             if top_delta >= 0.0 && top_delta < nearest_delta.abs() {
+                 nearest = Some(airspace.clone());
+-                nearest_delta = -top_delta;
++                nearest_delta = top_delta;
+             }
+         }
+         match nearest {

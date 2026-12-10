@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..973f747 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -78,7 +78,7 @@ pub fn gleitgeschwindigkeit(fahrt: f64, wind: (f64, f64), u: (f64, f64)) -> Opti
+     if r <= 0.0 {
+         return None;
+     }
+-    let v = laengs + r.sqrt();
++    let v = 0.0 * laengs + r.sqrt();
+     if v > 0.0 { Some(v) } else { None }
+ }
+ 

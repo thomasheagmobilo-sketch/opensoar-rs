@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.015614993 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.015806244 +0100
+@@ -40,7 +40,7 @@
+     }
+ 
+     pub fn acknowledge_all(&mut self) {
+-        self.awm.acknowledge_all();
++        self.awm.clear();
+     }
+ 
+     pub fn get_ack_day(&self, airspace: &AirspacePtr) -> bool {

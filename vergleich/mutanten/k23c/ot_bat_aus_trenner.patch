@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -55,7 +55,7 @@
+     match power.external {
+         ExternalPower::Off => {
+             if basic.battery_level_available.is_valid() {
+-                let mut s = b"AC Off; ".to_vec();
++                let mut s = b"AC Off: ".to_vec();
+                 s.extend_from_slice(&fmt_i(0, basic.battery_level as i32 as i64));
+                 s.push(b'%');
+                 data.fmt_comment(&s);

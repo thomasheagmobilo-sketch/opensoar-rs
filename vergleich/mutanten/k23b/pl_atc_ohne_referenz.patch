@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -82,7 +82,7 @@
+     let reference = &settings.poi.atc_reference;
+     let declination = settings.poi.magnetic_declination;
+ 
+-    if !basic.location_available.is_valid() || !reference.is_valid() {
++    if !basic.location_available.is_valid() {
+         data.set_invalid();
+         return;
+     }

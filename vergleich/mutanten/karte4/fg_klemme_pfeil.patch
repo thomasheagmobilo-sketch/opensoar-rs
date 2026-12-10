@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..e9afafd 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -263,7 +263,7 @@ impl FinalGlideBarRenderer<'_> {
+         canvas.draw_polygon(&glide_bar);
+ 
+         // draw clipping arrow
+-        if altitude_difference <= -468 || altitude_difference >= 468 {
++        if altitude_difference < -468 || altitude_difference > 468 {
+             canvas.draw_polygon(&clipping_arrow);
+         }
+ 

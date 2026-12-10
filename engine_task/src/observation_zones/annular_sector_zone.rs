@@ -72,6 +72,24 @@ impl AnnularSectorZone {
         self.sector.update_sector();
     }
 
+    /// k2d: `SectorZone::SetStartRadial` (nicht virtuell) auf dem Sektoranteil, wie ihn die tsk-Deserialisierung ueber `SectorZone *` aufruft
+    pub fn set_start_radial(&mut self, x: Angle) {
+        self.sector.set_start_radial(x);
+    }
+
+    /// k2d: `SectorZone::SetEndRadial` (nicht virtuell), siehe `set_start_radial`
+    pub fn set_end_radial(&mut self, x: Angle) {
+        self.sector.set_end_radial(x);
+    }
+
+    pub fn get_start_radial(&self) -> Angle {
+        self.sector.get_start_radial()
+    }
+
+    pub fn get_end_radial(&self) -> Angle {
+        self.sector.get_end_radial()
+    }
+
     pub fn get_inner_radius(&self) -> f64 {
         self.inner_radius
     }

@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.420325782 +0100
++++ b/oberflaeche/src/gesture_manager.rs	2026-12-08 05:55:49.420492241 +0100
+@@ -100,7 +100,6 @@
+ 
+     /// Leert die Punkte und liefert die erkannte Geste (Original: `points.clear()`).
+     pub fn finish(&mut self) -> Option<&[u8]> {
+-        self.points.clear();
+         self.base.finish()
+     }
+ 

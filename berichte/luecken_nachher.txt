@@ -1,0 +1,90 @@
+engine_task/src/path_solvers/isoline_crossing_finder.rs:40 Z0 -1.0
+engine_task/src/unordered/abort_task.rs:44 Z0 fn clear(&mut self) {}
+engine_task/src/unordered/abort_task.rs:45 Z0 fn client_update(&mut self, _s: &AircraftState, _r: bool, _p: &[AlternateTaskPoint]) {}
+engine_task/src/unordered/abort_task.rs:314 Z0 }
+engine_task/src/unordered/abort_task.rs:332 Z0 fn ubase(&self) -> &AbstractTaskBase {
+engine_task/src/unordered/abort_task.rs:333 Z0 &self.base
+engine_task/src/unordered/abort_task.rs:334 Z0 }
+engine_task/src/unordered/abort_task.rs:336 Z0 fn ubase_mut(&mut self) -> &mut AbstractTaskBase {
+engine_task/src/unordered/abort_task.rs:337 Z0 &mut self.base
+engine_task/src/unordered/abort_task.rs:338 Z0 }
+engine_task/src/unordered/abort_task.rs:340 Z0 fn u_active(&self) -> Option<Rc<OrderedTaskPoint>> {
+engine_task/src/unordered/abort_task.rs:341 Z0 self.get_active_task_point().cloned()
+engine_task/src/unordered/abort_task.rs:342 Z0 }
+engine_task/src/unordered/abort_task.rs:344 Z0 fn u_update_sample(&mut self, state: &AircraftState, gp: &GlidePolar, _full: bool) -> bool {
+engine_task/src/unordered/abort_task.rs:345 Z0 self.update_sample_with(state, gp, &mut NoClient)
+engine_task/src/unordered/abort_task.rs:346 Z0 }
+engine_task/src/unordered/abort_task.rs:348 Z0 fn u_reset(&mut self) {
+engine_task/src/unordered/abort_task.rs:349 Z0 self.reset_with(&mut NoClient);
+engine_task/src/unordered/abort_task.rs:350 Z0 }
+engine_task/src/abstract_task.rs:541 R0 if a < b { b } else { a }
+engine_task/src/solvers/task_opt_target.rs:88 Z0 XMIN
+engine_task/src/solvers/task_opt_target.rs:90 Z0 XMAX
+engine_task/src/shapes/fai_triangle_area.rs:18 R0 if b < a { b } else { a }
+engine_task/src/shapes/fai_triangle_point_validator.rs:82 Z0 return false;
+engine_task/src/shapes/fai_triangle_point_validator.rs:114 Z0 }
+engine_task/src/shapes/fai_triangle_point_validator.rs:140 Z0 }
+engine_task/src/observation_zones/observation_zone_point.rs:16 Z0 pub fn set_rand_state(seed: u64) {
+engine_task/src/observation_zones/observation_zone_point.rs:17 Z0 RAND_STATE.with(|state| state.set(seed));
+engine_task/src/observation_zones/observation_zone_point.rs:18 Z0 }
+engine_task/src/points/task_leg.rs:51 R0 if a > b { a - b } else if a <= b { 0.0 } else { f64::NAN } // std::fdim
+engine_task/src/factory/constraints.rs:23 Z0 pub const fn c(
+engine_task/src/factory/constraints.rs:24 Z0 task_scored: bool,
+engine_task/src/factory/constraints.rs:25 Z0 fai_finish: bool,
+engine_task/src/factory/constraints.rs:26 Z0 homogeneous_tps: bool,
+engine_task/src/factory/constraints.rs:27 Z0 is_closed: bool,
+engine_task/src/factory/constraints.rs:28 Z0 start_requires_arm: bool,
+engine_task/src/factory/constraints.rs:29 Z0 min_points: u32,
+engine_task/src/factory/constraints.rs:30 Z0 max_points: u32,
+engine_task/src/factory/constraints.rs:31 Z0 ) -> TaskFactoryConstraints {
+engine_task/src/factory/constraints.rs:32 Z0 TaskFactoryConstraints {
+engine_task/src/factory/constraints.rs:33 Z0 start_requires_arm,
+engine_task/src/factory/constraints.rs:34 Z0 task_scored,
+engine_task/src/factory/constraints.rs:35 Z0 fai_finish,
+engine_task/src/factory/constraints.rs:36 Z0 homogeneous_tps,
+engine_task/src/factory/constraints.rs:37 Z0 is_closed,
+engine_task/src/factory/constraints.rs:38 Z0 min_points,
+engine_task/src/factory/constraints.rs:39 Z0 max_points,
+engine_task/src/factory/constraints.rs:40 Z0 }
+engine_task/src/factory/constraints.rs:41 Z0 }
+engine_task/src/ordered/ordered_task.rs:300 Z0 }
+engine_task/src/ordered/ordered_task.rs:333 Z0 }
+engine_task/src/ordered/ordered_task.rs:388 Z0 return false;
+engine_task/src/ordered/ordered_task.rs:1132 R0 }
+engine_task/src/ordered/ordered_task.rs:1218 Z0 }
+engine_task/src/ordered/ordered_task.rs:1274 Z0 return false;
+engine_task/src/ordered/ordered_task.rs:1626 Z0 total.reset();
+engine_task/src/ordered/ordered_task.rs:1627 Z0 leg.reset();
+engine_task/src/ordered/ordered_task.rs:1628 Z0 total_remaining_effective.reset();
+engine_task/src/ordered/ordered_task.rs:1629 Z0 leg_remaining_effective.reset();
+engine_task/src/ordered/ordered_task.rs:1630 Z0 return;
+engine_task/src/ordered/task_factory.rs:84 Z0 TaskPointType::UNORDERED => unreachable!("unordered Punkt in OrderedTask"),
+engine_task/src/ordered/abstract_task_factory.rs:388 Z0 TaskPointType::UNORDERED => {}
+engine_task/src/ordered/abstract_task_factory.rs:508 Z0 TaskPointType::UNORDERED => unreachable!("unordered Punkt in OrderedTask"),
+engine_task/src/ordered/abstract_task_factory.rs:526 Z0 }
+engine_task/src/ordered/abstract_task_factory.rs:527 Z0 LegalPointSet::default()
+engine_task/src/ordered/abstract_task_factory.rs:711 R0 }
+engine_task/src/ordered/abstract_task_factory.rs:719 R0 }
+engine_task/src/ordered/abstract_task_factory.rs:727 R0 }
+engine_task/src/ordered/abstract_task_factory.rs:772 Z0 None => false,
+engine_task/src/ordered/aat_isoline_segment.rs:30 Z0 t_up = 0.0;
+engine_task/src/ordered/aat_isoline_segment.rs:31 Z0 t_down = 0.0;
+engine_task/src/ordered/aat_isoline_segment.rs:32 Z0 // nur eine Lösung
+engine_task/src/ordered/ordered_task_point.rs:238 Z0 TaskPointType::UNORDERED => unreachable!("OrderedTaskPoint darf nicht UNORDERED sein"),
+engine_task/src/ordered/aat_point.rs:60 R0 }
+engine_task/src/ordered/task_advance.rs:95 Z0 TaskPointType::UNORDERED => unreachable!("UNORDERED in TaskAdvance"),
+engine_task/src/ordered/task_advance.rs:162 Z0 TaskPointType::UNORDERED => unreachable!("UNORDERED in TaskAdvance"),
+engine_contest/src/solvers/trace_manager.rs:90 Z0 return false;
+engine_contest/src/solvers/retrospective.rs:133 Z0 return false;
+engine_contest/src/solvers/contest_dijkstra.rs:227 Z0 self.tm.clear_trace();
+engine_contest/src/solvers/contest_dijkstra.rs:228 Z0 return;
+engine_contest/src/solvers/contest_dijkstra.rs:253 R0 }
+engine_contest/src/solvers/contest_dijkstra.rs:258 R0 self.first_finish_candidate = if self.incremental { self.tm.n_points.wrapping_sub(1) } else { 0 };
+engine_contest/src/solvers/contest_dijkstra.rs:259 Z0 }
+engine_contest/src/solvers/contest_dijkstra.rs:316 Z0 }
+engine_contest/src/solvers/contest_dijkstra.rs:358 Z0 ContestTracePoint::from(self.tm.get_point(self.tm.n_points - 1))
+engine_contest/src/solvers/triangle_contest.rs:454 R0 }
+engine_contest/src/solvers/triangle_contest.rs:512 Z0 TriangleKind::Base => {}
+engine_contest/src/solvers/triangle_contest.rs:540 R0 if is_fai { 0.002 } else { 0.00175 }
+engine_contest/src/solvers/triangle_contest.rs:544 Z0 0.0012
+engine_contest/src/contest_trace.rs:43 R0 debug_assert!(!self.is_older_than(previous));

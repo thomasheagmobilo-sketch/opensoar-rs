@@ -1,0 +1,12 @@
+diff --git a/computer/src/plane.rs b/computer/src/plane.rs
+--- a/computer/src/plane.rs
++++ b/computer/src/plane.rs
+@@ -215,7 +215,7 @@
+         plane.empty_mass = plane.polar_shape.reference_mass;
+     }
+     if !has_handicap {
+-        plane.handicap = 100;
++        plane.handicap = 101;
+     }
+     if !has_max_ballast {
+         plane.max_ballast = 0.0;

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..cfe5ac7 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -249,7 +249,7 @@ impl FinalGlideBarRenderer<'_> {
+ 
+         // draw actual glide bar
+         if altitude_difference <= 0 {
+-            if calculated.landable_reachable {
++            if !calculated.landable_reachable {
+                 canvas.select_pen(look.pen_below_landable);
+                 canvas.select_brush(look.brush_below_landable);
+             } else {

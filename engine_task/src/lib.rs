@@ -4,6 +4,7 @@
 
 pub mod abstract_task;
 pub mod computer;
+pub mod factory;
 pub mod observation_zones;
 pub mod ordered;
 pub mod path_solvers;

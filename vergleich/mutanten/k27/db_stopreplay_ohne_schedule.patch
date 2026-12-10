@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..fd9bea9 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -163,7 +163,6 @@ impl DeviceBlackboard {
+     /// Stops the replay
+     pub fn stop_replay(&mut self, now: TimeStamp) {
+         reset_at(&mut self.replay_data, now);
+-        self.schedule_merge();
+     }
+ 
+     pub fn process_simulation(&mut self, now: TimeStamp) {

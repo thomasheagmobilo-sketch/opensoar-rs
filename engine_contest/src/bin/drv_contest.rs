@@ -446,6 +446,21 @@ fn main() {
             let v = engine_contest::solvers::olc_triangle_rules::OLCTriangleValidator::new(0);
             let r = v.is_integral(&g[0], &g[1], &g[2], 0, 0, |_: &GeoPoint, _: &GeoPoint| 1u32, |p: &GeoPoint| *p);
             String::from(if r { " L1" } else { " L0" })
+        } else if mode == "L2" {
+            // w18: is_integral mit frei waehlbaren Schwellen
+            let large: u32 = it.next().unwrap().parse().unwrap();
+            let sh: u32 = it.next().unwrap().parse().unwrap();
+            let lg: u32 = it.next().unwrap().parse().unwrap();
+            let md: u32 = it.next().unwrap().parse().unwrap();
+            let mut g = Vec::new();
+            for _ in 0..3 {
+                let lo = hex_to_double(it.next().unwrap());
+                let la = hex_to_double(it.next().unwrap());
+                g.push(geo(lo, la));
+            }
+            let v = engine_contest::solvers::olc_triangle_rules::OLCTriangleValidator::new(large);
+            let r = v.is_integral(&g[0], &g[1], &g[2], sh, lg, |_: &GeoPoint, _: &GeoPoint| md, |p: &GeoPoint| *p);
+            String::from(if r { " L1" } else { " L0" })
         } else if mode == "E" {
             // mut2: Iterationsreihenfolge der kopierten Kantentabelle (libc++-Nachbildung)
             let n: usize = it.next().unwrap().parse().unwrap();

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/weather.rs
++++ b/infoboxen/src/content/weather.rs
+@@ -88,7 +88,7 @@
+ 
+ /// UpdateInfoBoxHeadWindSimplified
+ pub fn update_head_wind_simplified(data: &mut InfoBoxData, basic: &MoreData) {
+-    if !basic.ground_speed_available.is_valid() || !basic.airspeed_available.is_valid() {
++    if !basic.airspeed_available.is_valid() {
+         data.set_invalid();
+         return;
+     }

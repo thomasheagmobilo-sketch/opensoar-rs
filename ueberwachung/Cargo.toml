@@ -1,0 +1,15 @@
+[package]
+name = "ueberwachung"
+version = "0.1.0"
+license = "GPL-2.0-or-later"
+edition = "2024"
+
+[dependencies]
+basis_core = { path = "../basis_core" }
+nmea = { path = "../nmea" }
+computer = { path = "../computer" }
+engine_task = { path = "../engine_task" }
+engine_trace_wp = { path = "../engine_trace_wp" }
+engine_airspace = { path = "../engine_airspace" }
+geo_core = { path = "../geo_core" }
+math_core = { path = "../math_core" }

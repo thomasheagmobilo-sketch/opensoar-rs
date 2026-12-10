@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -76,7 +76,7 @@
+             label_selection: 0,
+             landable_render_mode: 5,
+             landable_style: 0,
+-            vector_landable_rendering: true,
++            vector_landable_rendering: false,
+             scale_runway_length: false,
+             landable_rendering_scale: 100,
+             show_outlanding: false,

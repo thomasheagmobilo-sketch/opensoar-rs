@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/list.rs	2026-12-07 22:36:02.405890499 +0100
++++ b/wegpunkte/src/list.rs	2026-12-07 22:36:02.406584542 +0100
+@@ -94,7 +94,7 @@
+         if self.filter.distance > 0.0 {
+             waypoints.visit_within_range(&self.location, self.filter.distance, &mut add);
+         } else {
+-            let prefix = String::from_utf8_lossy(&self.filter.name).into_owned();
++            let prefix = String::new();
+             waypoints.visit_name_prefix(&prefix, &mut add);
+         }
+     }

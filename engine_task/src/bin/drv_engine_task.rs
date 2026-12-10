@@ -1144,14 +1144,14 @@ impl WaypointSource for VecWps {
         let mut w = Waypoint::new(*loc);
         w.elevation = terrain_alt;
         w.has_elevation = true;
-        w.name = "(takeoff)".to_string();
+        w.name = b"(takeoff)".to_vec();
         w.waypoint_type = engine_task::waypoint::WaypointType::OUTLANDING;
         w
     }
     fn check_exists_or_append(&self, wp: WaypointPtr) -> WaypointPtr {
         // RadixTree-Blattliste ist LIFO (`head = new Leaf(head, ..)`): `Get` liefert den zuletzt eingefuegten Treffer;
         // Schluessel = NormalizeSearchString (nur ASCII-Buchstaben/Ziffern, gross)
-        let norm = |s: &str| -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
+        let norm = |s: &[u8]| -> Vec<u8> { s.iter().copied().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
         let key = norm(&wp.name);
         let found = self.v.borrow().iter().rev().find(|w| norm(&w.name) == key).cloned();
         if let Some(f) = found
@@ -1482,6 +1482,15 @@ fn main() {
                 boundary(&mut o, &bnd);
                 let clone = oz.clone_with_reference(test);
                 b(&mut o, oz.equals(&*clone));
+                // w18: Winkel-Zugriffe
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                let mut oz = oz;
+                oz.set_start_radial(end);
+                oz.set_end_radial(start);
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                b(&mut o, oz.is_in_sector(test));
                 rp(&mut o, &oz, oz.get_radius());
             }
 
@@ -1589,6 +1598,10 @@ fn main() {
                 for point in bnd.iter().take(n) {
                     p(&mut o, *point);
                 }
+                // w18: Winkel-Zugriffe
+                d(&mut o, keyhole.get_sector_angle().native_value());
+                d(&mut o, keyhole.get_start_radial().native_value());
+                d(&mut o, keyhole.get_end_radial().native_value());
             }
 
             "line" => {
@@ -3181,7 +3194,7 @@ fn main() {
                         };
                         w.elevation = elev;
                         w.has_elevation = true;
-                        w.name = if ty & 64 != 0 { String::new() } else { format!("w{}", k + 1) };
+                        w.name = if ty & 64 != 0 { Vec::new() } else { format!("w{}", k + 1).into_bytes() };
                         wps.add(w);
                     }
                     wps.home.set(a.u());
@@ -3369,6 +3382,38 @@ fn main() {
                         tb2.goto_nonlandable = a.u() & 1 != 0;
                         tm.set_task_behaviour(&tb2);
                         r.tb = tb2;
+                    } else if kind == 30 {
+                        use engine_task::ordered::task_advance::TaskAdvance;
+                        let armed = a.u() & 1 != 0;
+                        let ta = tm.set_task_advance();
+                        ta.set_armed(armed);
+                        b(&mut o, ta.is_armed());
+                        u(&mut o, ta.get_state() as u32);
+                    } else if kind == 31 {
+                        let st = ot_state(&mut a);
+                        let rf = a.gp();
+                        let ordered_inv = tm.get_active_task() == engine_task::task_manager::ActiveTask::Ordered && !st.location.is_valid();
+                        match tm.active_mut() {
+                            _ if ordered_inv => u(&mut o, 7778), // Original: assert(aircraft.location.IsValid())
+                            Some(at) => {
+                                let mut best = 0.0;
+                                b(&mut o, at.calc_best_mc(&st, &r.gp, &mut best));
+                                d(&mut o, best);
+                                d(&mut o, at.calc_required_glide(&st, &r.gp));
+                                d(&mut o, at.scan_distance_nominal());
+                                d(&mut o, at.scan_distance_planned());
+                                d(&mut o, at.scan_distance_remaining(&rf));
+                                d(&mut o, at.scan_distance_scored(&rf));
+                                d(&mut o, at.scan_distance_travelled(&rf));
+                            }
+                            None => u(&mut o, 7777),
+                        }
+                    } else if kind == 32 {
+                        let off = a.u() as i32 - 1;
+                        let gt = tm.get_goto_task();
+                        u(&mut o, gt.task_size());
+                        b(&mut o, gt.is_valid_task_point(off));
+                        b(&mut o, gt.is_valid_task_point(0));
                     } else if kind == 29 {
                         let mut tb2 = r.tb.clone();
                         tb2.optimise_targets_margin = a.u() as f64;

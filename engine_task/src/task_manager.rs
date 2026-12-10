@@ -89,6 +89,11 @@ impl TaskManager {
         &mut self.ordered_task
     }
 
+    /// `TaskManager::SetTaskAdvance` (k9: Ueberwachung/TaskAdvanceMonitor)
+    pub fn set_task_advance(&mut self) -> &mut crate::ordered::task_advance::SmartTaskAdvance {
+        self.ordered_task.set_task_advance()
+    }
+
     pub fn get_goto_task(&self) -> &GotoTask {
         &self.goto_task
     }
@@ -175,6 +180,16 @@ impl TaskManager {
             }
         }
         self.mode
+    }
+
+    /// `GetActiveTask` (veränderbar, für den Prüftreiber: Abfragen der Aufgabe, die gerade aktiv ist).
+    pub fn active_mut(&mut self) -> Option<&mut dyn AbstractTask> {
+        match self.active_task {
+            ActiveTask::None => None,
+            ActiveTask::Ordered => Some(&mut self.ordered_task),
+            ActiveTask::Abort => Some(&mut self.abort_task),
+            ActiveTask::Goto => Some(&mut self.goto_task),
+        }
     }
 
     fn active_ref(&self) -> Option<&dyn AbstractTask> {

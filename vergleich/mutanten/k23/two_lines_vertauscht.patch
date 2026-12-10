@@ -1,0 +1,13 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.451849047 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.452257632 +0100
+@@ -182,8 +182,8 @@
+     }
+     pub fn set_value_from_time_two_lines(&mut self, seconds: i64) {
+         let (a, b) = format_time_two_lines(seconds);
+-        self.value.assign(&a);
+-        self.comment.assign(&b);
++        self.value.assign(&b);
++        self.comment.assign(&a);
+     }
+     pub fn set_value_from_percent(&mut self, dd: f64) {
+         self.fmt_value(&fmt_i(0, dd as i32 as i64));

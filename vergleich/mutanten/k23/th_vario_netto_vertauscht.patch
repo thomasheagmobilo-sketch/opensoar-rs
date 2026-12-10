@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.088210287 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.088459371 +0100
+@@ -19,7 +19,7 @@
+ 
+ /// UpdateInfoBoxVario
+ pub fn update_vario(data: &mut InfoBoxData, basic: &MoreData) {
+-    set_vspeed(data, basic.brutto_vario);
++    set_vspeed(data, basic.netto_vario);
+ }
+ 
+ /// UpdateInfoBoxVarioNetto
