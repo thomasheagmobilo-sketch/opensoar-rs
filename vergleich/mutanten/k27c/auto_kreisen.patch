@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..8756191 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -144,7 +144,7 @@ pub fn set_zoom<H: KartenHost + ?Sized>(h: &mut H, value: f64) {
+     }
+     let circling = h.circling();
+     let e = *h.einstellungen();
+-    if e.auto_zoom_enabled && !(circling && e.circle_zoom_enabled) && !h.is_panning() {
++    if e.auto_zoom_enabled && !circling && !h.is_panning() {
+         h.einstellungen().auto_zoom_enabled = false;
+         h.aufruf(KartenAufruf::ProfilAutoZoom(false));
+         h.aufruf(KartenAufruf::Meldung("Auto. zoom off"));

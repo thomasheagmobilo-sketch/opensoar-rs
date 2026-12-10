@@ -1,0 +1,12 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..03ff3f0 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -380,7 +380,6 @@ impl<H: InputHost> InputEvents<H> {
+     /// `ProcessTimer()` = `DoQueuedEvents()`: erst die GCE-Schlange (Kopie, danach leer), dann die NMEA-Schlange
+     pub fn process_timer(&mut self) {
+         let copy = self.queues.gce_queue;
+-        self.queues.gce_queue = [-1; crate::input_queue::MAX_GCE_QUEUE];
+         for &id in copy.iter() {
+             if id != -1 {
+                 self.process_glide_computer_real(id as u32);

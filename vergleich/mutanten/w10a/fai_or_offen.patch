@@ -1,0 +1,10 @@
+diff --git a/engine_task/src/factory/fai_or_task_factory.rs b/engine_task/src/factory/fai_or_task_factory.rs
+index cb387f3..a49fab0 100644
+--- a/engine_task/src/factory/fai_or_task_factory.rs
++++ b/engine_task/src/factory/fai_or_task_factory.rs
+@@ -4,4 +4,4 @@
+ //! `FAIORTaskFactory.cpp`: nur Randbedingungen, Rest wie die FAI-Fabrik.
+ use super::constraints::{TaskFactoryConstraints, c};
+ 
+-pub const FAI_OR_CONSTRAINTS: TaskFactoryConstraints = c(true, true, false, true, false, 3, 3);
++pub const FAI_OR_CONSTRAINTS: TaskFactoryConstraints = c(true, true, false, false, false, 3, 3);

@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/task_event_observer.rs b/eingabe/src/task_event_observer.rs
+index 687cb79..6bca078 100644
+--- a/eingabe/src/task_event_observer.rs
++++ b/eingabe/src/task_event_observer.rs
+@@ -9,7 +9,7 @@ use engine_task::unordered::alternate_task::AlternateList;
+ /// `GetBestAlternateID()`: Kennung des ersten Ausweichziels oder `unsigned(-1)`
+ pub fn best_alternate_id_of(alternates: &AlternateList) -> u32 {
+     match alternates.first() {
+-        None => u32::MAX,
++        None => 0,
+         Some(a) => a.waypoint.id,
+     }
+ }

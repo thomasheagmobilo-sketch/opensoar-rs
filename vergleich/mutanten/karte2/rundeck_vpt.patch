@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/text_in_box.rs b/renderer_core/src/text_in_box.rs
+index 7035f1e..fdd3def 100644
+--- a/renderer_core/src/text_in_box.rs
++++ b/renderer_core/src/text_in_box.rs
+@@ -175,7 +175,7 @@ pub fn text_in_box<C: Canvas, G: GlApi>(
+             let _alpha_blend = ScopeAlphaBlend::new(gl);
+             canvas.select_brush(Brush::new(Color::white().with_alpha(0xa0)));
+ 
+-            canvas.draw_round_rectangle(rc, PixelSize::new(layout.vpt_scale(8), layout.vpt_scale(8)));
++            canvas.draw_round_rectangle(rc, PixelSize::new(layout.vpt_scale(8), layout.vpt_scale(7)));
+         }
+ 
+         canvas.set_background_transparent();

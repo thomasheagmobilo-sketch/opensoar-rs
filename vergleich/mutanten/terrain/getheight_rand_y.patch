@@ -1,0 +1,13 @@
+diff --git a/terrain_core/src/tile_cache.rs b/terrain_core/src/tile_cache.rs
+index 958e913..b899164 100644
+--- a/terrain_core/src/tile_cache.rs
++++ b/terrain_core/src/tile_cache.rs
+@@ -275,7 +275,7 @@ impl RasterTileCache {
+     }
+ 
+     pub fn get_height(&self, p: RasterLocation) -> TerrainHeight {
+-        if p.x >= self.size.x || p.y >= self.size.y {
++        if p.x >= self.size.x || p.y > self.size.y {
+             return TerrainHeight::INVALID;
+         }
+         let tile = self

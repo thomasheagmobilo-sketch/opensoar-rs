@@ -1,0 +1,11 @@
+--- a/computer/src/task_computer.rs	2026-12-07 13:08:27.919518889 +0100
++++ b/computer/src/task_computer.rs	2026-12-07 13:08:27.920121056 +0100
+@@ -189,7 +189,7 @@
+ 
+         self.last_flying = true;
+ 
+-        if calculated.terrain.altitude_agl_valid && calculated.terrain.altitude_agl > 500.0 {
++        if calculated.terrain.altitude_agl_valid && calculated.terrain.altitude_agl > 400.0 {
+             return;
+         }
+ 

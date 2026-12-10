@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index f6a862c..fcc3079 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -402,7 +402,7 @@ pub fn plane(
+         min_ziel: aufrunden(p.min_ankunft_m / p.hoehenstufe_m).max(0),
+         horizont: p.zeithorizont_s,
+         bedarf: None,
+-        drift: p.genau.drift && (p.wind.x_ms != 0.0 || p.wind.y_ms != 0.0),
++        drift: p.genau.drift,
+         grad: Grad::neu(p, a, felder),
+     };
+     ctx.richt = ctx.richtungen();

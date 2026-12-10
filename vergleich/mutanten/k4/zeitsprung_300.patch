@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/flight_logger.rs b/fluglogger/src/flight_logger.rs
+index 56a8aa2..68ccc4c 100644
+--- a/fluglogger/src/flight_logger.rs
++++ b/fluglogger/src/flight_logger.rs
+@@ -122,7 +122,7 @@ impl FlightLogger {
+         if self.last_time.is_defined() {
+             let time_delta = basic.time - self.last_time;
+             #[allow(clippy::manual_range_contains)] // NaN muss wie im Original false ergeben
+-            let jump = time_delta < 0.0 || time_delta > 300.0;
++            let jump = time_delta < 0.0 || time_delta > 301.0;
+             if jump {
+                 /* reset on time warp (positive or negative) */
+                 self.reset();

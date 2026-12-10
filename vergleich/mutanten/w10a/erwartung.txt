@@ -1,0 +1,9 @@
+# w10a: Gegenversuche zum Modul factory; <name> <modul> rot|gleich <Begruendung bei gleich>
+fai_default_501 factory rot
+aat_max_12 factory rot
+touring_aatzeit_bleibt factory rot
+fai_dreieck_min3 factory rot
+fai_or_offen factory rot
+mat_ziel_sektor_fehlt factory rot
+rt_keyhole_gleich factory rot
+mixed_max_11 factory rot

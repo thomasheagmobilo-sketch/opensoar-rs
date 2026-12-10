@@ -47,6 +47,11 @@ impl ZFile {
         n / size
     }
 
+    /// Lesezeiger am Dateiende: jedes weitere `fread` liefert 0.
+    pub fn at_end(&self) -> bool {
+        self.pos >= self.data.len()
+    }
+
     /// zzip_pread: positionsunabhängig, Rückgabe = gelesene Bytes
     pub fn pread(&self, buf: &mut [u8], len: usize, offset: i64) -> usize {
         if offset < 0 || offset as u64 > self.data.len() as u64 {

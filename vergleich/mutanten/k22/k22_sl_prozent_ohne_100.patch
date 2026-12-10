@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.759262000 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.759464709 +0100
+@@ -107,7 +107,7 @@
+         if total <= 0 {
+             return None;
+         }
+-        let r = (diff_busy.wrapping_mul(100) / total) as u8;
++        let r = (diff_busy.wrapping_mul(10) / total) as u8;
+         if r == INVALID { None } else { Some(r) }
+     }
+ 

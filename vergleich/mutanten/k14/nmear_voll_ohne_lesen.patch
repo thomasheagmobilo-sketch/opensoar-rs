@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..64b9ea1 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -65,7 +65,7 @@ impl<'a> PortNmeaReader<'a> {
+ 
+     fn fill(&mut self, timeout: TimeoutClock) -> PResult<bool> {
+         let w = self.buffer.write_start();
+-        if w == SIZE {
++        if w >= SIZE - 1 {
+             // schon voll
+             return Ok(false);
+         }

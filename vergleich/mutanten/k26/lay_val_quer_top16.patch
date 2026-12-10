@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -420,7 +420,7 @@
+         match geometry {
+             G::Bottom8Vario => G::Right9Vario,
+             G::Top8Vario => G::Left6Right3Vario,
+-            G::Top8VarioBottom5 | G::Top8VarioBottom10 | G::Top12Vario | G::Top16Vario => G::Left12Right3Vario,
++            G::Top8VarioBottom5 | G::Top8VarioBottom10 | G::Top16Vario | G::Top12Vario => G::Left6Right3Vario,
+             g => g,
+         }
+     } else {

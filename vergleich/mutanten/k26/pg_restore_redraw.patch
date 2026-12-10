@@ -1,0 +1,12 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -118,8 +118,8 @@
+             }
+             self.map.auto_zoom_enabled = page.auto_zoom_enabled;
+             if self.host.map_active() {
++                self.host.quick_redraw();
+                 self.host.restore_map_scale();
+-                self.host.quick_redraw();
+             }
+         }
+     }

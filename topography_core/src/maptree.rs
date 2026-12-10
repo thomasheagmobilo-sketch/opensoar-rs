@@ -134,6 +134,11 @@ fn search_disk_tree_node(tree: &mut ShpTreeHandle, aoi: &RectObj, status: &mut B
         return;
     }
     for _ in 0..numsubnodes {
+        // w31: am Dateiende kehrt jeder weitere Aufruf ohne Wirkung zurueck. Das Original dreht die Schleife bis zu
+        // 536 Millionen Mal leer; hier bricht sie ab (gleiches Ergebnis).
+        if tree.fp.at_end() {
+            break;
+        }
         search_disk_tree_node(tree, aoi, status);
     }
 }

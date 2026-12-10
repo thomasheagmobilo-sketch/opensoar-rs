@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.757368288 +0100
++++ b/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.757575248 +0100
+@@ -17,7 +17,7 @@
+         data.set_comment_invalid();
+         return;
+     }
+-    data.set_comment(&format_user_wind_speed(-calc.head_wind, true, false));
++    data.set_comment(&format_user_wind_speed(calc.head_wind, true, false));
+ }
+ 
+ /// UpdateInfoBoxSpeedIndicated

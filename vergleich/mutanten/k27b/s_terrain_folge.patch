@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..3bf4cb0 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -414,7 +414,7 @@ fn sub_terrain_topography<H: AktionHost + ?Sized>(h: &mut H, vswitch: i32) {
+     match vswitch {
+         -1 => {
+             let mut val = u8::from(e.topography_enabled) + 2 * u8::from(e.terrain_enable) + 1;
+-            if val > 3 {
++            if val > 2 {
+                 val = 0;
+             }
+             e.topography_enabled = val & 1 == 1;

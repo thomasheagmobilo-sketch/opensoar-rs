@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -10,7 +10,7 @@
+ /// Gemeinsamer Anfang: `index` (unsigned, 32 Bit) auf die Listenlänge begrenzen, Eintrag wählen
+ fn select(alternates: &AlternateList, index: &mut u32) -> Option<usize> {
+     if !alternates.is_empty() {
+-        if *index as usize >= alternates.len() {
++        if false {
+             *index = (alternates.len() - 1) as u32;
+         }
+         Some(*index as usize)

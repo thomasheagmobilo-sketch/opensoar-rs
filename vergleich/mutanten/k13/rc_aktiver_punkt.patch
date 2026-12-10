@@ -1,0 +1,11 @@
+--- a/computer/src/route_computer.rs	2026-12-07 13:08:28.133248484 +0100
++++ b/computer/src/route_computer.rs	2026-12-07 13:08:28.134456485 +0100
+@@ -131,7 +131,7 @@
+ 
+             let mut dirty = self.route_clock.check_advance(basic.time, PERIOD);
+             if !dirty {
+-                dirty = calculated.task_stats.active_index != self.last_active_tp
++                dirty = false
+                     || calculated.common_stats.task_type != self.last_task_type;
+                 if dirty {
+                     // restart clock

@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/live_blackboard.rs b/blackboard/src/live_blackboard.rs
+index f6bb9a4..521a383 100644
+--- a/blackboard/src/live_blackboard.rs
++++ b/blackboard/src/live_blackboard.rs
+@@ -94,7 +94,7 @@ impl LiveBlackboard {
+     pub fn broadcast_ui_settings_update(&mut self) {
+         self.calling_listeners = true;
+         for l in &self.listeners {
+-            l.borrow_mut().on_ui_settings_update(&self.ui_settings);
++
+         }
+         self.calling_listeners = false;
+     }

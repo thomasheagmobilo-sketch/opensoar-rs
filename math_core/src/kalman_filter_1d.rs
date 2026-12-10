@@ -40,7 +40,7 @@ impl KalmanFilter1d {
 
     pub fn update(&mut self, z_abs: f64, var_z_abs: f64, dt: f64) {
         const F1: f64 = 1.0;
-        assert!(dt > 0.0);
+        // Original: assert(dt > 0) - im Release (NDEBUG, Android) ohne Wirkung; dt <= 0 und NaN rechnen einfach weiter.
 
         self.x_abs_ += self.x_vel_ * dt;
         let dt2 = square(dt);

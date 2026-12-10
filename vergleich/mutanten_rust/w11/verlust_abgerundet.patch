@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer.rs b/engine_route/src/reward/planer.rs
+index 3a17821..b548224 100644
+--- a/engine_route/src/reward/planer.rs
++++ b/engine_route/src/reward/planer.rs
+@@ -200,7 +200,7 @@ impl<'a> Kontext<'a> {
+                 let vg = gleitgeschwindigkeit(self.p.polare.fahrt_ms, w, (f64::from(dx) / l, f64::from(dy) / l))
+                     .expect("Polare vorab geprueft: Fluggeschwindigkeit > Wind");
+                 let dauer = l * self.p.gitter_m / vg;
+-                let verlust = aufrunden(dauer * sinken / self.dh).max(1);
++                let verlust = ((dauer * sinken / self.dh) as i64).max(1);
+                 v.push(Richtung { dx, dy, dauer, verlust });
+             }
+         }

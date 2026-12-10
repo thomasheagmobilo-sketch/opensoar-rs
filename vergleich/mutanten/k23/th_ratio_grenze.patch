@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.202893982 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.203137983 +0100
+@@ -107,7 +107,7 @@
+ 
+ /// UpdateInfoBoxThermalRatio
+ pub fn update_thermal_ratio(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if calc.circling_info.circling_percentage < 0.0 {
++    if calc.circling_info.circling_percentage <= 0.0 {
+         data.set_invalid();
+     } else {
+         data.set_value_from_percent(calc.circling_info.circling_percentage);

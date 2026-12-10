@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -743,7 +743,7 @@
+             } else {
+                 border |= BORDER_TOP;
+                 if i != 7 && i != 15 && i != 23 {
+-                    border |= BORDER_RIGHT;
++                    border |= BORDER_LEFT;
+                 }
+             }
+         }

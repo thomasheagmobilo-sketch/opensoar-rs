@@ -12,7 +12,7 @@ run() { echo "== $1"; ( cd $W; [ -n "$LIM" ] && ulimit -S -f $LIM; trap '' XFSZ;
 # 1 Zielordner schreibgeschuetzt (EACCES beim Anlegen), Zieldatei fehlt
 mkdir $W/ro; chmod 555 $W/ro; run "ro_dir" $W/ro/x.igc
 # 2 Zieldatei im schreibgeschuetzten Ordner existiert (tmp scheitert, Rueckfall O_TRUNC klappt, rename scheitert)
-mkdir $W/ro2; echo alt > $W/ro2/x.igc; chmod 555 $W/ro2; run "ro_dir_mit_datei" $W/ro2/x.igc; cat $W/ro2/x.igc | wc -c
+mkdir $W/ro2; echo alt > $W/ro2/x.igc; chmod 555 $W/ro2; run "ro_dir_mit_datei" $W/ro2/x.igc; { wc -c < $W/ro2/x.igc || echo fehlt; } 2>/dev/null   # ohne Pfad im Text (mktemp-Name wechselt); als root (Docker) verschwindet die Datei in beiden Treibern
 # 3 Pfad durch Datei blockiert (ENOTDIR)
 echo x > $W/blk; run "enotdir" $W/blk/x.igc
 # 4 Ziel ist Verzeichnis (tmp klappt, rename scheitert, tmp geloescht)
@@ -47,4 +47,12 @@ export IN=$W/gr.txt
 run "grenze_devfull" /dev/full
 LIM=64 run "grenze_ulimit64" $W/g64.igc
 LIM=65 run "grenze_ulimit65" $W/g65.igc
+unset IN
+# w25: Fluege, bei denen der Puffer erst waehrend der G-Saetze voll wird (imi_protocol: Pruefung nach write_signature).
+# Die Gruppe "grenze" oben enthaelt solche Fluege nicht; Groessen gemessen, siehe berichte/w25.md. N spielt fuer diese Zeilen keine Rolle.
+VLIMI_W25=1 python3 $D/gen_vlimi.py 0 > $W/w25.txt
+export IN=$W/w25.txt
+run "w25_normal" $W/w25n.igc
+LIM=0 run "w25_ulimit0" $W/w25a.igc
+LIM=1 run "w25_ulimit1" $W/w25b.igc
 unset IN

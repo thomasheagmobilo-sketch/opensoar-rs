@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/task.rs
++++ b/infoboxen/src/content/task.rs
+@@ -162,7 +162,7 @@
+ /// UpdateInfoBoxNextETA
+ pub fn update_next_eta(data: &mut InfoBoxData, calc: &DerivedInfo) {
+     let ts = &calc.task_stats;
+-    if !ts.task_valid || !ts.current_leg.is_achievable() || !calc.date_time_local.time.is_plausible() {
++    if !ts.task_valid || !ts.current_leg.is_achievable() {
+         data.set_invalid();
+         return;
+     }

@@ -1,0 +1,11 @@
+--- a/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.202874897 +0100
++++ b/device_drivers/src/tty_enumerator.rs	2026-12-08 05:04:34.203111106 +0100
+@@ -52,7 +52,7 @@
+ impl<F: TtyFs> TtyEnumerator<F> {
+     pub fn new(mut fs: F) -> Self {
+         let list = fs.read_dir();
+-        let failed = list.is_none();
++        let failed = false;
+         Self { fs, entries: list.map(|l| l.into_iter()), failed }
+     }
+ 

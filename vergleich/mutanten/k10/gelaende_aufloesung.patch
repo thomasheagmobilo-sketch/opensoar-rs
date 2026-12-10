@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/terrain_xs.rs b/kreuzschnitt/src/terrain_xs.rs
+--- a/kreuzschnitt/src/terrain_xs.rs
++++ b/kreuzschnitt/src/terrain_xs.rs
+@@ -9,7 +9,7 @@
+ use crate::chart_renderer::ChartRenderer;
+ 
+ /// `CrossSectionRenderer::NUM_SLICES`
+-pub const NUM_SLICES: usize = 64;
++pub const NUM_SLICES: usize = 63;
+ 
+ pub struct TerrainXsRenderer<'a> {
+     pub terrain_brush: &'a Brush,

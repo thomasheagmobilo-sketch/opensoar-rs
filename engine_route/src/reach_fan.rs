@@ -51,9 +51,9 @@ impl ReachFan {
         let mut parms = ReachFanParms::new(rpolars, &projection, self.terrain_base as i16, terrain);
         let ao = AFlatGeoPoint::from_point(projection.project_integer(&origin.point), origin.altitude as i32);
 
-        if (!h.is_invalid() && origin.altitude <= (h2 + rpolars.get_safety_height()) as f64)
+        if (!h.is_invalid() && origin.altitude <= h2.wrapping_add(rpolars.get_safety_height()) as f64)
             || origin.altitude
-                < (MIN_FLOOR_CLEARANCE + rpolars.get_floor() + rpolars.get_safety_height()) as f64
+                < MIN_FLOOR_CLEARANCE.wrapping_add(rpolars.get_floor()).wrapping_add(rpolars.get_safety_height()) as f64
         {
             self.terrain_base = h2;
             self.root.dummy_reach(&ao);
@@ -122,5 +122,26 @@ impl ReachFan {
 
     pub fn get_terrain_base(&self) -> i32 {
         self.terrain_base
+    }
+}
+
+#[cfg(test)]
+mod tests_w20 {
+    use super::*;
+    use engine_task::route_config::RoutePlannerConfig;
+    use math_core::Angle;
+    use geo_core::GeoPoint;
+
+    /// Sicherheitshoehe saettigt auf i32::MAX: die int-Summe laeuft wie in C++ (arm64) modulo 2^32 um,
+    /// statt mit overflow-checks zu paniken (Differenzlauf w20).
+    #[test]
+    fn riesige_sicherheitshoehe_laeuft_um() {
+        let cfg = RoutePlannerConfig { safety_height_terrain: 3.0e9, ..Default::default() };
+        let mut rp = RoutePolars::new();
+        rp.set_config(&cfg, 3000, 3000);
+        let mut fan = ReachFan::new();
+        let o = AGeoPoint { point: GeoPoint::new(Angle::degrees(8.0), Angle::degrees(50.0)), altitude: 1000.0 };
+        // Ergebnis: 100 + MAX laeuft auf negativ um, die Bedingung ist falsch, der Faecher wird berechnet
+        assert!(fan.solve(&o, &rp, None, true));
     }
 }

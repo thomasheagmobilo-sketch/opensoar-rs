@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.564322102 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.564513353 +0100
+@@ -194,7 +194,7 @@
+                     current.event_id = config.append_event(event as u16, &allocated, current.event_id) as u32;
+                 }
+                 b"label" => current.label = truncate_static(convert(value)?, 256),
+-                b"location" => current.location = parse_unsigned(value, 10).0,
++                b"location" => current.location = parse_unsigned(value, 0).0,
+                 _ => log(logs, &[b"Invalid key/value pair ", key, b"=", value, b" at ", &ln]),
+             }
+         } else {

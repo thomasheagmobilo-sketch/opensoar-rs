@@ -1,0 +1,13 @@
+diff --git a/canvas_core/src/font_metric.rs b/canvas_core/src/font_metric.rs
+index a56bd1b..72475ea 100644
+--- a/canvas_core/src/font_metric.rs
++++ b/canvas_core/src/font_metric.rs
+@@ -45,7 +45,7 @@ impl Font {
+         let cw = if self.bold {
+             self.height.wrapping_mul(6).wrapping_add(4) / 8
+         } else {
+-            self.height.wrapping_mul(5).wrapping_add(4) / 8
++            self.height.wrapping_mul(5).wrapping_add(5) / 8
+         };
+         let n = text.bytes().filter(|b| b & 0xC0 != 0x80).count() as u32;
+         (n.wrapping_mul(cw), self.height)

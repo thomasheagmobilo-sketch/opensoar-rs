@@ -11,6 +11,46 @@ dependencies = [
 ]
 
 [[package]]
+name = "blackboard"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "engine_task",
+ "geo_core",
+ "math_core",
+ "nmea",
+]
+
+[[package]]
+name = "canvas_core"
+version = "0.1.0"
+dependencies = [
+ "math_core",
+ "projection_core",
+]
+
+[[package]]
+name = "computer"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_airspace",
+ "engine_contest",
+ "engine_glide",
+ "engine_route",
+ "engine_task",
+ "engine_trace_wp",
+ "fluglogger",
+ "geo_core",
+ "luftraumleser",
+ "math_core",
+ "nmea",
+ "profile_core",
+ "terrain_core",
+]
+
+[[package]]
 name = "dateileser"
 version = "0.1.0"
 dependencies = [
@@ -25,11 +65,36 @@ name = "device_drivers"
 version = "0.1.0"
 dependencies = [
  "basis_core",
+ "einheiten",
+ "engine_airspace",
+ "geo_core",
+ "igc",
+ "math_core",
+ "nmea",
+ "profile_core",
+]
+
+[[package]]
+name = "eingabe"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "dateileser",
+ "einheiten",
+ "engine_task",
+ "geo_core",
+ "profile_core",
+]
+
+[[package]]
+name = "einheiten"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
  "engine_airspace",
  "geo_core",
  "math_core",
  "nmea",
- "profile_core",
 ]
 
 [[package]]
@@ -100,6 +165,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "flarm"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "profile_core",
+ "wegpunkte",
+]
+
+[[package]]
+name = "fluglogger"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "device_drivers",
+ "geo_core",
+ "igc",
+ "math_core",
+ "nmea",
+ "profile_core",
+]
+
+[[package]]
 name = "geo_core"
 version = "0.1.0"
 dependencies = [
@@ -116,12 +207,56 @@ dependencies = [
 ]
 
 [[package]]
+name = "infoboxen"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "einheiten",
+ "engine_airspace",
+ "engine_contest",
+ "engine_glide",
+ "engine_task",
+ "geo_core",
+ "klang",
+ "kreuzschnitt",
+ "math_core",
+ "nmea",
+ "profile_core",
+ "terrain_core",
+]
+
+[[package]]
+name = "klang"
+version = "0.1.0"
+dependencies = [
+ "math_core",
+]
+
+[[package]]
+name = "kreuzschnitt"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "canvas_core",
+ "computer",
+ "engine_airspace",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "projection_core",
+ "terrain_core",
+]
+
+[[package]]
 name = "luftraumleser"
 version = "0.1.0"
 dependencies = [
  "basis_core",
  "engine_airspace",
  "engine_glide",
+ "engine_task",
  "geo_core",
  "math_core",
  "profile_core",
@@ -142,6 +277,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "oberflaeche"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_glide",
+ "geo_core",
+ "math_core",
+]
+
+[[package]]
 name = "profile_core"
 version = "0.1.0"
 dependencies = [
@@ -150,8 +295,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "projection_core"
+version = "0.1.0"
+dependencies = [
+ "geo_core",
+ "math_core",
+]
+
+[[package]]
+name = "renderer_core"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "canvas_core",
+ "einheiten",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "projection_core",
+]
+
+[[package]]
 name = "rtree_rs"
 version = "0.1.0"
+
+[[package]]
+name = "taskdateien"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "dateileser",
+ "engine_glide",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "igc",
+ "math_core",
+ "profile_core",
+]
 
 [[package]]
 name = "terrain_core"
@@ -170,11 +351,67 @@ dependencies = [
 ]
 
 [[package]]
+name = "ueberwachung"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "engine_airspace",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "nmea",
+]
+
+[[package]]
+name = "verfolgung"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "computer",
+ "device_drivers",
+ "geo_core",
+ "math_core",
+ "nmea",
+ "profile_core",
+]
+
+[[package]]
 name = "weather_core"
 version = "0.1.0"
 dependencies = [
  "basis_core",
+ "einheiten",
  "geo_core",
  "math_core",
+ "profile_core",
+]
+
+[[package]]
+name = "wegpunkte"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "engine_task",
+ "engine_trace_wp",
+ "geo_core",
+ "math_core",
+ "profile_core",
+ "terrain_core",
+]
+
+[[package]]
+name = "wiedergabe"
+version = "0.1.0"
+dependencies = [
+ "basis_core",
+ "device_drivers",
+ "engine_glide",
+ "engine_task",
+ "geo_core",
+ "igc",
+ "math_core",
+ "nmea",
  "profile_core",
 ]

@@ -491,6 +491,33 @@ int main() {
       ReachResult r2 = r; r2.Add(dl); PI(r2.direct); SP(); PI(r2.terrain); SP();
       r2 = r; r2.Subtract(dl); PI(r2.direct); SP(); PI(r2.terrain); SP();
       r2 = r; r2.Clear(); PI((int)r2.terrain_valid);
+    } else if (c == "tnear") {
+      // w30: DIREKTER Aufruf von TerrainRoute::AddNearbyTerrain mit vorgegebener Projektion (siehe drv_route.rs)
+      Ctx x = read_ctx();
+      x.cfg.allow_climb = false;  // siehe drv_route.rs: e1->p nicht erreichbar, kein LinkCleared ohne A*-Knoten
+      GeoPoint centre = GP();
+      double pcos = N(), prcos = N(), pscale = N();
+      int v[12];
+      for (int &e : v) e = I();
+      auto pt = [&v](int k) { return RoutePoint(FlatGeoPoint(v[3 * k], v[3 * k + 1]), v[3 * k + 2]); };
+      const RoutePoint e1 = pt(0), e2 = pt(1), p = pt(2), goal = pt(3);
+      TerrainRoute &tr = zeroed_new<TerrainRoute>();
+      tr.Reset();
+      tr.UpdatePolar(x.gs, x.cfg, x.polar, x.safety, x.wind, 0);
+      tr.rpolars_route.SetConfig(x.cfg, 100000000, 100000000);
+      // FlatProjection ist eine class mit implizit privaten Feldern: gleicher Aufbau (FlatProjection.hpp:24-37) per memcpy
+      struct ProjFelder { GeoPoint center; double cos, r_cos, approx_scale; } pf{centre, pcos, prcos, pscale};
+      static_assert(sizeof(ProjFelder) == sizeof(FlatProjection));
+      std::memcpy((void *)&tr.projection, &pf, sizeof(pf));
+      tr.astar_goal = goal;
+      const RouteLink e(e1, e2, tr.projection);
+      tr.AddNearbyTerrain(p, e);
+      const RouteLink cl(e1, p, tr.projection);
+      B(cl.IsShort()); SP(); B(cl.d > 0); SP(); B(tr.IsSetUnique(cl));
+      for (int sign : {1, -1}) {
+        const RouteLink ld = tr.rpolars_route.NeighbourLink(e1, p, tr.projection, sign);
+        SP(); OR(ld.second); SP(); B(tr.IsSetUnique(ld));
+      }
     } else if (c == "rmisc") {
       // covd: StaticRoute, RouteLink::Distance, AStar(node)/GetNodeCount, RasterMap::GetBounds
       int n = I();

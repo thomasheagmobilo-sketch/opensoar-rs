@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..d17aa36 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -155,7 +155,7 @@ impl FinalGlideBarRenderer<'_> {
+         let mut altitude_difference0 = solution_mc0.select_altitude_difference(predict_wind_drift) as i32;
+ 
+         if altitude_difference > 468 {
+-            altitude_difference = 468;
++            altitude_difference = 467;
+         }
+         if altitude_difference < -468 {
+             altitude_difference = -468;

@@ -1,0 +1,14 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..2ca330c 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -93,8 +93,8 @@ fn send_declaration(port: &mut dyn Port, declaration: &Declaration, env: &mut dy
+         set(
+             i,
+             1,
+-            convert_coord(loc.latitude.degrees_value()),
+             convert_coord(loc.longitude.degrees_value()),
++            convert_coord(loc.latitude.degrees_value()),
+             copy_string_space_padded(declaration.get_name(i - 1), 9),
+         );
+     }

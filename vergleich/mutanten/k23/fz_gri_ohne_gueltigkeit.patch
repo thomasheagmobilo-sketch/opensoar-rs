@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/glide.rs	2026-12-08 04:11:14.925572881 +0100
++++ b/infoboxen/src/content/glide.rs	2026-12-08 04:11:14.925752840 +0100
+@@ -7,10 +7,6 @@
+ 
+ /// UpdateInfoBoxGRInstant
+ pub fn update_gr_instant(data: &mut InfoBoxData, calc: &DerivedInfo) {
+-    if !gradient_valid(calc.vario.gr) {
+-        data.set_invalid();
+-        return;
+-    }
+     data.set_value_from_glide_ratio(calc.vario.gr);
+ }
+ 

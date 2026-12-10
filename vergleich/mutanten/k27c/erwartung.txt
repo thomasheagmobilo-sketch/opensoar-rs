@@ -1,0 +1,17 @@
+# <name> <modul> rot|gleich <Begruendung bei gleich>
+slow_vorzeichen k27c_map rot
+weit_schritt k27c_map rot
+gross_klein k27c_map rot
+rest_zahl k27c_map rot
+xc_bei_unsinn k27c_map rot
+pan_richtung k27c_map rot
+pan_schritt k27c_map rot
+pan_ohne_pruefung k27c_map rot
+auto_reihenfolge k27c_map rot
+auto_kreisen k27c_map rot
+min_kreisen k27c_map rot
+min_wert k27c_map rot
+max_wert k27c_map rot
+wurzel k27c_map rot
+liste_vorzeichen k27c_map rot
+ohne_projektion k27c_map rot

@@ -85,7 +85,7 @@ pub struct TraceIter {
 
 impl Trace {
     pub fn new(no_thin_time: Time, max_time: Time, max_size: u32) -> Self {
-        assert!(max_size >= 4);
+        debug_assert!(max_size >= 4);
         Self {
             delta_list: BTreeSet::new(),
             chronological_list: Vec::new(),
@@ -108,8 +108,8 @@ impl Trace {
     }
 
     pub fn clear(&mut self) {
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
         self.average_delta_distance = 0;
         self.average_delta_time = 0;
         self.delta_list.clear();
@@ -137,28 +137,28 @@ impl Trace {
     }
 
     fn update_delta(&mut self, idx: usize) {
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
         if idx == 0 || idx + 1 == self.chronological_list.len() {
             return;
         }
         let previous = self.chronological_list[idx - 1].point;
         let next = self.chronological_list[idx + 1].point;
         let removed = self.delta_list.remove(&self.chronological_list[idx].key());
-        assert!(removed);
+        debug_assert!(removed);
         self.chronological_list[idx].update(&previous, &next);
         self.delta_list.insert(self.chronological_list[idx].key());
     }
 
     fn erase_inside(&mut self, key: Key) {
-        assert!(self.cached_size > 0);
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert!(self.cached_size > 0);
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
         let idx = self.index_of_time(key.2);
-        assert!(!self.chronological_list[idx].is_edge());
+        debug_assert!(!self.chronological_list[idx].is_edge());
         let td = self.chronological_list.remove(idx);
         let removed = self.delta_list.remove(&td.key());
-        assert!(removed);
+        debug_assert!(removed);
         self.cached_size -= 1;
         // previous steht jetzt bei idx-1, next bei idx
         self.update_delta(idx - 1);
@@ -166,8 +166,8 @@ impl Trace {
     }
 
     pub fn erase_delta(&mut self, target_size: u32, recent: Time) -> bool {
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
         if self.size() <= 2 {
             return false;
         }
@@ -199,7 +199,7 @@ impl Trace {
         loop {
             let td = self.chronological_list.remove(0);
             let removed = self.delta_list.remove(&td.key());
-            assert!(removed);
+            debug_assert!(removed);
             self.cached_size -= 1;
             if !(!self.empty() && self.get_front().point.get_time() < p_time) {
                 break;
@@ -214,12 +214,12 @@ impl Trace {
     }
 
     fn erase_later_than_time(&mut self, min_time: Time) {
-        assert!(min_time > 0);
-        assert!(!self.empty());
+        debug_assert!(min_time > 0);
+        debug_assert!(!self.empty());
         while !self.empty() && self.get_back().point.get_time() > min_time {
             let td = self.chronological_list.pop().unwrap();
             let removed = self.delta_list.remove(&td.key());
-            assert!(removed);
+            debug_assert!(removed);
             self.cached_size -= 1;
         }
         if !self.empty() {
@@ -230,7 +230,7 @@ impl Trace {
 
     fn erase_start(&mut self, idx: usize) {
         let removed = self.delta_list.remove(&self.chronological_list[idx].key());
-        assert!(removed);
+        debug_assert!(removed);
         self.chronological_list[idx].elim_distance = NULL_DELTA;
         self.chronological_list[idx].elim_time = NULL_TIME;
         self.delta_list.insert(self.chronological_list[idx].key());
@@ -255,8 +255,8 @@ impl Trace {
     }
 
     pub fn push_back(&mut self, point: &TracePoint) {
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
 
         let min_delta: Time = 2;
         if self.empty() {
@@ -280,7 +280,7 @@ impl Trace {
         if self.size() >= self.max_size {
             self.thin();
         }
-        assert!(self.size() < self.max_size);
+        debug_assert!(self.size() < self.max_size);
 
         let mut td = TraceDelta::new_edge(point);
         td.point.project(&self.task_projection.projection);
@@ -343,7 +343,7 @@ impl Trace {
 
     fn thin2(&mut self) {
         let target_size = self.opt_size;
-        assert!(self.size() > target_size);
+        debug_assert!(self.size() > target_size);
         self.erase_delta(target_size, self.no_thin_time);
         if self.size() <= target_size {
             return;
@@ -351,15 +351,15 @@ impl Trace {
         if self.no_thin_time > 0 {
             self.erase_delta(target_size, 0);
         }
-        assert!(self.size() <= target_size);
+        debug_assert!(self.size() <= target_size);
     }
 
     fn thin(&mut self) {
-        assert_eq!(self.cached_size as usize, self.delta_list.len());
-        assert_eq!(self.cached_size as usize, self.chronological_list.len());
-        assert_eq!(self.size(), self.max_size);
+        debug_assert_eq!(self.cached_size as usize, self.delta_list.len());
+        debug_assert_eq!(self.cached_size as usize, self.chronological_list.len());
+        debug_assert_eq!(self.size(), self.max_size);
         self.thin2();
-        assert!(self.size() < self.max_size);
+        debug_assert!(self.size() < self.max_size);
         self.average_delta_distance = self.calc_average_delta_distance(self.no_thin_time);
         self.average_delta_time = self.calc_average_delta_time(self.no_thin_time);
         self.modify_serial.increment();
@@ -379,14 +379,14 @@ impl Trace {
     }
 
     pub fn sync_points(&self, v: &mut TracePointerVector) -> bool {
-        assert!(v.0.len() <= self.size() as usize);
+        debug_assert!(v.0.len() <= self.size() as usize);
         if v.0.len() == self.size() as usize {
             return false;
         }
         v.0.reserve(self.size() as usize);
         let from = self.chronological_list.len() - (self.size() as usize - v.0.len());
         v.0.extend(self.chronological_list[from..].iter().map(|d| d.point));
-        assert_eq!(v.0.len(), self.size() as usize);
+        debug_assert_eq!(v.0.len(), self.size() as usize);
         true
     }
 
@@ -404,7 +404,7 @@ impl Trace {
             self.next(&mut i);
             skipped += 1;
         }
-        assert!(skipped < self.size());
+        debug_assert!(skipped < self.size());
         v.0.reserve((self.size() - skipped) as usize);
         let range = self.project_range(location, min_distance);
         let sq_range = range.wrapping_mul(range);
@@ -418,22 +418,22 @@ impl Trace {
     }
 
     pub fn front(&self) -> &TracePoint {
-        assert!(!self.empty());
+        debug_assert!(!self.empty());
         &self.chronological_list[0].point
     }
 
     pub fn back(&self) -> &TracePoint {
-        assert!(!self.empty());
+        debug_assert!(!self.empty());
         &self.chronological_list[self.chronological_list.len() - 1].point
     }
 
     fn get_front(&self) -> &TraceDelta {
-        assert!(!self.empty());
+        debug_assert!(!self.empty());
         &self.chronological_list[0]
     }
 
     fn get_back(&self) -> &TraceDelta {
-        assert!(!self.empty());
+        debug_assert!(!self.empty());
         &self.chronological_list[self.chronological_list.len() - 1]
     }
 

@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..1fa196a 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -26,7 +26,7 @@ impl RateLimiter {
+     /// `period = _period - _delay`
+     pub fn new(period: i64, delay: i64) -> Self {
+         assert!(period >= delay);
+-        Self { timer_pending: false, timer_due_ns: 0, clock: PeriodClock::new(), period: period - delay, delay }
++        Self { timer_pending: false, timer_due_ns: 0, clock: PeriodClock::new(), period, delay }
+     }
+ 
+     pub fn trigger(&mut self, now: i64) {
