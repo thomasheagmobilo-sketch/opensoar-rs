@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.512184976 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.512392893 +0100
+@@ -22,7 +22,7 @@
+     if src.is_empty() {
+         return Ok(src);
+     }
+-    if validate_utf8(src) { Ok(src) } else { Err(UngueltigesUtf8) }
++    Ok(src)
+ }
+ 
+ /// UnescapeBackslash(): \r, \n und \\ werden ersetzt, höchstens 2045 Zeichen Ausgabe

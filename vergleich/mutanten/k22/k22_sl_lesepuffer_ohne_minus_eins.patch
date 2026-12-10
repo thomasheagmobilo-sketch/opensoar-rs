@@ -1,0 +1,11 @@
+--- a/basis_core/src/system_load.rs	2026-12-08 05:04:33.791672689 +0100
++++ b/basis_core/src/system_load.rs	2026-12-08 05:04:33.791887690 +0100
+@@ -23,7 +23,7 @@
+ /// `None` = open oder read schlägt fehl (z. B. Verzeichnis, Datei fehlt).
+ pub fn read_string(path: &Path, size: usize) -> Option<Vec<u8>> {
+     let mut f = std::fs::File::open(path).ok()?;
+-    let mut buf = vec![0u8; size - 1];
++    let mut buf = vec![0u8; size];
+     let n = f.read(&mut buf).ok()?;
+     buf.truncate(n);
+     Some(buf)

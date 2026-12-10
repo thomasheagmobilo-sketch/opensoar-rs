@@ -1,0 +1,11 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.141734229 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.141926563 +0100
+@@ -78,7 +78,7 @@
+         for (i, s) in strings.iter_mut().enumerate() {
+             match self.get_string(translation_table_offset + i * ENTRY_SIZE) {
+                 Some(p) => s.translation = p,
+-                None => return,
++                None => { self.count = n; return; }
+             }
+         }
+         self.strings = strings;

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -132,7 +132,7 @@
+     /// `GetCurrentLayout()`
+     pub fn current_layout(&self) -> PageLayout {
+         let state = &self.ui_state.pages;
+-        if state.special_page.is_defined() { state.special_page } else { self.configured_layout() }
++        if !state.special_page.is_defined() { state.special_page } else { self.configured_layout() }
+     }
+ 
+     /// `Update()`

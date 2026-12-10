@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nmea_reader.rs b/device_drivers/src/nmea_reader.rs
+index ee02714..979eb69 100644
+--- a/device_drivers/src/nmea_reader.rs
++++ b/device_drivers/src/nmea_reader.rs
+@@ -40,7 +40,7 @@ impl Fifo {
+     fn write_start(&mut self) -> usize {
+         if self.is_empty() {
+             self.clear();
+-        } else if self.tail == SIZE {
++        } else if self.tail >= SIZE {
+             self.shift();
+         }
+         self.tail

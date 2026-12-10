@@ -1,0 +1,11 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.962935577 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.963160702 +0100
+@@ -95,7 +95,7 @@
+             if matches!(f.read(&mut magic), Ok(4)) {
+                 let mut info = [0u8; 16];
+                 if matches!(f.read(&mut info), Ok(16))
+-                    && u32::from_le_bytes(magic) == FILE_CACHE_MAGIC
++                    
+                     && FileInfo::from_bytes(&info) == original_info
+                 {
+                     return Some(f);

@@ -1,0 +1,13 @@
+diff --git a/engine_task/src/factory/aat_task_factory.rs b/engine_task/src/factory/aat_task_factory.rs
+index a6be8d3..16d324f 100644
+--- a/engine_task/src/factory/aat_task_factory.rs
++++ b/engine_task/src/factory/aat_task_factory.rs
+@@ -7,7 +7,7 @@ use super::legal_point_set::LegalPointSet;
+ use super::rt_task_factory::{RT_FINISH_TYPES, RT_START_TYPES};
+ use crate::ordered::task_point_factory_type::TaskPointFactoryType as T;
+ 
+-pub const AAT_CONSTRAINTS: TaskFactoryConstraints = c(true, false, false, false, true, 2, 13);
++pub const AAT_CONSTRAINTS: TaskFactoryConstraints = c(true, false, false, false, true, 2, 12);
+ pub const AAT_START_TYPES: LegalPointSet = RT_START_TYPES;
+ pub const AAT_IM_TYPES: LegalPointSet = LegalPointSet::of(&[
+     T::AAT_CYLINDER,

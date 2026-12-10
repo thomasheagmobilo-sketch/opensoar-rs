@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -240,7 +240,7 @@
+             }
+         }
+         for n in neu {
+-            if n.c > p.zeithorizont_s + EPS {
++            if false {
+                 continue;
+             }
+             self.eintragen(n);

@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/final_glide_bar_renderer.rs b/renderer_core/src/final_glide_bar_renderer.rs
+index 67cedee..bc01391 100644
+--- a/renderer_core/src/final_glide_bar_renderer.rs
++++ b/renderer_core/src/final_glide_bar_renderer.rs
+@@ -294,7 +294,7 @@ impl FinalGlideBarRenderer<'_> {
+         if !solution.is_ok() {
+             cross_sign = 1;
+         }
+-        if calculated.terrain_warning_valid && altitude_difference > 0 {
++        if calculated.terrain_warning_valid && altitude_difference >= 0 {
+             cross_sign = -1;
+         }
+ 

@@ -56,9 +56,10 @@ impl TaskLeg {
     pub fn new_unbound() -> Self {
         Self {
             destination: RefCell::new(None),
-            vector_travelled: RefCell::new(GeoVector::invalid()),
-            vector_remaining: RefCell::new(GeoVector::invalid()),
-            vector_planned: RefCell::new(GeoVector::invalid()),
+            // Original: `GeoVector vector_*;` ohne Initialisierung (in der Praxis 0), nicht Invalid()
+            vector_travelled: RefCell::new(GeoVector::zero()),
+            vector_remaining: RefCell::new(GeoVector::zero()),
+            vector_planned: RefCell::new(GeoVector::zero()),
             memo_max_total: DistanceMemento::new(),
             memo_max: DistanceMemento::new(),
             memo_min: DistanceMemento::new(),

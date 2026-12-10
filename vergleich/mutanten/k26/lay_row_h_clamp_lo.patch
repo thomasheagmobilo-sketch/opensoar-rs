@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -438,7 +438,7 @@
+ fn row_height(screen_height: u32, control_width: u32) -> u32 {
+     clamp(
+         (f64::from(screen_height) / CONTROLHEIGHTRATIO) as u32,
+-        control_width.wrapping_mul(5) / 7,
++        control_width.wrapping_mul(4) / 7,
+         control_width,
+     )
+ }

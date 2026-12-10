@@ -1,0 +1,11 @@
+diff --git a/engine_task/src/factory/fai_task_factory.rs b/engine_task/src/factory/fai_task_factory.rs
+index 158b933..ed2f793 100644
+--- a/engine_task/src/factory/fai_task_factory.rs
++++ b/engine_task/src/factory/fai_task_factory.rs
+@@ -41,5 +41,5 @@ pub fn get_mutated_point_type(oldtype: T) -> T {
+ 
+ /// `FAITaskFactory::GetPointDefaultSizes`: (start, turnpoint, finish).
+ pub fn get_point_default_sizes() -> (f64, f64, f64) {
+-    (1000.0, 500.0, 1000.0)
++    (1000.0, 501.0, 1000.0)
+ }

@@ -1,0 +1,198 @@
+--- a/src/InfoBoxes/InfoBoxSettings.cpp
++++ b/src/InfoBoxes/InfoBoxSettings.cpp
+@@ -35,7 +35,8 @@
+   scale_title_font = 100;  // August2111
+ 
+   use_colors = true;
+-  border_style = BorderStyle::SHADED;
++  border_style = BorderStyle::CARD;
++  card_sparkline = true;
+ 
+   for (unsigned i = 0; i < MAX_PANELS; ++i)
+     panels[i].Clear();
+@@ -45,8 +46,8 @@
+   static constexpr Type contents[DFLT_CONFIG_PANELS][DFLT_CONFIG_BOXES] = {
+     { e_WP_Distance,   e_TL_Avg,          e_NavAltitude,      e_HeightAGL,   e_TL_Gain,
+       e_MacCready,     e_TL_Time,         e_Thermal_30s,      e_TimeLocal },
+-    { e_WP_Distance,   e_Alternate_1_GR,  e_NavAltitude,      e_HeightAGL,   e_WP_AltDiff,
+-      e_MacCready,     e_Speed_GPS,       e_GR_Avg,           e_GR_Cruise },
++    { e_WP_Distance,   e_Alternate_1_GR,  e_NavAltitude,      e_HeightAGL,   e_VerticalSpeed_GPS,
++      e_MacCready,     e_Speed_GPS,       e_Track_GPS,        e_GR_Cruise },
+     { e_WP_Distance,   e_Alternate_1_GR,  e_NavAltitude,      e_HeightAGL,   e_Fin_AltDiff,
+       e_MacCready,     e_Fin_GR,          e_GR_Avg,           e_Fin_Time },
+     { e_WP_Name,       e_Fin_TimeLocal,   e_WP_Distance,      e_WP_Time,     e_Fin_Distance,
+--- a/src/InfoBoxes/InfoBoxSettings.hpp
++++ b/src/InfoBoxes/InfoBoxSettings.hpp
+@@ -126,7 +126,23 @@
+     TAB,
+     SHADED,
+     GLASS,
++    /**
++     * Modern "instrument" look: a rounded card per InfoBox with a
++     * state-coloured stripe on the left, a quiet upper-case label and a
++     * rolling sparkline of the recent numeric values.
++     */
++    CARD,
++
++    /**
++     * "Tidy" look: no hard box grid, just a hairline separator, a quiet
++     * left-aligned label and a big value. The calm middle ground between the
++     * classic styles and CARD.
++     */
++    CLEAN,
+   } border_style;
++
++  /** Show the sparkline (live value graph) at the bottom of CARD boxes? */
++  bool card_sparkline;
+ 
+   Panel panels[MAX_PANELS];
+ 
+--- a/src/MapSettings.cpp
++++ b/src/MapSettings.cpp
+@@ -26,7 +26,7 @@
+   max_auto_zoom_distance = 100000; /* 100 km */
+   topography_enabled = true;
+   terrain.SetDefaults();
+-  aircraft_symbol = AircraftSymbol::SIMPLE;
++  aircraft_symbol = AircraftSymbol::DETAILED;  // schlankes Segelflugzeug (User-Wunsch 10.07.)
+   detour_cost_markers_enabled = false;
+   display_ground_track = DisplayGroundTrack::AUTO;
+   auto_zoom_enabled = false;
+@@ -47,7 +47,9 @@
+   final_glide_bar_display_mode = FinalGlideBarDisplayMode::ON;
+   vario_bar_enabled = false;
+   show_fai_triangle_areas = false;
+-  skylines_traffic_map_mode = DisplaySkyLinesTrafficMapMode::SYMBOL;
++  // OGN-Verkehr standardmaessig AUS (Eigentümer 12.07.) - manuell per OGN-Button
++  // im CoPilot-HUD einschaltbar.
++  skylines_traffic_map_mode = DisplaySkyLinesTrafficMapMode::OFF;
+   show_95_percent_rule_helpers = false;
+ 
+   trail.SetDefaults();
+--- a/src/UISettings.cpp
++++ b/src/UISettings.cpp
+@@ -30,6 +30,9 @@
+   show_zoom_button = false;
+ 
+   dark_mode = DarkMode::AUTO;
++  /* Cyan-Blau statt des alten Blaus: es liegt ausserhalb des
++     Warnvokabulars und haelt 7,7:1 gegen Weiss (Sonnenlicht). */
++  menu_accent = MenuAccent::CYAN;
+ 
+   format.SetDefaults();
+   map.SetDefaults();
+--- a/src/UISettings.hpp
++++ b/src/UISettings.hpp
+@@ -62,8 +62,46 @@
+   enum class DarkMode : uint_least8_t {
+     OFF,
+     ON,
++    /** folgt der Nachtmodus-Einstellung des Betriebssystems */
+     AUTO,
++    /**
++     * Folgt der Sonne am eigenen Standort: hell zwischen Morgen- und
++     * Abenddaemmerung, sonst dunkel.
++     *
++     * Fuer den Flugbetrieb der sinnvollere Auslöser als AUTO: das
++     * Systemthema des Telefons schaltet nach einem festen Zeitplan oder
++     * gar nicht, waehrend ein Flug ueber die Daemmerung hinausgehen kann.
++     *
++     * ⚠️ Neue Werte hinten anhaengen -- die Reihenfolge IST die im Profil
++     * gespeicherte Zahl.
++     */
++    SUN,
+   } dark_mode;
++
++  /** Accent colour of the CoPilot menu/dialog UI (personalisation). Feeds
++      DialogLook + ButtonLook + the CoPilot bottom-sheet. Applied on restart.
++
++      ⚠️ GREEN, ORANGE und RED sind seit 05.09.2026 NICHT mehr waehlbar: In
++      der Luftfahrt sind Rot (Warnung), Amber (Achtung) und Gruen (normal)
++      reservierte Vokabeln, die der Pilot reflexhaft liest. Ein rotes Menue
++      verbraucht den Warnkanal, bevor die erste echte Luftraumwarnung kommt.
++
++      Die Enum-Werte bleiben trotzdem stehen, weil die Reihenfolge die im
++      Profil gespeicherte Zahl IST -- wer eine der drei Farben eingestellt
++      hatte, bekommt jetzt den Standard (siehe GetMenuAccentRGB), statt dass
++      sich alle folgenden Farben stillschweigend verschieben. */
++  enum class MenuAccent : uint_least8_t {
++    BLUE,
++    GREEN,   ///< nicht mehr waehlbar -> faellt auf CYAN zurueck
++    ORANGE,  ///< nicht mehr waehlbar -> faellt auf CYAN zurueck
++    RED,     ///< nicht mehr waehlbar -> faellt auf CYAN zurueck
++    PURPLE,
++    TEAL,
++    GREY,
++    /** Standard: Cyan-Blau steht in der Avionik fuer Information und die
++        eigene Maschine und traegt keine Alarmbedeutung. */
++    CYAN,
++  } menu_accent;
+ 
+   FormatSettings format;
+   MapSettings map;
+@@ -82,3 +120,40 @@
+ };
+ 
+ static_assert(std::is_trivial<UISettings>::value, "type is not trivial");
++
++/** RGB bytes for a menu accent: the base tone, a stronger/pressed tone and a
++    light tint. Kept as raw bytes so this header stays free of the Color type;
++    consumers build Color(...) from these. */
++struct MenuAccentRGB {
++  uint8_t base_r, base_g, base_b;
++  uint8_t pressed_r, pressed_g, pressed_b;
++  uint8_t tint_r, tint_g, tint_b;
++};
++
++constexpr MenuAccentRGB
++GetMenuAccentRGB(UISettings::MenuAccent a) noexcept
++{
++  switch (a) {
++  case UISettings::MenuAccent::BLUE:
++    return {45, 85, 166,   22, 90, 225,   0xdf, 0xe7, 0xf5};
++  case UISettings::MenuAccent::PURPLE:
++    return {120, 70, 160,  100, 55, 140,  0xe9, 0xdf, 0xf2};
++  case UISettings::MenuAccent::TEAL:
++    return {30, 140, 150,  20, 120, 130,  0xd7, 0xf0, 0xf2};
++  case UISettings::MenuAccent::GREY:
++    return {90, 100, 115,  70, 80, 95,    0xe4, 0xe7, 0xec};
++
++  case UISettings::MenuAccent::GREEN:
++  case UISettings::MenuAccent::ORANGE:
++  case UISettings::MenuAccent::RED:
++    /* Warnfarben: nicht mehr waehlbar. Alte Profile fallen hier auf den
++       Standard, statt dass sich die gespeicherten Zahlen verschieben. */
++  case UISettings::MenuAccent::CYAN:
++    break;
++  }
++
++  /* CYAN (Standard): 10/90/115 haelt 7,7:1 gegen Weiss und damit auch bei
++     praller Sonne die AAA-Schwelle; gedrueckt eine Stufe dunkler, damit der
++     Zustand auch dann noch unterscheidbar bleibt. */
++  return {10, 90, 115,   7, 70, 90,   0xd9, 0xed, 0xf3};
++}
+--- a/src/Renderer/WaypointRendererSettings.hpp
++++ b/src/Renderer/WaypointRendererSettings.hpp
+@@ -55,6 +55,12 @@
+ 
+   int landable_rendering_scale;
+ 
++  /** Zuschaltbarer Aussenlandefeld-Layer (Eigentümer 11.07.): Aussenlandefelder
++      (Waypoint::Type::OUTLANDING, z.B. Landewiesen) nur anzeigen, wenn true --
++      so bleibt die Karte normal entrumpelt und man blendet sie bei Bedarf ein.
++      Echte Flugplaetze (AIRFIELD) sind davon unberuehrt. */
++  bool show_outlanding;
++
+   void SetDefaults() noexcept {
+     display_text_type = DisplayTextType::FIRST_FIVE;
+     arrival_height_display = ArrivalHeightDisplay::GLIDE;
+@@ -65,6 +71,9 @@
+     vector_landable_rendering = true;
+     scale_runway_length = false;
+     landable_rendering_scale = 100;
++    show_outlanding = false;   // "zuschaltbar": Aussenlandefelder standardmaessig
++                               // AUS (entrumpelt), per Menue-Toggle einblenden.
++                               // Flugplaetze bleiben immer sichtbar.
+   }
+ 
+   void LoadFromProfile() noexcept;

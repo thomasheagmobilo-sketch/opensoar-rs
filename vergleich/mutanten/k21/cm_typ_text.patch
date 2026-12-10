@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.625527042 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.625681751 +0100
+@@ -136,7 +136,7 @@
+                     }
+                 }
+                 b"label" => {}
+-                _ => log(logs, &[b"Invalid type: ", &self.type_, b" at ", &ln]),
++                _ => log(logs, &[b"Invalid type ", &self.type_, b" at ", &ln]),
+             }
+         }
+     }

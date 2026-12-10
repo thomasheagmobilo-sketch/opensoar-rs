@@ -1,0 +1,13 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -240,8 +240,8 @@
+                 rc.left = make_left_column(w, h, &mut pos[0..4], rc.left, rc.top, rc.bottom);
+                 rc.left = make_left_column(w, h, &mut pos[4..8], rc.left, rc.top, rc.bottom);
+             } else {
+-                rc.top = make_top_row(w, h, &mut pos[0..4], rc.left, right, rc.top);
+-                rc.top = make_top_row(w, h, &mut pos[4..8], rc.left, right, rc.top);
++                rc.top = make_top_row(w, h, &mut pos[0..4], rc.left, rc.right, rc.top);
++                rc.top = make_top_row(w, h, &mut pos[4..8], rc.left, rc.right, rc.top);
+             }
+         }
+         G::Left6Right3Vario => {

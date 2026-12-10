@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..7b57a40 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -34,7 +34,7 @@ impl RateLimiter {
+             return;
+         }
+ 
+-        let mut schedule = self.delay;
++        let mut schedule = 0;
+         let elapsed = self.clock.elapsed(now);
+         if elapsed >= 0 && elapsed < self.period {
+             schedule += self.period - elapsed;

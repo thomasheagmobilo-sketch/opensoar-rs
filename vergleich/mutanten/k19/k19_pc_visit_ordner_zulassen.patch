@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.564081636 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.564473137 +0100
+@@ -248,7 +248,7 @@
+         let Ok(st) = std::fs::metadata(path_of(&full)) else {
+             continue;
+         };
+-        if st.is_file() && fnmatch_casefold(filter, &name) {
++        if fnmatch_casefold(filter, &name) {
+             out.push((full, name));
+         }
+     }

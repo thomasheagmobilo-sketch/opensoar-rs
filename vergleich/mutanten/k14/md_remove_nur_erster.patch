@@ -1,0 +1,15 @@
+diff --git a/device_drivers/src/multiple_devices.rs b/device_drivers/src/multiple_devices.rs
+index 66009df..341ee75 100644
+--- a/device_drivers/src/multiple_devices.rs
++++ b/device_drivers/src/multiple_devices.rs
+@@ -172,7 +172,9 @@ impl<D: DeviceDescriptor> MultipleDevices<D> {
+ 
+     /// RemovePortListener: std::list::remove entfernt ALLE Einträge mit dieser Kennung.
+     pub fn remove_port_listener(&mut self, id: usize) {
+-        self.listeners.retain(|(i, _)| *i != id);
++        if let Some(p) = self.listeners.iter().position(|(i, _)| *i == id) {
++            self.listeners.remove(p);
++        }
+     }
+ 
+     /// PortListener::PortStateChanged

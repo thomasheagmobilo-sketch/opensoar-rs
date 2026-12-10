@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -614,7 +614,7 @@
+     }
+ 
+     pub fn expire(&mut self, before: i64) {
+-        while self.list.back().is_some_and(|t| t.time < before) {
++        while self.list.back().is_some_and(|t| t.time <= before) {
+             self.list.pop_back();
+         }
+     }

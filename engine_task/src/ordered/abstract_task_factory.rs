@@ -11,145 +11,34 @@
 
 use super::ordered_task::OrderedTask;
 use super::ordered_task_point::OrderedTaskPoint;
-use super::task_factory::{self, get_type, TaskFactoryConstraints};
+use super::task_factory::{self, TaskFactoryConstraints, get_type};
 use super::task_factory_type::TaskFactoryType;
 use super::task_point_factory_type::TaskPointFactoryType as T;
 use super::validation_error::{TaskValidationErrorSet, TaskValidationErrorType};
 use crate::observation_zones::{
-    AnnularSectorZone, CylinderZone, KeyholeZone, LineSectorZone, ObservationZonePoint,
-    SectorZone, Shape, SymmetricSectorZone,
+    AnnularSectorZone, CylinderZone, KeyholeZone, LineSectorZone, ObservationZonePoint, SectorZone,
+    Shape, SymmetricSectorZone,
 };
 use crate::points::TaskPointType;
 use crate::waypoint::WaypointPtr;
 use math_core::Angle;
 use std::rc::Rc;
 
-/// `LegalPointSet` (Bitmenge ueber `TaskPointFactoryType`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub struct LegalPointSet(pub u32);
-
-impl LegalPointSet {
-    pub const fn of(list: &[T]) -> Self {
-        let mut m = 0u32;
-        let mut i = 0;
-        while i < list.len() {
-            m |= 1u32 << (list[i] as u32);
-            i += 1;
-        }
-        Self(m)
-    }
-    pub fn contains(&self, t: T) -> bool {
-        self.0 & (1u32 << (t as u32)) != 0
-    }
-    pub fn is_empty(&self) -> bool {
-        self.0 == 0
-    }
-    pub fn unchecked_first(&self) -> T {
-        from_index(self.0.trailing_zeros())
-    }
-    pub fn union(self, o: Self) -> Self {
-        Self(self.0 | o.0)
-    }
-}
-
-const ALL_TYPES: [T; 19] = [
-    T::START_SECTOR,
-    T::START_LINE,
-    T::START_CYLINDER,
-    T::FAI_SECTOR,
-    T::CUSTOM_KEYHOLE,
-    T::DAEC_KEYHOLE,
-    T::BGAFIXEDCOURSE_SECTOR,
-    T::BGAENHANCEDOPTION_SECTOR,
-    T::AST_CYLINDER,
-    T::MAT_CYLINDER,
-    T::AAT_CYLINDER,
-    T::AAT_SEGMENT,
-    T::FINISH_SECTOR,
-    T::FINISH_LINE,
-    T::FINISH_CYLINDER,
-    T::START_BGA,
-    T::AAT_ANNULAR_SECTOR,
-    T::SYMMETRIC_QUADRANT,
-    T::AAT_KEYHOLE,
-];
-
-fn from_index(i: u32) -> T {
-    ALL_TYPES[i as usize]
-}
-
-const RT_START: LegalPointSet =
-    LegalPointSet::of(&[T::START_LINE, T::START_CYLINDER, T::START_SECTOR, T::START_BGA]);
-const RT_FINISH: LegalPointSet =
-    LegalPointSet::of(&[T::FINISH_LINE, T::FINISH_CYLINDER, T::FINISH_SECTOR]);
+pub use crate::factory::legal_point_set::LegalPointSet;
 
 /// `start_types` der jeweiligen Fabrik.
 pub fn start_types(k: TaskFactoryType) -> LegalPointSet {
-    match k {
-        TaskFactoryType::RACING | TaskFactoryType::AAT => RT_START,
-        TaskFactoryType::FAI_GENERAL
-        | TaskFactoryType::FAI_TRIANGLE
-        | TaskFactoryType::FAI_OR
-        | TaskFactoryType::FAI_GOAL => LegalPointSet::of(&[T::START_SECTOR, T::START_LINE]),
-        TaskFactoryType::MAT | TaskFactoryType::TOURING => LegalPointSet::of(&[T::START_CYLINDER]),
-        TaskFactoryType::MIXED | TaskFactoryType::COUNT => {
-            LegalPointSet::of(&[T::START_LINE, T::START_CYLINDER, T::START_BGA, T::START_SECTOR])
-        }
-    }
+    crate::factory::create::factory_parts(k).1
 }
 
 /// `intermediate_types` der jeweiligen Fabrik.
 pub fn intermediate_types(k: TaskFactoryType) -> LegalPointSet {
-    match k {
-        TaskFactoryType::RACING => LegalPointSet::of(&[
-            T::AST_CYLINDER,
-            T::CUSTOM_KEYHOLE,
-            T::DAEC_KEYHOLE,
-            T::BGAFIXEDCOURSE_SECTOR,
-            T::BGAENHANCEDOPTION_SECTOR,
-            T::FAI_SECTOR,
-            T::SYMMETRIC_QUADRANT,
-        ]),
-        TaskFactoryType::AAT => LegalPointSet::of(&[
-            T::AAT_CYLINDER,
-            T::AAT_SEGMENT,
-            T::AAT_ANNULAR_SECTOR,
-            T::AAT_KEYHOLE,
-        ]),
-        TaskFactoryType::FAI_GENERAL
-        | TaskFactoryType::FAI_TRIANGLE
-        | TaskFactoryType::FAI_OR
-        | TaskFactoryType::FAI_GOAL => LegalPointSet::of(&[T::FAI_SECTOR, T::AST_CYLINDER]),
-        TaskFactoryType::MAT => LegalPointSet::of(&[T::MAT_CYLINDER]),
-        TaskFactoryType::MIXED => LegalPointSet::of(&[
-            T::FAI_SECTOR,
-            T::AST_CYLINDER,
-            T::AAT_CYLINDER,
-            T::AAT_SEGMENT,
-            T::AAT_ANNULAR_SECTOR,
-            T::CUSTOM_KEYHOLE,
-            T::DAEC_KEYHOLE,
-            T::BGAFIXEDCOURSE_SECTOR,
-            T::BGAENHANCEDOPTION_SECTOR,
-        ]),
-        TaskFactoryType::TOURING | TaskFactoryType::COUNT => LegalPointSet::of(&[T::FAI_SECTOR]),
-    }
+    crate::factory::create::factory_parts(k).2
 }
 
 /// `finish_types` der jeweiligen Fabrik.
 pub fn finish_types(k: TaskFactoryType) -> LegalPointSet {
-    match k {
-        TaskFactoryType::RACING | TaskFactoryType::AAT => RT_FINISH,
-        TaskFactoryType::FAI_GENERAL
-        | TaskFactoryType::FAI_TRIANGLE
-        | TaskFactoryType::FAI_OR
-        | TaskFactoryType::FAI_GOAL => LegalPointSet::of(&[T::FINISH_SECTOR, T::FINISH_LINE]),
-        TaskFactoryType::MAT => LegalPointSet::of(&[T::FINISH_LINE, T::FINISH_CYLINDER]),
-        TaskFactoryType::MIXED => {
-            LegalPointSet::of(&[T::FINISH_SECTOR, T::FINISH_LINE, T::FINISH_CYLINDER])
-        }
-        TaskFactoryType::TOURING | TaskFactoryType::COUNT => LegalPointSet::of(&[T::FINISH_CYLINDER]),
-    }
+    crate::factory::create::factory_parts(k).3
 }
 
 /// `LegalAbstractPointType`.
@@ -203,15 +92,35 @@ pub fn get_oz_size(oz: &dyn ObservationZonePoint) -> f64 {
 /// `AbstractTaskFactory` (mit den Ueberschreibungen der konkreten Fabriken).
 pub struct TaskFactory<'a> {
     pub task: &'a mut OrderedTask,
+    /// `CreateTaskFactory(type, task, ..)` darf eine Fabrik liefern, deren Typ vom
+    /// Typ der Aufgabe abweicht; `None` = Typ der Aufgabe.
+    forced: Option<TaskFactoryType>,
 }
 
 impl<'a> TaskFactory<'a> {
     pub fn new(task: &'a mut OrderedTask) -> Self {
-        Self { task }
+        Self { task, forced: None }
+    }
+
+    /// Fabrik eines bestimmten Typs fuer `task` (`CreateTaskFactory`).
+    pub fn with_type(task: &'a mut OrderedTask, kind: TaskFactoryType) -> Self {
+        Self {
+            task,
+            forced: Some(kind),
+        }
     }
 
     fn kind(&self) -> TaskFactoryType {
-        self.task.get_factory_type()
+        self.forced.unwrap_or_else(|| self.task.get_factory_type())
+    }
+
+    /// `UpdateOrderedTaskSettings` der Fabrik.
+    pub fn update_ordered_task_settings(&self, to: &mut super::settings::OrderedTaskSettings) {
+        task_factory::update_ordered_task_settings(self.kind(), to);
+    }
+
+    pub fn kind_of(&self) -> TaskFactoryType {
+        self.kind()
     }
 
     pub fn constraints(&self) -> TaskFactoryConstraints {
@@ -237,7 +146,11 @@ impl<'a> TaskFactory<'a> {
         t
     }
     pub fn get_default_intermediate_type(&self) -> T {
-        let mut t = self.task.get_task_behaviour().sector_defaults.turnpoint_type;
+        let mut t = self
+            .task
+            .get_task_behaviour()
+            .sector_defaults
+            .turnpoint_type;
         let set = intermediate_types(self.kind());
         if !set.contains(t) && !set.is_empty() {
             t = set.unchecked_first();
@@ -256,11 +169,9 @@ impl<'a> TaskFactory<'a> {
     // ---- Punkterzeugung ----
 
     /// `GetPointDefaultSizes` (FAI-Fabriken ueberschreiben).
-    fn point_default_sizes(&self, sr: &mut f64, tr: &mut f64, fr: &mut f64) {
+    pub fn get_point_default_sizes(&self, sr: &mut f64, tr: &mut f64, fr: &mut f64) {
         if is_fai_kind(self.kind()) {
-            *tr = 500.0;
-            *sr = 1000.0;
-            *fr = 1000.0;
+            (*sr, *tr, *fr) = crate::factory::fai_task_factory::get_point_default_sizes();
             return;
         }
         let d = self.task.get_task_behaviour().sector_defaults;
@@ -275,7 +186,11 @@ impl<'a> TaskFactory<'a> {
         }
     }
 
-    pub fn create_start_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    pub fn create_start_oz(
+        &self,
+        oz: Box<dyn ObservationZonePoint>,
+        wp: WaypointPtr,
+    ) -> Rc<OrderedTaskPoint> {
         let p = OrderedTaskPoint::new(
             TaskPointType::START,
             oz,
@@ -287,7 +202,12 @@ impl<'a> TaskFactory<'a> {
         p
     }
 
-    fn create_finish_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_finish_oz(
+        &self,
+        oz: Box<dyn ObservationZonePoint>,
+        wp: WaypointPtr,
+    ) -> Rc<OrderedTaskPoint> {
         let p = OrderedTaskPoint::new(
             TaskPointType::FINISH,
             oz,
@@ -299,11 +219,21 @@ impl<'a> TaskFactory<'a> {
         p
     }
 
-    fn create_aat_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_aat_oz(
+        &self,
+        oz: Box<dyn ObservationZonePoint>,
+        wp: WaypointPtr,
+    ) -> Rc<OrderedTaskPoint> {
         OrderedTaskPoint::new_aat(oz, wp, self.task.get_task_behaviour())
     }
 
-    fn create_ast_oz(&self, oz: Box<dyn ObservationZonePoint>, wp: WaypointPtr) -> Rc<OrderedTaskPoint> {
+    /// k2d: oeffentlich, weil die Task-Dateileser (XCTrack, tsk, cup) `CreateFinish/AATPoint/ASTPoint(oz, wp)` des Originals brauchen
+    pub fn create_ast_oz(
+        &self,
+        oz: Box<dyn ObservationZonePoint>,
+        wp: WaypointPtr,
+    ) -> Rc<OrderedTaskPoint> {
         OrderedTaskPoint::new_ast(oz, wp, self.task.get_task_behaviour(), false)
     }
 
@@ -316,13 +246,12 @@ impl<'a> TaskFactory<'a> {
         mut tr: f64,
         mut fr: f64,
     ) -> Rc<OrderedTaskPoint> {
-        self.point_default_sizes(&mut sr, &mut tr, &mut fr);
+        self.get_point_default_sizes(&mut sr, &mut tr, &mut fr);
         let loc = wp.location;
         match t {
-            T::START_SECTOR => self.create_start_oz(
-                SymmetricSectorZone::create_fai_sector_zone(loc, false),
-                wp,
-            ),
+            T::START_SECTOR => {
+                self.create_start_oz(SymmetricSectorZone::create_fai_sector_zone(loc, false), wp)
+            }
             T::START_LINE => self.create_start_oz(Box::new(LineSectorZone::new(loc, sr)), wp),
             T::START_CYLINDER => self.create_start_oz(Box::new(CylinderZone::new(loc, sr)), wp),
             T::START_BGA => {
@@ -346,12 +275,15 @@ impl<'a> TaskFactory<'a> {
                 self.create_ast_oz(KeyholeZone::create_bga_enhanced_option_zone(loc), wp)
             }
             T::AST_CYLINDER => self.create_ast_oz(Box::new(CylinderZone::new(loc, tr)), wp),
-            T::MAT_CYLINDER => {
-                self.create_aat_oz(CylinderZone::create_mat_cylinder_zone(loc), wp)
-            }
+            T::MAT_CYLINDER => self.create_aat_oz(CylinderZone::create_mat_cylinder_zone(loc), wp),
             T::AAT_CYLINDER => self.create_aat_oz(Box::new(CylinderZone::new(loc, tr)), wp),
             T::AAT_SEGMENT => self.create_aat_oz(
-                Box::new(SectorZone::new(loc, tr, Angle::zero(), Angle::full_circle())),
+                Box::new(SectorZone::new(
+                    loc,
+                    tr,
+                    Angle::zero(),
+                    Angle::full_circle(),
+                )),
                 wp,
             ),
             T::AAT_ANNULAR_SECTOR => self.create_aat_oz(
@@ -368,10 +300,9 @@ impl<'a> TaskFactory<'a> {
                 KeyholeZone::create_custom_keyhole_zone(loc, tr, Angle::quarter_circle()),
                 wp,
             ),
-            T::FINISH_SECTOR => self.create_finish_oz(
-                SymmetricSectorZone::create_fai_sector_zone(loc, false),
-                wp,
-            ),
+            T::FINISH_SECTOR => {
+                self.create_finish_oz(SymmetricSectorZone::create_fai_sector_zone(loc, false), wp)
+            }
             T::FINISH_LINE => self.create_finish_oz(Box::new(LineSectorZone::new(loc, fr)), wp),
             T::FINISH_CYLINDER | T::COUNT => {
                 self.create_finish_oz(Box::new(CylinderZone::new(loc, fr)), wp)
@@ -462,63 +393,28 @@ impl<'a> TaskFactory<'a> {
     /// `GetMutatedPointType` mit den Ueberschreibungen von RT, AAT, FAI und MAT.
     pub fn get_mutated_point_type(&self, tp: &OrderedTaskPoint) -> T {
         let oldtype = get_type(tp);
-        let mut newtype = oldtype;
         match self.kind() {
-            TaskFactoryType::RACING => match oldtype {
-                T::AAT_KEYHOLE => newtype = T::CUSTOM_KEYHOLE,
-                T::AAT_SEGMENT | T::AAT_ANNULAR_SECTOR | T::MAT_CYLINDER | T::AAT_CYLINDER => {
-                    newtype = T::AST_CYLINDER
-                }
-                _ => {}
-            },
-            TaskFactoryType::AAT => match oldtype {
-                T::CUSTOM_KEYHOLE
-                | T::DAEC_KEYHOLE
-                | T::BGAFIXEDCOURSE_SECTOR
-                | T::BGAENHANCEDOPTION_SECTOR => newtype = self.base_mutated_point_type(tp),
-                T::FAI_SECTOR | T::SYMMETRIC_QUADRANT | T::AST_CYLINDER | T::MAT_CYLINDER => {
-                    newtype = T::AAT_CYLINDER
-                }
-                _ => {}
-            },
+            TaskFactoryType::RACING => {
+                crate::factory::rt_task_factory::get_mutated_point_type(oldtype)
+            }
+            TaskFactoryType::AAT => {
+                crate::factory::aat_task_factory::get_mutated_point_type(oldtype, || {
+                    self.base_mutated_point_type(tp)
+                })
+            }
             TaskFactoryType::FAI_GENERAL
             | TaskFactoryType::FAI_TRIANGLE
             | TaskFactoryType::FAI_OR
-            | TaskFactoryType::FAI_GOAL => match oldtype {
-                T::START_CYLINDER | T::START_BGA => newtype = T::START_SECTOR,
-                T::AAT_KEYHOLE
-                | T::CUSTOM_KEYHOLE
-                | T::DAEC_KEYHOLE
-                | T::BGAFIXEDCOURSE_SECTOR
-                | T::BGAENHANCEDOPTION_SECTOR
-                | T::AAT_ANNULAR_SECTOR
-                | T::AAT_SEGMENT
-                | T::SYMMETRIC_QUADRANT => newtype = T::FAI_SECTOR,
-                T::FINISH_CYLINDER => newtype = T::FINISH_SECTOR,
-                T::AAT_CYLINDER | T::MAT_CYLINDER => newtype = T::AST_CYLINDER,
-                _ => {}
-            },
-            TaskFactoryType::MAT => match oldtype {
-                T::START_LINE | T::START_BGA | T::START_SECTOR => newtype = T::START_CYLINDER,
-                T::FINISH_SECTOR => newtype = T::FINISH_CYLINDER,
-                T::CUSTOM_KEYHOLE
-                | T::DAEC_KEYHOLE
-                | T::BGAFIXEDCOURSE_SECTOR
-                | T::BGAENHANCEDOPTION_SECTOR
-                | T::FAI_SECTOR
-                | T::AST_CYLINDER
-                | T::AAT_SEGMENT
-                | T::AAT_CYLINDER
-                | T::AAT_ANNULAR_SECTOR
-                | T::AAT_KEYHOLE
-                | T::SYMMETRIC_QUADRANT => newtype = T::MAT_CYLINDER,
-                _ => {}
-            },
+            | TaskFactoryType::FAI_GOAL => {
+                crate::factory::fai_task_factory::get_mutated_point_type(oldtype)
+            }
+            TaskFactoryType::MAT => {
+                crate::factory::mat_task_factory::get_mutated_point_type(oldtype)
+            }
             TaskFactoryType::MIXED | TaskFactoryType::TOURING | TaskFactoryType::COUNT => {
-                newtype = self.base_mutated_point_type(tp)
+                self.base_mutated_point_type(tp)
             }
         }
-        newtype
     }
 
     // ---- Positionslogik ----
@@ -658,7 +554,11 @@ impl<'a> TaskFactory<'a> {
             if self.task.has_finish() {
                 let n = self.task.task_size();
                 let sp = self
-                    .create_intermediate(self.task.get_task_point((n - 1) as usize).get_waypoint_ptr())
+                    .create_intermediate(
+                        self.task
+                            .get_task_point((n - 1) as usize)
+                            .get_waypoint_ptr(),
+                    )
                     .unwrap();
                 self.task.replace(&sp, n - 1);
             }
@@ -729,8 +629,7 @@ impl<'a> TaskFactory<'a> {
                     .create_start(self.task.get_task_point(1).get_waypoint_ptr())
                     .unwrap();
                 return self.task.remove(0) && self.task.replace(&sp, 0);
-            } else if self.is_position_finish(position - 1)
-                && position + 1 == self.task.task_size()
+            } else if self.is_position_finish(position - 1) && position + 1 == self.task.task_size()
             {
                 let sp = self
                     .create_finish(
@@ -844,7 +743,8 @@ impl<'a> TaskFactory<'a> {
         }
         let mut changed = false;
         if self.constraints().is_closed && !self.is_closed() {
-            let is_finish = self.task.get_point((n - 1) as usize).get_type() == TaskPointType::FINISH;
+            let is_finish =
+                self.task.get_point((n - 1) as usize).get_type() == TaskPointType::FINISH;
             if is_finish {
                 let fp = self
                     .create_finish(self.task.get_point(0).get_waypoint_ptr())

@@ -1,0 +1,13 @@
+diff --git a/fluglogger/src/logger_impl.rs b/fluglogger/src/logger_impl.rs
+index a050f4a..30d4cd7 100644
+--- a/fluglogger/src/logger_impl.rs
++++ b/fluglogger/src/logger_impl.rs
+@@ -29,7 +29,7 @@ use crate::ring_buffer::OverwritingRingBuffer;
+ use crate::settings::LoggerSettings;
+ 
+ /// Puffergröße (s) der vor dem Start aufgezeichneten Punkte
+-pub const PRETAKEOFF_BUFFER_MAX: usize = 60;
++pub const PRETAKEOFF_BUFFER_MAX: usize = 59;
+ 
+ /// Vom Aufrufer vorgegebene Umgebung.
+ #[derive(Clone, Debug)]

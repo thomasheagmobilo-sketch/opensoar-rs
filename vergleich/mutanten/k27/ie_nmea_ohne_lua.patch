@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..97bf16f 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -273,7 +273,7 @@ impl<H: InputHost> InputEvents<H> {
+             self.process_go(event_id as u32);
+             return true;
+         }
+-        self.host.lua_fire_nmea_event(ne_id)
++        false
+     }
+ 
+     /// `processGlideComputer_real()`

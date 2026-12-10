@@ -1,0 +1,12 @@
+diff --git a/engine_task/src/factory/mat_task_factory.rs b/engine_task/src/factory/mat_task_factory.rs
+index 1effc5b..b61772a 100644
+--- a/engine_task/src/factory/mat_task_factory.rs
++++ b/engine_task/src/factory/mat_task_factory.rs
+@@ -15,7 +15,6 @@ pub const MAT_FINISH_TYPES: LegalPointSet =
+ /// `MatTaskFactory::GetMutatedPointType`.
+ pub fn get_mutated_point_type(oldtype: T) -> T {
+     match oldtype {
+-        T::FINISH_SECTOR => T::FINISH_CYLINDER,
+         T::START_LINE | T::START_BGA | T::START_SECTOR => T::START_CYLINDER,
+         T::CUSTOM_KEYHOLE
+         | T::DAEC_KEYHOLE

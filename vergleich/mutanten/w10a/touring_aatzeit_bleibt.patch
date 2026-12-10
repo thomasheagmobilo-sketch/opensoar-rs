@@ -1,0 +1,12 @@
+diff --git a/engine_task/src/factory/touring_task_factory.rs b/engine_task/src/factory/touring_task_factory.rs
+index 086415c..5e67ccb 100644
+--- a/engine_task/src/factory/touring_task_factory.rs
++++ b/engine_task/src/factory/touring_task_factory.rs
+@@ -15,7 +15,6 @@ pub const TOURING_FINISH_TYPES: LegalPointSet = LegalPointSet::of(&[T::FINISH_CY
+ 
+ /// `TouringTaskFactory::UpdateOrderedTaskSettings` (nach der Basisversion).
+ pub fn update_ordered_task_settings(to: &mut OrderedTaskSettings) {
+-    to.aat_min_time = 0.0;
+     to.start_constraints.max_speed = 0.0;
+     to.start_constraints.max_height = 0;
+     to.start_constraints.max_height_ref = AltitudeReference::AGL;

@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.529856513 +0100
++++ b/oberflaeche/src/ballast_dump_manager.rs	2026-12-08 05:55:49.530052180 +0100
+@@ -44,7 +44,6 @@
+     pub fn update(&mut self, glide_polar: &mut GlidePolar, dump_time: u32, now: i64) -> bool {
+         // wir kennen die Durchflussrate nicht
+         if dump_time == 0 {
+-            self.stop();
+             return false;
+         }
+ 

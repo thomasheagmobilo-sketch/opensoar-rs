@@ -1,0 +1,150 @@
+diff --git a/src/Look/AirspaceLook.cpp b/src/Look/AirspaceLook.cpp
+index c596d3a2ab..77d037854b 100644
+--- a/src/Look/AirspaceLook.cpp
++++ b/src/Look/AirspaceLook.cpp
+@@ -4,6 +4,8 @@
+ #include "Look/AirspaceLook.hpp"
+ #include "Screen/Layout.hpp"
+ #include "Renderer/AirspaceRendererSettings.hpp"
++#include "Airspace/AirspaceClass.hpp"
++#include "ui/canvas/Color.hpp"
+ #include "Resources.hpp"
+ #include "util/Macros.hpp"
+ 
+@@ -45,6 +47,14 @@ AirspaceClassLook::Initialise(const AirspaceClassRendererSettings &settings)
+ void
+ AirspaceLook::Reinitialise(const AirspaceRendererSettings &settings)
+ {
++  // The CoPilot palette lives in AirspaceRendererSettings::SetDefaults, so
++  // Initialise() yields the CoPilot look on default installs while a user's
++  // configured colours still win. The control/restricted family (CTR, R, P, D,
++  // ATZ) is drawn dashed by AirspaceRendererGL::DrawDashedOutline/Circle, which
++  // walks the outline and paints ON segments with the SOLID border_pen -- so we
++  // must NOT hand it a DASH2 pen (that made GL's dashed_shader dash the ON
++  // segments a second time = a broken double-dash, and cost a shader switch per
++  // segment). Keeping the solid pen from Initialise is both correct and faster.
+   for (unsigned i = 0; i < AIRSPACECLASSCOUNT; ++i)
+     classes[i].Initialise(settings.classes[i]);
+ }
+diff --git a/src/Renderer/AirspaceRendererSettings.cpp b/src/Renderer/AirspaceRendererSettings.cpp
+index aec0944a05..9434aa369f 100644
+--- a/src/Renderer/AirspaceRendererSettings.cpp
++++ b/src/Renderer/AirspaceRendererSettings.cpp
+@@ -29,7 +29,7 @@ AirspaceRendererSettings::SetDefaults()
+ #endif
+ 
+   fill_mode = FillMode::DEFAULT;
+-  label_selection = LabelSelection::NONE;
++  label_selection = LabelSelection::ALL;  // Redesign Stufe 2: Randbeschriftung an (Grenzen + Frequenz)
+ 
+   for (auto it = classes; it != classes + AIRSPACECLASSCOUNT; ++it)
+     it->SetDefaults();
+@@ -87,52 +87,65 @@ AirspaceRendererSettings::SetDefaults()
+   // classes[AIRSPACECLASSCOUNT].brush = 3; is not a class!
+ #endif
+ 
++  // WeGlide CoPilot-style WARM severity ramp (replaces XCSoar's blue/red
++  // full-spectrum): red = high-severity / restrictive (A, CTR, restricted,
++  // prohibited, danger), orange shades = the control classes B/C/D, yellow =
++  // glider-relevant (wave, gliding sector, FIS). Border shares the hue; the GL
++  // renderer fills it at a low alpha, like CoPilot's faint fills.
++  constexpr RGB8Color AS_RED_A{197, 40, 40};      // class A
++  constexpr RGB8Color AS_RED{192, 40, 40};        // CTR / restricted / danger
++  constexpr RGB8Color AS_ORANGE_B{192, 80, 40};   // class B / mandatory zones
++  constexpr RGB8Color AS_ORANGE_C{192, 120, 40};  // class C
++  constexpr RGB8Color AS_ORANGE_D{192, 160, 40};  // class D / TMA / control
++  constexpr RGB8Color AS_YELLOW{255, 233, 34};    // wave / gliding
++  constexpr RGB8Color AS_FIS{255, 196, 34};       // FIS / information
++
+   classes[OTHER].SetColors(RGB8_MAGENTA);
+-  classes[RESTRICTED].SetColors(RGB8_RED);
+-  classes[PROHIBITED].SetColors(RGB8_RED);
+-  classes[DANGER].SetColors(RGB8_RED);
+-  classes[CLASSA].SetColors(RGB8_RED);
+-  classes[CLASSB].SetColors(RGB8_BLUE);
+-  classes[CLASSC].SetColors(RGB8_BLUE);
+-  classes[CLASSD].SetColors(RGB8_BLUE);
+-  classes[NOGLIDER].SetColors(RGB8_RED);
+-  classes[CTR].SetColors(RGB8_BLUE);
+-  classes[WAVE].SetColors(RGB8_YELLOW.Darken());
+-  classes[AATASK].SetColors(HasColors() ? RGB8_YELLOW : RGB8_MAGENTA);
+-  classes[CLASSE].SetColors(RGB8_BLUE);
+-  classes[CLASSF].SetColors(RGB8_BLUE);
+-  classes[TMZ].SetColors(RGB8_GRAYISH_VIOLET);
++  classes[RESTRICTED].SetColors(AS_RED);
++  classes[PROHIBITED].SetColors(AS_RED);
++  classes[DANGER].SetColors(AS_RED);
++  classes[CLASSA].SetColors(AS_RED_A);
++  classes[CLASSB].SetColors(AS_ORANGE_B);
++  classes[CLASSC].SetColors(AS_ORANGE_C);
++  classes[CLASSD].SetColors(AS_ORANGE_D);
++  classes[NOGLIDER].SetColors(AS_RED);
++  classes[CTR].SetColors(AS_RED);
++  classes[WAVE].SetColors(AS_YELLOW);
++  classes[AATASK].SetColors(HasColors() ? AS_YELLOW : RGB8_MAGENTA);
++  classes[CLASSE].SetColors(AS_ORANGE_D);
++  classes[CLASSF].SetColors(AS_ORANGE_D);
++  classes[TMZ].SetColors(AS_ORANGE_B);
+   classes[CLASSG].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[MATZ].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[RMZ].SetColors(RGB8_GRAYISH_VIOLET);
++  classes[MATZ].SetColors(AS_ORANGE_B);
++  classes[RMZ].SetColors(AS_ORANGE_B);
+   classes[UNCLASSIFIED].SetColors(RGB8_MAGENTA.Darken());
+-  classes[TMA].SetColors(RGB8_BLUE);
+-  classes[TRA].SetColors(RGB8_RED);
+-  classes[TSA].SetColors(RGB8_RED);
+-  classes[FIR].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[UIR].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[ADIZ].SetColors(RGB8_RED);
+-  classes[ATZ].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[AWY].SetColors(RGB8_BLUE);
++  classes[TMA].SetColors(AS_ORANGE_D);
++  classes[TRA].SetColors(AS_RED);
++  classes[TSA].SetColors(AS_RED);
++  classes[FIR].SetColors(AS_FIS);
++  classes[UIR].SetColors(AS_FIS);
++  classes[ADIZ].SetColors(AS_RED);
++  classes[ATZ].SetColors(AS_RED);
++  classes[AWY].SetColors(AS_ORANGE_D);
+   classes[MTR].SetColors(RGB8_LIGHT_GRAY);
+-  classes[ALERT].SetColors(RGB8_DARK_GRAY);
+-  classes[WARNING].SetColors(RGB8_DARK_GRAY);
+-  classes[PROTECTED].SetColors(RGB8_GREEN.Darken());
+-  classes[HTZ].SetColors(RGB8_GREEN.Darken());
+-  classes[GLIDING_SECTOR].SetColors(RGB8_GREEN.Darken());
+-  classes[TRP].SetColors(RGB8_RED);
+-  classes[TIZ].SetColors(RGB8_DARK_GRAY);
+-  classes[TIA].SetColors(RGB8_DARK_GRAY);
+-  classes[MTA].SetColors(RGB8_DARK_GRAY);
+-  classes[CTA].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[ACC_SECTOR].SetColors(RGB8_GRAYISH_VIOLET);
+-  classes[AERIAL_SPORTING_RECREATIONAL].SetColors(RGB8_RED.Darken());
+-  classes[OVERFLIGHT_RESTRICTION].SetColors(RGB8_RED);
+-  classes[MRT].SetColors(RGB8_RED);
+-  classes[TFR].SetColors(RGB8_RED);
+-  classes[VFR_SECTOR].SetColors(RGB8_BLUE);
+-  classes[FIS_SECTOR].SetColors(RGB8_BLUE);
+-  classes[LTA].SetColors(RGB8_BLUE);
+-  classes[UTA].SetColors(RGB8_BLUE);
++  classes[ALERT].SetColors(AS_FIS);
++  classes[WARNING].SetColors(AS_FIS);
++  classes[PROTECTED].SetColors(AS_YELLOW);
++  classes[HTZ].SetColors(AS_YELLOW);
++  classes[GLIDING_SECTOR].SetColors(AS_YELLOW);
++  classes[TRP].SetColors(AS_RED);
++  classes[TIZ].SetColors(AS_FIS);
++  classes[TIA].SetColors(AS_FIS);
++  classes[MTA].SetColors(AS_FIS);
++  classes[CTA].SetColors(AS_ORANGE_D);
++  classes[ACC_SECTOR].SetColors(AS_ORANGE_D);
++  classes[AERIAL_SPORTING_RECREATIONAL].SetColors(AS_YELLOW);
++  classes[OVERFLIGHT_RESTRICTION].SetColors(AS_RED);
++  classes[MRT].SetColors(AS_RED);
++  classes[TFR].SetColors(AS_RED);
++  classes[VFR_SECTOR].SetColors(AS_ORANGE_D);
++  classes[FIS_SECTOR].SetColors(AS_FIS);
++  classes[LTA].SetColors(AS_ORANGE_D);
++  classes[UTA].SetColors(AS_ORANGE_D);
+   // classes[AIRSPACECLASSCOUNT].SetColors(RGB8_MAGENTA); is not a class!
+ }

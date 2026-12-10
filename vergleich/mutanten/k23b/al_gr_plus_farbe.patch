@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -74,7 +74,7 @@
+     let gradient = angle_to_gradient(alternate.solution.destination_angle_ground());
+ 
+     if gradient < 0.0 {
+-        data.set_value_color(0);
++        data.set_value_color(2);
+         data.set_value(b"+++");
+         return;
+     }

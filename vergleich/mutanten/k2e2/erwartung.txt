@@ -1,0 +1,18 @@
+# k2e2-Gegenversuche (lokal gemessen 06.12.2026, N=2000): Rust-Seite von wegpunkte (io/Zip/Home/Save/Waypoint-Glue)
+progress_1000 k2e_io rot
+progress_eof_meldung k2e_io rot
+home_id_null k2e_glue rot
+home_radius k2e_glue rot
+home_teamcode_leer k2e_glue gleich bei leerer Liste liefert lookup_id ohnehin None, die Bedingung is_empty() ist logisch redundant (gemessen: 0 Abweichungen)
+home_terrain_text k2e_glue rot
+inflate_lbase k2e_io rot
+inflate_dbase k2e_io rot
+puffer_32767 k2e_io rot
+save_pfad_name k2e_glue rot
+save_wp_modus k2e_glue rot
+zip_offene_meldung k2e_io rot
+zip_compr_min255 k2e_io rot (4 Abweichungen, gemessen 07.12.2026)
+zip64_rootsize_i32 k2e_io rot (1 Abweichung)
+winpilot_richtung_370 k2b_wp rot (Rust-Absturz in runway.rs:39, Treiber bricht ab)
+# read_fehler_nach_open (Patch entfernt) gleichwertig: Original DetermineWaypointFileType faengt Lesefehler (catch(...) -> UNKNOWN); Rust liefert bei Fehler n=0, VerifyFormat("") scheitert ebenso (am Original WaypointFileType.cpp belegt), Zweig strukturell entfernt
+filter_start_typ k2b_wp rot (2 Abweichungen, gemessen 07.12.2026; Generator liest fl-Daten mit Kopf WP als WinPilot, dort Start/Ziel-Flags)

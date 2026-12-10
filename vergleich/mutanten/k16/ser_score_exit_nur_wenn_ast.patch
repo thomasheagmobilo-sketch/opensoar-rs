@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -119,7 +119,7 @@
+         data.with_oz(|z| serialise_oz(&mut *oz, z));
+     }
+ 
+-    if data.get_type() == TaskPointType::AST && data.get_score_exit() {
++    if data.get_score_exit() {
+         child.set_attribute_bool(b"score_exit", true);
+     }
+ }

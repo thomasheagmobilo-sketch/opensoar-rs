@@ -1,0 +1,5 @@
+# Wegsuche auf echter RasterMap (wege1): art nops wiederholungen einheiten [abzugsart]
+routegen 2000 1 2000
+route 2000 1 2000 routegen
+figen 20000 1 20000
+fi 20000 1 20000 figen

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_download.rs b/device_drivers/src/lx_eos_download.rs
+index 3659648..01f99cb 100644
+--- a/device_drivers/src/lx_eos_download.rs
++++ b/device_drivers/src/lx_eos_download.rs
+@@ -105,7 +105,7 @@ fn get_number_of_flights(port: &mut dyn Port, env: &mut dyn Env) -> PResult<u8>
+     // Read response (ACK byte already read)
+     let mut response = [0x06u8, 0, 0];
+     port.full_read_single(&mut response[1..], env, COMMUNICATION_TIMEOUT)?;
+-    if update_crc8(&response, 0xFF) != 0 {
++    if update_crc8(&response, 0xFE) != 0 {
+         return Err(runtime("Bad CRC"));
+     }
+     Ok(response[1])

@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/radio.rs
++++ b/infoboxen/src/content/radio.rs
+@@ -77,7 +77,7 @@
+ pub fn update_active_radio_frequency(data: &mut InfoBoxData, settings: &ComputerSettings) {
+     let r = &settings.radio;
+     data.set_value_color(3);
+-    update_frequency(data, r.active_frequency, &r.active_name);
++    update_frequency(data, r.standby_frequency, &r.standby_name);
+ }
+ 
+ /// InfoBoxContentStandbyRadioFrequency::Update

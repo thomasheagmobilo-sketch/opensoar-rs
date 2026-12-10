@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..df0121e 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -172,7 +172,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `FindMenuItemByEvent()`
+     pub fn find_menu_item_by_event(&self, mode: usize, overlay_mode: usize, event_id: u32) -> i32 {
+-        let overlay = if overlay_mode != MODE_DEFAULT { Some(&self.config.menus[overlay_mode]) } else { None };
++        let overlay = if true { Some(&self.config.menus[overlay_mode]) } else { None };
+         if let Some(o) = overlay {
+             let i = o.find_by_event(event_id);
+             if i >= 0 {
