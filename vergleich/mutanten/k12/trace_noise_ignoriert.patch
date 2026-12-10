@@ -1,0 +1,11 @@
+--- a/computer/src/trace_computer.rs	2026-12-07 08:10:13.225123466 +0100
++++ b/computer/src/trace_computer.rs	2026-12-07 08:10:13.225286217 +0100
+@@ -30,7 +30,7 @@
+     );
+     p.search_point = geo_core::SearchPoint::new(basic.location);
+     p.engine_noise_level =
+-        if basic.engine_noise_level_available.is_valid() { basic.engine_noise_level as u16 } else { 0 };
++        if basic.engine_noise_level_available.is_valid() { basic.engine_noise_level as u16 } else { basic.engine_noise_level as u16 };
+     p
+ }
+ 

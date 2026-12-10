@@ -125,7 +125,7 @@ impl AbortTask {
         }
         if (index as usize) < self.task_points.len() {
             self.base.active_task_point = index;
-            self.active_waypoint = self.task_points[index as usize].point.get_waypoint_ptr().id;
+            self.active_waypoint = self.task_points[index as usize].point.get_waypoint_ptr().id.get();
             self.base.stats.start.reset();
             self.base.force_full_update = true;
         }
@@ -246,7 +246,7 @@ impl AbortTask {
                 solution: top.solution.clone(),
             });
             let i = self.task_points.len() - 1;
-            if self.task_points[i].point.get_waypoint_ptr().id == self.active_waypoint {
+            if self.task_points[i].point.get_waypoint_ptr().id.get() == self.active_waypoint {
                 self.base.active_task_point = i as u32;
             }
         }
@@ -304,7 +304,7 @@ impl AbortTask {
 
         if !self.task_points.is_empty() {
             let task_point = &self.task_points[self.base.active_task_point as usize].point;
-            self.active_waypoint = task_point.get_waypoint_ptr().id;
+            self.active_waypoint = task_point.get_waypoint_ptr().id.get();
 
             if self.is_active && active_waypoint_on_entry != self.active_waypoint {
                 self.base.stats.start.reset();

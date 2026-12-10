@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..09b7bba 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -93,7 +93,7 @@ impl<P: Port> DumpPort<P> {
+             let n = src.len().min(0x10);
+             self.hex_dump_line(prefix, offset, &src[..n]);
+             src = &src[n..];
+-            offset += 0x10;
++            offset += 0x8;
+         }
+     }
+ }

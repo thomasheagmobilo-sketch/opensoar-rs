@@ -1,0 +1,10 @@
+--- a/computer/src/events.rs	2026-12-07 13:08:28.407441036 +0100
++++ b/computer/src/events.rs	2026-12-07 13:08:28.407924411 +0100
+@@ -186,6 +186,6 @@
+     }
+ 
+     pub fn on_computer_settings_update(&mut self, settings: &ComputerSettings) {
+-        self.enable_team = settings.team_code.team_flarm_id != 0 || settings.team_code.team_code.is_defined();
++        self.enable_team = settings.team_code.team_code.is_defined();
+     }
+ }

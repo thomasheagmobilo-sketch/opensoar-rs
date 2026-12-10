@@ -1,0 +1,74 @@
+# k21-Gegenversuche (N=2000): Eingabe (Parser, Config, Keys, Lookup, Defaults, Queue) und LineSplitter
+ip_bom_bleibt k21_input rot
+ip_utf8_ungeprueft k21_input rot
+ip_clear_jede_zeile k21_input rot
+ip_ohne_strip k21_input rot
+ip_strip_nur_blank k21_input rot
+ip_gleich_ab_null k21_input rot
+ip_mode_255 k21_input rot
+ip_type_255 k21_input rot
+ip_label_255 k21_input rot
+ip_event_letztes_blank k21_input rot
+ip_misc_ohne_unescape k21_input rot
+ip_location_hex k21_input rot
+ue_n_wird_r k21_input rot
+ue_r_wird_n k21_input rot
+ue_backslash_bleibt_zwei k21_input rot
+ue_grenze_2046 k21_input rot
+ue_ende_backslash_n k21_input rot
+cm_zuviele_modi_text k21_input rot
+cm_ort_null_menue k21_input rot
+cm_taste_null_gueltig k21_input rot
+cm_gce_null_ungueltig k21_input rot
+cm_geste_ohne_remove k21_input rot
+cm_geste_leer_ungueltig k21_input rot
+cm_ne_text k21_input rot
+cm_typ_text k21_input rot
+cm_label_typ_meldet k21_input rot
+cm_gesten_text k21_input rot
+cm_zeile_text k21_input rot
+cm_modus_nur_erstes k21_input rot
+cfg_max_ereignisse k21_input rot
+cfg_max_modi k21_input rot
+cfg_modusname_25 k21_input rot
+cfg_menue_65 k21_input rot
+cfg_taste_grenze k21_input rot
+cfg_setzen_grenze k21_input rot
+cfg_modus_nicht_neu_nehmen k21_input rot
+cfg_modi_voll_32 k21_input rot
+cfg_kuerzen_24 k21_input rot
+cfg_geste_hinten k21_input gleich der Parser ruft vor jedem Add ein Remove: je Schluessel steht hoechstens ein Wert in der Liste, die Einfuegeposition ist nicht beobachtbar
+cfg_ereignis_voll_gibt_index k21_input rot
+cfg_menue_find_ab_1 k21_input rot
+cfg_dynamisch_dollar k21_input rot
+cfg_definiert_ab_0 k21_input rot
+cfg_taste_modus0_immer k21_input gleich fuer Modus 0 liefern beide Zweige key2event[0][k]: der Rueckfall auf Modus 0 aendert dort nichts
+kc_ohne_grossschreibung k21_input rot
+kc_name_ohne_gross_klein k21_input rot
+kc_zwei_zeichen_ungueltig k21_input rot
+lk_ereignis_ohne_gross_klein k21_input rot
+lk_gce_eins_weniger k21_input rot
+lk_ne_letzter_fehlt k21_input rot
+df_gesten_versetzt k21_input rot
+df_ereignisse_zuviel k21_input rot
+df_modus_eins_fehlt k21_input rot
+df_menue_ort_versetzt k21_input rot
+df_gce_vertauscht k21_input rot
+df_taste_ohne_maske k21_input gleich alle Tastencodes der Standardtabelle liegen unter 0x10000: die Maske schneidet nichts ab
+q_clear_nmea_null k21_queue rot
+q_nmea_ohne_break k21_queue rot
+q_gce_ohne_break k21_queue rot
+q_gce_null_uebersprungen k21_queue rot
+q_nmea_nicht_geleert k21_queue rot
+q_gce_nicht_geleert k21_queue rot
+q_nmea_grenze_9 k21_queue rot
+ls_kein_clear_bei_ueberlauf k21_linie rot
+ls_cr_wird_lf k21_linie rot
+ls_strip_nur_steuerzeichen k21_linie rot
+ls_sanitise_bis_blank k21_linie gleich ersetzt zusaetzlich ' ' durch ' ': das Byte bleibt gleich
+ls_kein_shift k21_linie rot
+ls_abbruch_ignoriert k21_linie rot
+br_max_256k k21_input rot
+br_wachstum_mal3 k21_input rot
+br_letzte_zeile_verworfen k21_input rot
+br_zeilennummer k21_input gleich line_number wird vom Parser nicht gelesen (er zaehlt selbst); reiner Zaehler des Readers

@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/final_glide.rs b/computer/src/condition_monitor/final_glide.rs
+--- a/computer/src/condition_monitor/final_glide.rs
++++ b/computer/src/condition_monitor/final_glide.rs
+@@ -17,7 +17,7 @@
+ 
+ impl ConditionMonitorFinalGlide {
+     pub fn new() -> Self {
+-        Self { times: MonitorTimes::new(5.0 * 60.0, 1.0), tad: 0.0, last_tad: 0.0 }
++        Self { times: MonitorTimes::new(4.0 * 60.0, 1.0), tad: 0.0, last_tad: 0.0 }
+     }
+ }
+ 

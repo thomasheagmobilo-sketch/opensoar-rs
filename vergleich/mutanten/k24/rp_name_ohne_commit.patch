@@ -1,0 +1,12 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.220996350 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.221389310 +0100
+@@ -223,9 +223,6 @@
+         };
+ 
+         if name == b"name" {
+-            if !commit(repository, &mut file) {
+-                return false;
+-            }
+             file.name = value.to_vec();
+         } else if file.is_empty() {
+             // ignore

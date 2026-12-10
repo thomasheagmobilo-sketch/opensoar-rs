@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.588310535 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.588490286 +0100
+@@ -28,7 +28,7 @@
+ /// UnescapeBackslash(): \r, \n und \\ werden ersetzt, höchstens 2045 Zeichen Ausgabe
+ pub fn unescape_backslash(old: &[u8]) -> Vec<u8> {
+     // old_string[i + 1] hinter dem Ende liest das NUL des C-Strings
+-    let at = |i: usize| if i < old.len() { old[i] } else { 0 };
++    let at = |i: usize| if i < old.len() { old[i] } else { b'n' };
+     let mut out = Vec::new();
+     let mut i = 0;
+     while i < old.len() {

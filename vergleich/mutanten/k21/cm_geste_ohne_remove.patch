@@ -1,0 +1,10 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.611524883 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.611658800 +0100
+@@ -120,7 +120,6 @@
+                 b"gesture" => {
+                     let valid = self.data.iter().all(|c| matches!(c, b'U' | b'D' | b'R' | b'L'));
+                     if valid {
+-                        config.gesture2event.remove(&self.data);
+                         config.gesture2event.add(&self.data, self.event_id);
+                     } else {
+                         log(logs, &[b"Invalid gesture data: ", &self.data, b" at ", &ln]);

@@ -118,7 +118,7 @@ impl TracePoint {
     }
 
     pub fn delta_time(&self, previous: &TracePoint) -> Time {
-        assert!(!self.is_older_than(previous));
+        debug_assert!(!self.is_older_than(previous)); // Original: assert (bei NDEBUG weg); Zeitsprung <180 s rueckwaerts mit Unterlauf von time-10 erreicht dies
         self.time.wrapping_sub(previous.time)
     }
 

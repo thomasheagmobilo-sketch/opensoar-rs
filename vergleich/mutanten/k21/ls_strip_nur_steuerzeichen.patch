@@ -1,0 +1,11 @@
+--- a/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.815539961 +0100
++++ b/eingabe/src/line_splitter.rs	2026-12-08 02:22:40.815672253 +0100
+@@ -99,7 +99,7 @@
+                 let strlen = d[start..].iter().position(|&c| c == 0).unwrap();
+                 let mut end = start + strlen;
+                 // StripRight: Zeichen <= 0x20 am Ende entfernen
+-                while end > start && d[end - 1] <= 0x20 {
++                while end > start && d[end - 1] < 0x20 {
+                     end -= 1;
+                 }
+                 // SanitiseLine: Steuerzeichen durch ' ' ersetzen

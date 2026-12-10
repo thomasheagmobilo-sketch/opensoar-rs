@@ -1,0 +1,11 @@
+--- a/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.034541275 +0100
++++ b/luftraumleser/src/airspace_warning_copy.rs	2026-12-08 01:08:50.034760900 +0100
+@@ -64,7 +64,7 @@
+     }
+ 
+     pub fn is_empty(&self) -> bool {
+-        self.awm.empty()
++        !self.awm.empty()
+     }
+ 
+     /// Kopie der Warnung mit der höchsten Priorität, `None` ohne Warnung.

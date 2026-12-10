@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer.rs	2026-12-07 13:08:27.778652798 +0100
++++ b/computer/src/glide_computer.rs	2026-12-07 13:08:27.779437632 +0100
+@@ -435,7 +435,7 @@
+         let reference = self.team_code_ref_location;
+         let team = &mut self.bb.calculated_info.team;
+ 
+-        if settings.team_flarm_id != 0 {
++        if settings.team_flarm_id == 0 {
+             // ComputeFlarmTeam
+             let traffic = &self.bb.gps_info.flarm.traffic;
+             let found = traffic.find_traffic(settings.team_flarm_id).map(|i| &traffic.array[i]);

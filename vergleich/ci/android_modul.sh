@@ -9,6 +9,7 @@ M=$1; N=${2:-2000}; V=$(cd "$(dirname "$0")/.." && pwd); L=${ERG_DIR:-.}/$M.log;
 r=$(grep 'SUMME' "$L" | tail -1); z=$(echo "$r" | grep -oE '[0-9]+' | head -1); zl=$(grep '^Zeilen gesamt' "$L" | grep -oE '[0-9]+')
 e=$(awk -v m="$M" '$1==m{print $2}' "$V/ci/erwartet_android.txt"); e=${e:-0}
 if [ -z "$z" ]; then st="ABBRUCH"; elif [ "$z" != "$e" ]; then st="ABWEICHUNG"; else st="ok"; fi
+mkdir -p "${ERG_DIR:-.}"   # Ergebnisordner darf nie fehlen (Vorab-Lauf: Ergebnisdatei war einmal nicht schreibbar)
 echo "$M|${zl:-?}|${z:-?}|$e|$st|$(( $(date +%s)-t0 ))" > "${ERG_DIR:-.}/$M.txt"
 echo "$M: ${r:-FEHLER keine SUMME} (erwartet $e) -> $st"
 if [ "$st" != ok ]; then

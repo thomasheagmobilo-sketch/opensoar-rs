@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -752,7 +752,7 @@
+     o.push_str("    <Folder>\n      <name>Thermals</name>\n");
+     let min_time = now.wrapping_sub(MAX_AGE_NS);
+     for t in &thermals.list {
+-        if t.time >= min_time {
++        if t.time > min_time {
+             let l = fmt_f(t.lift);
+             o.push_str(&format!(
+                 "<Placemark>\n  <name>{} m/s</name>\n  <ExtendedData>\n    <SchemaData schemaUrl=\"#thermal\">\n      <SimpleData name=\"lift\">{}</SimpleData>\n    </SchemaData>\n  </ExtendedData>\n",

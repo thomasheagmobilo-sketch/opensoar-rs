@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:02.090568435 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:02.091267729 +0100
+@@ -103,7 +103,7 @@
+ 
+     /// name = StaticString-Zuweisung (auf 10 Bytes gekürzt)
+     pub fn set_name(&mut self, name: &[u8]) {
+-        let n = name.len().min(NAME_LENGTH);
++        let n = name.len();
+         self.name = name[..n].to_vec();
+     }
+ 

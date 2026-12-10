@@ -1,0 +1,12 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -445,7 +445,7 @@
+     }
+ 
+     fn make_message(name: &str, state: WarningState, solution: &AirspaceInterceptSolution) -> String {
+-        fmt255(if state == WarningState::Inside {
++        fmt255(if state != WarningState::Inside {
+             format!("Inside airspace: {}", name)
+         } else {
+             format!("Near airspace: {} ({})", name, World::format_timespan_smart(solution.elapsed_time))

@@ -1,0 +1,11 @@
+diff --git a/ueberwachung/src/monitor.rs b/ueberwachung/src/monitor.rs
+--- a/ueberwachung/src/monitor.rs
++++ b/ueberwachung/src/monitor.rs
+@@ -532,7 +532,6 @@
+         match i {
+             0 => {
+                 w.events.push(if state == WarningState::Inside { MonEvent::AckInside(idx) } else { MonEvent::AckWarning(idx) });
+-                self.schedule();
+                 w.restore_bottom();
+             }
+             1 => {

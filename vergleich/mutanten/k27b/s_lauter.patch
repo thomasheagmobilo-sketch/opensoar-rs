@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/aktionen.rs b/eingabe/src/aktionen.rs
+index 2761e8a..7a62148 100644
+--- a/eingabe/src/aktionen.rs
++++ b/eingabe/src/aktionen.rs
+@@ -348,7 +348,7 @@ fn sounds<H: AktionHost + ?Sized>(h: &mut H, misc: &[u8]) {
+         b"quieter" => e.vario_volume = (e.vario_volume / 2).max(1),
+         b"louder" => {
+             // uint8_t: das Verdoppeln läuft wie im Original über
+-            e.vario_volume = if e.vario_volume > 0 { e.vario_volume.wrapping_mul(2) } else { 2 };
++            e.vario_volume = if e.vario_volume > 0 { e.vario_volume.saturating_mul(2) } else { 2 };
+             e.vario_volume = e.vario_volume.min(100);
+         }
+         b"show" => {

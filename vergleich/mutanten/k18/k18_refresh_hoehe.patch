@@ -1,0 +1,10 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -493,7 +493,6 @@
+             if location != c.location {
+                 c.location = location;
+             }
+-            c.altitude = altitude;
+             self.list.push_front(c);
+         } else {
+             let id = self.next_id;

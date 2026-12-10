@@ -12,7 +12,7 @@ run() { echo "== $1"; ( cd $W; [ -n "$LIM" ] && ulimit -S -f $LIM; trap '' XFSZ;
 # 1 Zielordner schreibgeschuetzt (EACCES beim Anlegen), Zieldatei fehlt
 mkdir $W/ro; chmod 555 $W/ro; run "ro_dir" $W/ro/x.igc
 # 2 Zieldatei im schreibgeschuetzten Ordner existiert (tmp scheitert, Rueckfall O_TRUNC klappt, rename scheitert)
-mkdir $W/ro2; echo alt > $W/ro2/x.igc; chmod 555 $W/ro2; run "ro_dir_mit_datei" $W/ro2/x.igc; cat $W/ro2/x.igc | wc -c
+mkdir $W/ro2; echo alt > $W/ro2/x.igc; chmod 555 $W/ro2; run "ro_dir_mit_datei" $W/ro2/x.igc; { wc -c < $W/ro2/x.igc || echo fehlt; } 2>/dev/null   # ohne Pfad im Text (mktemp-Name wechselt); als root (Docker) verschwindet die Datei in beiden Treibern
 # 3 Pfad durch Datei blockiert (ENOTDIR)
 echo x > $W/blk; run "enotdir" $W/blk/x.igc
 # 4 Ziel ist Verzeichnis (tmp klappt, rename scheitert, tmp geloescht)

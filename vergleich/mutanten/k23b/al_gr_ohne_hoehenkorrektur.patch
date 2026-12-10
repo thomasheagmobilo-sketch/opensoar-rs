@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -71,7 +71,7 @@
+ 
+     data.set_comment(&alternate.waypoint.name);
+ 
+-    let gradient = angle_to_gradient(alternate.solution.destination_angle_ground());
++    let gradient = angle_to_gradient(alternate.solution.altitude_difference / alternate.solution.vector.distance);
+ 
+     if gradient < 0.0 {
+         data.set_value_color(0);

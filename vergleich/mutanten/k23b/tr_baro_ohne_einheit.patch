@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -34,7 +34,7 @@
+ /// InfoBoxContentBarogram::Update
+ pub fn update_barogram(data: &mut InfoBoxData, basic: &MoreData) {
+     if basic.nav_altitude_available() {
+-        data.set_comment(&format_user_altitude(basic.nav_altitude, true));
++        data.set_comment(&format_user_altitude(basic.nav_altitude, false));
+     } else {
+         data.set_comment_invalid();
+     }

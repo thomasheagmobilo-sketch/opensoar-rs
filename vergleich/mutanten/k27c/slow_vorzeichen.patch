@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..6c6c37a 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -72,7 +72,7 @@ pub fn zoom<H: KartenHost + ?Sized>(h: &mut H, misc: &[u8]) {
+             let t = if h.einstellungen().auto_zoom_enabled { "Auto. zoom on" } else { "Auto. zoom off" };
+             h.aufruf(KartenAufruf::Meldung(t));
+         }
+-        b"slowout" | b"out" | b"-" => scale_zoom(h, -1),
++        b"slowout" | b"out" | b"-" => scale_zoom(h, 1),
+         b"slowin" | b"in" | b"+" => scale_zoom(h, 1),
+         b"--" => scale_zoom(h, -2),
+         b"++" => scale_zoom(h, 2),

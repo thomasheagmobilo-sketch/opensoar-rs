@@ -1,0 +1,16 @@
+# w15: Gegenversuche zu Winddrift und Risikozuschlag; <name> <modul> rot|gleich <Begruendung bei gleich>
+# Pruefung ueber cargo test (engine_route/tests/reward_w15.rs): lokal vergleich/mutanten_rust/w15/pruefe.sh
+dominanz_auf_reine_zeit_exakt reward_w15 rot
+drift_versatz_null_exakt reward_w15 rot
+drift_versatz_null_stufen reward_w15 rot
+gebietsregel_entfernt_stufen reward_w15 rot
+gelaende_driftweg_ignoriert_exakt reward_w15 rot
+gelaende_driftweg_ignoriert_stufen reward_w15 rot
+reichweite_ohne_reserve reward_w15 rot
+sperrung_driftweg_ignoriert_exakt reward_w15 rot
+sperrung_driftweg_ignoriert_stufen reward_w15 rot
+steigzeit_zu_kurz_exakt reward_w15 rot
+windstille_nimmt_driftpfad reward_w15 rot
+zuschlag_in_zeit_stufen reward_w15 rot
+zuschlag_negativ reward_w15 rot
+zuschlag_waechst_mit_grad reward_w15 rot

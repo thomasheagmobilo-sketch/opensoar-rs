@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.313931332 +0100
++++ b/infoboxen/src/content/thermal.rs	2026-12-08 04:11:15.314163958 +0100
+@@ -178,7 +178,7 @@
+     data.set_value(&s);
+     data.set_value_unit(unit);
+     let circle_duration = Angle::full_circle().native_value() / turn_rate.native_value();
+-    let mut c = fmt_i(0, circle_duration as i32 as i64);
++    let mut c = fmt_i(0, circle_duration.round() as i32 as i64);
+     c.extend_from_slice(b" s");
+     data.set_comment(&c);
+ }

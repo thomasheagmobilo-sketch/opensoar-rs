@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -185,7 +185,7 @@
+                 }
+             }
+         }
+-        self.store.sort_by(|a, b| a.task_name.cmp(&b.task_name));
++        self.store.sort_by(|a, b| b.task_name.cmp(&a.task_name));
+     }
+ 
+     pub fn size(&self) -> usize {

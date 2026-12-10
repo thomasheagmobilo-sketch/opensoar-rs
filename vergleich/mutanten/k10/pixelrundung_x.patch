@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/chart_renderer.rs b/kreuzschnitt/src/chart_renderer.rs
+--- a/kreuzschnitt/src/chart_renderer.rs
++++ b/kreuzschnitt/src/chart_renderer.rs
+@@ -129,7 +129,7 @@
+     }
+ 
+     pub fn screen_x(&self, v: f64) -> i32 {
+-        self.rc_chart.left.wrapping_add(self.x.screen_offset(v))
++        self.rc_chart.left.wrapping_add(((v - self.x.min) * self.x.scale).round() as i32)
+     }
+ 
+     pub fn screen_y(&self, v: f64) -> i32 {

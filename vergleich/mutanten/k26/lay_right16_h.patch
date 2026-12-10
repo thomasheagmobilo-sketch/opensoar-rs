@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -521,7 +521,7 @@
+             h = sh / 5;
+         }
+         G::Right16 => {
+-            h = sh / 8;
++            h = sh / 7;
+             w = (f64::from(h) * 1.44) as u32;
+         }
+         G::Right24 => {

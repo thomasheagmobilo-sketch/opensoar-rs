@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/vega_volatile.rs b/device_drivers/src/vega_volatile.rs
+index cb0f429..8d73c47 100644
+--- a/device_drivers/src/vega_volatile.rs
++++ b/device_drivers/src/vega_volatile.rs
+@@ -35,7 +35,7 @@ impl VolatileData {
+     pub fn send_to(&self, port: &mut dyn Port, env: &mut dyn Env) -> PResult<()> {
+         let s = format!(
+             "PDVMC,{},{},{},{},{}",
+-            self.mc, self.stf, self.circling as u32, self.terrain_altitude, self.qnh
++            self.mc, self.stf, self.terrain_altitude, self.circling as u32, self.qnh
+         );
+         port_write_nmea(port, s.as_bytes(), env)
+     }

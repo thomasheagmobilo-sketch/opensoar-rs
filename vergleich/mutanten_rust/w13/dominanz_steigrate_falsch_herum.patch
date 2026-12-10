@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -212,7 +212,7 @@
+     // Etikett eintragen; false, wenn dominiert.
+     fn eintragen(arena: &mut Vec<Zeile>, je: &mut HashMap<(i32, i32), Vec<usize>>, z: Zeile) -> Option<usize> {
+         let l = je.entry((z.ix, z.iy)).or_default();
+-        if l.iter().any(|&i| arena[i].lebt && arena[i].g <= z.g && arena[i].h >= z.h && arena[i].r >= z.r) {
++        if l.iter().any(|&i| arena[i].lebt && arena[i].g <= z.g && arena[i].h >= z.h && arena[i].r <= z.r) {
+             return None;
+         }
+         for &i in l.iter() {

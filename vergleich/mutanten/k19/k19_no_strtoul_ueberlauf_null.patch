@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.193632017 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.193929184 +0100
+@@ -64,7 +64,7 @@
+         return (0, pos);
+     }
+     if over {
+-        return (u64::MAX, i);
++        return (0, i);
+     }
+     (if neg { v.wrapping_neg() } else { v }, i)
+ }

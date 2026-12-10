@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_parser.rs	2026-12-08 02:22:40.538040914 +0100
++++ b/eingabe/src/input_parser.rs	2026-12-08 02:22:40.538231247 +0100
+@@ -170,7 +170,7 @@
+             let key = &buffer[..p];
+             let value = &buffer[p + 1..];
+             match key {
+-                b"mode" => current.mode = truncate_static(convert(value)?, 1024),
++                b"mode" => current.mode = truncate_static(convert(value)?, 1023),
+                 b"type" => current.type_ = truncate_static(convert(value)?, 256),
+                 b"data" => current.data = truncate_static(convert(value)?, 256),
+                 b"event" => {

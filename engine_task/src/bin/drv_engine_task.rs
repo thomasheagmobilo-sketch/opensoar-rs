@@ -164,8 +164,8 @@ fn glide_result(ok: bool, alt_diff: f64, time: f64) -> GlideResult {
 }
 
 fn make_waypoint(location: GeoPoint, id: u32) -> Rc<Waypoint> {
-    let mut wp = Waypoint::new(location);
-    wp.id = id;
+    let wp = Waypoint::new(location);
+    wp.id.set(id);
     Rc::new(wp)
 }
 
@@ -225,7 +225,7 @@ impl OrderedTaskLike for TestTask {
     fn waypoint_id(&self, index: u32) -> u32 {
         self.wps
             .get(index as usize)
-            .map(|wp| wp.id)
+            .map(|wp| wp.id.get())
             .unwrap_or(0)
     }
 
@@ -950,7 +950,7 @@ fn fac_state(o: &mut Vec<String>, task: &mut OrderedTask) {
         let (sh, sz) = tp.with_oz(|oz| (oz.shape() as u32, get_oz_size(oz)));
         u(o, sh);
         d(o, sz);
-        u(o, tp.get_waypoint_ptr().id);
+        u(o, tp.get_waypoint_ptr().id.get());
     }
     for i in 0..=n {
         let set = tf.get_valid_types(i);
@@ -970,7 +970,7 @@ fn fac_state(o: &mut Vec<String>, task: &mut OrderedTask) {
         u(o, factory_get_type(&tp) as u32);
         let sh = tp.with_oz(|oz| oz.shape() as u32);
         u(o, sh);
-        u(o, tp.get_waypoint_ptr().id);
+        u(o, tp.get_waypoint_ptr().id.get());
     }
 }
 
@@ -981,20 +981,20 @@ struct EvLog {
 impl TaskEvents for EvLog {
     fn enter_transition(&mut self, tp: &TaskWaypoint) {
         self.v.push(1);
-        self.v.push(tp.get_waypoint().id);
+        self.v.push(tp.get_waypoint().id.get());
     }
     fn exit_transition(&mut self, tp: &TaskWaypoint) {
         self.v.push(2);
-        self.v.push(tp.get_waypoint().id);
+        self.v.push(tp.get_waypoint().id.get());
     }
     fn active_advanced(&mut self, tp: &TaskWaypoint, i: i32) {
         self.v.push(3);
-        self.v.push(tp.get_waypoint().id);
+        self.v.push(tp.get_waypoint().id.get());
         self.v.push(i as u32);
     }
     fn request_arm(&mut self, tp: &TaskWaypoint) {
         self.v.push(4);
-        self.v.push(tp.get_waypoint().id);
+        self.v.push(tp.get_waypoint().id.get());
     }
     fn task_start(&mut self) {
         self.v.push(5);
@@ -1031,10 +1031,10 @@ use quad_tree::{Point as QPoint, QuadAccessor, QuadTree};
 struct WpAcc;
 impl QuadAccessor<WaypointPtr> for WpAcc {
     fn get_x(w: &WaypointPtr) -> i32 {
-        w.flat_location.x
+        w.flat_location.get().x
     }
     fn get_y(w: &WaypointPtr) -> i32 {
-        w.flat_location.y
+        w.flat_location.get().y
     }
 }
 
@@ -1067,28 +1067,27 @@ impl VecWps {
         let mut p = self.proj.borrow_mut();
         p.update();
         for w in self.v.borrow().iter() {
-            // const_cast wie im Original
-            unsafe { (*(Rc::as_ptr(w) as *mut Waypoint)).project(&p.projection) };
+            // const_cast des Originals: Cell-Feld im Wegpunkt statt Schreiben durch Rc
+            w.project(&p.projection);
         }
         t.optimise();
     }
 
     /// `Waypoints::Append`
     fn append(&self, wp: WaypointPtr) {
-        let wm = unsafe { &mut *(Rc::as_ptr(&wp) as *mut Waypoint) };
         let mut t = self.tree.borrow_mut();
         let mut p = self.proj.borrow_mut();
         if t.have_bounds() {
-            wm.project(&p.projection);
+            wp.project(&p.projection);
             if !t.is_within_bounds(&wp) {
                 t.flatten();
                 t.clear_bounds();
             }
         } else if t.is_empty() {
-            p.reset(wm.location);
+            p.reset(wp.location);
         }
-        p.scan(wm.location);
-        wm.id = self.next_id.get();
+        p.scan(wp.location);
+        wp.id.set(self.next_id.get());
         self.next_id.set(self.next_id.get().wrapping_add(1));
         t.add(wp.clone());
         self.v.borrow_mut().push(wp);
@@ -1138,20 +1137,20 @@ impl WaypointSource for VecWps {
         if h == 0 {
             return None;
         }
-        self.v.borrow().iter().find(|w| w.id == h).cloned()
+        self.v.borrow().iter().find(|w| w.id.get() == h).cloned()
     }
     fn generate_takeoff_point(&self, loc: &GeoPoint, terrain_alt: f64) -> Waypoint {
         let mut w = Waypoint::new(*loc);
         w.elevation = terrain_alt;
         w.has_elevation = true;
-        w.name = "(takeoff)".to_string();
+        w.name = b"(takeoff)".to_vec();
         w.waypoint_type = engine_task::waypoint::WaypointType::OUTLANDING;
         w
     }
     fn check_exists_or_append(&self, wp: WaypointPtr) -> WaypointPtr {
         // RadixTree-Blattliste ist LIFO (`head = new Leaf(head, ..)`): `Get` liefert den zuletzt eingefuegten Treffer;
         // Schluessel = NormalizeSearchString (nur ASCII-Buchstaben/Ziffern, gross)
-        let norm = |s: &str| -> String { s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
+        let norm = |s: &[u8]| -> Vec<u8> { s.iter().copied().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect() };
         let key = norm(&wp.name);
         let found = self.v.borrow().iter().rev().find(|w| norm(&w.name) == key).cloned();
         if let Some(f) = found
@@ -1200,7 +1199,7 @@ fn tm_state(o: &mut Vec<String>, tm: &TaskManager, ev: &Rc<RefCell<EvLog>>) {
     d(o, c.time_under_start_max_height.to_duration()); // mut2: task_manager.rs:255
     u(o, tm.get_alternates().len() as u32);
     for ap in tm.get_alternates().iter() {
-        u(o, ap.waypoint.id);
+        u(o, ap.waypoint.id.get());
         ot_gr(o, &ap.solution);
     }
     {
@@ -1208,7 +1207,7 @@ fn tm_state(o: &mut Vec<String>, tm: &TaskManager, ev: &Rc<RefCell<EvLog>>) {
         u(o, ab.task_size());
         u(o, ab.get_active_index());
         for i in 0..ab.task_size() as usize {
-            u(o, ab.get_alternate(i).get_waypoint_ptr().id);
+            u(o, ab.get_alternate(i).get_waypoint_ptr().id.get());
             ot_gr(o, ab.get_alternate_solution(i));
         }
     }
@@ -1364,7 +1363,7 @@ fn main() {
                 let mut wp = Waypoint::new(loc);
                 wp.elevation = elev;
                 wp.has_elevation = has_elev;
-                wp.id = id;
+                wp.id.set(id);
                 wp.waypoint_type = wptype;
                 wp.flags.turn_point = flags & 1 != 0;
                 wp.flags.home = flags & 2 != 0;
@@ -1375,12 +1374,12 @@ fn main() {
                     Angle::native(loc.longitude.native_value() + 0.01),
                     loc.latitude,
                 );
-                let mut other = Waypoint::new(loc);
-                other.id = id;
+                let other = Waypoint::new(loc);
+                other.id.set(id);
                 d(&mut o, wp.location.latitude.native_value());
                 d(&mut o, wp.location.longitude.native_value());
                 d(&mut o, wp.get_elevation_or_zero());
-                u(&mut o, wp.id);
+                u(&mut o, wp.id.get());
                 b(&mut o, wp.is_landable());
                 b(&mut o, wp.is_airport());
                 b(&mut o, wp.is_turnpoint());
@@ -1482,6 +1481,15 @@ fn main() {
                 boundary(&mut o, &bnd);
                 let clone = oz.clone_with_reference(test);
                 b(&mut o, oz.equals(&*clone));
+                // w18: Winkel-Zugriffe
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                let mut oz = oz;
+                oz.set_start_radial(end);
+                oz.set_end_radial(start);
+                d(&mut o, oz.get_start_radial().native_value());
+                d(&mut o, oz.get_end_radial().native_value());
+                b(&mut o, oz.is_in_sector(test));
                 rp(&mut o, &oz, oz.get_radius());
             }
 
@@ -1589,6 +1597,10 @@ fn main() {
                 for point in bnd.iter().take(n) {
                     p(&mut o, *point);
                 }
+                // w18: Winkel-Zugriffe
+                d(&mut o, keyhole.get_sector_angle().native_value());
+                d(&mut o, keyhole.get_start_radial().native_value());
+                d(&mut o, keyhole.get_end_radial().native_value());
             }
 
             "line" => {
@@ -2168,13 +2180,13 @@ fn main() {
                 let mut wp = Waypoint::new(loc);
                 wp.elevation = elev;
                 wp.has_elevation = has_elev;
-                wp.id = id;
+                wp.id.set(id);
                 let tp = TaskWaypoint::new(tp_type, Rc::new(wp));
                 u(&mut o, tp.get_type() as u32);
                 d(&mut o, tp.get_waypoint().location.latitude.native_value());
                 d(&mut o, tp.get_waypoint().location.longitude.native_value());
                 d(&mut o, tp.get_elevation());
-                u(&mut o, tp.get_waypoint().id);
+                u(&mut o, tp.get_waypoint().id.get());
                 b(&mut o, tp.is_intermediate_point());
                 b(&mut o, tp.has_target());
                 virt_all(&mut o, &tp, loc);
@@ -3181,7 +3193,7 @@ fn main() {
                         };
                         w.elevation = elev;
                         w.has_elevation = true;
-                        w.name = if ty & 64 != 0 { String::new() } else { format!("w{}", k + 1) };
+                        w.name = if ty & 64 != 0 { Vec::new() } else { format!("w{}", k + 1).into_bytes() };
                         wps.add(w);
                     }
                     wps.home.set(a.u());
@@ -3196,6 +3208,8 @@ fn main() {
                 let c0 = tm.commit(&r.task);
                 b(&mut o, c0);
                 tm.get_ordered_task_mut().update_geometry();
+                // Teilstrecken-Vektor neuer Strecken ist im Original uninitialisiert (UB): einmal scannen
+                AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
                 tm_state(&mut o, &tm, &ev);
                 let nops = a.u();
                 let mut last = AircraftState::blank();
@@ -3206,6 +3220,10 @@ fn main() {
                     if kind == 0 {
                         let nst = a.u();
                         let nidle = a.u();
+                        // vor dem ersten Update ist der Teilstrecken-Vektor neuer Strecken im Original uninitialisiert (UB): einmal scannen
+                        if !have_last {
+                            AbstractTask::scan_distance_planned(tm.get_ordered_task_mut());
+                        }
                         for _ in 0..nst {
                             let st = ot_state(&mut a);
                             if !have_last {
@@ -3218,7 +3236,7 @@ fn main() {
                             let ub_exit = ot.task_size() == 0
                                 || (ot.get_point(0).has_entered() && !ot.get_point(0).has_exited());
                             for _ in 0..nidle {
-                                let v = if ub_exit { false } else { tm.update_idle(&st) };
+                                let v = if ub_exit || !st.location.is_valid() { false } else { tm.update_idle(&st) };
                                 b(&mut o, v);
                             }
                             last = st;
@@ -3284,7 +3302,7 @@ fn main() {
                         tm.set_glide_polar(&r.gp);
                     } else if kind == 12 {
                         let id = a.u();
-                        let w = wps.v.borrow().iter().take(nl).find(|w| w.id == id).cloned(); // C++ `wl`: nur die Anfangsmenge
+                        let w = wps.v.borrow().iter().take(nl).find(|w| w.id.get() == id).cloned(); // C++ `wl`: nur die Anfangsmenge
                         match w {
                             Some(w) => {
                                 let ok = tm.do_goto(w);
@@ -3326,7 +3344,7 @@ fn main() {
                         tm.get_ordered_task_mut().check_duplicate_waypoints(&*wps);
                         let ot = tm.get_ordered_task();
                         for i in 0..ot.task_size() {
-                            u(&mut o, ot.get_task_point(i as usize).get_waypoint_ptr().id);
+                            u(&mut o, ot.get_task_point(i as usize).get_waypoint_ptr().id.get());
                         }
                         u(&mut o, wps.v.borrow().len() as u32);
                     } else if kind == 19 {
@@ -3369,6 +3387,70 @@ fn main() {
                         tb2.goto_nonlandable = a.u() & 1 != 0;
                         tm.set_task_behaviour(&tb2);
                         r.tb = tb2;
+                    } else if kind == 30 {
+                        use engine_task::ordered::task_advance::TaskAdvance;
+                        let armed = a.u() & 1 != 0;
+                        let ta = tm.set_task_advance();
+                        ta.set_armed(armed);
+                        b(&mut o, ta.is_armed());
+                        u(&mut o, ta.get_state() as u32);
+                    } else if kind == 31 {
+                        let st = ot_state(&mut a);
+                        let rf = a.gp();
+                        let ordered_inv = tm.get_active_task() != engine_task::task_manager::ActiveTask::None && !st.location.is_valid();
+                        match tm.active_mut() {
+                            _ if ordered_inv => u(&mut o, 7778), // Original: assert(aircraft.location.IsValid())
+                            Some(at) => {
+                                let mut best = 0.0;
+                                b(&mut o, at.calc_best_mc(&st, &r.gp, &mut best));
+                                d(&mut o, best);
+                                d(&mut o, at.calc_required_glide(&st, &r.gp));
+                                d(&mut o, at.scan_distance_nominal());
+                                d(&mut o, at.scan_distance_planned());
+                                d(&mut o, at.scan_distance_remaining(&rf));
+                                d(&mut o, at.scan_distance_scored(&rf));
+                                d(&mut o, at.scan_distance_travelled(&rf));
+                            }
+                            None => u(&mut o, 7777),
+                        }
+                    } else if kind == 32 {
+                        let off = a.u() as i32 - 1;
+                        let gt = tm.get_goto_task();
+                        u(&mut o, gt.task_size());
+                        b(&mut o, gt.is_valid_task_point(off));
+                        b(&mut o, gt.is_valid_task_point(0));
+                    } else if kind == 33 {
+                        // w21: reines AbortTask, ueber die UnorderedTask-Glue (u_*) wie die C++-Basisklasse
+                        use engine_task::unordered::{AbortTask, UnorderedTask};
+                        let nst = a.u();
+                        let mode = a.u();
+                        let mut at = AbortTask::new(&r.tb, wps.clone() as Rc<dyn WaypointSource>);
+                        at.set_active(mode & 1 != 0);
+                        UnorderedTask::u_reset(&mut at);
+                        for _k in 0..nst {
+                            let st = ot_state(&mut a);
+                            if !st.location.is_valid() {
+                                u(&mut o, 7779);
+                                continue;
+                            }
+                            b(&mut o, UnorderedTask::u_update_sample(&mut at, &st, &r.gp, mode & 2 != 0));
+                            u(&mut o, at.task_size());
+                            u(&mut o, at.get_active_index());
+                            b(&mut o, at.has_reachable_landable());
+                            for q in 0..at.task_size() as usize {
+                                u(&mut o, at.get_alternate(q).get_waypoint_ptr().id.get());
+                                ot_gr(&mut o, at.get_alternate_solution(q));
+                            }
+                            let ap = UnorderedTask::u_active(&at);
+                            b(&mut o, ap.is_some());
+                            if let Some(ap) = ap {
+                                u(&mut o, ap.get_waypoint_ptr().id.get());
+                            }
+                        }
+                        UnorderedTask::u_reset(&mut at);
+                        u(&mut o, at.task_size());
+                        b(&mut o, at.has_reachable_landable());
+                        b(&mut o, at.get_active_task_point().is_some());
                     } else if kind == 29 {
                         let mut tb2 = r.tb.clone();
                         tb2.optimise_targets_margin = a.u() as f64;

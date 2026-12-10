@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -71,7 +71,7 @@
+ impl WaypointRendererSettings {
+     pub const fn defaults() -> Self {
+         Self {
+-            display_text_type: 2,
++            display_text_type: 3,
+             arrival_height_display: 1,
+             label_selection: 0,
+             landable_render_mode: 5,

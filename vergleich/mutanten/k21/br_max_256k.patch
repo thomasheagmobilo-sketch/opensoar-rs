@@ -1,0 +1,11 @@
+--- a/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.835071842 +0100
++++ b/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.835174509 +0100
+@@ -5,7 +5,7 @@
+ // Liest aus einem Byte-Speicher statt aus einem Reader. Der Reader des Originals liefert pro Read() so viele Bytes,
+ // wie in den freien Bereich passen (Speicherleser der Prüftreiber); genauso hier.
+ 
+-const MAX_SIZE: usize = 512 * 1024;
++const MAX_SIZE: usize = 256 * 1024;
+ 
+ pub struct BufferedReader<'a> {
+     src: &'a [u8],

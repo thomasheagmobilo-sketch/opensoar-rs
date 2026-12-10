@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..a1f8e50 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -346,7 +346,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+         // log2 über double, wie im Original; Ergebnis in unsigned
+         let shown: u32 = if volume > 0 { 1 + (f64::from(volume).log2() as u32) } else { 0 };
+         let buffer = snprintf("%u / 7", &[Arg::u(u64::from(shown))], 16);
+-        if vario_enabled { Some(buffer) } else { lit("-") }
++        if vario_enabled || volume > 100 { Some(buffer) } else { lit("-") }
+     } else if name == b"AudioOnOff" {
+         *invalid |= !vario_enabled || volume < 1;
+         None

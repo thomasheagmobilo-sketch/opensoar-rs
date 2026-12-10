@@ -1,0 +1,12 @@
+diff --git a/kreuzschnitt/src/airspace_xs.rs b/kreuzschnitt/src/airspace_xs.rs
+--- a/kreuzschnitt/src/airspace_xs.rs
++++ b/kreuzschnitt/src/airspace_xs.rs
+@@ -75,7 +75,7 @@
+         let mut max_x = 0_i32;
+ 
+         let intersections = self.base.intersections.clone();
+-        for (p_start, p_end) in intersections.iter() {
++        for (p_start, p_end) in intersections.iter().rev() {
+             rcd.left = self.chart.screen_x(self.start.distance(p_start));
+             rcd.right = if p_start == p_end {
+                 self.chart.screen_x(self.chart.x_max())

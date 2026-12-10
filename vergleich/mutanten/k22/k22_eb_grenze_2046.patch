@@ -1,0 +1,11 @@
+--- a/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.708339335 +0100
++++ b/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.708502502 +0100
+@@ -8,7 +8,7 @@
+ //! Ein Backslash am Ende liest im Original das Zeichen hinter dem View; mit `std::string` als Quelle ist
+ //! das der Terminator NUL, der Backslash bleibt also stehen (hier: fehlendes Zeichen = 0).
+ 
+-const LIMIT: usize = 2045;
++const LIMIT: usize = 2046;
+ 
+ pub fn unescape_backslash(old: &[u8]) -> Vec<u8> {
+     let mut buf: Vec<u8> = Vec::new();

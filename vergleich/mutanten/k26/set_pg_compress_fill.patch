@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -222,7 +222,7 @@
+             }
+         }
+         for p in &mut self.pages[last..] {
+-            *p = PageLayout::undefined();
++            *p = PageLayout::default_page();
+         }
+         self.n_pages = last as u32;
+     }

@@ -1,0 +1,11 @@
+diff --git a/infoboxen/src/content/terrain.rs b/infoboxen/src/content/terrain.rs
+index 9160ce4..97c1e6a 100644
+--- a/infoboxen/src/content/terrain.rs
++++ b/infoboxen/src/content/terrain.rs
+@@ -22,5 +22,5 @@ pub fn update_terrain_collision(data: &mut InfoBoxData, basic: &MoreData, calc:
+         return;
+     }
+     let distance = basic.location.distance_s(&calc.terrain.terrain_warning_location);
+-    data.set_value_from_distance(distance);
++    data.set_comment_from_distance(distance);
+ }

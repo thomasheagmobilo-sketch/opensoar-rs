@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.997182021 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.997437689 +0100
+@@ -67,7 +67,6 @@
+     /// `AllocatedPath::Build(cache_path, name)`: immer mit Trennzeichen dazwischen.
+     pub fn make_cache_path(&self, name: &[u8]) -> Vec<u8> {
+         let mut v = self.cache_path.clone();
+-        v.push(b'/');
+         v.extend_from_slice(name);
+         v
+     }

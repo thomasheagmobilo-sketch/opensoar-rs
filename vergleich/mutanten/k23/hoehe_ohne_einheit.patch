@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.482092778 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.482475447 +0100
+@@ -206,7 +206,7 @@
+         self.set_value_unit(u);
+     }
+     pub fn set_value_from_altitude(&mut self, v: f64) {
+-        self.value.assign(&uu::format_user_altitude(v, false));
++        self.value.assign(&uu::format_user_altitude(v, true));
+         self.set_value_unit(current().altitude_unit);
+     }
+     pub fn set_value_from_arrival(&mut self, v: f64) {

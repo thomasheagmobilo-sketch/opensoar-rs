@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -264,7 +264,7 @@
+     /// `ShowMap()`
+     pub fn show_map(&mut self) {
+         let mut layout = self.current_layout();
+-        if layout.main != Main::Map {
++        if layout.main == Main::Map {
+             // die Karte wird gerade nicht gezeigt: aktivieren
+             if self.configured_layout().main == Main::Map {
+                 self.restore();

@@ -8,10 +8,12 @@
 #include <cmath>
 #include <cstdint>
 
-inline int w52_terrain_mode = 0; // Bit 0: ungueltige Punkte, Bit 1: Wasserpunkte
+inline int w52_terrain_mode = 0;
+inline GeoPoint k2e_terrain_center; // k2e: vom Treiber gesetzt (Mitte der Rasterdatei) // Bit 0: ungueltige Punkte, Bit 1: Wasserpunkte
 
 class RasterTerrain {
 public:
+  GeoPoint GetTerrainCenter() const noexcept { return k2e_terrain_center; }
   TerrainHeight GetTerrainHeight(const GeoPoint location) const noexcept {
     int64_t a = (int64_t)std::floor(location.longitude.Native() * 1e5);
     int64_t b = (int64_t)std::floor(location.latitude.Native() * 1e5);

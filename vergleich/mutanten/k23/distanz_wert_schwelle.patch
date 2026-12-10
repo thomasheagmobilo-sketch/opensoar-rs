@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.461793874 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.462247625 +0100
+@@ -201,7 +201,7 @@
+ 
+     // ---- Units.cpp
+     pub fn set_value_from_distance(&mut self, v: f64) {
+-        let (s, u) = uu::format_user_distance_smart_unit(v, false, 0.0, 100.0);
++        let (s, u) = uu::format_user_distance_smart_unit(v, false, 0.0, 10.0);
+         self.value.assign(&s);
+         self.set_value_unit(u);
+     }

@@ -1,0 +1,11 @@
+--- a/verfolgung/src/cloud.rs
++++ b/verfolgung/src/cloud.rs
+@@ -734,7 +734,7 @@
+     o.push_str("    <Folder>\n      <name>Traffic</name>\n");
+     let min_stamp = now.wrapping_sub(MAX_AGE_NS);
+     for c in &clients.list {
+-        if c.stamp >= min_stamp {
++        if c.stamp > min_stamp {
+             o.push_str(CLIENT_PLACEMARK);
+             point_kml(&mut o, &AGeoPoint { location: c.location, altitude: c.altitude as f64 });
+             o.push_str("</Placemark>\n");

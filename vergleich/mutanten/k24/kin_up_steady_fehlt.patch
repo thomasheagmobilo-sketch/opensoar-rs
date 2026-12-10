@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.474042060 +0100
++++ b/oberflaeche/src/kinetic_manager.rs	2026-12-08 05:55:49.474223019 +0100
+@@ -64,7 +64,6 @@
+         let dt = self.clock.elapsed(now);
+         if dt > 200_000_000 {
+             self.end = x;
+-            self.steady = true;
+         } else {
+             self.end = self.last + ((self.v / 2.0) * self.stopping_time) as i32;
+         }

@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_cache.rs	2026-12-08 05:04:33.971581730 +0100
++++ b/dateileser/src/file_cache.rs	2026-12-08 05:04:33.971925606 +0100
+@@ -102,7 +102,6 @@
+                 }
+             }
+         }
+-        delete(&path);
+         None
+     }
+ 
