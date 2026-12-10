@@ -1,0 +1,10 @@
+--- a/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.850465046 +0100
++++ b/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.850582754 +0100
+@@ -81,7 +81,6 @@
+     pub fn read_line(&mut self) -> Option<Vec<u8>> {
+         loop {
+             if let Some(start) = self.read_buffered_line() {
+-                self.line_number += 1;
+                 return Some(cstr(&self.data[start..]));
+             }
+             if !self.fill(true) {

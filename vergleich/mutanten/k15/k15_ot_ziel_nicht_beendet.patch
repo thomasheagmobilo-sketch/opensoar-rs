@@ -1,0 +1,11 @@
+--- a/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.474366104 +0100
++++ b/engine_task/src/ordered/ordered_task.rs	2026-12-07 21:09:49.474582063 +0100
+@@ -1366,7 +1366,7 @@
+         self.base.stats.task_finished = self
+             .taskpoint_finish
+             .as_ref()
+-            .is_some_and(|f| f.has_entered());
++            .is_some_and(|f| !f.has_entered());
+ 
+         if self.task_started(false) {
+             let start_state = start.get_exited_state();

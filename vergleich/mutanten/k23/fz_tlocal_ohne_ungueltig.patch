@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/time.rs	2026-12-08 04:11:14.871959775 +0100
++++ b/infoboxen/src/content/time.rs	2026-12-08 04:11:14.872180901 +0100
+@@ -12,10 +12,6 @@
+ 
+ /// UpdateInfoBoxTimeLocal
+ pub fn update_time_local(data: &mut InfoBoxData, basic: &MoreData, settings: &ComputerSettings) {
+-    if !basic.time_available.is_valid() {
+-        data.set_invalid();
+-        return;
+-    }
+     data.value.assign(&format_local_time_hhmm(basic.time, settings.utc_offset));
+     data.fmt_comment(&two(basic.date_time_utc.time.second as i64));
+ }

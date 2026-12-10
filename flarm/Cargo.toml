@@ -1,0 +1,14 @@
+[package]
+name = "flarm"
+version = "0.1.0"
+license = "GPL-2.0-or-later"
+edition = "2024"
+
+[dependencies]
+math_core = { path = "../math_core" }
+geo_core = { path = "../geo_core" }
+basis_core = { path = "../basis_core" }
+nmea = { path = "../nmea" }
+computer = { path = "../computer" }
+profile_core = { path = "../profile_core" }
+wegpunkte = { path = "../wegpunkte" }

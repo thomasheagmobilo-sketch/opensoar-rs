@@ -223,4 +223,7 @@ for i in range(N):
     if r < .08: lines.append(vis_line())
     elif r < .13: lines.append(rd_line())
     else: lines.append("file " + tx(make_file()))
+# w29: TNP-Bogen ohne Leerzeichen hinter dem ersten Wort ("Arc syntax error")
+fix = ["file " + tx(("TITLE=a\nTYPE=C\nTOPS=3000FT\nBASE=GND\nPOINT=N500000 E0100000\n%s\n" % z).encode()) for z in ("CLOCKWISE x", "ANTI-CLOCKWISE RADIUS=5", "CLOCKWISE ")]
+lines[-len(fix):] = fix
 print("\n".join(lines))

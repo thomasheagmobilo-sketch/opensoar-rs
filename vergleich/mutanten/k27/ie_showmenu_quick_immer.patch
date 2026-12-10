@@ -1,0 +1,15 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..d9216ed 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -365,9 +365,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `ShowMenu()`
+     pub fn show_menu(&mut self) {
+-        if self.host.open_copilot_main_menu() {
+-            return;
+-        }
++        self.host.open_copilot_main_menu();
+         self.host.show_quick_menu();
+     }
+ 

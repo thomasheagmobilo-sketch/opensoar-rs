@@ -266,13 +266,14 @@ fn c_iwp(w: &mut W, a: &Args) {
         location: GeoPoint { longitude: Angle::degrees(a[2].parse::<f64>().unwrap()), latitude: Angle::degrees(a[3].parse::<f64>().unwrap()) },
         name: unhex(a[4]),
         shortname: vec![],
+                elevation: None,
     };
     convert_waypoint(&wp, &mut t);
     w.sb(&t.raw);
 }
 fn c_ioz(w: &mut W, a: &Args) {
     let mut t = twp(a[1]);
-    let wp = Waypoint { location: GeoPoint { longitude: Angle::zero(), latitude: Angle::zero() }, name: vec![], shortname: vec![] };
+    let wp = Waypoint { location: GeoPoint { longitude: Angle::zero(), latitude: Angle::zero() }, name: vec![], shortname: vec![], elevation: None };
     let mut tp = TurnPoint::new(wp);
     tp.shape = match a[2].parse::<i32>().unwrap() {
         0 => Shape::Cylinder,
@@ -1000,6 +1001,7 @@ fn mkdecl(a: &Args, i0: usize) -> DDecl {
                 location: GeoPoint { longitude: Angle::degrees(f[1].parse::<f64>().unwrap()), latitude: Angle::degrees(f[2].parse::<f64>().unwrap()) },
                 name: unhex(f[0]),
                 shortname: vec![],
+                elevation: None,
             };
             let mut t = TurnPoint::new(wp);
             t.shape = match f[3].parse::<i32>().unwrap() { 0 => Shape::Cylinder, 1 => Shape::Sector, 2 => Shape::Line, _ => Shape::DaecKeyhole };
@@ -1027,6 +1029,9 @@ fn mkfi(a: &Args, i: usize) -> RecordedFlightInfo {
         volkslogger: 0,
         flarm: 0,
         cai302: 0,
+        nano_filename: [0; 16],
+        lx_eos_flight_id: 0,
+        lx_eos_file_size: 0,
     }
 }
 fn p8(s: &str) -> u8 { s.parse::<u64>().unwrap() as u8 }
@@ -1264,6 +1269,7 @@ fn c_vdevdecl(w: &mut W, a: &Args) {
                 location: GeoPoint { longitude: Angle::degrees(f[1].parse::<f64>().unwrap()), latitude: Angle::degrees(f[2].parse::<f64>().unwrap()) },
                 name: unhex(f[0]),
                 shortname: vec![],
+                elevation: None,
             };
             dev.declare(p, &dc, Some(&wp), e)?
         };

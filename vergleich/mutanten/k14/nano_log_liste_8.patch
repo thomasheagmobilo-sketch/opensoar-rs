@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/nano_logger.rs b/device_drivers/src/nano_logger.rs
+index 422acb5..9748735 100644
+--- a/device_drivers/src/nano_logger.rs
++++ b/device_drivers/src/nano_logger.rs
+@@ -179,7 +179,7 @@ pub fn read_flight_list(port: &mut dyn Port, flight_list: &mut RecordedFlightLis
+             break;
+         }
+         // 8 Datensätze je Anfrage
+-        let nrequest = nmax.min(8);
++        let nrequest = nmax.min(7);
+         let timeout = TimeoutClock::new(2 * SEC);
+         if !get_logbook_contents(&mut reader, flight_list, requested_tail, nrequest, timeout)? {
+             return Ok(false);

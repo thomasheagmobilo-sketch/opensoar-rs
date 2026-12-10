@@ -1,0 +1,55 @@
+# k16-Gegenversuche (N=2000): Task schreiben/verwalten (Serialiser, SaveFile, DefaultTask, TaskStore, TypeStrings, ValidationErrorStrings)
+ser_start_name k16_save rot
+ser_optionalstart_name k16_save rot
+ser_turn_name k16_save rot
+ser_area_name k16_save rot
+ser_finish_name k16_save rot
+ser_lon_lat_vertauscht k16_save rot
+ser_hoehe_bedingung k16_save rot
+ser_wp_id_plus1 k16_save rot
+ser_wp_kommentar_name k16_save rot
+ser_sektor_radial_ende k16_save rot
+ser_symmetrisch_name k16_save rot
+ser_linie_laenge_doppelt k16_save rot
+ser_keyhole_innenradius k16_save rot
+ser_matcylinder_name k16_save rot
+ser_daec_keyhole_name k16_save rot
+ser_bga_start_name k16_save rot
+ser_ring_ohne_innenradius k16_save rot
+ser_score_exit_nur_wenn_ast k16_save gleich Das Laden setzt score_exit nur an Wendepunkten (Deserialiser), ein Startpunkt mit score_exit ist ueber .tsk nicht erreichbar; Unit-Test score_exit_nur_bei_wendepunkt setzt es direkt und wird rot.
+ser_hoehenbezug_msl k16_save rot
+ser_hoehenbezug_std k16_save gleich STD wird von der Deserialisierung nie erzeugt (Original: Attribut-Wert nullptr, undefiniert); Unit-Test hoehenbezug_std_entfaellt wird rot.
+ser_typ_faigoal k16_save rot
+ser_typ_racing k16_save rot
+ser_aat_min_zeit_plus1 k16_save rot
+ser_arm_score_exit_vertauscht k16_save rot
+ser_start_close_open k16_save rot
+ser_fai_finish_negiert k16_save rot
+ser_pev_wait_window k16_save rot
+ser_optionale_starts_als_start k16_save rot
+ser_optionale_starts_fehlen k16_save rot
+ser_ohne_einrueckung k16_save rot
+def_ohne_standardtyp k16_save gleich Der Konstruktor von OrderedTask setzt den Aufgabentyp schon aus task_type_default, set_factory wiederholt es nur; der Mutant ist am Ausgang aequivalent (Dump zeigt Typ und Punkte, beide gleich).
+txt_faktorname_racing k16_text rot
+txt_punktbeschreibung_doppelleerzeichen k16_text rot
+txt_punktname_finish_line k16_text rot
+txt_faktorbeschreibung_mat k16_text rot
+val_text_turnpoints k16_text rot
+val_letzter_fehler_fehlt k16_text rot
+val_zeilenende k16_text rot
+val_puffergrenze k16_text gleich Alle zwoelf Meldungen zusammen sind rund 220 Byte lang, der 4096-Byte-Puffer des Originals wird nie erreicht; die Grenze ist am Ausgang nicht beobachtbar (Unit-Test puffergrenze_laesst_zu_lange_meldung_weg mit kleiner Grenze wird rot).
+store_endung_gross_klein k16_store rot
+store_punktdateien k16_store rot
+store_ohne_unterordner k16_store rot
+store_namenslaenge k16_store rot
+store_trenner k16_store rot
+store_mehrere_ab_zwei k16_store rot
+store_nummer_null_basiert k16_store rot
+store_sortierung_umgekehrt k16_store rot
+store_ohne_igc k16_store rot
+store_ohne_cup k16_store rot
+store_benannt_bedingung k16_store rot
+store_aufgabenindex k16_store rot
+store_ohne_update_geometry k16_store rot
+store_leerer_name_pfad k16_store gleich base_name ist nie leer (der Dateiname traegt mindestens die Endung), also ist die Ausweichung auf den Pfad im Original wie hier tot; Unit-Test leerer_dateiname_nimmt_den_pfad wird rot.
+store_valid_merker k16_store gleich Der Merker spart nur das erneute Lesen einer schon als unbrauchbar erkannten Datei; das zweite Lesen liefert dasselbe Ergebnis, am Ausgang unsichtbar (Unit-Test nicht_lesbare_datei_wird_als_unbrauchbar_gemerkt wird rot).

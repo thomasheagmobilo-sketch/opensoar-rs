@@ -1,0 +1,11 @@
+--- a/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.839874103 +0100
++++ b/eingabe/src/buffered_reader.rs	2026-12-08 02:22:40.839997312 +0100
+@@ -44,7 +44,7 @@
+             if self.data.len() >= MAX_SIZE {
+                 return !need_more;
+             }
+-            let n = self.data.len() * 2;
++            let n = self.data.len() * 3;
+             // Grow(): Inhalt nach vorn, neue Kapazität
+             let mut nd = vec![0u8; n];
+             nd[..self.tail - self.head].copy_from_slice(&self.data[self.head..self.tail]);

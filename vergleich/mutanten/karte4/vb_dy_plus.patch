@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..39e16d7 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -130,7 +130,7 @@ impl VarioBarRenderer<'_> {
+                 set(&mut clipping_arrow[i].y, y);
+             }
+             clipping_arrow_offset = -clipping_arrow_offset;
+-            dy_variobar = -1;
++            dy_variobar = 0;
+         }
+ 
+         // cut vario_avg at +- 5 meters/s

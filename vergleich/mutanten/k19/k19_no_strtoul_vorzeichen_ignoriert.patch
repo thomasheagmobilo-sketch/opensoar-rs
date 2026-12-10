@@ -1,0 +1,11 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.202683667 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.202951876 +0100
+@@ -46,7 +46,7 @@
+     }
+     let mut neg = false;
+     if buf[i] == b'+' || buf[i] == b'-' {
+-        neg = buf[i] == b'-';
++        neg = false;
+         i += 1;
+     }
+     let start = i;

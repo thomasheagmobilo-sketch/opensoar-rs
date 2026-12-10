@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/lx_eos_declare.rs b/device_drivers/src/lx_eos_declare.rs
+index 57f0e5d..a1eced0 100644
+--- a/device_drivers/src/lx_eos_declare.rs
++++ b/device_drivers/src/lx_eos_declare.rs
+@@ -35,7 +35,7 @@ pub fn copy_string_space_padded(src: &[u8], len: usize) -> Vec<u8> {
+ 
+ /// LXEosDevice::ConvertCoord: Grad * 60000 als int32, big-endian.
+ fn convert_coord(degrees: f64) -> [u8; 4] {
+-    ((degrees * 60000.0) as i32).to_be_bytes()
++    ((degrees * 60001.0) as i32).to_be_bytes()
+ }
+ 
+ fn float_le(deg: f64) -> [u8; 4] {

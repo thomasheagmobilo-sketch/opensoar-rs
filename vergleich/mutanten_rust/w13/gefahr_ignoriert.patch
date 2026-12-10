@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -303,7 +303,7 @@
+             if kauf > 0.0 && h2 > p.steigdecke_m + k.verlust + 1e-9 {
+                 continue; // Decke (grob): bei Kauf nie ueber die Steigdecke
+             }
+-            if m.gesperrt((ex, ey), k.nach, g2, k.dauer) {
++            if false && m.gesperrt((ex, ey), k.nach, g2, k.dauer) {
+                 continue;
+             }
+             let rn = m.steigrate(k.nach.0, k.nach.1, g2 + k.dauer);

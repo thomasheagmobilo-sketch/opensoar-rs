@@ -1,0 +1,27 @@
+diff --git a/src/Task/ProtectedRoutePlanner.cpp b/src/Task/ProtectedRoutePlanner.cpp
+index 0ae2470ff8..ed7ada9711 100644
+--- a/src/Task/ProtectedRoutePlanner.cpp
++++ b/src/Task/ProtectedRoutePlanner.cpp
+@@ -44,12 +44,13 @@ ProtectedRoutePlanner::SolveReach(const AGeoPoint &origin,
+   /* these local variables help avoid locking both mutexes at the same
+      time */
+   ReachFan rt, rw;
++  RoutePolars rpolars;
+ 
+   {
+     const std::scoped_lock lock{route_mutex};
+     rt = route_planner.SolveReach(origin, config, h_ceiling, do_solve, false);
+     rw = route_planner.SolveReach(origin, config, h_ceiling, do_solve, true);
+-    rpolars_reach = route_planner.GetReachPolar();
++    rpolars = route_planner.GetReachPolar();
+   }
+ 
+   /* we lock this mutex not during the expensive reach calculation,
+@@ -57,6 +58,7 @@ ProtectedRoutePlanner::SolveReach(const AGeoPoint &origin,
+   const std::scoped_lock lock{reach_mutex};
+   reach_terrain = std::move(rt);
+   reach_working = std::move(rw);
++  rpolars_reach = std::move(rpolars);
+ }
+ 
+ const FlatProjection

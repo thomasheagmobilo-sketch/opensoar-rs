@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -289,7 +289,7 @@
+         for k in ks {
+             let mut q = k.q;
+             if let Some(b) = &m.bed {
+-                q = q.max(b[m.id(k.nach.0, k.nach.1)] + k.verlust);
++                q = q.max(b[m.id(k.nach.0, k.nach.1)]);
+             }
+             let (mut g2, mut h2, mut kauf) = (eg, eh, 0.0);
+             if h2 < q - 1e-12 {

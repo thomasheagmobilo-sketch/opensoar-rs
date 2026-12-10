@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.135351668 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.135546085 +0100
+@@ -197,7 +197,7 @@
+ 
+         calculated.vario.sink_rate =
+             if calculated.flight.flying && basic.airspeed_available.is_valid() && polar.is_valid() {
+-                -polar.sink_rate_n(basic.indicated_airspeed, g_load)
++                polar.sink_rate_n(basic.indicated_airspeed, g_load)
+             } else {
+                 // die Sinkrate des Flugzeugs ist am Boden nutzlos
+                 0.0

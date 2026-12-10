@@ -579,7 +579,13 @@ impl ContestDijkstra {
         result
     }
 
-    fn update_trace(&mut self, master: &Trace, force: bool) {
+    /// Anzahl der Spurpunkte des Solvers (Differenztreiber)
+    pub fn n_points(&self) -> u32 {
+        self.nav.hooks.tm.n_points
+    }
+
+    /// UpdateTrace direkt (Differenztreiber: OLCSprint mit weniger als 2 Master-Punkten)
+    pub fn update_trace(&mut self, master: &Trace, force: bool) {
         let nav = &mut self.nav;
         nav.hooks.update_trace(master, &mut nav.dijkstra, force);
     }

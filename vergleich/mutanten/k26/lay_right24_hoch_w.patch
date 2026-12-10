@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -529,7 +529,7 @@
+                 h = sh / 8;
+                 w = (f64::from(h) * 1.44) as u32;
+             } else {
+-                w = 3u32.wrapping_mul(sw) / count;
++                w = 2u32.wrapping_mul(sw) / count;
+                 h = row_height(sh, w);
+             }
+         }

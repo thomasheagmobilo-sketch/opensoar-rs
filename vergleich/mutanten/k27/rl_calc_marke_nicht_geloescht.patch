@@ -1,0 +1,12 @@
+diff --git a/blackboard/src/rate_limited_blackboard_listener.rs b/blackboard/src/rate_limited_blackboard_listener.rs
+index 53fca09..2fd181a 100644
+--- a/blackboard/src/rate_limited_blackboard_listener.rs
++++ b/blackboard/src/rate_limited_blackboard_listener.rs
+@@ -92,7 +92,6 @@ impl RateLimitedBlackboardListener {
+             debug_assert!(self.basic2);
+             self.next.borrow_mut().on_calculated_update(basic, calculated);
+             self.basic2 = false;
+-            self.calculated = false;
+         }
+     }
+ }

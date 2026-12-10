@@ -219,10 +219,10 @@ impl RasterTileCache {
             start.y = start.y.wrapping_sub(1);
             start.tile_y = start.tile_y.wrapping_sub(1);
         }
-        let tile = self.tiles.get(start.tile_x as u32, start.tile_y as u32);
+        let tile = self.tile_at(start.tile_x as u32, start.tile_y as u32).filter(|t| t.is_loaded());
         let dest = &mut buffer[start.index as usize..];
         let n = end.index - start.index;
-        if tile.is_loaded() {
+        if let Some(tile) = tile {
             tile.scan_line(start.loc(), end.loc(), dest, n, interpolate);
         } else {
             self.overview.scan_line_checked(

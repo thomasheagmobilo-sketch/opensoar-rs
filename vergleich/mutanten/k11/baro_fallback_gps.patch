@@ -1,0 +1,12 @@
+diff --git a/computer/src/basic_computer.rs b/computer/src/basic_computer.rs
+--- a/computer/src/basic_computer.rs
++++ b/computer/src/basic_computer.rs
+@@ -78,7 +78,7 @@
+ }
+ 
+ fn compute_nav_altitude(basic: &mut MoreData, features: &FeaturesSettings) {
+-    basic.nav_altitude = if features.nav_baro_altitude_enabled && basic.baro_altitude_available.is_valid() {
++    basic.nav_altitude = if features.nav_baro_altitude_enabled {
+         basic.baro_altitude
+     } else {
+         basic.gps_altitude

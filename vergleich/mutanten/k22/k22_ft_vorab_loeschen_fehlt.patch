@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.897268072 +0100
++++ b/dateileser/src/file_transaction.rs	2026-12-08 05:04:33.897421239 +0100
+@@ -22,7 +22,6 @@
+     pub fn new(path: &[u8]) -> Self {
+         let t = make_temporary_path(path);
+         /* ensure the temporary file doesn't exist already */
+-        delete(&t);
+         FileTransaction { final_path: path.to_vec(), temporary_path: Some(t) }
+     }
+ 

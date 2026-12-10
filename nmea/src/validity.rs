@@ -61,6 +61,13 @@ impl Validity {
         now < self.last || now > self.last.wrapping_add(max_age)
     }
 
+    /// Validity::GetTimeDifference: uint32-Ticks-Differenz (Wrap bei negativem Abstand wie im Original), in Sekunden.
+    pub fn get_time_difference(&self, other: &Validity) -> f64 {
+        debug_assert!(self.is_valid());
+        debug_assert!(other.is_valid());
+        f64::from(self.last.wrapping_sub(other.last)) / 64.0
+    }
+
     pub fn modified(&self, other: &Validity) -> bool {
         self.last > other.last
     }

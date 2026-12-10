@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -57,7 +57,7 @@
+         self.f.gelaende.map_or(0.0, |g| g.hoehe(o))
+     }
+     fn stuetz(&self, laenge: f64, nachbar: bool) -> usize {
+-        if nachbar { 2 } else { ((laenge / (0.2 * self.p.gitter_m)).ceil() as usize).max(2) }
++        if nachbar { 2 } else { ((laenge / (0.9 * self.p.gitter_m)).ceil() as usize).max(2) }
+     }
+     fn kante(&self, a: (i32, i32), b: (i32, i32), g: f64) -> Option<Kante> {
+         let (pa, pb) = (self.pt(a.0, a.1), self.pt(b.0, b.1));

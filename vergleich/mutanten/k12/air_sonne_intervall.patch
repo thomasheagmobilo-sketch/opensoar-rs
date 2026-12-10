@@ -1,0 +1,11 @@
+--- a/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.177979939 +0100
++++ b/computer/src/glide_computer_air_data.rs	2026-12-07 08:10:13.178158231 +0100
+@@ -422,7 +422,7 @@
+         }
+ 
+         // Azimut nur neu berechnen, wenn die Daten älter als 15 Minuten sind
+-        if !calculated.sun_data_available.is_older_than(basic.clock, 15 * 60 * 1_000_000_000) {
++        if !calculated.sun_data_available.is_older_than(basic.clock, 16 * 60 * 1_000_000_000) {
+             return;
+         }
+ 

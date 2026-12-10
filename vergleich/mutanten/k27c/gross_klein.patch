@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/karte.rs b/eingabe/src/karte.rs
+index 8f108b3..30113be 100644
+--- a/eingabe/src/karte.rs
++++ b/eingabe/src/karte.rs
+@@ -80,7 +80,7 @@ pub fn zoom<H: KartenHost + ?Sized>(h: &mut H, misc: &[u8]) {
+             let e = h.einstellungen();
+             e.circle_zoom_enabled = !e.circle_zoom_enabled;
+         }
+-        b"circlezoom on" => h.einstellungen().circle_zoom_enabled = true,
++        b"CircleZoom on" | b"circlezoom on" => h.einstellungen().circle_zoom_enabled = true,
+         b"circlezoom off" => h.einstellungen().circle_zoom_enabled = false,
+         b"circlezoom show" => {
+             let t = if h.einstellungen().circle_zoom_enabled { "Circling zoom on" } else { "Circling zoom off" };

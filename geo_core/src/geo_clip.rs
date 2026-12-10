@@ -343,7 +343,9 @@ impl GeoClip {
 
         let mut swapped = false;
 
-        loop {
+        // Abweichung vom Original (w31): bei verdrehten Grenzen (Sued ueber Nord, kaputter Gelaende-Cache) kappt es
+        // dort endlos abwechselnd oben und unten. Gueltige Grenzen brauchen hoechstens eine Handvoll Runden.
+        for _ in 0..64 {
             if code1 | code2 == 0 {
                 if swapped {
                     std::mem::swap(&mut a2, &mut b2);
@@ -377,6 +379,7 @@ impl GeoClip {
                 code1 = self.clip_encode_x(a2.longitude);
             }
         }
+        false
     }
 
     pub fn clip_polygon(&self, src: &[GeoPoint]) -> Vec<GeoPoint> {

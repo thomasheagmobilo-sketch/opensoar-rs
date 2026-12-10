@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..5287cf0 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -266,7 +266,7 @@ fn mc_value(s: &MenuState, invalid: &mut bool) -> Vec<u8> {
+     let value = to_user_unit(s.mc, unit);
+     let unit_str = get_unit_name(unit);
+     *invalid = false;
+-    snprintf("%4.1f%s", &[Arg::f(value), Arg::s(unit_str.as_bytes())], 20)
++    snprintf("%4.1f%s", &[Arg::f(value), Arg::s(unit_str.as_bytes())], 8)
+ }
+ 
+ /// `ExpandTaskMacros` samt `MC_Value`

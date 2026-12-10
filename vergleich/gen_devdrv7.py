@@ -61,4 +61,6 @@ for _ in range(N): out.append(line())
 for d in (999.0, 999.4, 999.8, 999.95, 1000.0, 1000.05, 1000.5):
     out.append("cai 0 0 1000 1 0.0 0.0 1 2026:6:15:12:30:45 10.0 90.0 1 3.0 0.0 %s 100.0" % repr(d / 111319.49079327357))
 out.append("cai 0 0 1000 1 47.0 8.0 1 2026:6:15:12:30:45 10.0 90.0 1 3.0 47.0 8.0 100.0")
+# w29: Ziel mit unendlicher Laenge gilt als gueltig, Entfernung wird NaN
+out.append("cai 0 0 1000 1 47.0 8.0 1 2026:6:15:12:30:45 10.0 90.0 1 3.0 47.0 inf 100.0")
 print("\n".join(out))

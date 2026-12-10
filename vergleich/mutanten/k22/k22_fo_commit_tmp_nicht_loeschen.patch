@@ -1,0 +1,10 @@
+--- a/dateileser/src/file_io.rs	2026-12-08 05:04:33.852999845 +0100
++++ b/dateileser/src/file_io.rs	2026-12-08 05:04:33.853209137 +0100
+@@ -107,7 +107,6 @@
+         if let Some(tmp) = self.tmp_path.clone()
+             && let Err(code) = replace(&tmp, &self.path)
+         {
+-            delete(&tmp);
+             return Err(FileError::Errno { code, msg: "Failed to rename file".to_string() });
+         }
+         Ok(())

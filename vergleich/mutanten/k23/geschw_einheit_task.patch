@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.498708378 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.498997046 +0100
+@@ -215,7 +215,7 @@
+     }
+     pub fn set_value_from_speed(&mut self, v: f64, precision: bool) {
+         self.value.assign(&uu::format_user_speed(v, false, precision));
+-        self.set_value_unit(current().speed_unit);
++        self.set_value_unit(current().task_speed_unit);
+     }
+     pub fn set_value_from_task_speed(&mut self, v: f64, precision: bool) {
+         self.value.assign(&uu::format_user_task_speed(v, false, precision));

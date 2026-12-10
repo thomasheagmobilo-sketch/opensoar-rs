@@ -1,0 +1,10 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.790051309 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.790597686 +0100
+@@ -384,7 +384,6 @@
+     valid_time.time.hour = (valid_time.time.hour as u32).wrapping_add(info.step) as u8;
+     if valid_time.time.hour >= 24 {
+         valid_time.time.hour -= 24;
+-        valid_time.date.increment_day();
+     }
+ 
+     Ok(Overlay { run_time, valid_time, path })

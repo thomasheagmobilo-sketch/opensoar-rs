@@ -47,6 +47,11 @@ impl ZFile {
         n / size
     }
 
+    /// Lesezeiger am Dateiende: jedes weitere `fread` liefert 0.
+    pub fn at_end(&self) -> bool {
+        self.pos >= self.data.len()
+    }
+
     /// zzip_pread: positionsunabhängig, Rückgabe = gelesene Bytes
     pub fn pread(&self, buf: &mut [u8], len: usize, offset: i64) -> usize {
         if offset < 0 || offset as u64 > self.data.len() as u64 {
@@ -56,6 +61,12 @@ impl ZFile {
         let n = len.min(self.data.len() - off);
         buf[..n].copy_from_slice(&self.data[off..off + n]);
         n
+    }
+
+    /// Länge der Datei in Byte.
+    #[allow(clippy::len_without_is_empty)]
+    pub fn len(&self) -> usize {
+        self.data.len()
     }
 
     /// zzip_seek: Ziel nur in [0, size] gültig, sonst -1 ohne Änderung; Rückgabe = neue Position

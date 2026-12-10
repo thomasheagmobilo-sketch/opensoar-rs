@@ -1,0 +1,12 @@
+--- a/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.221037635 +0100
++++ b/weather_core/src/noaa_downloader.rs	2026-12-08 00:38:40.221497303 +0100
+@@ -103,9 +103,6 @@
+     dt.time.hour = t as u8;
+     let p = e + 1;
+     let (t, e) = strtoul10(buf, p);
+-    if p == e {
+-        return pos;
+-    }
+     dt.time.minute = t as u8;
+     dt.time.second = 0;
+     *dest = dt;

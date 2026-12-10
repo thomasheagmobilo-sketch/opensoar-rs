@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/task_store.rs b/taskdateien/src/task_store.rs
+--- a/taskdateien/src/task_store.rs
++++ b/taskdateien/src/task_store.rs
+@@ -34,7 +34,7 @@
+     for ent in rd.flatten() {
+         let name = ent.file_name().into_vec();
+         // '.', '..' und alles mit Punkt am Anfang auslassen
+-        if name.first() == Some(&b'.') {
++        if name.first() == Some(&b'~') {
+             continue;
+         }
+         let path = dir.join(ent.file_name());

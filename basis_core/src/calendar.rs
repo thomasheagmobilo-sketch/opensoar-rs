@@ -89,7 +89,10 @@ pub fn unix_to_broken(t: i64) -> BrokenDateTime {
 }
 
 pub fn broken_to_unix(dt: &BrokenDateTime) -> i64 {
-    let days = days_from_civil(dt.date.year as i64, dt.date.month as i64, dt.date.day as i64);
+    // w32: timegm() normalisiert Monate außerhalb 1..12 in das Jahr (Geräte liefern ungeprüfte Datumsfelder);
+    // days_from_civil allein rechnet nur für 0..14 wie timegm.
+    let m0 = dt.date.month as i64 - 1;
+    let days = days_from_civil(dt.date.year as i64 + m0.div_euclid(12), m0.rem_euclid(12) + 1, dt.date.day as i64);
     days * 86400 + dt.time.hour as i64 * 3600 + dt.time.minute as i64 * 60 + dt.time.second as i64
 }
 

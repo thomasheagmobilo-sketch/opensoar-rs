@@ -1,0 +1,13 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -196,8 +196,8 @@
+     match geometry {
+         G::Split8 | G::ObsoleteSplit8 => {
+             if landscape {
+-                rc.left = make_left_column(w, h, &mut pos[0..4], rc.left, rc.top, rc.bottom);
+-                rc.right = make_right_column(w, h, &mut pos[4..8], rc.right, rc.top, rc.bottom);
++                rc.left = make_left_column(w, h, &mut pos[4..8], rc.left, rc.top, rc.bottom);
++                rc.right = make_right_column(w, h, &mut pos[0..4], rc.right, rc.top, rc.bottom);
+             } else {
+                 rc.top = make_top_row(w, h, &mut pos[0..4], rc.left, rc.right, rc.top);
+                 rc.bottom = make_bottom_row(w, h, &mut pos[4..8], rc.left, rc.right, rc.bottom);

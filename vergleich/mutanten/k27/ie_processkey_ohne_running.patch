@@ -1,0 +1,14 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..2233e08 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -210,9 +210,6 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `ProcessKey()`
+     pub fn process_key_mode(&mut self, mode: usize, key_code: u32) -> bool {
+-        if !self.host.global_running() {
+-            return false;
+-        }
+         if self.host.lua_fire_key(key_code) {
+             return true;
+         }

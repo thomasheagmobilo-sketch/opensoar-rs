@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -150,7 +150,7 @@
+     /// `MapSettings::SetDefaults()`; `has_colors` ist `HasColors()`
+     pub fn defaults_with(has_colors: bool) -> Self {
+         Self {
+-            circle_zoom_enabled: true,
++            circle_zoom_enabled: false,
+             max_auto_zoom_distance: 100000.0, // 100 km
+             topography_enabled: true,
+             terrain: TerrainRendererSettings::default(),

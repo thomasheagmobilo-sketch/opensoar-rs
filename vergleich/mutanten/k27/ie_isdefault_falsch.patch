@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..c9b4b65 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -143,7 +143,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `IsDefault()`
+     pub fn is_default(&self) -> bool {
+-        self.current_mode == MODE_DEFAULT
++        self.current_mode != MODE_DEFAULT
+     }
+ 
+     /// `getModeID()`

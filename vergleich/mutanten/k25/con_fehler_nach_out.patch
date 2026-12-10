@@ -1,0 +1,13 @@
+diff --git a/ueberwachung/src/console_operation.rs b/ueberwachung/src/console_operation.rs
+index 5f05815..3ba98bd 100644
+--- a/ueberwachung/src/console_operation.rs
++++ b/ueberwachung/src/console_operation.rs
+@@ -45,7 +45,7 @@ impl OperationEnvironment for ConsoleOperationEnvironment {
+         self.quiet.sleep(duration);
+     }
+     fn set_error_message(&mut self, text: &str) {
+-        let _ = self.err.write_all(format!("ERROR: {text}\n").as_bytes());
++        let _ = self.out.write_all(format!("ERROR: {text}\n").as_bytes());
+     }
+     fn set_text(&mut self, text: &str) {
+         let _ = self.out.write_all(format!("{text}\n").as_bytes());

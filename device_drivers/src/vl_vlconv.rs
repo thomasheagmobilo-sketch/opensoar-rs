@@ -332,7 +332,10 @@ fn field(bin: &[u8], p2: usize, size: usize) -> Vec<u8> {
 }
 
 fn bcd_date(bin: &[u8], p: usize, t: i64) -> BrokenDateTime {
-    let mut dt = BrokenDateTime::from_date_time(BrokenDate::invalid(), BrokenTime::from_since_midnight(t));
+    // w32: Der Zeitwert kommt ungeprüft aus dem Gerät (24 Bit). FromSinceMidnight rechnet im Original-Release (assert aus)
+    // ohne Modulo, die Stunde wird auf 8 Bit gekürzt; `BrokenTime::from_since_midnight` bräche hier ab.
+    let s = t as u32;
+    let mut dt = BrokenDateTime::from_date_time(BrokenDate::invalid(), BrokenTime::new(s / 3600, s % 3600 / 60, s % 60));
     dt.date.day = (10 * (bin[p + 7] >> 4) as u32 + (bin[p + 7] & 0x0f) as u32) as u8;
     dt.date.month = (10 * (bin[p + 6] >> 4) as u32 + (bin[p + 6] & 0x0f) as u32) as u8;
     dt.date.year = (10 * (bin[p + 5] >> 4) as u32 + (bin[p + 5] & 0x0f) as u32 + 1900) as u16;
@@ -498,10 +501,12 @@ pub fn convert_gcs(out: &mut Out, bin: &[u8], length: usize, oo_fillin: bool) ->
                         }
                         let pilot = field(bin, p2, 40);
                         igcheader.plt.extend_from_slice(&pilot);
-                        assert!(igcheader.plt.len() < 80);
                         if IGCFILE_VERSION < 413 {
                             igcheader.plt.push(b' ');
                         }
+                        // Abweichung vom Original (w32): strcat in PLT[80] ohne Längenprüfung, mehrere Pilotfelder
+                        // überschreiben dort die Nachbarfelder (undefiniert). Hier wird auf 79 Zeichen gekürzt.
+                        igcheader.plt.truncate(79);
                     }
                     FLDGTY => {
                         if p2 + 1 + 50 > end {
@@ -738,7 +743,7 @@ pub struct DirEntry {
 /// `conv_dir`: liefert false bei Fehler; `flights` wird gefüllt.
 pub fn conv_dir(flights: &mut Vec<DirEntry>, bin: &[u8], length: usize) -> bool {
     let end = length;
-    assert!(flights.is_empty());
+    // Original: assert(flights.empty()) - im Release (NDEBUG) ohne Wirkung; vorhandene Eintraege bleiben, es wird angehaengt.
     let zero = BrokenDateTime::from_parts(0, 0, 0, 0, 0, 0, 0);
     let mut de = DirEntry {
         serno: 0,
@@ -861,4 +866,28 @@ pub fn conv_dir(flights: &mut Vec<DirEntry>, bin: &[u8], length: usize) -> bool 
         p += l;
     }
     true
+}
+
+#[cfg(test)]
+mod w16_tests {
+    use super::*;
+
+    #[test]
+    fn conv_dir_mit_vorbelegtem_vektor_panikt_nicht() {
+        // Original: assert(flights.empty()) nur im Debug; im Release bleiben vorhandene Eintraege stehen.
+        let zero = BrokenDateTime::from_parts(0, 0, 0, 0, 0, 0, 0);
+        let eintrag = DirEntry {
+            serno: 7,
+            firsttime: zero,
+            lasttime: zero,
+            recordingtime: 0,
+            takeoff: 0,
+            pilot: Vec::new(),
+            competitionid: Vec::new(),
+            gliderid: Vec::new(),
+        };
+        let mut flights = vec![eintrag];
+        let _ = conv_dir(&mut flights, &[], 0);
+        assert_eq!(flights[0].serno, 7);
+    }
 }

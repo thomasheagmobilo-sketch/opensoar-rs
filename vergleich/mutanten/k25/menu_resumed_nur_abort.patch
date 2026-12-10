@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..665a371 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -149,7 +149,7 @@ fn star(b: bool) -> &'static str {
+ /// `ExpandTaskMacros`
+ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<&'static str> {
+     if name == b"CheckTaskResumed" {
+-        *invalid |= s.task_type == TaskType::Abort || s.task_type == TaskType::Goto;
++        *invalid |= s.task_type == TaskType::Abort;
+         return Some("");
+     } else if name == b"CheckTask" {
+         *invalid |= !s.task_valid;

@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.302212395 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.302341187 +0100
+@@ -149,7 +149,6 @@
+     let digit = |c: u8| -> Option<u8> {
+         match c {
+             b'0'..=b'9' => Some(c - b'0'),
+-            b'A'..=b'F' => Some(c - b'A' + 10),
+             b'a'..=b'f' => Some(c - b'a' + 10),
+             _ => None,
+         }

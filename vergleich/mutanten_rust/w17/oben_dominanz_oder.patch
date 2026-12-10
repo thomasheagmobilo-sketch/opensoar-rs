@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -106,7 +106,7 @@
+                 let (lo, hi) = alt.map_or((usize::MAX, usize::MAX), |i| (i, self.eimer2.get(&key).copied().unwrap_or(usize::MAX)));
+                 let lebend = |s: &Self, i: usize| i != usize::MAX && s.rows[i].lebt;
+                 let (lo, hi) = (if lebend(self, lo) { lo } else { usize::MAX }, if lebend(self, hi) { hi } else { usize::MAX });
+-                if [lo, hi].iter().any(|&i| i != usize::MAX && self.rows[i].c <= z.c && self.rows[i].h >= z.h) {
++                if [lo, hi].iter().any(|&i| i != usize::MAX && self.rows[i].c <= z.c || self.rows[i].h >= z.h) {
+                     return false;
+                 }
+                 // Mit stetigem Steigen liegen die Hoehen nicht mehr auf dem Stufenraster: die Mitte der Pareto-Menge darf nicht

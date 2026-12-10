@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -100,7 +100,7 @@
+     pub fn defaults(has_colors: bool) -> Self {
+         let mut renderer = AirspaceRendererSettings::zeroed();
+         renderer.set_defaults();
+-        if !has_colors {
++        if has_colors {
+             renderer.classes[AirspaceClass::AATASK as usize].set_colors(RGB8_MAGENTA);
+         }
+         Self { enable: true, renderer, altitude_mode: 0, clip_altitude: 1000, fill_mode: 0, label_selection: 1 }

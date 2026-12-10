@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/reward/planer_exakt.rs b/engine_route/src/reward/planer_exakt.rs
+index fe4f73a..4c47503 100644
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -539,7 +539,7 @@ fn plane_drift(m: &M<'_>, marke: Option<&dyn Fn() -> bool>) -> Ergebnis {
+                 if j > 0 && (pd.x < -0.45 * p.gitter_m || pd.y < -0.45 * p.gitter_m || pd.x > xm || pd.y > ym) {
+                     continue;
+                 }
+-                if j > 0 && (m.gesperrt_pt(pa, pd, eg, ts) || !m.hoehe_ok(pa, pd, eh, eh + hub)) {
++                if j > 0 && m.gesperrt_pt(pa, pd, eg, ts) {
+                     continue;
+                 }
+                 let Some((verlust, dauer, q)) = m.kante_pt(pd, pb, eg + ts) else { continue };

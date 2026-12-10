@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/aircraft_renderer.rs b/renderer_core/src/aircraft_renderer.rs
+index 13623ca..1f8b0e4 100644
+--- a/renderer_core/src/aircraft_renderer.rs
++++ b/renderer_core/src/aircraft_renderer.rs
+@@ -287,7 +287,7 @@ fn draw_simple_aircraft<C: Canvas, G: GlApi>(
+     // RotatedPolygonRenderer (OpenGL): Scale(100 / 100.) -> double -> float
+     let _rotate_shift = RotateShift::new(log, pos, angle, layout.scale_double(1.0) as f32);
+     canvas.select_hollow_brush();
+-    canvas.select_pen(look.aircraft_simple2_pen);
++    canvas.select_pen(look.aircraft_simple1_pen);
+     canvas.draw_polygon(aircraft);
+     canvas.select_black_brush();
+     canvas.select_pen(look.aircraft_simple1_pen);

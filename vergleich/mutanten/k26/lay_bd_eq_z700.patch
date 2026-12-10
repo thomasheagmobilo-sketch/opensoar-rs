@@ -1,0 +1,11 @@
+--- a/infoboxen/src/layout.rs
++++ b/infoboxen/src/layout.rs
+@@ -697,7 +697,7 @@
+         G::Bottom8Vario => border |= BORDER_TOP | BORDER_RIGHT,
+         G::Top8Vario | G::Top12Vario | G::Top16Vario => border |= BORDER_BOTTOM | BORDER_RIGHT,
+         G::Top8VarioBottom5 | G::Top8VarioBottom10 => {
+-            if !(i == 0 || i == 4) {
++            if !(i == 1 || i == 4) {
+                 border |= BORDER_LEFT;
+             }
+             border |= if i < 8 { BORDER_TOP } else { BORDER_BOTTOM };

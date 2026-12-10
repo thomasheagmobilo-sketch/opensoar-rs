@@ -1,0 +1,15 @@
+--- a/infoboxen/src/content/alternate.rs
++++ b/infoboxen/src/content/alternate.rs
+@@ -55,10 +55,8 @@
+ 
+ /// InfoBoxContentAlternateGR::Update
+ pub fn update_alternate_gr(data: &mut InfoBoxData, mut index: u32, alternates: Option<&AlternateList>) {
+-    let Some(alternates) = alternates else {
+-        data.set_invalid();
+-        return;
+-    };
++    let empty = AlternateList::new();
++    let alternates = alternates.unwrap_or(&empty);
+     let sel = select(alternates, &mut index);
+     let alternate = point(alternates, sel);
+ 
