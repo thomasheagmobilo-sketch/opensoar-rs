@@ -1169,12 +1169,43 @@ for i in range(cnt(N)):
         body = b"$PGRMZ," + val + b"," + unit + R.choice([b"", b",3", b",2,1"])
     emit("nmea", "i", h(nmea_line(body, R.random())))
 
-# --- Fluege um die 32768-Byte-Grenze: der Puffer laeuft erst beim Schreiben der Signatur voll (imi_protocol: Pruefung nach write_signature) ---
+# --- Fluege oberhalb der 32768-Byte-Grenze (w25 gemessen: 32455-47789 Byte vor den G-Saetzen, keiner wird erst in den G-Saetzen voll; Grenzfall: Block w25 darunter) ---
 for i in range(80):
     FP_CLEAN = True
     fr = dl_frames(R.randrange(2000, 2700))
     emit("idl", scr(ievs(fr, 0, 0)), "-", u16(), R.choice([0, 1, 0x1000, R.randrange(1 << 32)]))
 FP_CLEAN = False
+# --- w25: Fluege, deren G-Saetze die 32768-Byte-Puffergrenze ueberschreiten (von den 80 Fluegen oben trifft das keiner).
+# Gueltige Signatur (1024 Bit = 268 Byte), eigener Zufallsstrom je Flug (R bleibt fuer die folgenden Faelle unveraendert).
+# W25_FLUEGE: (Startwert, Zahl der Fixe). VLIMI_W25=1: nur diese Zeilen ausgeben (extra_vlimi.sh).
+def w25_flug(seed, nfix):
+    global R, FP_CLEAN
+    alt = R, FP_CLEAN
+    R, FP_CLEAN = random.Random(seed), True
+    while True:
+        d = bytearray(zdata(1024))
+        d[2:4] = (4711).to_bytes(2, "little")                      # Seriennummer != 0
+        d[768 + 8:768 + 12] = nfix.to_bytes(4, "little")
+        d[864 + 2:864 + 4] = (1024).to_bytes(2, "little")          # RSA-Bits
+        d[864 + 157] = 0                                           # nicht manipuliert
+        if len(rle(d)) <= 1024: break
+    fr = [ifr(0x30, flash_payload(bytes(d)), p3=1024)]
+    R = random.Random(seed + 1)   # Fixe unabhaengig vom Kopf: mehr Fixe verlaengern denselben Flug
+    fixes = b"".join(mkfix(R.choice([2, 2, 2, 2, 2, 2, 4, 0])) for _ in range(nfix))
+    fixes = bytes(8 if x == 0 else 247 if x == 255 else x for x in fixes)
+    for off in range(0, len(fixes), 2048):
+        part = fixes[off:off + 2048]
+        fr.append(ifr(0x30, flash_payload(part), p3=len(part)))
+    line = ("idl", scr(ievs(fr, 0, 0)), "-", 4711, 0x1000)
+    R, FP_CLEAN = alt
+    return line
+W25_FLUEGE = [(25001, n) for n in (1928, 1934, 1940, 1900, 1980)]   # gemessen 32591/32675/32758 Byte vor den G-Saetzen (Treffer), darunter, darueber
+w25_von = len(lines)
+for seed, nfix in W25_FLUEGE:
+    emit(*w25_flug(seed, nfix))
+if os.environ.get("VLIMI_W25"):
+    print("\n".join(lines[w25_von:]))
+    sys.exit(0)
 # --- grosse Fluege (IGC-Datei groesser als der 32768-Byte-Puffer des BufferedOutputStream) ---
 for i in range(max(6, cnt(N) // 40)):
     nf = R.choice([700, 900, 1200, 2500, 4000])

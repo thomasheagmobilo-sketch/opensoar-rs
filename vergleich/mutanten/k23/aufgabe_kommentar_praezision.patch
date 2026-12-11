@@ -1,0 +1,11 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.513321763 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.513610973 +0100
+@@ -232,7 +232,7 @@
+         self.comment.assign(&uu::format_user_speed(v, true, precision));
+     }
+     pub fn set_comment_from_task_speed(&mut self, v: f64, precision: bool) {
+-        self.comment.assign(&uu::format_user_task_speed(v, true, precision));
++        self.comment.assign(&uu::format_user_task_speed(v, true, !precision));
+     }
+     pub fn set_comment_from_vertical_speed(&mut self, v: f64, include_sign: bool) {
+         self.comment.assign(&uu::format_user_vertical_speed(v, true, include_sign));

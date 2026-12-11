@@ -1,0 +1,13 @@
+--- a/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.742406569 +0100
++++ b/infoboxen/src/content/speed.rs	2026-12-08 04:11:14.742618903 +0100
+@@ -8,10 +8,6 @@
+ 
+ /// InfoBoxContentSpeedGround::Update
+ pub fn update_speed_ground(data: &mut InfoBoxData, basic: &MoreData, calc: &DerivedInfo) {
+-    if !basic.ground_speed_available.is_valid() {
+-        data.set_invalid();
+-        return;
+-    }
+     data.set_value_from_speed(basic.ground_speed, true);
+     if !calc.head_wind_available.is_valid() {
+         data.set_comment_invalid();

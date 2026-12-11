@@ -1,0 +1,11 @@
+--- a/weather_core/src/pcmet.rs	2026-12-08 00:38:40.777103190 +0100
++++ b/weather_core/src/pcmet.rs	2026-12-08 00:38:40.777549232 +0100
+@@ -382,7 +382,7 @@
+ 
+     let mut valid_time = run_time;
+     valid_time.time.hour = (valid_time.time.hour as u32).wrapping_add(info.step) as u8;
+-    if valid_time.time.hour >= 24 {
++    if valid_time.time.hour > 24 {
+         valid_time.time.hour -= 24;
+         valid_time.date.increment_day();
+     }

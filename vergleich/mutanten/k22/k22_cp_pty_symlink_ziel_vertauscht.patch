@@ -1,0 +1,11 @@
+--- a/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.305835064 +0100
++++ b/device_drivers/src/configured_port.rs	2026-12-08 05:04:34.306063190 +0100
+@@ -112,7 +112,7 @@
+                 return Err(format!("Failed to delete pty: {}", e.text));
+             }
+             let (desc, slave) = be.tty_pseudo();
+-            if let Err(t) = be.symlink(&slave, &cfg.path) {
++            if let Err(t) = be.symlink(&cfg.path, &slave) {
+                 return Err(format!("Failed to symlink pty: {}", t));
+             }
+             return Ok(Some(desc));

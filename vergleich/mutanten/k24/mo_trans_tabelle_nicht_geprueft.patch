@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.114059421 +0100
++++ b/oberflaeche/src/mo_file.rs	2026-12-08 05:55:49.114270963 +0100
+@@ -61,7 +61,6 @@
+         let size = self.raw.len();
+         let n_us = n as usize;
+         if original_table_offset > size
+-            || translation_table_offset > size
+             || n_us > (size - original_table_offset) / ENTRY_SIZE
+             || n_us > (size - translation_table_offset) / ENTRY_SIZE
+         {

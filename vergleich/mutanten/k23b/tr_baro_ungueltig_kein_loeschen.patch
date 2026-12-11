@@ -1,0 +1,10 @@
+--- a/infoboxen/src/content/trace.rs
++++ b/infoboxen/src/content/trace.rs
+@@ -36,7 +36,6 @@
+     if basic.nav_altitude_available() {
+         data.set_comment(&format_user_altitude(basic.nav_altitude, true));
+     } else {
+-        data.set_comment_invalid();
+     }
+ 
+     // TODO im Original: passende Kennung verwenden

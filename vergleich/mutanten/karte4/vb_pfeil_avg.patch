@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..5bb7506 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -249,7 +249,7 @@ impl VarioBarRenderer<'_> {
+         }
+         canvas.draw_polygon(&vario_bar_avg);
+ 
+-        if vario_avg <= -5.0 || vario_avg >= 5.0 {
++        if vario_avg <= -5.0 {
+             canvas.draw_polygon(&clipping_arrow_av);
+         }
+ 

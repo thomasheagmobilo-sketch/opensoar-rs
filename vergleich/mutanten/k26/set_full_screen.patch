@@ -1,0 +1,11 @@
+--- a/infoboxen/src/ui_settings.rs
++++ b/infoboxen/src/ui_settings.rs
+@@ -53,7 +53,7 @@
+ impl DisplaySettings {
+     /// `DisplaySettings::SetDefaults()`
+     pub const fn defaults() -> Self {
+-        Self { orientation: DISPLAY_ORIENTATION_DEFAULT, cursor_size: 1, invert_cursor_colors: false, full_screen: true }
++        Self { orientation: DISPLAY_ORIENTATION_DEFAULT, cursor_size: 1, invert_cursor_colors: false, full_screen: false }
+     }
+ }
+ 

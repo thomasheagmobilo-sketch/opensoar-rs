@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/other.rs
++++ b/infoboxen/src/content/other.rs
+@@ -166,7 +166,7 @@
+         PageMain::Map => b"Map",
+         PageMain::FlarmRadar => b"FLARM radar",
+         PageMain::ThermalAssistant => b"Thermal assistant",
+-        PageMain::Horizon => b"Horizon",
++        PageMain::Horizon => b"horizon",
+         PageMain::Max => b"unknown",
+     };
+     data.set_comment(text);

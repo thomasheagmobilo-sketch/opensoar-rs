@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/vario_bar_renderer.rs b/renderer_core/src/vario_bar_renderer.rs
+index cd61a8a..980752b 100644
+--- a/renderer_core/src/vario_bar_renderer.rs
++++ b/renderer_core/src/vario_bar_renderer.rs
+@@ -153,7 +153,7 @@ impl VarioBarRenderer<'_> {
+                 set(&mut clipping_arrow_av[i].y, y);
+             }
+             clipping_arrow_av_offset = -clipping_arrow_av_offset;
+-            dy_variobar_av = -1;
++            dy_variobar_av = 0;
+         }
+ 
+         // clip MC value

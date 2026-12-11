@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:02.069627337 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:02.069891755 +0100
+@@ -36,7 +36,7 @@
+     }
+ }
+ 
+-pub const NAME_LENGTH: usize = 10;
++pub const NAME_LENGTH: usize = 9;
+ 
+ #[derive(Clone, Debug)]
+ pub struct WaypointFilter {

@@ -1,0 +1,11 @@
+--- a/eingabe/src/input_keys.rs	2026-12-08 02:22:40.726628829 +0100
++++ b/eingabe/src/input_keys.rs	2026-12-08 02:22:40.726770121 +0100
+@@ -95,7 +95,7 @@
+             return key;
+         }
+     }
+-    if data.len() == 1 { data[0].to_ascii_uppercase() as u32 } else { 0 }
++    if data.len() <= 2 { data[0].to_ascii_uppercase() as u32 } else { 0 }
+ }
+ 
+ #[cfg(target_os = "android")]

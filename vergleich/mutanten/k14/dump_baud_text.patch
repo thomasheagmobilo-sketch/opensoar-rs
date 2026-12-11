@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..ab2aef9 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -152,7 +152,7 @@ impl<P: Port> Port for DumpPort<P> {
+ 
+     fn set_baudrate(&mut self, baud: u32) {
+         if self.check_enabled() {
+-            self.log.push(format!("SetBaudrate {}", baud));
++            self.log.push(format!("SetBaudrate={}", baud));
+         }
+         self.port.set_baudrate(baud);
+     }

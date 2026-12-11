@@ -43,14 +43,15 @@ impl PeriodClock {
 
     pub fn elapsed(&self, now: Stamp) -> Stamp {
         if self.last > 0 {
-            now - self.last
+            // C++: int64-chrono, signed (UB bei Ueberlauf; arm64 rechnet modulo 2^64)
+            now.wrapping_sub(self.last)
         } else {
             -1
         }
     }
 
     pub fn check(&self, now: Stamp, duration_ns: Stamp) -> bool {
-        now >= self.last + duration_ns
+        now >= self.last.wrapping_add(duration_ns)
     }
 
     pub fn update(&mut self, now: Stamp) {
@@ -138,5 +139,20 @@ impl TimeoutClock {
 
     pub fn remaining_or_zero(&self, now: Stamp) -> Stamp {
         self.remaining_signed(now).max(0)
+    }
+}
+
+#[cfg(test)]
+mod tests_w20 {
+    use super::*;
+
+    /// Extreme Zeitstempel: Ueberlauf rechnet modulo 2^64 wie auf arm64 statt zu paniken (Differenzlauf w20).
+    #[test]
+    fn extreme_zeitstempel_laufen_um() {
+        let mut c = PeriodClock::new();
+        c.update(5);
+        assert_eq!(c.elapsed(i64::MIN), i64::MAX - 4);
+        c.update(i64::MAX);
+        assert!(c.check(0, 1)); // MAX + 1 laeuft auf MIN um, 0 >= MIN
     }
 }

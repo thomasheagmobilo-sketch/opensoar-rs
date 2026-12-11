@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..e9d8a37 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -392,7 +392,7 @@ fn lookup_macro(name: &[u8], invalid: &mut bool, s: &MenuState) -> Lookup {
+     } else if name == b"AirspaceToggleActionName" {
+         lit(if s.airspace_enabled { "Hide" } else { "Show" })
+     } else if name == b"MapLabelsToggleActionName" {
+-        const LABELS: [&str; 5] = ["All", "Task & Landables", "Task", "None", "Task & Airfields"];
++        const LABELS: [&str; 5] = ["All", "Task & Landables", "Task", "None", "Task + Airfields"];
+         let i = u32::from(s.label_selection);
+         lit(LABELS[((i + 1) % 5) as usize])
+     } else if name == b"MacCreadyToggleActionName" {

@@ -12,8 +12,7 @@ fn earth_distance(a: f64) -> Angle {
 }
 
 pub fn distance_bearing_s_angle(loc1: &GeoPoint, loc2: &GeoPoint, distance_out: Option<&mut Angle>, bearing_out: Option<&mut Angle>) {
-    assert!(loc1.is_valid());
-    assert!(loc2.is_valid());
+    // Original: assert(loc1.is_valid(), loc2.is_valid()); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
 
     let (sin_lat1, cos_lat1) = loc1.latitude.sin_cos();
     let (sin_lat2, cos_lat2) = loc2.latitude.sin_cos();
@@ -26,7 +25,7 @@ pub fn distance_bearing_s_angle(loc1: &GeoPoint, loc2: &GeoPoint, distance_out: 
         let a = square(s1) + cos_lat1 * cos_lat2 * square(s2);
 
         let distance2 = earth_distance(a);
-        assert!(!distance2.is_negative());
+        // Original: assert(!distance2.is_negative()); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
         *d = distance2;
     }
 
@@ -52,8 +51,7 @@ pub fn distance_bearing_s_double(loc1: &GeoPoint, loc2: &GeoPoint) -> (f64, Opti
 }
 
 pub fn find_latitude_longitude_s(loc: &GeoPoint, bearing: Angle, distance: f64) -> GeoPoint {
-    assert!(loc.is_valid());
-    assert!(distance >= 0.0);
+    // Original: assert(loc.is_valid(), distance >= 0.0); im Android-Release (NDEBUG) aus, es rechnet weiter (w31)
 
     if distance <= 0.0 {
         return *loc;

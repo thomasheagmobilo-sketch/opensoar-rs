@@ -1,0 +1,11 @@
+--- a/basis_core/src/atmosphere/temperature.rs
++++ b/basis_core/src/atmosphere/temperature.rs
+@@ -4,7 +4,7 @@
+ use std::cmp::Ordering;
+ use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
+ 
+-pub const CELSIUS_OFFSET: f64 = 273.15;
++pub const CELSIUS_OFFSET: f64 = 273.16;
+ 
+ pub const fn kelvin_to_celsius(kelvin: f64) -> f64 {
+     kelvin - CELSIUS_OFFSET

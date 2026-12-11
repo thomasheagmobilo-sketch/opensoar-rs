@@ -1,0 +1,10 @@
+--- a/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.245994608 +0100
++++ b/oberflaeche/src/file_repository.rs	2026-12-08 05:55:49.246367942 +0100
+@@ -244,6 +244,7 @@
+                 b"flarmnet" => file.file_type = FileType::Flarmnet,
+                 b"xci" => file.file_type = FileType::Xci,
+                 b"task" => file.file_type = FileType::Task,
++                b"igc" => file.file_type = FileType::Igc,
+                 _ => {}
+             }
+         } else if name == b"update" {

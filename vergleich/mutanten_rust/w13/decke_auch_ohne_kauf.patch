@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -300,7 +300,7 @@
+                 g2 += kauf / er;
+                 h2 = q;
+             }
+-            if kauf > 0.0 && h2 > p.steigdecke_m + k.verlust + 1e-9 {
++            if h2 > p.steigdecke_m + k.verlust + 1e-9 {
+                 continue; // Decke (grob): bei Kauf nie ueber die Steigdecke
+             }
+             if m.gesperrt((ex, ey), k.nach, g2, k.dauer) {

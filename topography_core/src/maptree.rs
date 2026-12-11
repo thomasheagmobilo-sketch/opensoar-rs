@@ -82,7 +82,22 @@ pub fn ms_shp_disk_tree_open(zdir: Option<&ZipDir>, tree: &[u8]) -> Option<ShpTr
 
 /// searchDiskTreeNode
 #[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
-fn search_disk_tree_node(tree: &mut ShpTreeHandle, aoi: &RectObj, status: &mut BitArray) {
+///
+/// Abweichung vom Original (w32): Ein negativer Verweis springt in der Datei zurück. Führt er in einen
+/// Elternknoten, steigt das Original endlos ab (Stapelüberlauf); führt er auf den Knoten selbst, dreht es sich bis
+/// zu 536 Mio. Mal. Deshalb ist die Tiefe begrenzt und die Zahl der Knoten insgesamt (`budget`: Dateilänge, mehr
+/// verschiedene Knoten gibt es nicht).
+fn search_disk_tree_node(
+    tree: &mut ShpTreeHandle,
+    aoi: &RectObj,
+    status: &mut BitArray,
+    depth: u32,
+    budget: &mut usize,
+) {
+    if depth >= 1024 || *budget == 0 {
+        return;
+    }
+    *budget -= 1;
     let swap = tree.needswap;
     let mut b4 = [0u8; 4];
     if tree.fp.fread(&mut b4, 4, 1) != 1 {
@@ -134,7 +149,12 @@ fn search_disk_tree_node(tree: &mut ShpTreeHandle, aoi: &RectObj, status: &mut B
         return;
     }
     for _ in 0..numsubnodes {
-        search_disk_tree_node(tree, aoi, status);
+        // w31: am Dateiende kehrt jeder weitere Aufruf ohne Wirkung zurueck. Das Original dreht die Schleife bis zu
+        // 536 Millionen Mal leer; hier bricht sie ab (gleiches Ergebnis).
+        if tree.fp.at_end() || *budget == 0 {
+            break;
+        }
+        search_disk_tree_node(tree, aoi, status, depth + 1, budget);
     }
 }
 
@@ -150,7 +170,8 @@ pub fn ms_search_disk_tree(
         return None;
     }
     let mut status = ms_alloc_bit_array(tree.n_shapes);
-    search_disk_tree_node(&mut tree, aoi, &mut status);
+    let mut budget = tree.fp.len();
+    search_disk_tree_node(&mut tree, aoi, &mut status, 0, &mut budget);
     Some(status)
 }
 

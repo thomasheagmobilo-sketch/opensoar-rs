@@ -1,0 +1,12 @@
+diff --git a/taskdateien/src/tsk_schreiber.rs b/taskdateien/src/tsk_schreiber.rs
+--- a/taskdateien/src/tsk_schreiber.rs
++++ b/taskdateien/src/tsk_schreiber.rs
+@@ -197,7 +197,7 @@
+         save_task_node(&mut w, task);
+     }
+     let mut out = Vec::new();
+-    root.serialise(&mut out, true);
++    root.serialise(&mut out, false);
+     out
+ }
+ 

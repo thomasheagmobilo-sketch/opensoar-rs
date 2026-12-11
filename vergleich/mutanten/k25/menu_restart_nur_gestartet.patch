@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/menu.rs b/eingabe/src/menu.rs
+index 2b9bc74..3ea5758 100644
+--- a/eingabe/src/menu.rs
++++ b/eingabe/src/menu.rs
+@@ -244,7 +244,7 @@ fn expand_task_macros(name: &[u8], invalid: &mut bool, s: &MenuState) -> Option<
+             return Some(if s.task_type == TaskType::Abort { "Resume" } else { "Abort" });
+         }
+     } else if name == b"CheckTaskRestart" {
+-        *invalid |= !(s.task_type == TaskType::Ordered && s.started);
++        *invalid |= !s.started;
+         return Some("");
+     }
+ 

@@ -1,0 +1,15 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..78cdcd3 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -222,9 +222,7 @@ impl DeviceBlackboard {
+             }
+         }
+ 
+-        if modified {
+-            self.schedule_merge();
+-        }
++
+     }
+ 
+     pub fn schedule_merge(&mut self) {

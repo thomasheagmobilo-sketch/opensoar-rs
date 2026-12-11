@@ -1,0 +1,11 @@
+--- a/infoboxen/src/map_settings.rs
++++ b/infoboxen/src/map_settings.rs
+@@ -169,7 +169,7 @@
+             cruise_scale: 1.0 / 60.0,
+             show_flarm_on_map: true,
+             show_flarm_alarm_level: true,
+-            fade_traffic: true,
++            fade_traffic: false,
+             show_thermal_profile: true,
+             final_glide_bar_mc0_enabled: true,
+             final_glide_bar_display_mode: FINAL_GLIDE_BAR_ON,

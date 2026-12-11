@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -35,7 +35,7 @@
+     calc: &DerivedInfo,
+ ) {
+     if !basic.location_available.is_valid()
+-        || !basic.nav_altitude_available()
++        || false
+         || !settings.polar.glide_polar_task.is_valid()
+         || !calc.common_stats.vector_home.is_valid()
+         || !settings.poi.home_location_available

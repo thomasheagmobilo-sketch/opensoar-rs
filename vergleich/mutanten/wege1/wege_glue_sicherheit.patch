@@ -1,0 +1,13 @@
+diff --git a/computer/src/route_planner_glue.rs b/computer/src/route_planner_glue.rs
+index 39c94f4..c6719ae 100644
+--- a/computer/src/route_planner_glue.rs
++++ b/computer/src/route_planner_glue.rs
+@@ -53,7 +53,7 @@ impl RouteTerrain for RasterMapTerrain {
+         h_ceiling: i32,
+         h_safety: i32,
+     ) -> RouteIntersection {
+-        let r = self.map.first_intersection(origin, h_origin, destination, h_destination, h_virt, h_ceiling, h_safety);
++        let r = self.map.first_intersection(origin, h_origin, destination, h_destination, h_virt, h_ceiling, h_safety + 1);
+         RouteIntersection { location: r.location, height: r.height }
+     }
+ 

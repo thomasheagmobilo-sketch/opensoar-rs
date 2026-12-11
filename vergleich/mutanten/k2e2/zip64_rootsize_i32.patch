@@ -1,0 +1,12 @@
+diff --git a/wegpunkte/src/zzip.rs b/wegpunkte/src/zzip.rs
+--- a/wegpunkte/src/zzip.rs
++++ b/wegpunkte/src/zzip.rs
+@@ -96,7 +96,7 @@
+                 }
+                 if rest >= 54 && win[t..].starts_with(b"PK\x06\x06") {
+                     let entries = g64(win, t + 24) as i32;
+-                    let rootsize = g64(win, t + 40) as i64; // zzip_off64_t, nicht abgeschnitten
++                    let rootsize = g64(win, t + 40) as i32 as i64; // zzip_off64_t, nicht abgeschnitten
+                     let rootseek = g64(win, t + 48) as i64;
+                     if rootseek < 0 || rootsize < 0 {
+                         return None;

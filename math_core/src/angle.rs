@@ -7,6 +7,32 @@ use crate::fast_trig::{fastsine, fastcosine, invfastcosine, ifastsine, ifastcosi
 #[allow(unused_imports)]
 use crate::constants::{M_PI, M_2PI, M_PI_2, DEG_TO_RAD, RAD_TO_DEG};
 
+/// w31: zieht von `y > 0` in ganzen Zweierpotenz-Bereichen `2*pi` ab, bitgleich zur Einzelschrittschleife des
+/// Originals, solange `y` gross ist (kaputte Dateien liefern Werte, bei denen das Original Minuten bis endlos
+/// rechnet). Innerhalb eines Bereichs ist die gerundete Schrittweite ab dem zweiten Schritt konstant, der Sprung
+/// also exakt. Rest (unter 1000) erledigt die Schleife des Aufrufers.
+fn grob_reduzieren(mut y: f64) -> f64 {
+    while y > 1000.0 {
+        let y1 = y - M_2PI;
+        let y2 = y1 - M_2PI;
+        if y2 == y1 {
+            // Abweichung vom Original (w31): ab etwa 2^55 aendert das Abziehen nichts mehr, dort haengt es.
+            return y % M_2PI;
+        }
+        y = y2;
+        let bereich = y2.to_bits() >> 52;
+        if y1.to_bits() >> 52 == bereich {
+            let schritt = y1 - y2;
+            let untergrenze = f64::from_bits(bereich << 52);
+            let n = ((y2 - untergrenze) / schritt).floor() - 1.0;
+            if n > 0.0 {
+                y -= n * schritt;
+            }
+        }
+    }
+    y
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DMS {
     pub degrees: u32,
@@ -124,6 +150,7 @@ impl Angle {
         Self(self.0.abs())
     }
 
+    #[inline]
     pub fn tan(&self) -> f64 {
         self.0.tan()
     }
@@ -188,6 +215,7 @@ impl Angle {
         Self(-self.0)
     }
 
+    #[inline]
     pub fn as_bearing(&self) -> Self {
         // Angle.cpp: Release-Zweig (assert aus): nur !isnormal -> Zero(), kein Betragsgrenzwert
         if !self.0.is_normal() {
@@ -195,6 +223,7 @@ impl Angle {
         }
 
         let mut retval = self.0;
+        retval = grob_reduzieren(retval.abs()).copysign(retval);
         while retval < 0.0 {
             retval += M_2PI;
         }
@@ -204,6 +233,7 @@ impl Angle {
         Self(retval)
     }
 
+    #[inline]
     pub fn as_delta(&self) -> Self {
         // Angle.cpp: Release-Zweig (assert aus): nur !isnormal -> Zero(), kein Betragsgrenzwert
         if !self.0.is_normal() {
@@ -211,6 +241,7 @@ impl Angle {
         }
 
         let mut retval = self.0;
+        retval = grob_reduzieren(retval.abs()).copysign(retval);
         while retval <= -M_PI {
             retval += M_2PI;
         }
@@ -224,6 +255,7 @@ impl Angle {
         Self(self.0 * 0.5)
     }
 
+    #[inline]
     pub fn reciprocal(&self) -> Self {
         (*self + Self::half_circle()).as_bearing()
     }
@@ -263,6 +295,7 @@ impl Angle {
         Self(if a > b { a - b } else { 0.0 })
     }
 
+    #[inline]
     pub fn between(&self, start: Self, end: Self) -> bool {
         let width = (end - start).as_bearing();
         let delta = (*self - start).as_bearing();
@@ -274,14 +307,17 @@ impl Angle {
         delta >= -threshold && delta <= threshold
     }
 
+    #[inline]
     pub fn asin(x: f64) -> Self {
         Self(x.asin())
     }
 
+    #[inline]
     pub fn acos(x: f64) -> Self {
         Self(x.acos())
     }
 
+    #[inline]
     pub fn from_xy(x: f64, y: f64) -> Self {
         Self(y.atan2(x))
     }

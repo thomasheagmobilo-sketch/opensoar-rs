@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -166,7 +166,7 @@
+     }
+ 
+     fn append(&mut self, s: &str) -> Result<(), Overflow> {
+-        if self.buf.len() + s.len() >= self.size {
++        if self.buf.len() + s.len() > self.size {
+             return Err(Overflow);
+         }
+         self.buf.extend_from_slice(s.as_bytes());

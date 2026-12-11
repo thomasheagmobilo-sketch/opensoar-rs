@@ -4,7 +4,8 @@
 //! NMEA/Info.hpp + Info.cpp (Zweig ANDROID/__APPLE__ ohne glink_data).
 //! w8a ergänzt: acceleration, settings (ExternalSettings), temperature, humidity, switch_state,
 //! device/secondary_device, engine (siehe ext.rs).
-//! NICHT ÜBERSETZT: glink_data, UpdateClock/ExpireWallClock, GetDateTimeAt.
+//! k27 ergänzt UpdateClock/ExpireWallClock (Uhr als Parameter statt steady_clock::now()).
+//! NICHT ÜBERSETZT: glink_data, GetDateTimeAt.
 use crate::attitude::AttitudeState;
 use crate::ext::{AccelerationState, DeviceInfo, EngineState, ExternalSettings, SwitchState};
 use basis_core::atmosphere::temperature::Temperature;
@@ -162,6 +163,31 @@ impl NmeaInfo {
             stall_ratio: 0.0,
             stall_ratio_available: z,
             flarm: FlarmData::default(),
+        }
+    }
+
+    /// UpdateClock(): im Original `steady_clock::now()`, hier die Uhr als Parameter (k27).
+    pub fn update_clock(&mut self, now: TimeStamp) {
+        self.clock = now;
+    }
+
+    /// ExpireWallClock() (Zweig ANDROID/__APPLE__ ohne `glink_data`); `now` ersetzt `steady_clock::now()`.
+    pub fn expire_wall_clock(&mut self, now: TimeStamp) {
+        if !self.alive.is_valid() {
+            return;
+        }
+        self.update_clock(now);
+        if self.gps.nonexpiring_internal_gps {
+            // the internal GPS does not expire
+            return;
+        }
+        self.alive.expire(self.clock, 10 * SECOND);
+        if !self.alive.is_valid() {
+            self.time_available.clear();
+            self.gps.reset();
+            self.flarm.clear();
+        } else {
+            self.time_available.expire(self.clock, 10 * SECOND);
         }
     }
 

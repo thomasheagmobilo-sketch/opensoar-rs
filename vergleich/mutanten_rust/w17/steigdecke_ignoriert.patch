@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -185,7 +185,7 @@
+         let drift = p.genau.drift && (w.0 != 0.0 || w.1 != 0.0);
+         let pa = m.pt(z.ix, z.iy);
+         let rate = m.steigrate(z.ix, z.iy, z.g);
+-        let jmax = if rate > 0.0 && p.steigdecke_m > z.h { ((p.steigdecke_m - z.h) / self.dh + EPS).floor() as i64 } else { 0 };
++        let jmax = if rate > 0.0 && p.steigdecke_m > z.h { ((p.steigdecke_m + 1000.0 - z.h) / self.dh + EPS).floor() as i64 } else { 0 };
+         let mut neu: Vec<Zeile> = Vec::new();
+         let mut ziele: Vec<(i32, i32)> = Vec::with_capacity(10);
+         for dy in -1..=1 {

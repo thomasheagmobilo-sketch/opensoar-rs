@@ -18,10 +18,9 @@ impl RasterTileCache {
     pub fn get_field_direct(&self, p: RasterLocation) -> (TerrainHeight, bool) {
         assert!(p.x < self.size.x);
         assert!(p.y < self.size.y);
-        let tile = self
-            .tiles
-            .get(p.x / self.tile_size.0 as u32, p.y / self.tile_size.1 as u32);
-        if tile.is_loaded() {
+        if let Some(tile) = self.tile_at(p.x / self.tile_size.0 as u32, p.y / self.tile_size.1 as u32)
+            && tile.is_loaded()
+        {
             return (tile.get_height(p), true);
         }
         let mut po = p.shr(OVERVIEW_BITS);
@@ -90,7 +89,8 @@ impl RasterTileCache {
                 if fh.is_invalid() {
                     break;
                 }
-                let h_terrain = fh.get_value_or_0() as i32 + h_safety;
+                // C++: int (signed, UB bei Ueberlauf; arm64 rechnet modulo 2^32)
+                let h_terrain = (fh.get_value_or_0() as i32).wrapping_add(h_safety);
                 step_counter = (if fine { step_fine } else { step_coarse }) as u32;
                 let dh = total_steps.wrapping_mul(slope_fact) >> RASTER_SLOPE_FACT;
                 let mut h_int = dh.wrapping_add(h_origin);
@@ -100,14 +100,14 @@ impl RasterTileCache {
                 let this_intersecting = h_int < h_terrain;
                 if this_intersecting {
                     intersect_counter = 1;
-                    let h_jump = h_terrain - h_int;
-                    h_origin += h_jump;
+                    let h_jump = h_terrain.wrapping_sub(h_int);
+                    h_origin = h_origin.wrapping_add(h_jump);
                     if can_climb {
                         if h_terrain > h_dest {
                             h_dest = h_terrain;
                         }
                     } else {
-                        h_dest += h_jump;
+                        h_dest = h_dest.wrapping_add(h_jump);
                     }
                     h_int = h_terrain;
                 }
@@ -231,5 +231,25 @@ impl RasterTileCache {
             }
         }
         SignedRasterLocation::new(-1, -1)
+    }
+}
+
+#[cfg(test)]
+mod tests_w20 {
+    use super::*;
+
+    /// Riesige Sicherheitshoehe: C++ rechnet int (arm64: modulo 2^32); mit overflow-checks darf das nicht
+    /// paniken (Differenzlauf w20, drv_wege).
+    #[test]
+    fn riesige_sicherheitshoehe_laeuft_um() {
+        let mut c = RasterTileCache::new();
+        c.set_size(RasterLocation::new(64, 64), (32, 32), RasterLocation::new(2, 2));
+        for h in c.overview.data.raw_mut().iter_mut() {
+            *h = TerrainHeight::new(100);
+        }
+        let o = SignedRasterLocation { x: 1, y: 1 };
+        let d = SignedRasterLocation { x: 40, y: 1 };
+        // 100 + i32::MAX laeuft auf negativ um: kein Schnitt, Ende ohne Treffer
+        assert_eq!(c.first_intersection(o, d, 0, 0, 0, i32::MAX, i32::MAX, false), None);
     }
 }

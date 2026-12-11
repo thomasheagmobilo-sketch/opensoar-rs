@@ -190,6 +190,11 @@ static std::string run_contest(std::istringstream &in, unsigned sprint_window = 
                        : k == 8 ? m.olc_league.Solve(ex != 0) : k == 9 ? m.weglide_free.Solve(ex != 0) : m.olc_fai.Solve(ex != 0);   /* cova14: 6-9 */
         o << " sv=" << (r == SolverResult::VALID ? 1 : r == SolverResult::FAILED ? 2 : 3);
       }
+    } else if (op == "UT") {
+      /* w23: OLCSprint::UpdateTrace direkt (master.size() < 2 -> ClearTrace) */
+      unsigned fo; in >> fo;
+      m.olc_sprint.UpdateTrace(fo != 0);
+      o << " ut" << m.olc_sprint.n_points;
     } else if (op == "TD") {
       /* cova4: Spuren leeren, waehrend ein Dreiecksloeser laeuft; danach jeden Dreiecksloeser einmal mit
          zu kleiner Master-Spur rufen (nur ClearTrace, kein Zugriff auf die freigegebenen Punkte) */
@@ -325,6 +330,50 @@ static std::string run_isintegral(std::istringstream &in) {
   return r ? " L1" : " L0";
 }
 
+// Modus "L2" (w18): IsIntegral mit frei waehlbaren Schwellen, L2 <large> <shortest_max> <longest_max> <md> <3x(lon lat)>
+static std::string run_isintegral2(std::istringstream &in) {
+  unsigned large, sh, lo_, md;
+  in >> large >> sh >> lo_ >> md;
+  GeoPoint g[3];
+  for (int i = 0; i < 3; ++i) { std::string lo, la; in >> lo >> la; g[i] = geo(hex_to_double(lo), hex_to_double(la)); }
+  OLCTriangleValidator v(large);
+  bool r = v.IsIntegral(g[0], g[1], g[2], sh, lo_, [md](const GeoPoint &, const GeoPoint &) { return md; },
+                        [](const GeoPoint &p) { return p; });
+  return r ? " L1" : " L0";
+}
+
+// Modus "B" (w21): eigenstaendiger TriangleContest (Basisklasse, TriangleKind::Base).
+// B <predict> <handicap> <incremental> { P <Punkt> | S <exhaustiv> | PD <Punkt> | R | SI <0/1> }*  (hoechstens 100 Punkte, keine Ausduennung)
+static std::string run_basetri(std::istringstream &in) {
+  std::ostringstream o;
+  unsigned pt, hc, inc; in >> pt >> hc >> inc;
+  Trace tri({}, Trace::null_time, 256);
+  tri.average_delta_time = std::chrono::duration<unsigned>(0); tri.average_delta_distance = 0;
+  void *mem = std::calloc(1, sizeof(TriangleContest));
+  TriangleContest &t = *new (mem) TriangleContest(tri, pt != 0);
+  t.Reset();
+  t.SetIncremental(inc != 0);
+  t.SetHandicap(hc);
+  auto dump = [&]() {
+    o << " n=" << t.n_points << " cur=";
+    if (t.solution.size() == 5) dump_sol(o, t.GetCurrentPath()); else o << "-";
+    if (t.n_points >= 1) { o << "/"; dump_res(o, t.CalculateResult()); }
+    o << " best="; dump_res(o, t.GetBestResult()); o << "/"; dump_sol(o, t.GetBestSolution());
+  };
+  std::string op;
+  while (in >> op) {
+    if (op == "P") { TracePoint p = make_tp(in); tri.push_back(p); }
+    else if (op == "S") { unsigned ex; in >> ex; SolverResult r = t.Solve(ex != 0); o << " s" << (int)r; dump(); }
+    else if (op == "PD") { TracePoint p = make_tp(in); bool r = t.SetPredicted(p); o << " pd" << (r ? 1 : 0); dump(); }
+    else if (op == "R") { t.Reset(); o << " r"; dump(); }
+    else if (op == "SI") { unsigned k; in >> k; t.SetIncremental(k != 0); o << " si"; }
+    else { std::fprintf(stderr, "unbekannte Operation %s\n", op.c_str()); std::exit(2); }
+  }
+  t.~TriangleContest();
+  std::free(mem);
+  return o.str();
+}
+
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
@@ -337,6 +386,8 @@ int main() {
     else if (mode == "M") res = run_misc(in);
     else if (mode == "E") res = run_edgeorder(in);
     else if (mode == "L") res = run_isintegral(in);
+    else if (mode == "L2") res = run_isintegral2(in);
+    else if (mode == "B") res = run_basetri(in);
     std::cout << res << "\n";
   }
   return 0;

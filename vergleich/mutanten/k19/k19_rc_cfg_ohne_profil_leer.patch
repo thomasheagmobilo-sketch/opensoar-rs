@@ -1,0 +1,11 @@
+--- a/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.987768445 +0100
++++ b/weather_core/src/rasp_cache.rs	2026-12-08 00:38:40.988097738 +0100
+@@ -142,7 +142,7 @@
+     let path = match configured.filter(|p| !p.is_empty()) {
+         Some(p) => p,
+         // wenn kein Pfad eingestellt ist, wird xcsoar-rasp.dat versucht (XCSoar < 7.29)
+-        None => local_path(RASP_FILENAME),
++        None => Vec::new(),
+     };
+     let mut rasp = RaspStore::new(path);
+     rasp.scan_all::<A>();

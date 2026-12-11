@@ -1,0 +1,13 @@
+diff --git a/einheiten/src/hex_color.rs b/einheiten/src/hex_color.rs
+index 19dc2ce..11560e9 100644
+--- a/einheiten/src/hex_color.rs
++++ b/einheiten/src/hex_color.rs
+@@ -52,7 +52,7 @@ pub fn parse_hex_color(buffer: &[u8]) -> Option<(u8, u8, u8)> {
+     }
+     let rest = &buffer[1..];
+     let (v, used) = strtoul16(rest);
+-    if used != 6 {
++    if used < 6 {
+         return None;
+     }
+     let value = v as u32; // (unsigned)strtoul

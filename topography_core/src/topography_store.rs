@@ -55,8 +55,9 @@ impl TopographyStore {
     }
     pub fn load_all(&mut self) -> Result<(), String> {
         for f in self.files.iter_mut() {
-            // TopographyStore::LoadAll ist im Original noexcept: ein Fehler waere std::terminate (Absturz)
-            f.load_all().expect("LoadAll");
+            // Abweichung vom Original (w31): TopographyStore::LoadAll ist dort noexcept, ein Lesefehler (kaputte
+            // Formdatei) beendet das Programm (std::terminate); hier geht er an den Aufrufer.
+            f.load_all()?;
         }
         Ok(())
     }

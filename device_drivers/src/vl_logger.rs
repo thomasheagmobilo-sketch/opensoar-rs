@@ -26,6 +26,9 @@ fn convert_directory_to_recorded_flight_list(
         volkslogger: 0,
         flarm: 0,
         cai302: 0,
+        nano_filename: [0; 16],
+        lx_eos_flight_id: 0,
+        lx_eos_file_size: 0,
     };
     let mut i = 0usize;
     while i < dir.len() && !flight_list.full() {
@@ -58,6 +61,10 @@ fn convert_directory_to_recorded_flight_list(
     true
 }
 
+/// Abweichung vom Original (w32): `conv_dir`/`convert_gcs` lesen bei beschädigten oder überlangen Daten hinter
+/// den Datenpuffer (undefiniert). Der Port legt dahinter eine Reserve aus 0xff an, die jeden Durchlauf beendet.
+const RESERVE: usize = 512;
+
 fn read_flight_list_inner(
     port: &mut dyn Port,
     flight_list: &mut RecordedFlightList,
@@ -67,7 +74,7 @@ fn read_flight_list_inner(
     proto::connect_and_flush(port, env, 20 * SEC)?;
     env.set_progress_position(3);
 
-    let mut dirbuffer = vec![0u8; VLAPI_LOG_MEMSIZE];
+    let mut dirbuffer = vec![0xffu8; VLAPI_LOG_MEMSIZE + RESERVE];
     let data_length = proto::read_flight_list(port, env, &mut dirbuffer, VLAPI_LOG_MEMSIZE)?;
     if data_length <= 0 {
         return Ok(data_length == 0);
@@ -97,7 +104,7 @@ fn download_flight_inner(
     env: &mut dyn Env,
 ) -> PResult<bool> {
     proto::connect_and_flush(port, env, 20 * SEC)?;
-    let mut logbuffer = vec![0u8; VLAPI_LOG_MEMSIZE];
+    let mut logbuffer = vec![0xffu8; VLAPI_LOG_MEMSIZE + RESERVE];
     let length = proto::read_flight(
         port,
         bulkrate,

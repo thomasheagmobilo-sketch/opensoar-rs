@@ -1,0 +1,3129 @@
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/differential_window_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use std::collections::VecDeque;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug)]
+    7|       |pub struct Sample {
+    8|       |    pub x: f64,
+    9|       |    pub y: f64,
+   10|       |}
+   11|       |
+   12|       |pub struct DifferentialWindowFilter<const N: usize> {
+   13|       |    buffer: VecDeque<Sample>,
+   14|       |}
+   15|       |
+   16|       |impl<const N: usize> DifferentialWindowFilter<N> {
+   17|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   18|      0|    pub fn new() -> Self {
+   19|      0|        Self {
+   20|      0|            buffer: VecDeque::new(),
+   21|      0|        }
+   22|      0|    }
+   23|       |
+   24|      0|    pub fn clear(&mut self) {
+   25|      0|        self.buffer.clear();
+   26|      0|    }
+   27|       |
+   28|      0|    pub fn is_empty(&self) -> bool {
+   29|      0|        self.buffer.is_empty()
+   30|      0|    }
+   31|       |
+   32|      0|    pub fn get_first_x(&self) -> f64 {
+   33|      0|        self.buffer.front().unwrap().x
+   34|      0|    }
+   35|       |
+   36|      0|    pub fn get_last_x(&self) -> f64 {
+   37|      0|        self.buffer.back().unwrap().x
+   38|      0|    }
+   39|       |
+   40|      0|    pub fn get_delta_x(&self) -> f64 {
+   41|      0|        self.get_last_x() - self.get_first_x()
+   42|      0|    }
+   43|       |
+   44|      0|    pub fn get_delta_x_checked(&self) -> f64 {
+   45|      0|        if self.is_empty() { -1.0 } else { self.get_delta_x() }
+   46|      0|    }
+   47|       |
+   48|      0|    pub fn get_delta_y(&self) -> f64 {
+   49|      0|        self.buffer.back().unwrap().y - self.buffer.front().unwrap().y
+   50|      0|    }
+   51|       |
+   52|       |    /// C++ OverwritingRingBuffer<Sample, N> hält höchstens N-1 Einträge
+   53|       |    /// (ein Feld bleibt zur Voll/Leer-Unterscheidung frei, OverwritingRingBuffer.hpp).
+   54|      0|    pub fn push(&mut self, x: f64, y: f64) {
+   55|      0|        self.buffer.push_back(Sample { x, y });
+   56|      0|        if self.buffer.len() > N.saturating_sub(1) {
+   57|      0|            self.buffer.pop_front();
+   58|      0|        }
+   59|      0|    }
+   60|       |
+   61|      0|    pub fn has_enough_data(&self, min_delta_x: f64) -> bool {
+   62|      0|        !self.is_empty() && self.get_delta_x() >= min_delta_x
+   63|      0|    }
+   64|       |
+   65|      0|    pub fn derive_average(&self) -> f64 {
+   66|      0|        let delta_x = self.get_delta_x();
+   67|      0|        let delta_y = self.get_delta_y();
+   68|      0|        delta_y / delta_x
+   69|      0|    }
+   70|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/zero_finder.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |pub trait ZeroFinder {
+    5|       |    fn xmin(&self) -> f64;
+    6|       |    fn xmax(&self) -> f64;
+    7|       |    fn tolerance(&self) -> f64;
+    8|       |    fn f(&mut self, x: f64) -> f64;
+    9|       |
+   10|      0|    fn tolerance_actual_min(&self, x: f64) -> f64 {
+   11|      0|        let sqrt_eps = f64::EPSILON.sqrt();
+   12|      0|        sqrt_eps * x.abs() + self.tolerance() / 3.0
+   13|      0|    }
+   14|       |
+   15|       |    /// ZeroFinder.cpp:29 (in C++ private): 2*epsilon*|x| + tolerance/2.
+   16|      0|    fn tolerance_actual_zero(&self, x: f64) -> f64 {
+   17|      0|        2.0 * f64::EPSILON * x.abs() + self.tolerance() / 2.0
+   18|      0|    }
+   19|       |
+   20|      0|    fn solution_within_tolerance(&mut self, x: f64, tol_act: f64) -> bool {
+   21|      0|        let x_minus = x - tol_act;
+   22|      0|        if self.xmin() >= x_minus {
+   23|      0|            return false;
+   24|      0|        }
+   25|      0|        let x_plus = x + tol_act;
+   26|      0|        if x_plus >= self.xmax() {
+   27|      0|            return false;
+   28|      0|        }
+   29|      0|        let fx = self.f(x);
+   30|      0|        if self.f(x_plus) < fx {
+   31|      0|            return false;
+   32|      0|        }
+   33|      0|        if self.f(x_minus) < fx {
+   34|      0|            return false;
+   35|      0|        }
+   36|      0|        true
+   37|      0|    }
+   38|       |
+   39|      0|    fn find_zero(&mut self, xstart: f64) -> f64 {
+   40|      0|        let eps = f64::EPSILON;
+   41|      0|        let sqrt_eps = eps.sqrt();
+   42|      0|        if self.xmin() <= xstart || xstart <= self.xmax() || self.f(xstart) > sqrt_eps {
+   43|      0|            return self.find_zero_actual(xstart);
+   44|      0|        }
+   45|      0|        xstart
+   46|      0|    }
+   47|       |
+   48|      0|    fn find_min(&mut self, xstart: f64) -> f64 {
+   49|      0|        if !self.solution_within_tolerance(xstart, self.tolerance_actual_min(xstart)) {
+   50|      0|            return self.find_min_actual(xstart);
+   51|      0|        }
+   52|      0|        xstart
+   53|      0|    }
+   54|       |
+   55|      0|    fn find_zero_actual(&mut self, _xstart: f64) -> f64 {
+   56|      0|        let xmin = self.xmin();
+   57|      0|        let xmax = self.xmax();
+   58|      0|        let _tol = self.tolerance(); // Aufruf bleibt wie C++ (Wert ungenutzt)
+   59|      0|        let eps = f64::EPSILON;
+   60|      0|        let sqrt_eps = eps.sqrt();
+   61|       |
+   62|      0|        let mut a = xmin;
+   63|      0|        let mut b = xmax;
+   64|      0|        let mut c = a;
+   65|      0|        let mut fa = self.f(a);
+   66|      0|        let mut fb = self.f(b);
+   67|      0|        let mut fc = fa;
+   68|       |
+   69|       |        let mut b_best;
+   70|       |
+   71|       |        loop {
+   72|      0|            let prev_step = b - a;
+   73|       |
+   74|      0|            if fc.abs() < fb.abs() {
+   75|      0|                let temp = b;
+   76|      0|                a = b;
+   77|      0|                b = c;
+   78|      0|                c = temp;
+   79|      0|
+   80|      0|                let temp_f = fb;
+   81|      0|                fa = fb;
+   82|      0|                fb = fc;
+   83|      0|                fc = temp_f;
+   84|      0|
+   85|      0|                b_best = false;
+   86|      0|            } else {
+   87|      0|                b_best = true;
+   88|      0|            }
+   89|       |
+   90|      0|            let tol_act = self.tolerance_actual_zero(b);
+   91|      0|            let mut new_step = (c - b) / 2.0;
+   92|       |
+   93|      0|            if new_step.abs() <= tol_act || fb.abs() < sqrt_eps {
+   94|      0|                if !b_best {
+   95|      0|                    self.f(b);
+   96|      0|                }
+   97|      0|                return b;
+   98|      0|            }
+   99|       |
+  100|      0|            if prev_step.abs() >= tol_act && fa.abs() > fb.abs() {
+  101|      0|                let cb = c - b;
+  102|       |                let mut p;
+  103|       |                let mut q;
+  104|      0|                if a == c {
+  105|      0|                    let t1 = fb / fa;
+  106|      0|                    p = cb * t1;
+  107|      0|                    q = 1.0 - t1;
+  108|      0|                } else {
+  109|      0|                    q = fa / fc;
+  110|      0|                    let t1 = fb / fc;
+  111|      0|                    let t2 = fb / fa;
+  112|      0|                    p = t2 * (cb * q * (q - t1) - (b - a) * (t1 - 1.0));
+  113|      0|                    q = (q - 1.0) * (t1 - 1.0) * (t2 - 1.0);
+  114|      0|                }
+  115|       |
+  116|      0|                if p > 0.0 {
+  117|      0|                    q = -q;
+  118|      0|                } else {
+  119|      0|                    p = -p;
+  120|      0|                }
+  121|       |
+  122|      0|                if p < (0.75 * cb * q - (tol_act * q).abs() / 2.0) && p < (prev_step * q).abs() / 2.0 {
+  123|      0|                    new_step = p / q;
+  124|      0|                }
+  125|      0|            }
+  126|       |
+  127|      0|            let limit_tolerance = |f_val: &mut f64, ta: f64| {
+  128|      0|                if f_val.abs() < ta {
+  129|      0|                    *f_val = if *f_val > 0.0 { ta } else { -ta };
+  130|      0|                }
+  131|      0|            };
+  132|       |
+  133|      0|            limit_tolerance(&mut new_step, tol_act);
+  134|       |
+  135|      0|            a = b;
+  136|      0|            fa = fb;
+  137|       |
+  138|      0|            b += new_step;
+  139|      0|            fb = self.f(b);
+  140|       |
+  141|      0|            if (fb > 0.0 && fc > 0.0) || (fb < 0.0 && fc < 0.0) {
+  142|      0|                c = a;
+  143|      0|                fc = fa;
+  144|      0|            }
+  145|       |        }
+  146|      0|    }
+  147|       |
+  148|      0|    fn find_min_actual(&mut self, _xstart: f64) -> f64 {
+  149|      0|        let xmin = self.xmin();
+  150|      0|        let xmax = self.xmax();
+  151|      0|        let tol = self.tolerance();
+  152|      0|        let r = (3.0 - 5.0f64.sqrt()) / 2.0;
+  153|       |
+  154|      0|        let mut a = xmin;
+  155|      0|        let mut b = xmax;
+  156|       |        let mut x;
+  157|       |        let mut v;
+  158|       |        let mut w;
+  159|       |        let mut fx;
+  160|       |        let mut fv;
+  161|       |        let mut fw;
+  162|      0|        let mut x_best = true;
+  163|       |
+  164|      0|        assert!(tol > 0.0 && b > a);
+  165|       |
+  166|      0|        x = a + r * (b - a);
+  167|      0|        w = x;
+  168|      0|        v = x;
+  169|      0|        let fu_init = self.f(v);
+  170|      0|        fx = fu_init;
+  171|      0|        fw = fu_init;
+  172|      0|        fv = fu_init;
+  173|       |
+  174|      0|        let limit_tolerance = |f_val: &mut f64, ta: f64| {
+  175|      0|            if f_val.abs() < ta {
+  176|      0|                *f_val = if *f_val > 0.0 { ta } else { -ta };
+  177|      0|            }
+  178|      0|        };
+  179|       |
+  180|       |        loop {
+  181|      0|            let range = b - a;
+  182|      0|            let middle_range = (a + b) / 2.0;
+  183|      0|            let tol_act = self.tolerance_actual_min(x);
+  184|      0|            let double_tol_act = 2.0 * tol_act;
+  185|       |
+  186|      0|            if (x - middle_range).abs() + range / 2.0 <= double_tol_act {
+  187|      0|                if !x_best {
+  188|      0|                    self.f(x);
+  189|      0|                }
+  190|      0|                return x;
+  191|      0|            }
+  192|       |
+  193|      0|            let mut new_step = r * if x < middle_range { b - x } else { a - x };
+  194|       |
+  195|      0|            if (x - w).abs() >= tol_act {
+  196|      0|                let t = (x - w) * (fx - fv);
+  197|      0|                let mut q = (x - v) * (fx - fw);
+  198|      0|                let mut p = (x - v) * q - (x - w) * t;
+  199|      0|                q = 2.0 * (q - t);
+  200|      0|                if q > 0.0 {
+  201|      0|                    p = -p;
+  202|      0|                } else {
+  203|      0|                    q = -q;
+  204|      0|                }
+  205|      0|                if p.abs() < (new_step * q).abs() && p > q * (a - x + double_tol_act) && p < q * (b - x - double_tol_act) {
+  206|      0|                    new_step = p / q;
+  207|      0|                    x_best = false;
+  208|      0|                } else {
+  209|      0|                    x_best = true;
+  210|      0|                }
+  211|      0|            } else {
+  212|      0|                x_best = true;
+  213|      0|            }
+  214|       |
+  215|      0|            limit_tolerance(&mut new_step, tol_act);
+  216|       |
+  217|       |            // ZeroFinder.cpp:364-370: t = x + new_step (limit_tolerance hat |new_step| >= tol_act schon erzwungen)
+  218|      0|            let u = x + new_step;
+  219|       |
+  220|      0|            let fu = self.f(u);
+  221|       |
+  222|      0|            if fu <= fx {
+  223|      0|                if u < x {
+  224|      0|                    b = x;
+  225|      0|                } else {
+  226|      0|                    a = x;
+  227|      0|                }
+  228|      0|                v = w;
+  229|      0|                fv = fw;
+  230|      0|                w = x;
+  231|      0|                fw = fx;
+  232|      0|                x = u;
+  233|      0|                fx = fu;
+  234|       |            } else {
+  235|      0|                if u < x {
+  236|      0|                    a = u;
+  237|      0|                } else {
+  238|      0|                    b = u;
+  239|      0|                }
+  240|      0|                if fu <= fw || w == x {
+  241|      0|                    v = w;
+  242|      0|                    fv = fw;
+  243|      0|                    w = u;
+  244|      0|                    fw = fu;
+  245|      0|                } else if fu <= fv || v == x || v == w {
+  246|      0|                    v = u;
+  247|      0|                    fv = fu;
+  248|      0|                }
+  249|       |            }
+  250|       |        }
+  251|      0|    }
+  252|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/classify.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|      0|pub fn is_finite(value: f64) -> bool {
+    5|      0|    value.is_finite()
+    6|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/angle.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};
+    5|       |use crate::fast_trig::{fastsine, fastcosine, invfastcosine, ifastsine, ifastcosine};
+    6|       |
+    7|       |#[allow(unused_imports)]
+    8|       |use crate::constants::{M_PI, M_2PI, M_PI_2, DEG_TO_RAD, RAD_TO_DEG};
+    9|       |
+   10|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   11|       |pub struct DMS {
+   12|       |    pub degrees: u32,
+   13|       |    pub minutes: u32,
+   14|       |    pub seconds: u32,
+   15|       |    pub negative: bool,
+   16|       |}
+   17|       |
+   18|       |impl DMS {
+   19|      0|    pub const fn new(degrees: u32, minutes: u32, seconds: u32, negative: bool) -> Self {
+   20|      0|        Self { degrees, minutes, seconds, negative }
+   21|      0|    }
+   22|       |
+   23|      0|    pub const fn to_absolute_float(&self) -> f64 {
+   24|      0|        self.degrees as f64 + self.minutes as f64 / 60.0 + self.seconds as f64 / 3600.0
+   25|      0|    }
+   26|       |
+   27|      0|    pub const fn to_float(&self) -> f64 {
+   28|      0|        if self.negative {
+   29|      0|            -self.to_absolute_float()
+   30|       |        } else {
+   31|      0|            self.to_absolute_float()
+   32|       |        }
+   33|      0|    }
+   34|       |}
+   35|       |
+   36|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   37|       |pub struct DMM {
+   38|       |    pub degrees: u32,
+   39|       |    pub minutes: u32,
+   40|       |    pub decimal_minutes: u32,
+   41|       |    pub positive: bool,
+   42|       |}
+   43|       |
+   44|       |#[derive(Clone, Copy, PartialEq, PartialOrd, Debug)]
+   45|       |pub struct Angle(f64);
+   46|       |
+   47|       |impl Angle {
+   48|      0|    pub const fn zero() -> Self {
+   49|      0|        Self(0.0)
+   50|      0|    }
+   51|       |
+   52|      0|    pub const fn native(value: f64) -> Self {
+   53|      0|        Self(value)
+   54|      0|    }
+   55|       |
+   56|      0|    pub const fn full_circle() -> Self {
+   57|      0|        Self(M_2PI)
+   58|      0|    }
+   59|       |
+   60|      0|    pub const fn half_circle() -> Self {
+   61|      0|        Self(M_PI)
+   62|      0|    }
+   63|       |
+   64|      0|    pub const fn quarter_circle() -> Self {
+   65|      0|        Self(M_PI_2)
+   66|      0|    }
+   67|       |
+   68|      0|    pub const fn native_value(&self) -> f64 {
+   69|      0|        self.0
+   70|      0|    }
+   71|       |
+   72|      0|    pub const fn degrees(value: f64) -> Self {
+   73|      0|        Self(value * DEG_TO_RAD)
+   74|      0|    }
+   75|       |
+   76|      0|    pub const fn radians(value: f64) -> Self {
+   77|      0|        Self(value)
+   78|      0|    }
+   79|       |
+   80|      0|    pub const fn degrees_value(&self) -> f64 {
+   81|      0|        self.0 * RAD_TO_DEG
+   82|      0|    }
+   83|       |
+   84|      0|    pub const fn radians_value(&self) -> f64 {
+   85|      0|        self.0
+   86|      0|    }
+   87|       |
+   88|      0|    pub const fn hours(&self) -> f64 {
+   89|      0|        self.0 * 24.0 / M_2PI
+   90|      0|    }
+   91|       |
+   92|      0|    pub const fn from_dms(degrees: u32, minutes: u32, seconds: u32, negative: bool) -> Self {
+   93|      0|        Self::degrees(DMS::new(degrees, minutes, seconds, negative).to_float())
+   94|      0|    }
+   95|       |
+   96|      0|    pub fn to_dms(&self) -> DMS {
+   97|      0|        let negative = self.0 < 0.0;
+   98|      0|        let abs_degrees = self.absolute_degrees();
+   99|      0|        let total_seconds = (abs_degrees * 3600.0).round() as u64;
+  100|       |
+  101|      0|        let seconds = (total_seconds % 60) as u32;
+  102|      0|        let total_minutes = total_seconds / 60;
+  103|      0|        let minutes = (total_minutes % 60) as u32;
+  104|      0|        let degrees = (total_minutes / 60) as u32;
+  105|       |
+  106|      0|        DMS::new(degrees, minutes, seconds, negative)
+  107|      0|    }
+  108|       |
+  109|      0|    pub fn to_dmm(&self) -> DMM {
+  110|      0|        let positive = self.0 >= 0.0;
+  111|      0|        let abs_degrees = self.absolute_degrees();
+  112|       |        // Original: `unsigned value = lround(...)` schneidet auf 32 Bit ab (w8d, CaiLNav-Differenztest)
+  113|      0|        let total_milli_minutes = ((abs_degrees * 60000.0).round() as i64 as u32) as u64;
+  114|       |
+  115|      0|        let degrees = (total_milli_minutes / 60000) as u32;
+  116|      0|        let remainder = total_milli_minutes % 60000;
+  117|      0|        let minutes = (remainder / 1000) as u32;
+  118|      0|        let decimal_minutes = (remainder % 1000) as u32;
+  119|       |
+  120|      0|        DMM { degrees, minutes, decimal_minutes, positive }
+  121|      0|    }
+  122|       |
+  123|      0|    pub const fn absolute(&self) -> Self {
+  124|      0|        Self(self.0.abs())
+  125|      0|    }
+  126|       |
+  127|      0|    pub fn tan(&self) -> f64 {
+  128|      0|        self.0.tan()
+  129|      0|    }
+  130|       |
+  131|      0|    pub fn sin(&self) -> f64 {
+  132|      0|        self.0.sin()
+  133|      0|    }
+  134|       |
+  135|      0|    pub fn accurate_half_sin(&self) -> f64 {
+  136|      0|        self.half().sin()
+  137|      0|    }
+  138|       |
+  139|      0|    pub fn cos(&self) -> f64 {
+  140|      0|        self.0.cos()
+  141|      0|    }
+  142|       |
+  143|      0|    pub fn fastsine(&self) -> f64 {
+  144|      0|        fastsine(self.0)
+  145|      0|    }
+  146|       |
+  147|      0|    pub fn fastcosine(&self) -> f64 {
+  148|      0|        fastcosine(self.0)
+  149|      0|    }
+  150|       |
+  151|      0|    pub fn invfastcosine(&self) -> f64 {
+  152|      0|        invfastcosine(self.0)
+  153|      0|    }
+  154|       |
+  155|      0|    pub fn ifastsine(&self) -> i32 {
+  156|      0|        ifastsine(self.0)
+  157|      0|    }
+  158|       |
+  159|      0|    pub fn ifastcosine(&self) -> i32 {
+  160|      0|        ifastcosine(self.0)
+  161|      0|    }
+  162|       |
+  163|      0|    pub const fn is_positive(&self) -> bool {
+  164|      0|        self.0 > 0.0
+  165|      0|    }
+  166|       |
+  167|      0|    pub const fn is_negative(&self) -> bool {
+  168|      0|        self.0.is_sign_negative()
+  169|      0|    }
+  170|       |
+  171|      0|    pub fn sin_cos(&self) -> (f64, f64) {
+  172|      0|        self.0.sin_cos()
+  173|      0|    }
+  174|       |
+  175|      0|    pub fn absolute_degrees(&self) -> f64 {
+  176|      0|        self.absolute().degrees_value()
+  177|      0|    }
+  178|       |
+  179|      0|    pub fn absolute_radians(&self) -> f64 {
+  180|      0|        self.absolute().radians_value()
+  181|      0|    }
+  182|       |
+  183|      0|    pub fn flip(&mut self) {
+  184|      0|        self.0 = -self.0;
+  185|      0|    }
+  186|       |
+  187|      0|    pub const fn flipped(&self) -> Self {
+  188|      0|        Self(-self.0)
+  189|      0|    }
+  190|       |
+  191|      0|    pub fn as_bearing(&self) -> Self {
+  192|       |        // Angle.cpp: Release-Zweig (assert aus): nur !isnormal -> Zero(), kein Betragsgrenzwert
+  193|      0|        if !self.0.is_normal() {
+  194|      0|            return Self::zero();
+  195|      0|        }
+  196|       |
+  197|      0|        let mut retval = self.0;
+  198|      0|        while retval < 0.0 {
+  199|      0|            retval += M_2PI;
+  200|      0|        }
+  201|      0|        while retval >= M_2PI {
+  202|      0|            retval -= M_2PI;
+  203|      0|        }
+  204|      0|        Self(retval)
+  205|      0|    }
+  206|       |
+  207|      0|    pub fn as_delta(&self) -> Self {
+  208|       |        // Angle.cpp: Release-Zweig (assert aus): nur !isnormal -> Zero(), kein Betragsgrenzwert
+  209|      0|        if !self.0.is_normal() {
+  210|      0|            return Self::zero();
+  211|      0|        }
+  212|       |
+  213|      0|        let mut retval = self.0;
+  214|      0|        while retval <= -M_PI {
+  215|      0|            retval += M_2PI;
+  216|      0|        }
+  217|      0|        while retval > M_PI {
+  218|      0|            retval -= M_2PI;
+  219|      0|        }
+  220|      0|        Self(retval)
+  221|      0|    }
+  222|       |
+  223|      0|    pub const fn half(&self) -> Self {
+  224|      0|        Self(self.0 * 0.5)
+  225|      0|    }
+  226|       |
+  227|      0|    pub fn reciprocal(&self) -> Self {
+  228|      0|        (*self + Self::half_circle()).as_bearing()
+  229|      0|    }
+  230|       |
+  231|      0|    pub fn half_angle(&self, end: Self) -> Self {
+  232|      0|        if self.0 == end.0 {
+  233|      0|            self.reciprocal()
+  234|      0|        } else if self.0 > end.0 {
+  235|      0|            if (*self - end) < Self::half_circle() {
+  236|      0|                (*self + end).half().reciprocal()
+  237|       |            } else {
+  238|      0|                (*self + end).half()
+  239|       |            }
+  240|       |        } else {
+  241|      0|            if (end - *self) < Self::half_circle() {
+  242|      0|                (*self + end).half().reciprocal()
+  243|       |            } else {
+  244|      0|                (*self + end).half()
+  245|       |            }
+  246|       |        }
+  247|      0|    }
+  248|       |
+  249|      0|    pub fn fraction(&self, end: Self, fraction: f64) -> Self {
+  250|      0|        if self.0 == end.0 {
+  251|      0|            return *self;
+  252|      0|        }
+  253|      0|        let diff = (end - *self).as_delta();
+  254|      0|        Self(self.0 + diff.0 * fraction)
+  255|      0|    }
+  256|       |
+  257|       |    /// Angle.hpp:338 `fdim`: positive difference (std::fdim auf dem Rohwert).
+  258|      0|    pub fn fdim(&self, x: Self) -> Self {
+  259|      0|        let (a, b) = (self.0, x.0);
+  260|      0|        if a.is_nan() || b.is_nan() {
+  261|      0|            return Self(f64::NAN);
+  262|      0|        }
+  263|      0|        Self(if a > b { a - b } else { 0.0 })
+  264|      0|    }
+  265|       |
+  266|      0|    pub fn between(&self, start: Self, end: Self) -> bool {
+  267|      0|        let width = (end - start).as_bearing();
+  268|      0|        let delta = (*self - start).as_bearing();
+  269|      0|        delta <= width
+  270|      0|    }
+  271|       |
+  272|      0|    pub fn compare_roughly(&self, other: Self, threshold: Self) -> bool {
+  273|      0|        let delta = (*self - other).as_delta();
+  274|      0|        delta >= -threshold && delta <= threshold
+  275|      0|    }
+  276|       |
+  277|      0|    pub fn asin(x: f64) -> Self {
+  278|      0|        Self(x.asin())
+  279|      0|    }
+  280|       |
+  281|      0|    pub fn acos(x: f64) -> Self {
+  282|      0|        Self(x.acos())
+  283|      0|    }
+  284|       |
+  285|      0|    pub fn from_xy(x: f64, y: f64) -> Self {
+  286|      0|        Self(y.atan2(x))
+  287|      0|    }
+  288|       |}
+  289|       |
+  290|       |impl Add for Angle {
+  291|       |    type Output = Self;
+  292|      0|    fn add(self, other: Self) -> Self {
+  293|      0|        Self(self.0 + other.0)
+  294|      0|    }
+  295|       |}
+  296|       |
+  297|       |impl AddAssign for Angle {
+  298|      0|    fn add_assign(&mut self, other: Self) {
+  299|      0|        self.0 += other.0;
+  300|      0|    }
+  301|       |}
+  302|       |
+  303|       |impl Sub for Angle {
+  304|       |    type Output = Self;
+  305|      0|    fn sub(self, other: Self) -> Self {
+  306|      0|        Self(self.0 - other.0)
+  307|      0|    }
+  308|       |}
+  309|       |
+  310|       |impl SubAssign for Angle {
+  311|      0|    fn sub_assign(&mut self, other: Self) {
+  312|      0|        self.0 -= other.0;
+  313|      0|    }
+  314|       |}
+  315|       |
+  316|       |impl Neg for Angle {
+  317|       |    type Output = Self;
+  318|      0|    fn neg(self) -> Self {
+  319|      0|        Self(-self.0)
+  320|      0|    }
+  321|       |}
+  322|       |
+  323|       |impl Mul<f64> for Angle {
+  324|       |    type Output = Self;
+  325|      0|    fn mul(self, x: f64) -> Self {
+  326|      0|        Self(self.0 * x)
+  327|      0|    }
+  328|       |}
+  329|       |
+  330|       |impl MulAssign<f64> for Angle {
+  331|      0|    fn mul_assign(&mut self, x: f64) {
+  332|      0|        self.0 *= x;
+  333|      0|    }
+  334|       |}
+  335|       |
+  336|       |impl Div<f64> for Angle {
+  337|       |    type Output = Self;
+  338|      0|    fn div(self, x: f64) -> Self {
+  339|      0|        Self(self.0 / x)
+  340|      0|    }
+  341|       |}
+  342|       |
+  343|       |impl Div<Angle> for Angle {
+  344|       |    type Output = f64;
+  345|      0|    fn div(self, other: Angle) -> f64 {
+  346|      0|        self.0 / other.0
+  347|      0|    }
+  348|       |}
+  349|       |
+  350|       |/// Angle.hpp:109 `Angle(DMS dms) : Angle(Degrees(dms.ToFloat()))`.
+  351|       |impl From<DMS> for Angle {
+  352|      0|    fn from(dms: DMS) -> Self {
+  353|      0|        Angle::degrees(dms.to_float())
+  354|      0|    }
+  355|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/util.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|      0|pub fn iround(x: f64) -> i32 {
+    5|      0|    x.round() as i32
+    6|      0|}
+    7|       |
+    8|      0|pub fn uround(x: f64) -> u32 {
+    9|      0|    (x + 0.5) as u32
+   10|      0|}
+   11|       |
+   12|  21.2k|pub fn square<T: std::ops::Mul<Output = T> + Copy>(a: T) -> T {
+   13|  21.2k|    a * a
+   14|  21.2k|}
+   15|       |
+   16|      0|pub fn cubic<T: std::ops::Mul<Output = T> + Copy>(a: T) -> T {
+   17|      0|    a * a * a
+   18|      0|}
+   19|       |
+   20|      0|pub fn cathetus(hypotenuse: f64, cathetus1: f64) -> f64 {
+   21|      0|    (square(hypotenuse) - square(cathetus1)).sqrt()
+   22|      0|}
+   23|       |
+   24|      0|pub fn space_diagonal(a: f64, b: f64, c: f64) -> f64 {
+   25|      0|    (square(a) + square(b) + square(c)).sqrt()
+   26|      0|}
+   27|       |
+   28|      0|pub fn sigmoid(x: f64) -> f64 {
+   29|      0|    2.0 / (1.0 + (-x).exp()) - 1.0
+   30|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/histogram.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::DoublePoint2D;
+    5|       |use crate::util::uround;
+    6|       |
+    7|       |pub struct Histogram {
+    8|       |    n_pts: usize,
+    9|       |    m: f64,
+   10|       |    b: f64,
+   11|       |    x_min: f64,
+   12|       |    x_max: f64,
+   13|       |    y_max: f64,
+   14|       |    slots: [DoublePoint2D; 61],
+   15|       |}
+   16|       |
+   17|       |impl Histogram {
+   18|       |    const NUM_SLOTS: usize = 61;
+   19|       |    const SPREAD: f64 = 0.15;
+   20|       |
+   21|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   22|      0|    pub fn new() -> Self {
+   23|      0|        Self {
+   24|      0|            n_pts: 0,
+   25|      0|            m: 0.0,
+   26|      0|            b: 0.0,
+   27|      0|            x_min: 0.0,
+   28|      0|            x_max: 0.0,
+   29|      0|            y_max: 0.0,
+   30|      0|            slots: [DoublePoint2D { x: 0.0, y: 0.0 }; 61],
+   31|      0|        }
+   32|      0|    }
+   33|       |
+   34|      0|    pub fn empty(&self) -> bool {
+   35|      0|        self.n_pts == 0
+   36|      0|    }
+   37|       |
+   38|      0|    fn slot_number(&self, mut x: f64) -> usize {
+   39|      0|        x -= self.b;
+   40|      0|        if x <= 0.0 {
+   41|      0|            return 0;
+   42|      0|        }
+   43|      0|        let mut i = uround(self.m * x) as usize;
+   44|      0|        if i >= Self::NUM_SLOTS {
+   45|      0|            i = Self::NUM_SLOTS - 1;
+   46|      0|        }
+   47|      0|        i
+   48|      0|    }
+   49|       |
+   50|      0|    fn increment_slot(&mut self, i: usize, mag: f64) {
+   51|      0|        self.slots[i].y += mag;
+   52|      0|        self.y_max = self.slots[i].y.max(self.y_max);
+   53|      0|    }
+   54|       |
+   55|      0|    pub fn update_histogram(&mut self, x: f64) {
+   56|      0|        let i = self.slot_number(x);
+   57|      0|        let mut mag = 1.0;
+   58|       |
+   59|      0|        if i > 0 {
+   60|      0|            self.increment_slot(i - 1, Self::SPREAD);
+   61|      0|            mag -= Self::SPREAD;
+   62|      0|        }
+   63|      0|        if i < Self::NUM_SLOTS - 1 {
+   64|      0|            self.increment_slot(i + 1, Self::SPREAD);
+   65|      0|            mag -= Self::SPREAD;
+   66|      0|        }
+   67|      0|        self.increment_slot(i, mag);
+   68|      0|        self.n_pts += 1;
+   69|       |
+   70|       |        // wie C++: x_min = std::min(x, x_min); x_max = std::max(x, x_max);
+   71|       |        // (Start bei 0 aus Reset/Clear, kein Sonderfall für den ersten Punkt)
+   72|      0|        self.x_min = if self.x_min < x { self.x_min } else { x };
+   73|      0|        self.x_max = if x < self.x_max { self.x_max } else { x };
+   74|      0|    }
+   75|       |
+   76|      0|    pub fn reset(&mut self, smin: f64, smax: f64) {
+   77|      0|        assert!(smax > smin);
+   78|      0|        self.b = smin;
+   79|      0|        self.m = (Self::NUM_SLOTS - 1) as f64 / (smax - smin);
+   80|       |
+   81|      0|        let delta_x = 1.0 / self.m;
+   82|      0|        let mut cx = smin;
+   83|      0|        for slot in self.slots.iter_mut() {
+   84|      0|            *slot = DoublePoint2D { x: cx, y: 0.0 };
+   85|      0|            cx += delta_x;
+   86|      0|        }
+   87|      0|        self.n_pts = 0;
+   88|      0|        self.x_min = 0.0;
+   89|      0|        self.x_max = 0.0;
+   90|      0|        self.y_max = 0.0;
+   91|      0|    }
+   92|       |
+   93|      0|    pub fn clear(&mut self) {
+   94|      0|        for slot in self.slots.iter_mut() {
+   95|      0|            slot.y = 0.0;
+   96|      0|        }
+   97|      0|        self.n_pts = 0;
+   98|      0|        self.x_min = 0.0;
+   99|      0|        self.x_max = 0.0;
+  100|      0|        self.y_max = 0.0;
+  101|      0|    }
+  102|       |
+  103|      0|    pub fn get_min_x(&self) -> f64 {
+  104|      0|        self.x_min
+  105|      0|    }
+  106|       |
+  107|      0|    pub fn get_max_x(&self) -> f64 {
+  108|      0|        self.x_max
+  109|      0|    }
+  110|       |
+  111|      0|    pub fn get_max_y(&self) -> f64 {
+  112|      0|        self.y_max
+  113|      0|    }
+  114|       |
+  115|      0|    pub fn get_percentile(&self, p: f64) -> f64 {
+  116|      0|        assert!(p >= 0.0);
+  117|      0|        assert!(p <= 1.0);
+  118|       |
+  119|      0|        let np = self.n_pts as f64 * p;
+  120|      0|        let mut acc_n = 0.0;
+  121|      0|        for i in 0..(Self::NUM_SLOTS - 1) {
+  122|      0|            if self.slots[i].y > np - acc_n {
+  123|      0|                let residual = (np - acc_n) / self.slots[i].y;
+  124|      0|                return self.slots[i + 1].x * residual + self.slots[i].x * (1.0 - residual) - 0.5 / self.m;
+  125|      0|            }
+  126|      0|            acc_n += self.slots[i].y;
+  127|       |        }
+  128|      0|        self.b + (Self::NUM_SLOTS - 1) as f64 / (2.0 * self.m)
+  129|      0|    }
+  130|       |
+  131|      0|    pub fn get_slots(&self) -> &[DoublePoint2D] {
+  132|      0|        &self.slots
+  133|      0|    }
+  134|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/least_squares.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::xy_data_store::{XYDataStore, Slot};
+    5|       |use crate::util::square;
+    6|       |use crate::angle::Angle;
+    7|       |
+    8|       |#[derive(Clone, Copy, Debug)]
+    9|       |pub struct ErrorEllipse {
+   10|       |    pub x: f64,
+   11|       |    pub y: f64,
+   12|       |    pub halfmajor: f64,
+   13|       |    pub halfminor: f64,
+   14|       |    pub angle: Angle,
+   15|       |}
+   16|       |
+   17|       |pub struct LeastSquares {
+   18|       |    store: XYDataStore,
+   19|       |    sum_xxw: f64,
+   20|       |    sum_xyw: f64,
+   21|       |    m: f64,
+   22|       |    b: f64,
+   23|       |    sum_error: f64,
+   24|       |    rms_error: f64,
+   25|       |    max_error: f64,
+   26|       |    y_ave: f64,
+   27|       |    x_mean: f64,
+   28|       |    y_mean: f64,
+   29|       |    x_s: f64,
+   30|       |    y_s: f64,
+   31|       |    xy_c: f64,
+   32|       |    x_var: f64,
+   33|       |    y_var: f64,
+   34|       |    xy_var: f64,
+   35|       |}
+   36|       |
+   37|       |impl LeastSquares {
+   38|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   39|      0|    pub fn new() -> Self {
+   40|      0|        let mut ls = Self {
+   41|      0|            store: XYDataStore::new(),
+   42|      0|            sum_xxw: 0.0,
+   43|      0|            sum_xyw: 0.0,
+   44|      0|            m: 0.0,
+   45|      0|            b: 0.0,
+   46|      0|            sum_error: 0.0,
+   47|      0|            rms_error: 0.0,
+   48|      0|            max_error: 0.0,
+   49|      0|            y_ave: 0.0,
+   50|      0|            x_mean: 0.0,
+   51|      0|            y_mean: 0.0,
+   52|      0|            x_s: 0.0,
+   53|      0|            y_s: 0.0,
+   54|      0|            xy_c: 0.0,
+   55|      0|            x_var: 0.0,
+   56|      0|            y_var: 0.0,
+   57|      0|            xy_var: 0.0,
+   58|      0|        };
+   59|      0|        ls.reset();
+   60|      0|        ls
+   61|      0|    }
+   62|       |
+   63|      0|    pub fn reset(&mut self) {
+   64|      0|        self.store.store_reset();
+   65|      0|        self.sum_xxw = 0.0;
+   66|      0|        self.sum_xyw = 0.0;
+   67|      0|        self.max_error = 0.0;
+   68|      0|        self.sum_error = 0.0;
+   69|      0|        self.rms_error = 0.0;
+   70|      0|        self.x_mean = 0.0;
+   71|      0|        self.y_mean = 0.0;
+   72|      0|        self.x_s = 0.0;
+   73|      0|        self.y_s = 0.0;
+   74|      0|        self.xy_c = 0.0;
+   75|      0|        self.x_var = 0.0;
+   76|      0|        self.y_var = 0.0;
+   77|      0|        self.xy_var = 0.0;
+   78|      0|    }
+   79|       |
+   80|      0|    pub fn compute(&mut self) {
+   81|      0|        let denom = self.store.sum_weights * self.sum_xxw - self.store.sum_xw * self.store.sum_xw;
+   82|      0|        if denom.abs() > 0.0 {
+   83|      0|            self.m = (self.store.sum_weights * self.sum_xyw - self.store.sum_xw * self.store.sum_yw) / denom;
+   84|      0|        } else {
+   85|      0|            self.m = 0.0;
+   86|      0|        }
+   87|      0|        self.b = (self.store.sum_yw - self.m * self.store.sum_xw) / self.store.sum_weights;
+   88|      0|        self.y_ave = self.store.sum_yw / self.store.sum_weights;
+   89|       |
+   90|      0|        let n = self.get_count();
+   91|      0|        if n > 1 {
+   92|      0|            let nf = n as f64;
+   93|      0|            self.x_var = self.x_s / (nf - 1.0);
+   94|      0|            self.y_var = self.y_s / (nf - 1.0);
+   95|      0|            self.xy_var = self.xy_c / (nf - 1.0);
+   96|      0|        }
+   97|      0|    }
+   98|       |
+   99|      0|    pub fn update_y(&mut self, y: f64) {
+  100|      0|        let x = (self.get_count() + 1) as f64;
+  101|      0|        self.update(x, y, 1.0);
+  102|      0|    }
+  103|       |
+  104|      0|    pub fn update(&mut self, x: f64, y: f64, weight: f64) {
+  105|      0|        self.add(x, y, weight);
+  106|      0|        self.compute();
+  107|      0|        let error = (y - self.get_y_at(x)).abs();
+  108|      0|        self.sum_error += square(error) * weight;
+  109|      0|        if error > self.max_error {
+  110|      0|            self.max_error = error;
+  111|      0|        }
+  112|      0|    }
+  113|       |
+  114|      0|    pub fn update_error(&mut self) {
+  115|      0|        self.rms_error = (self.sum_error / self.store.sum_weights).sqrt();
+  116|      0|    }
+  117|       |
+  118|      0|    pub fn add(&mut self, x: f64, y: f64, weight: f64) {
+  119|      0|        self.store.store_add(x, y, weight);
+  120|      0|        self.sum_xxw += square(x) * weight;
+  121|      0|        self.sum_xyw += x * y * weight;
+  122|       |
+  123|      0|        let n = self.get_count();
+  124|      0|        if n == 1 {
+  125|      0|            self.x_mean = x;
+  126|      0|            self.y_mean = y;
+  127|      0|        } else {
+  128|      0|            let nf = n as f64;
+  129|      0|            let dx = x - self.x_mean;
+  130|      0|            let dy = y - self.y_mean;
+  131|      0|            self.x_mean += dx / nf;
+  132|      0|            self.x_s += dx * (x - self.x_mean);
+  133|      0|            self.y_mean += dy / nf;
+  134|      0|            self.y_s += dy * (y - self.y_mean);
+  135|      0|            self.xy_c += dx * (y - self.y_mean);
+  136|      0|        }
+  137|      0|    }
+  138|       |
+  139|      0|    pub fn remove(&mut self, i: usize) {
+  140|      0|        assert!(i < self.get_count());
+  141|      0|        let s = self.store.get_slots();
+  142|      0|        let pt = s[i];
+  143|      0|        let weight = pt.weight;
+  144|      0|        self.sum_xxw -= square(pt.point.x) * weight;
+  145|      0|        self.sum_xyw -= pt.point.x * pt.point.y * weight;
+  146|      0|        self.store.store_remove(i);
+  147|      0|        self.compute();
+  148|      0|    }
+  149|       |
+  150|      0|    pub fn get_gradient(&self) -> f64 {
+  151|      0|        assert!(!self.is_empty());
+  152|      0|        self.m
+  153|      0|    }
+  154|       |
+  155|      0|    pub fn get_average_y(&self) -> f64 {
+  156|      0|        assert!(!self.is_empty());
+  157|      0|        self.y_ave
+  158|      0|    }
+  159|       |
+  160|      0|    pub fn get_y_at(&self, x: f64) -> f64 {
+  161|      0|        assert!(!self.is_empty());
+  162|      0|        x * self.m + self.b
+  163|      0|    }
+  164|       |
+  165|      0|    pub fn get_y_at_min_x(&self) -> f64 {
+  166|      0|        self.get_y_at(self.get_min_x())
+  167|      0|    }
+  168|       |
+  169|      0|    pub fn get_y_at_max_x(&self) -> f64 {
+  170|      0|        self.get_y_at(self.get_max_x())
+  171|      0|    }
+  172|       |
+  173|      0|    pub fn get_mean_y(&self) -> f64 {
+  174|      0|        assert!(!self.is_empty());
+  175|      0|        self.y_mean
+  176|      0|    }
+  177|       |
+  178|      0|    pub fn get_mean_x(&self) -> f64 {
+  179|      0|        assert!(!self.is_empty());
+  180|      0|        self.x_mean
+  181|      0|    }
+  182|       |
+  183|      0|    pub fn get_var_x(&self) -> f64 {
+  184|      0|        assert!(!self.is_empty());
+  185|      0|        self.x_var
+  186|      0|    }
+  187|       |
+  188|      0|    pub fn get_var_y(&self) -> f64 {
+  189|      0|        assert!(!self.is_empty());
+  190|      0|        self.y_var
+  191|      0|    }
+  192|       |
+  193|      0|    pub fn get_cov_xy(&self) -> f64 {
+  194|      0|        assert!(!self.is_empty());
+  195|      0|        self.xy_var
+  196|      0|    }
+  197|       |
+  198|      0|    pub fn is_empty(&self) -> bool {
+  199|      0|        self.store.is_empty()
+  200|      0|    }
+  201|       |
+  202|       |    // --- von XYDataStore geerbte oeffentliche Methoden (LeastSquares : public XYDataStore,
+  203|       |    //     LeastSquares.hpp:76; XYDataStore.hpp:41-92) ---
+  204|       |
+  205|       |    /// XYDataStore.hpp:45
+  206|      0|    pub fn has_result(&self) -> bool {
+  207|      0|        self.store.has_result()
+  208|      0|    }
+  209|       |
+  210|       |    /// XYDataStore.hpp:70
+  211|      0|    pub fn get_middle_x(&self) -> f64 {
+  212|      0|        self.store.get_middle_x()
+  213|      0|    }
+  214|       |
+  215|       |    /// XYDataStore.hpp:76
+  216|      0|    pub fn get_min_y(&self) -> f64 {
+  217|      0|        self.store.get_min_y()
+  218|      0|    }
+  219|       |
+  220|       |    /// XYDataStore.hpp:82
+  221|      0|    pub fn get_max_y(&self) -> f64 {
+  222|      0|        self.store.get_max_y()
+  223|      0|    }
+  224|       |
+  225|       |    /// XYDataStore.hpp:56 (public in C++): setzt NUR den Speicher zurueck, nicht die
+  226|       |    /// Regressionssummen (dafuer reset()).
+  227|      0|    pub fn store_reset(&mut self) {
+  228|      0|        self.store.store_reset();
+  229|      0|    }
+  230|       |
+  231|      0|    pub fn get_count(&self) -> usize {
+  232|      0|        self.store.get_count()
+  233|      0|    }
+  234|       |
+  235|      0|    pub fn get_min_x(&self) -> f64 {
+  236|      0|        self.store.get_min_x()
+  237|      0|    }
+  238|       |
+  239|      0|    pub fn get_max_x(&self) -> f64 {
+  240|      0|        self.store.get_max_x()
+  241|      0|    }
+  242|       |
+  243|      0|    pub fn get_slots(&self) -> &[Slot] {
+  244|      0|        self.store.get_slots()
+  245|      0|    }
+  246|       |
+  247|      0|    pub fn get_error_ellipse(&self) -> ErrorEllipse {
+  248|      0|        let a = self.get_var_x();
+  249|      0|        let b = self.get_cov_xy();
+  250|      0|        let c = b;
+  251|      0|        let d = self.get_var_y();
+  252|       |
+  253|      0|        let t = a + d;
+  254|      0|        let det = a * d - b * c;
+  255|      0|        let la = t / 2.0;
+  256|      0|        let lb = (t * t / 4.0 - det).sqrt();
+  257|       |
+  258|      0|        let l1 = la + lb;
+  259|      0|        let l2 = la - lb;
+  260|       |
+  261|      0|        let (v1x, v2x) = if b == 0.0 {
+  262|      0|            (1.0, 0.0)
+  263|       |        } else {
+  264|      0|            (l1 - self.get_var_y(), l2 - self.get_var_y())
+  265|       |        };
+  266|       |
+  267|      0|        ErrorEllipse {
+  268|      0|            angle: Angle::from_xy(v2x, v1x),
+  269|      0|            halfmajor: l1.sqrt(),
+  270|      0|            halfminor: l2.sqrt(),
+  271|      0|            x: self.x_mean,
+  272|      0|            y: self.y_mean,
+  273|      0|        }
+  274|      0|    }
+  275|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/fast_rotation.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::angle::Angle;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    7|       |pub struct DoublePoint2D {
+    8|       |    pub x: f64,
+    9|       |    pub y: f64,
+   10|       |}
+   11|       |
+   12|       |impl DoublePoint2D {
+   13|      0|    pub const fn new(x: f64, y: f64) -> Self {
+   14|      0|        Self { x, y }
+   15|      0|    }
+   16|       |}
+   17|       |
+   18|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   19|       |pub struct IntPoint2D {
+   20|       |    pub x: i32,
+   21|       |    pub y: i32,
+   22|       |}
+   23|       |
+   24|       |impl IntPoint2D {
+   25|      0|    pub const fn new(x: i32, y: i32) -> Self {
+   26|      0|        Self { x, y }
+   27|      0|    }
+   28|       |}
+   29|       |
+   30|       |/// Rotate coordinates around the zero origin using double precision.
+   31|       |pub struct FastRotation {
+   32|       |    cost: f64,
+   33|       |    sint: f64,
+   34|       |}
+   35|       |
+   36|       |impl FastRotation {
+   37|      0|    pub const fn new() -> Self {
+   38|      0|        Self { cost: 1.0, sint: 0.0 }
+   39|      0|    }
+   40|       |
+   41|      0|    pub fn from_angle(angle: Angle) -> Self {
+   42|      0|        Self {
+   43|      0|            cost: angle.fastcosine(),
+   44|      0|            sint: angle.fastsine(),
+   45|      0|        }
+   46|      0|    }
+   47|       |
+   48|      0|    pub const fn rotate(&self, p: DoublePoint2D) -> DoublePoint2D {
+   49|      0|        DoublePoint2D {
+   50|      0|            x: p.x * self.cost - p.y * self.sint,
+   51|      0|            y: p.y * self.cost + p.x * self.sint,
+   52|      0|        }
+   53|      0|    }
+   54|       |}
+   55|       |
+   56|       |impl Default for FastRotation {
+   57|      0|    fn default() -> Self {
+   58|      0|        Self::new()
+   59|      0|    }
+   60|       |}
+   61|       |
+   62|       |/// Same as FastRotation, but works with integer coordinates.
+   63|       |#[derive(Clone, Copy)]
+   64|       |pub struct FastIntegerRotation {
+   65|       |    cost: i32,
+   66|       |    sint: i32,
+   67|       |}
+   68|       |
+   69|       |impl FastIntegerRotation {
+   70|       |    pub const SHIFT: i32 = 10;
+   71|       |    pub const ONE: i32 = 1 << Self::SHIFT;
+   72|       |    pub const HALF: i32 = Self::ONE / 2;
+   73|       |
+   74|      0|    pub const fn new() -> Self {
+   75|      0|        Self { cost: Self::ONE, sint: 0 }
+   76|      0|    }
+   77|       |
+   78|      0|    pub fn from_angle(angle: Angle) -> Self {
+   79|      0|        Self {
+   80|      0|            cost: angle.ifastcosine(),
+   81|      0|            sint: angle.ifastsine(),
+   82|      0|        }
+   83|      0|    }
+   84|       |
+   85|      0|    pub fn scale(&mut self, multiply: i32, divide: i32) {
+   86|      0|        self.cost = self.cost * multiply / divide;
+   87|      0|        self.sint = self.sint * multiply / divide;
+   88|      0|    }
+   89|       |
+   90|      0|    pub const fn rotate_raw(&self, p: IntPoint2D) -> IntPoint2D {
+   91|      0|        IntPoint2D {
+   92|      0|            x: p.x * self.cost - p.y * self.sint,
+   93|      0|            y: p.y * self.cost + p.x * self.sint,
+   94|      0|        }
+   95|      0|    }
+   96|       |
+   97|      0|    pub const fn rotate(&self, p: IntPoint2D) -> IntPoint2D {
+   98|      0|        let raw = self.rotate_raw(p);
+   99|      0|        IntPoint2D {
+  100|      0|            x: (raw.x + Self::HALF) >> Self::SHIFT,
+  101|      0|            y: (raw.y + Self::HALF) >> Self::SHIFT,
+  102|      0|        }
+  103|      0|    }
+  104|       |}
+  105|       |
+  106|       |impl Default for FastIntegerRotation {
+  107|      0|    fn default() -> Self {
+  108|      0|        Self::new()
+  109|      0|    }
+  110|       |}
+  111|       |
+  112|       |/// Similar to FastIntegerRotation, but supports scanning one screen row (y is constant).
+  113|       |pub struct FastRowRotation {
+  114|       |    fir: FastIntegerRotation,
+  115|       |    y_cost: i32,
+  116|       |    y_sint: i32,
+  117|       |}
+  118|       |
+  119|       |impl FastRowRotation {
+  120|      0|    pub const fn new(fir: FastIntegerRotation, y: i32) -> Self {
+  121|      0|        let cost = fir.cost;
+  122|      0|        let sint = fir.sint;
+  123|      0|        Self {
+  124|      0|            fir,
+  125|      0|            y_cost: y * cost + FastIntegerRotation::HALF,
+  126|      0|            y_sint: y * sint - FastIntegerRotation::HALF,
+  127|      0|        }
+  128|      0|    }
+  129|       |
+  130|      0|    pub const fn rotate(&self, x: i32) -> IntPoint2D {
+  131|      0|        IntPoint2D {
+  132|      0|            x: (x * self.fir.cost - self.y_sint + FastIntegerRotation::HALF) >> FastIntegerRotation::SHIFT,
+  133|      0|            y: (self.y_cost + x * self.fir.sint + FastIntegerRotation::HALF) >> FastIntegerRotation::SHIFT,
+  134|      0|        }
+  135|      0|    }
+  136|       |}
+  137|       |
+  138|       |#[cfg(test)]
+  139|       |mod tests {
+  140|       |    use super::*;
+  141|       |    use crate::angle::Angle;
+  142|       |
+  143|       |    #[test]
+  144|       |    fn test_fast_rotation() {
+  145|       |        let angle = Angle::radians(0.0);
+  146|       |        let rot = FastRotation::from_angle(angle);
+  147|       |        let p = rot.rotate(DoublePoint2D::new(1.0, 0.0));
+  148|       |        assert!((p.x - 1.0).abs() < 1e-10);
+  149|       |        assert!((p.y - 0.0).abs() < 1e-10);
+  150|       |    }
+  151|       |
+  152|       |    #[test]
+  153|       |    fn test_fast_integer_rotation() {
+  154|       |        let angle = Angle::radians(0.0);
+  155|       |        let rot = FastIntegerRotation::from_angle(angle);
+  156|       |        let p = rot.rotate(IntPoint2D::new(1024, 0));
+  157|       |        assert_eq!(p.x, 1024);
+  158|       |        assert_eq!(p.y, 0);
+  159|       |    }
+  160|       |
+  161|       |    #[test]
+  162|       |    fn test_fast_row_rotation() {
+  163|       |        let angle = Angle::radians(0.0);
+  164|       |        let fir = FastIntegerRotation::from_angle(angle);
+  165|       |        let row_rot = FastRowRotation::new(fir, 0);
+  166|       |        let p = row_rot.rotate(1024);
+  167|       |        // C++-Original liefert hier (1025, 1) (Rundung/Tabellen), am 30.11. gegen FastRotation.cpp geprueft
+  168|       |        assert_eq!(p.x, 1025);
+  169|       |        assert_eq!(p.y, 1);
+  170|       |    }
+  171|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/av_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |pub struct AvFilter<const MAX: usize> {
+    5|       |    x: Vec<f64>,
+    6|       |}
+    7|       |
+    8|       |impl<const MAX: usize> AvFilter<MAX> {
+    9|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   10|      0|    pub fn new() -> Self {
+   11|      0|        Self { x: Vec::with_capacity(MAX) }
+   12|      0|    }
+   13|       |
+   14|      0|    pub fn capacity(&self) -> usize {
+   15|      0|        MAX
+   16|      0|    }
+   17|       |
+   18|      0|    pub fn update(&mut self, x0: f64) -> bool {
+   19|      0|        if self.x.len() < MAX {
+   20|      0|            self.x.push(x0);
+   21|      0|        }
+   22|      0|        self.x.len() == MAX
+   23|      0|    }
+   24|       |
+   25|      0|    pub fn average(&self) -> f64 {
+   26|      0|        assert!(!self.x.is_empty());
+   27|       |        // std::accumulate(..., 0.0): Startwert +0.0 (Iterator::sum startet bei -0.0)
+   28|      0|        let sum: f64 = self.x.iter().fold(0.0, |a, b| a + b);
+   29|      0|        sum / self.x.len() as f64
+   30|      0|    }
+   31|       |
+   32|      0|    pub fn reset(&mut self) {
+   33|      0|        self.x.clear();
+   34|      0|    }
+   35|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/quadratic.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |pub struct Quadratic {
+    5|       |    da: f64,
+    6|       |    b: f64,
+    7|       |    denom: f64,
+    8|       |}
+    9|       |
+   10|       |impl Quadratic {
+   11|      0|    pub const fn new_b_c(b: f64, c: f64) -> Self {
+   12|      0|        Self {
+   13|      0|            da: 2.0,
+   14|      0|            b,
+   15|      0|            denom: b * b - 4.0 * c,
+   16|      0|        }
+   17|      0|    }
+   18|       |
+   19|      0|    pub const fn new_a_b_c(a: f64, b: f64, c: f64) -> Self {
+   20|      0|        let da = 2.0 * a;
+   21|      0|        Self {
+   22|      0|            da,
+   23|      0|            b,
+   24|      0|            denom: b * b - 4.0 * a * c,
+   25|      0|        }
+   26|      0|    }
+   27|       |
+   28|      0|    pub const fn check(&self) -> bool {
+   29|      0|        if self.denom < 0.0 {
+   30|      0|            return false;
+   31|      0|        }
+   32|      0|        if self.da == 0.0 {
+   33|      0|            return false;
+   34|      0|        }
+   35|      0|        true
+   36|      0|    }
+   37|       |
+   38|      0|    pub fn solution_max(&self) -> f64 {
+   39|      0|        assert!(self.check());
+   40|      0|        self.solution(self.da > 0.0)
+   41|      0|    }
+   42|       |
+   43|      0|    pub fn solution_min(&self) -> f64 {
+   44|      0|        assert!(self.check());
+   45|      0|        self.solution(self.da <= 0.0)
+   46|      0|    }
+   47|       |
+   48|       |    /// Quadratic.hpp:88 `Solution(positive)` (public).
+   49|      0|    pub fn solution(&self, positive: bool) -> f64 {
+   50|      0|        assert!(self.check());
+   51|      0|        let sqrt_denom = self.denom.sqrt();
+   52|      0|        (-self.b + if positive { sqrt_denom } else { -sqrt_denom }) / self.da
+   53|      0|    }
+   54|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/self_timing_kalman_filter_1d.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::kalman_filter_1d::KalmanFilter1d;
+    5|       |use std::time::{Duration, Instant};
+    6|       |
+    7|       |pub struct SelfTimingKalmanFilter1d {
+    8|       |    filter_: KalmanFilter1d,
+    9|       |    max_dt: Duration,
+   10|       |    /// Zeitstempel-Variante (update_at): letzter Zeitpunkt in ns seit Uhr-Epoche;
+   11|       |    /// wie C++ `TimePoint last_update_time` mit Epoche 0 vorbelegt.
+   12|       |    last_update_ns: i128,
+   13|       |}
+   14|       |
+   15|       |impl SelfTimingKalmanFilter1d {
+   16|  2.00k|    pub fn new(max_dt: Duration, var_x_accel: f64) -> Self {
+   17|  2.00k|        Self {
+   18|  2.00k|            filter_: KalmanFilter1d::new(var_x_accel),
+   19|  2.00k|            max_dt,
+   20|  2.00k|            last_update_ns: 0,
+   21|  2.00k|        }
+   22|  2.00k|    }
+   23|       |
+   24|       |    /// SelfTimingKalmanFilter1d.cpp `Update()` mit echter Uhr. Das Original zaehlt ab der
+   25|       |    /// Epoche der steady_clock (Android: CLOCK_MONOTONIC seit Boot); `last_update_time` ist
+   26|       |    /// anfangs 0, der erste dt ist also die Uhrzeit selbst (nicht "unendlich"). std kennt
+   27|       |    /// keine Boot-Epoche: hier wird ab dem ersten Aufruf im Prozess gezaehlt (Abweichung nur
+   28|       |    /// im Vergleich des allerersten dt mit max_dt, wenn max_dt zwischen Prozess- und Bootzeit liegt).
+   29|      0|    pub fn update(&mut self, z_abs: f64, var_z_abs: f64) {
+   30|       |        static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+   31|      0|        let epoch = *EPOCH.get_or_init(Instant::now);
+   32|      0|        let now_ns = epoch.elapsed().as_nanos() as i128;
+   33|      0|        self.update_at(z_abs, var_z_abs, now_ns);
+   34|      0|    }
+   35|       |
+   36|       |    /// Zeitstempel-Variante von SelfTimingKalmanFilter1d.cpp `Update()`: statt
+   37|       |    /// `Clock::now()` wird `now_ns` (Nanosekunden seit Uhr-Epoche, steady_clock unter
+   38|       |    /// libc++/bionic/glibc = ns) uebergeben. Rechnung wie das Original:
+   39|       |    /// dt = max(now - last, 1us); last = now; dt > max_dt -> Reset();
+   40|       |    /// Update(z, var, ToFloatSeconds(dt)) mit ToFloatSeconds = ns / 1e9 (duration_cast auf double).
+   41|  10.6k|    pub fn update_at(&mut self, z_abs: f64, var_z_abs: f64, now_ns: i128) {
+   42|  10.6k|        let dt_ns = (now_ns - self.last_update_ns).max(1000);
+   43|  10.6k|        self.last_update_ns = now_ns;
+   44|  10.6k|        if dt_ns > self.max_dt.as_nanos() as i128 {
+   45|  3.60k|            self.filter_.reset(0.0, 0.0);
+   46|  7.04k|        }
+   47|  10.6k|        self.filter_.update(z_abs, var_z_abs, dt_ns as f64 / 1.0e9);
+   48|  10.6k|    }
+   49|       |
+   50|      0|    pub fn update_with_dt(&mut self, z_abs: f64, var_z_abs: f64, dt: f64) {
+   51|      0|        if dt > self.max_dt.as_secs_f64() {
+   52|      0|            self.filter_.reset(0.0, 0.0);
+   53|      0|        }
+   54|      0|        self.filter_.update(z_abs, var_z_abs, dt);
+   55|      0|    }
+   56|       |
+   57|  1.28k|    pub fn reset(&mut self, x_abs_value: f64, x_vel_value: f64) {
+   58|  1.28k|        self.filter_.reset(x_abs_value, x_vel_value);
+   59|  1.28k|    }
+   60|       |
+   61|  1.08k|    pub fn set_acceleration_variance(&mut self, var_x_accel: f64) {
+   62|  1.08k|        self.filter_.set_acceleration_variance(var_x_accel);
+   63|  1.08k|    }
+   64|       |
+   65|  13.0k|    pub fn get_x_abs(&self) -> f64 { self.filter_.get_x_abs() }
+   66|  13.0k|    pub fn get_x_vel(&self) -> f64 { self.filter_.get_x_vel() }
+   67|  13.0k|    pub fn get_cov_abs_abs(&self) -> f64 { self.filter_.get_cov_abs_abs() }
+   68|  13.0k|    pub fn get_cov_abs_vel(&self) -> f64 { self.filter_.get_cov_abs_vel() }
+   69|  13.0k|    pub fn get_cov_vel_vel(&self) -> f64 { self.filter_.get_cov_vel_vel() }
+   70|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/line2d.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::DoublePoint2D;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    7|       |pub struct Line2D {
+    8|       |    pub a: DoublePoint2D,
+    9|       |    pub b: DoublePoint2D,
+   10|       |}
+   11|       |
+   12|       |impl Line2D {
+   13|      0|    pub const fn new(a: DoublePoint2D, b: DoublePoint2D) -> Self {
+   14|      0|        Self { a, b }
+   15|      0|    }
+   16|       |
+   17|      0|    pub const fn get_vector(&self) -> DoublePoint2D {
+   18|      0|        DoublePoint2D {
+   19|      0|            x: self.b.x - self.a.x,
+   20|      0|            y: self.b.y - self.a.y,
+   21|      0|        }
+   22|      0|    }
+   23|       |
+   24|      0|    pub fn get_squared_distance(&self) -> f64 {
+   25|      0|        let v = self.get_vector();
+   26|      0|        v.x * v.x + v.y * v.y
+   27|      0|    }
+   28|       |
+   29|      0|    pub fn get_middle(&self) -> DoublePoint2D {
+   30|      0|        DoublePoint2D {
+   31|      0|            x: (self.a.x + self.b.x) / 2.0,
+   32|      0|            y: (self.a.y + self.b.y) / 2.0,
+   33|      0|        }
+   34|      0|    }
+   35|       |
+   36|      0|    pub const fn normal(&self) -> DoublePoint2D {
+   37|      0|        DoublePoint2D {
+   38|      0|            x: self.a.y - self.b.y,
+   39|      0|            y: self.b.x - self.a.x,
+   40|      0|        }
+   41|      0|    }
+   42|       |
+   43|       |    // Line2D::DotProduct (Line2D.hpp:60) entfernt: im Original nicht uebersetzbar
+   44|       |    // (Point2D hat keinen Member DotProduct) und nirgends instanziiert.
+   45|       |
+   46|      0|    pub fn cross_product(&self) -> f64 {
+   47|      0|        self.a.x * self.b.y - self.b.x * self.a.y
+   48|      0|    }
+   49|       |
+   50|      0|    pub fn locate_point(&self, p: DoublePoint2D) -> f64 {
+   51|      0|        let v = self.get_vector();
+   52|      0|        let dp = DoublePoint2D { x: p.x - self.a.x, y: p.y - self.a.y };
+   53|      0|        v.x * dp.y - dp.x * v.y
+   54|      0|    }
+   55|       |
+   56|      0|    pub fn contains(&self, p: DoublePoint2D) -> bool {
+   57|      0|        self.locate_point(p) == 0.0
+   58|      0|    }
+   59|       |
+   60|      0|    pub fn interpolate(&self, ratio: f64) -> DoublePoint2D {
+   61|      0|        DoublePoint2D {
+   62|      0|            x: self.a.x * (1.0 - ratio) + self.b.x * ratio,
+   63|      0|            y: self.a.y * (1.0 - ratio) + self.b.y * ratio,
+   64|      0|        }
+   65|      0|    }
+   66|       |
+   67|      0|    pub fn projected_ratio(&self, p: DoublePoint2D) -> f64 {
+   68|      0|        let v = self.get_vector();
+   69|      0|        let dp = DoublePoint2D { x: p.x - self.a.x, y: p.y - self.a.y };
+   70|      0|        let dot = v.x * dp.x + v.y * dp.y;
+   71|      0|        dot / self.get_squared_distance()
+   72|      0|    }
+   73|       |
+   74|      0|    pub fn project(&self, p: DoublePoint2D) -> DoublePoint2D {
+   75|      0|        self.interpolate(self.projected_ratio(p))
+   76|      0|    }
+   77|       |
+   78|      0|    pub fn square_distance_to(&self, p: DoublePoint2D) -> f64 {
+   79|      0|        let proj = self.project(p);
+   80|      0|        let dx = p.x - proj.x;
+   81|      0|        let dy = p.y - proj.y;
+   82|      0|        dx * dx + dy * dy
+   83|      0|    }
+   84|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/vector.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::angle::Angle;
+    5|       |use crate::fast_rotation::DoublePoint2D;
+    6|       |
+    7|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    8|       |pub struct Vector {
+    9|       |    pub point: DoublePoint2D,
+   10|       |}
+   11|       |
+   12|       |impl std::ops::Deref for Vector {
+   13|       |    type Target = DoublePoint2D;
+   14|      0|    fn deref(&self) -> &DoublePoint2D {
+   15|      0|        &self.point
+   16|      0|    }
+   17|       |}
+   18|       |
+   19|       |impl std::ops::DerefMut for Vector {
+   20|      0|    fn deref_mut(&mut self) -> &mut DoublePoint2D {
+   21|      0|        &mut self.point
+   22|      0|    }
+   23|       |}
+   24|       |
+   25|       |impl From<DoublePoint2D> for Vector {
+   26|      0|    fn from(point: DoublePoint2D) -> Self {
+   27|      0|        Self { point }
+   28|      0|    }
+   29|       |}
+   30|       |
+   31|       |impl Vector {
+   32|      0|    pub const fn new(x: f64, y: f64) -> Self {
+   33|      0|        Self { point: DoublePoint2D { x, y } }
+   34|      0|    }
+   35|       |
+   36|      0|    pub fn from_bearing_norm(bearing: Angle, norm: f64) -> Self {
+   37|      0|        let (sin_v, cos_v) = bearing.sin_cos();
+   38|      0|        Self {
+   39|      0|            point: DoublePoint2D {
+   40|      0|                x: cos_v * norm,
+   41|      0|                y: sin_v * norm,
+   42|      0|            },
+   43|      0|        }
+   44|      0|    }
+   45|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/diff_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |pub struct DiffFilter {
+    5|       |    x: [f64; 7],
+    6|       |}
+    7|       |
+    8|       |impl DiffFilter {
+    9|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   10|      0|    pub fn new() -> Self {
+   11|      0|        Self { x: [0.0; 7] }
+   12|      0|    }
+   13|       |
+   14|      0|    pub fn with_default(x_default: f64) -> Self {
+   15|      0|        let mut df = Self::new();
+   16|      0|        df.reset(x_default, 0.0);
+   17|      0|        df
+   18|      0|    }
+   19|       |
+   20|      0|    pub fn reset(&mut self, x0: f64, y0: f64) {
+   21|      0|        for i in 0..7 {
+   22|      0|            self.x[i] = x0 - y0 * (i as f64);
+   23|      0|        }
+   24|      0|    }
+   25|       |
+   26|      0|    pub fn update(&mut self, x0: f64) -> f64 {
+   27|      0|        for i in (1..7).rev() {
+   28|      0|            self.x[i] = self.x[i - 1];
+   29|      0|        }
+   30|      0|        self.x[0] = x0;
+   31|       |
+   32|       |        const M_PI_2: f64 = std::f64::consts::FRAC_PI_2;
+   33|      0|        ((self.x[6] - self.x[0]) / 16.0 + self.x[2] - self.x[4]) / M_PI_2
+   34|      0|    }
+   35|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/trig.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |// Math/Trig.hpp: sin_cos(). Android (__clang__) und MSVC: getrennt sin()/cos();
+    4|       |// Apple benutzt __sincos, Linux/gcc sincos (Zusatzplattformen, 1 ULP moeglich).
+    5|       |
+    6|       |#[inline]
+    7|      0|pub fn sin_cos(theta: f64) -> (f64, f64) {
+    8|      0|    (theta.sin(), theta.cos())
+    9|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/screen.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::{IntPoint2D, FastIntegerRotation};
+    5|       |use crate::angle::Angle;
+    6|       |
+    7|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    8|       |pub struct PixelPoint {
+    9|       |    pub x: i32,
+   10|       |    pub y: i32,
+   11|       |}
+   12|       |
+   13|       |impl PixelPoint {
+   14|      0|    pub const fn new(x: i32, y: i32) -> Self {
+   15|      0|        Self { x, y }
+   16|      0|    }
+   17|       |}
+   18|       |
+   19|      0|fn multiply_round(p: PixelPoint, f: f64) -> PixelPoint {
+   20|      0|    PixelPoint {
+   21|      0|        x: (p.x as f64 * f).round() as i32,
+   22|      0|        y: (p.y as f64 * f).round() as i32,
+   23|      0|    }
+   24|      0|}
+   25|       |
+   26|      0|pub fn screen_closest_point(p1: PixelPoint, p2: PixelPoint, p3: PixelPoint, offset: i32) -> PixelPoint {
+   27|      0|    let v12 = PixelPoint { x: p2.x - p1.x, y: p2.y - p1.y };
+   28|      0|    let v13 = PixelPoint { x: p3.x - p1.x, y: p3.y - p1.y };
+   29|       |
+   30|      0|    let mag12 = (v12.x as f64).hypot(v12.y as f64);
+   31|      0|    if mag12 > 1.0 {
+   32|      0|        let dot = v12.x.wrapping_mul(v13.x).wrapping_add(v12.y.wrapping_mul(v13.y));
+   33|      0|        let mut proj = dot as f64 / mag12;
+   34|      0|        if offset > 0 {
+   35|      0|            let offset_f = offset as f64;
+   36|      0|            if offset_f * 2.0 < mag12 {
+   37|      0|                proj = 0.0f64.max(proj.min(mag12));
+   38|      0|                proj = offset_f.max((mag12 - offset_f).min(proj + offset_f));
+   39|      0|            } else {
+   40|      0|                proj = mag12 / 2.0;
+   41|      0|            }
+   42|      0|        }
+   43|      0|        let f = (proj / mag12).clamp(0.0, 1.0);
+   44|      0|        let added = multiply_round(v12, f);
+   45|      0|        PixelPoint { x: p1.x + added.x, y: p1.y + added.y }
+   46|       |    } else {
+   47|      0|        p1
+   48|       |    }
+   49|      0|}
+   50|       |
+   51|      0|fn roundshift<const SHIFT: i32>(x: i32) -> i32 {
+   52|      0|    let one = 1 << SHIFT;
+   53|      0|    let half = one / 2;
+   54|      0|    let mut val = x;
+   55|      0|    if val > 0 {
+   56|      0|        val += half;
+   57|      0|    } else if val < 0 {
+   58|      0|        val -= half;
+   59|      0|    }
+   60|      0|    val >> SHIFT
+   61|      0|}
+   62|       |
+   63|      0|fn roundshift_point<const SHIFT: i32>(p: IntPoint2D) -> IntPoint2D {
+   64|      0|    IntPoint2D {
+   65|      0|        x: roundshift::<SHIFT>(p.x),
+   66|      0|        y: roundshift::<SHIFT>(p.y),
+   67|      0|    }
+   68|      0|}
+   69|       |
+   70|      0|pub fn polygon_rotate_shift(poly: &mut [IntPoint2D], shift: IntPoint2D, angle: Angle, scale: i32) {
+   71|       |    const SCALE_SHIFT: i32 = 2;
+   72|       |    const TOTAL_SHIFT: i32 = FastIntegerRotation::SHIFT + SCALE_SHIFT;
+   73|       |
+   74|      0|    let mut fr = FastIntegerRotation::from_angle(angle);
+   75|      0|    fr.scale(scale / (100 >> SCALE_SHIFT), 1);
+   76|       |
+   77|      0|    for p in poly.iter_mut() {
+   78|      0|        let rotated = fr.rotate_raw(IntPoint2D { x: p.x, y: p.y });
+   79|      0|        let shifted = roundshift_point::<TOTAL_SHIFT>(rotated);
+   80|      0|        p.x = shifted.x + shift.x;
+   81|      0|        p.y = shifted.y + shift.y;
+   82|      0|    }
+   83|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/sun_ephemeris.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::angle::Angle;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    7|       |pub struct GeoPoint {
+    8|       |    pub longitude: Angle,
+    9|       |    pub latitude: Angle,
+   10|       |}
+   11|       |
+   12|       |impl GeoPoint {
+   13|      0|    pub const fn new(longitude: Angle, latitude: Angle) -> Self {
+   14|      0|        Self { longitude, latitude }
+   15|      0|    }
+   16|       |}
+   17|       |
+   18|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   19|       |pub struct BrokenDateTime {
+   20|       |    pub year: u16,
+   21|       |    pub month: u8,
+   22|       |    pub day: u8,
+   23|       |    pub hour: u8,
+   24|       |    pub minute: u8,
+   25|       |    pub second: u8,
+   26|       |}
+   27|       |
+   28|       |impl BrokenDateTime {
+   29|      0|    pub const fn new(year: u16, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> Self {
+   30|      0|        Self { year, month, day, hour, minute, second }
+   31|      0|    }
+   32|       |
+   33|      0|    pub const fn is_plausible(&self) -> bool {
+   34|      0|        self.year >= 1800 && self.year <= 2500 &&
+   35|      0|            self.month >= 1 && self.month <= 12 &&
+   36|      0|            self.day >= 1 && self.day <= 31 &&
+   37|      0|            self.hour < 24 && self.minute < 60 && self.second < 60
+   38|      0|    }
+   39|       |}
+   40|       |
+   41|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   42|       |pub struct RoughTimeDelta {
+   43|       |    minutes: i16,
+   44|       |}
+   45|       |
+   46|       |impl RoughTimeDelta {
+   47|      0|    pub const fn from_minutes(minutes: i16) -> Self {
+   48|      0|        Self { minutes }
+   49|      0|    }
+   50|       |
+   51|      0|    pub const fn as_minutes(&self) -> i32 {
+   52|      0|        self.minutes as i32
+   53|      0|    }
+   54|       |}
+   55|       |
+   56|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   57|       |pub struct SunResult {
+   58|       |    pub day_length: f64,
+   59|       |    pub morning_twilight: f64,
+   60|       |    pub evening_twilight: f64,
+   61|       |    pub time_of_noon: f64,
+   62|       |    pub time_of_sunset: f64,
+   63|       |    pub time_of_sunrise: f64,
+   64|       |    pub azimuth: Angle,
+   65|       |}
+   66|       |
+   67|       |const SUN_DIAMETER: f64 = 0.53;
+   68|       |const AIR_REFRACTION: f64 = 34.0 / 60.0;
+   69|       |
+   70|      0|fn fn_day(date_time: BrokenDateTime) -> f64 {
+   71|      0|    assert!(date_time.is_plausible());
+   72|      0|    let y = date_time.year as i32;
+   73|      0|    let m = date_time.month as i32;
+   74|      0|    let d = date_time.day as i32;
+   75|      0|    let luku = -7 * (y + (m + 9) / 12) / 4 + (275 * m / 9 + d) + y * 367;
+   76|      0|    luku as f64 - 730531.5 + (date_time.hour as f64 % 24.0) / 24.0
+   77|      0|}
+   78|       |
+   79|      0|fn get_hour_angle(lat: Angle, declin: Angle) -> Angle {
+   80|      0|    let mut dfo = Angle::degrees(SUN_DIAMETER / 2.0 + AIR_REFRACTION);
+   81|      0|    if lat.is_negative() {
+   82|      0|        dfo.flip();
+   83|      0|    }
+   84|      0|    let fo = (declin + dfo).tan() * lat.tan();
+   85|      0|    Angle::asin(fo) + Angle::quarter_circle()
+   86|      0|}
+   87|       |
+   88|      0|fn get_hour_angle_twilight(lat: Angle, declin: Angle) -> Angle {
+   89|      0|    let mut df1 = Angle::degrees(6.0);
+   90|      0|    if lat.is_negative() {
+   91|      0|        df1.flip();
+   92|      0|    }
+   93|      0|    let fi = (declin + df1).tan() * lat.tan();
+   94|      0|    Angle::asin(fi) + Angle::quarter_circle()
+   95|      0|}
+   96|       |
+   97|      0|fn get_ecliptic_longitude(d: f64, l: Angle) -> Angle {
+   98|      0|    let g = Angle::degrees(357.528 + 0.9856003 * d).as_bearing();
+   99|      0|    (Angle::degrees(1.915) * g.sin() + l + Angle::degrees(0.02) * (g * 2.0).sin()).as_bearing()
+  100|      0|}
+  101|       |
+  102|      0|fn get_mean_sun_longitude(d: f64) -> Angle {
+  103|      0|    Angle::degrees(280.461 + 0.9856474 * d).as_bearing()
+  104|      0|}
+  105|       |
+  106|       |#[allow(non_snake_case)] // Namen 1:1 zu C++
+  107|      0|fn calculate_azimuth(location: GeoPoint, time_hour: f64, time_zone: RoughTimeDelta, dec: Angle) -> Angle {
+  108|      0|    let T = time_hour - 12.0 + (time_zone.as_minutes() as f64 / 60.0);
+  109|      0|    let t = Angle::degrees(15.0) * T;
+  110|       |
+  111|      0|    let (lat_sin, lat_cos) = location.latitude.sin_cos();
+  112|      0|    let (dec_sin, dec_cos) = dec.sin_cos();
+  113|      0|    let (t_sin, t_cos) = t.sin_cos();
+  114|       |
+  115|      0|    -Angle::from_xy(
+  116|      0|        lat_cos * dec_sin - lat_sin * dec_cos * t_cos,
+  117|      0|        dec_cos * t_sin,
+  118|      0|    )
+  119|      0|}
+  120|       |
+  121|      0|pub fn calc_sun_times(location: GeoPoint, date_time: BrokenDateTime, time_zone: RoughTimeDelta) -> SunResult {
+  122|      0|    assert!(date_time.is_plausible());
+  123|       |
+  124|      0|    let days_to_j2000 = fn_day(date_time);
+  125|      0|    let l = get_mean_sun_longitude(days_to_j2000);
+  126|      0|    let lambda = get_ecliptic_longitude(days_to_j2000, l);
+  127|      0|    let (lambda_sin, lambda_cos) = lambda.sin_cos();
+  128|       |
+  129|      0|    let obliquity = Angle::degrees(23.439 - 0.0000004 * days_to_j2000);
+  130|      0|    let (obliquity_sin, _obliquity_cos) = obliquity.sin_cos();
+  131|       |
+  132|      0|    let alpha = Angle::from_xy(lambda_cos, _obliquity_cos * lambda_sin);
+  133|      0|    let delta = Angle::asin(obliquity_sin * lambda_sin);
+  134|       |
+  135|      0|    let mut ll = l - alpha;
+  136|      0|    if l < Angle::half_circle() {
+  137|      0|        ll += Angle::full_circle();
+  138|      0|    }
+  139|       |
+  140|      0|    let equation = 1440.0 * (1.0 - ll / Angle::full_circle());
+  141|       |
+  142|      0|    let hour_angle = get_hour_angle(location.latitude, delta);
+  143|      0|    let hour_angle_twilight = get_hour_angle_twilight(location.latitude, delta);
+  144|       |
+  145|       |    // wie C++ BrokenTime::DurationSinceMidnight() (ganze Sekunden) -> duration<double, hours>: Sekunden / 3600.0
+  146|      0|    let time_hour = ((date_time.hour as i64 * 3600 + date_time.minute as i64 * 60 + date_time.second as i64) as f64) / 3600.0;
+  147|      0|    let azimuth = calculate_azimuth(location, time_hour, time_zone, delta);
+  148|       |
+  149|      0|    let twilight_hours = (hour_angle_twilight - hour_angle).hours();
+  150|      0|    let mut day_length = 2.0 * hour_angle.hours();
+  151|      0|    if day_length < 0.0001 {
+  152|      0|        day_length = 0.0;
+  153|      0|    }
+  154|       |
+  155|      0|    let mut time_of_sunrise = 12.0 - hour_angle.hours()
+  156|      0|        + (time_zone.as_minutes() as f64) / 60.0
+  157|      0|        - location.longitude.degrees_value() / 15.0 + equation / 60.0;
+  158|       |
+  159|      0|    if time_of_sunrise > 24.0 {
+  160|      0|        time_of_sunrise -= 24.0;
+  161|      0|    }
+  162|       |
+  163|      0|    let time_of_sunset = time_of_sunrise + day_length;
+  164|      0|    let time_of_noon = time_of_sunrise + hour_angle.hours();
+  165|       |
+  166|      0|    SunResult {
+  167|      0|        day_length,
+  168|      0|        morning_twilight: time_of_sunrise - twilight_hours,
+  169|      0|        evening_twilight: time_of_sunset + twilight_hours,
+  170|      0|        time_of_noon,
+  171|      0|        time_of_sunset,
+  172|      0|        time_of_sunrise,
+  173|      0|        azimuth,
+  174|      0|    }
+  175|      0|}
+  176|       |
+  177|      0|pub fn calc_azimuth(location: GeoPoint, date_time: BrokenDateTime, time_zone: RoughTimeDelta) -> Angle {
+  178|      0|    let days_to_j2000 = fn_day(date_time);
+  179|      0|    let l = get_mean_sun_longitude(days_to_j2000);
+  180|      0|    let lambda = get_ecliptic_longitude(days_to_j2000, l);
+  181|      0|    let (lambda_sin, _lambda_cos) = lambda.sin_cos();
+  182|       |
+  183|      0|    let obliquity = Angle::degrees(23.439 - 0.0000004 * days_to_j2000);
+  184|      0|    let (_, _obliquity_cos) = obliquity.sin_cos();
+  185|       |
+  186|      0|    let delta = Angle::asin(obliquity.sin() * lambda_sin);
+  187|       |    // wie C++ BrokenTime::DurationSinceMidnight() (ganze Sekunden) -> duration<double, hours>: Sekunden / 3600.0
+  188|      0|    let time_hour = ((date_time.hour as i64 * 3600 + date_time.minute as i64 * 60 + date_time.second as i64) as f64) / 3600.0;
+  189|      0|    calculate_azimuth(location, time_hour, time_zone, delta)
+  190|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/fast_trig.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |// bitgleich zu C++: generierte Tabellen (build.rs, MathTables.h) und gekuerzte Konstanten duerfen nicht umgeschrieben werden
+    5|       |#![allow(clippy::excessive_precision, clippy::large_const_arrays, clippy::approx_constant)]
+    6|       |
+    7|       |include!(concat!(env!("OUT_DIR"), "/tables.rs"));
+    8|       |
+    9|       |pub const INT_ANGLE_RANGE: usize = 4096;
+   10|       |pub const INT_ANGLE_MASK: usize = INT_ANGLE_RANGE - 1;
+   11|       |pub const INT_QUARTER_CIRCLE: usize = INT_ANGLE_RANGE / 4;
+   12|       |// wie FastTrig.hpp: INT_ANGLE_RANGE / M_2PI (gekuerzter Wert 6.28318530718, s. angle.rs)
+   13|       |pub const INT_ANGLE_MULT: f64 = INT_ANGLE_RANGE as f64 / 6.28318530718;
+   14|       |
+   15|       |#[inline]
+   16|      0|pub const fn normalize_int_angle(angle: usize) -> usize {
+   17|      0|    angle & INT_ANGLE_MASK
+   18|      0|}
+   19|       |
+   20|       |#[inline]
+   21|      0|pub const fn int_angle_for_cos(angle: usize) -> usize {
+   22|      0|    normalize_int_angle(angle + INT_QUARTER_CIRCLE)
+   23|      0|}
+   24|       |
+   25|       |#[inline]
+   26|      0|pub fn unsafe_radians_to_int_angle(radians: f64) -> usize {
+   27|       |    // Add INT_ANGLE_RANGE * 10 to ensure positive, then add 0.5 for rounding
+   28|      0|    (radians * INT_ANGLE_MULT + (10.0 * INT_ANGLE_RANGE as f64 + 0.5)) as usize
+   29|      0|}
+   30|       |
+   31|       |#[inline]
+   32|      0|pub fn native_to_int(x: f64) -> usize {
+   33|      0|    normalize_int_angle(unsafe_radians_to_int_angle(x))
+   34|      0|}
+   35|       |
+   36|       |#[inline]
+   37|      0|pub fn native_to_int_cos(x: f64) -> usize {
+   38|      0|    int_angle_for_cos(unsafe_radians_to_int_angle(x))
+   39|      0|}
+   40|       |
+   41|       |#[inline]
+   42|      0|pub fn fastsine(x: f64) -> f64 {
+   43|      0|    SINETABLE[native_to_int(x)]
+   44|      0|}
+   45|       |
+   46|       |#[inline]
+   47|      0|pub fn fastcosine(x: f64) -> f64 {
+   48|      0|    SINETABLE[native_to_int_cos(x)]
+   49|      0|}
+   50|       |
+   51|       |#[inline]
+   52|      0|pub fn invfastcosine(x: f64) -> f64 {
+   53|      0|    INVCOSINETABLE[native_to_int(x)]
+   54|      0|}
+   55|       |
+   56|       |#[inline]
+   57|      0|pub fn ifastsine(x: f64) -> i32 {
+   58|      0|    ISINETABLE[native_to_int(x)] as i32
+   59|      0|}
+   60|       |
+   61|       |#[inline]
+   62|      0|pub fn ifastcosine(x: f64) -> i32 {
+   63|      0|    ISINETABLE[native_to_int_cos(x)] as i32
+   64|      0|}
+   65|       |
+   66|       |/// FastTrig.hpp `IntAngleToRadians`.
+   67|       |#[inline]
+   68|      0|pub fn int_angle_to_radians(angle: usize) -> f64 {
+   69|      0|    angle as f64 / INT_ANGLE_MULT
+   70|      0|}
+   71|       |
+   72|       |#[cfg(test)]
+   73|       |mod tests {
+   74|       |    use super::*;
+   75|       |
+   76|       |    #[test]
+   77|       |    fn test_fastsine_cosine() {
+   78|       |        // Test some known values
+   79|       |        assert!((fastsine(0.0) - 0.0).abs() < 1e-10);
+   80|       |        assert!((fastcosine(0.0) - 1.0).abs() < 1e-6);
+   81|       |    }
+   82|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/kalman_filter_1d.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::util::square;
+    5|       |
+    6|       |pub struct KalmanFilter1d {
+    7|       |    x_abs_: f64,
+    8|       |    x_vel_: f64,
+    9|       |    p_abs_abs_: f64,
+   10|       |    p_abs_vel_: f64,
+   11|       |    p_vel_vel_: f64,
+   12|       |    var_x_accel_: f64,
+   13|       |}
+   14|       |
+   15|       |impl KalmanFilter1d {
+   16|  2.00k|    pub fn new(var_x_accel: f64) -> Self {
+   17|  2.00k|        let mut kf = Self {
+   18|  2.00k|            x_abs_: 0.0,
+   19|  2.00k|            x_vel_: 0.0,
+   20|  2.00k|            p_abs_abs_: 0.0,
+   21|  2.00k|            p_abs_vel_: 0.0,
+   22|  2.00k|            p_vel_vel_: 0.0,
+   23|  2.00k|            var_x_accel_: var_x_accel,
+   24|  2.00k|        };
+   25|  2.00k|        kf.reset(0.0, 0.0);
+   26|  2.00k|        kf
+   27|  2.00k|    }
+   28|       |
+   29|  6.88k|    pub fn reset(&mut self, x_abs_value: f64, x_vel_value: f64) {
+   30|  6.88k|        self.x_abs_ = x_abs_value;
+   31|  6.88k|        self.x_vel_ = x_vel_value;
+   32|  6.88k|        self.p_abs_abs_ = 1.0e6;
+   33|  6.88k|        self.p_abs_vel_ = 0.0;
+   34|  6.88k|        self.p_vel_vel_ = self.var_x_accel_;
+   35|  6.88k|    }
+   36|       |
+   37|  1.08k|    pub fn set_acceleration_variance(&mut self, var_x_accel: f64) {
+   38|  1.08k|        self.var_x_accel_ = var_x_accel;
+   39|  1.08k|    }
+   40|       |
+   41|  10.6k|    pub fn update(&mut self, z_abs: f64, var_z_abs: f64, dt: f64) {
+   42|       |        const F1: f64 = 1.0;
+   43|  10.6k|        assert!(dt > 0.0);
+   44|       |
+   45|  10.6k|        self.x_abs_ += self.x_vel_ * dt;
+   46|  10.6k|        let dt2 = square(dt);
+   47|  10.6k|        let dt3 = dt * dt2;
+   48|  10.6k|        let dt4 = square(dt2);
+   49|       |
+   50|  10.6k|        self.p_abs_abs_ += 2.0 * dt * self.p_abs_vel_ + dt2 * self.p_vel_vel_ + self.var_x_accel_ * dt4 / 4.0;
+   51|  10.6k|        self.p_abs_vel_ += dt * self.p_vel_vel_ + self.var_x_accel_ * dt3 / 2.0;
+   52|  10.6k|        self.p_vel_vel_ += self.var_x_accel_ * dt2;
+   53|       |
+   54|  10.6k|        let y = z_abs - self.x_abs_;
+   55|  10.6k|        let s_inv = F1 / (self.p_abs_abs_ + var_z_abs);
+   56|  10.6k|        let k_abs = self.p_abs_abs_ * s_inv;
+   57|  10.6k|        let k_vel = self.p_abs_vel_ * s_inv;
+   58|       |
+   59|  10.6k|        self.x_abs_ += k_abs * y;
+   60|  10.6k|        self.x_vel_ += k_vel * y;
+   61|       |
+   62|  10.6k|        self.p_vel_vel_ -= self.p_abs_vel_ * k_vel;
+   63|  10.6k|        self.p_abs_vel_ -= self.p_abs_vel_ * k_abs;
+   64|  10.6k|        self.p_abs_abs_ -= self.p_abs_abs_ * k_abs;
+   65|  10.6k|    }
+   66|       |
+   67|  13.0k|    pub fn get_x_abs(&self) -> f64 { self.x_abs_ }
+   68|  13.0k|    pub fn get_x_vel(&self) -> f64 { self.x_vel_ }
+   69|  13.0k|    pub fn get_cov_abs_abs(&self) -> f64 { self.p_abs_abs_ }
+   70|  13.0k|    pub fn get_cov_abs_vel(&self) -> f64 { self.p_abs_vel_ }
+   71|  13.0k|    pub fn get_cov_vel_vel(&self) -> f64 { self.p_vel_vel_ }
+   72|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/fast_math.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |/// Compares a^2 + b^2 against c^2
+    5|       |/// Returns 1 if a^2 + b^2 > c^2, 0 if equal, -1 if less
+    6|       |#[inline]
+    7|      0|pub const fn compare_squared(a: i32, b: i32, c: i32) -> i32 {
+    8|      0|    let a2b2 = (a * a + b * b) as u32;
+    9|      0|    let c2 = (c * c) as u32;
+   10|      0|    if a2b2 > c2 {
+   11|      0|        1
+   12|      0|    } else if a2b2 < c2 {
+   13|      0|        -1
+   14|       |    } else {
+   15|      0|        0
+   16|       |    }
+   17|      0|}
+   18|       |
+   19|       |/// Integer square root (non-x86 branch, matches C++ implementation exactly)
+   20|      0|pub fn isqrt4(val: u32) -> u32 {
+   21|       |    // Non-x86 branch: integer arithmetic implementation
+   22|      0|    let mut g: u32 = 0;
+   23|      0|    let mut val = val;
+   24|       |
+   25|      0|    if val >= 0x40000000 {
+   26|      0|        g = 0x8000;
+   27|      0|        val -= 0x40000000;
+   28|      0|    }
+   29|       |
+   30|       |    macro_rules! inner_mbg_sqrt {
+   31|       |        ($s:expr) => {
+   32|       |            let temp = (g << $s) + (1u32 << (($s * 2) - 2));
+   33|       |            if val >= temp {
+   34|       |                g += 1u32 << ($s - 1);
+   35|       |                val -= temp;
+   36|       |            }
+   37|       |        };
+   38|       |    }
+   39|       |
+   40|      0|    inner_mbg_sqrt!(15);
+   41|      0|    inner_mbg_sqrt!(14);
+   42|      0|    inner_mbg_sqrt!(13);
+   43|      0|    inner_mbg_sqrt!(12);
+   44|      0|    inner_mbg_sqrt!(11);
+   45|      0|    inner_mbg_sqrt!(10);
+   46|      0|    inner_mbg_sqrt!(9);
+   47|      0|    inner_mbg_sqrt!(8);
+   48|      0|    inner_mbg_sqrt!(7);
+   49|      0|    inner_mbg_sqrt!(6);
+   50|      0|    inner_mbg_sqrt!(5);
+   51|      0|    inner_mbg_sqrt!(4);
+   52|      0|    inner_mbg_sqrt!(3);
+   53|      0|    inner_mbg_sqrt!(2);
+   54|       |
+   55|      0|    let temp = g + g + 1;
+   56|      0|    if val >= temp {
+   57|      0|        g += 1;
+   58|      0|    }
+   59|       |
+   60|      0|    g
+   61|      0|}
+   62|       |
+   63|       |/// Integer hypotenuse: sqrt(x^2 + y^2)
+   64|       |#[inline]
+   65|      0|pub fn ihypot(x: i32, y: i32) -> u32 {
+   66|       |    // Use saturating arithmetic to match C++ behavior
+   67|      0|    let x_sq = (x as i64 * x as i64) as u64;
+   68|      0|    let y_sq = (y as i64 * y as i64) as u64;
+   69|      0|    let sum = x_sq + y_sq;
+   70|      0|    isqrt4(sum as u32)
+   71|      0|}
+   72|       |
+   73|       |#[cfg(test)]
+   74|       |mod tests {
+   75|       |    use super::*;
+   76|       |
+   77|       |    #[test]
+   78|       |    fn test_isqrt4() {
+   79|       |        assert_eq!(isqrt4(0), 0);
+   80|       |        assert_eq!(isqrt4(1), 1);
+   81|       |        assert_eq!(isqrt4(4), 2);
+   82|       |        assert_eq!(isqrt4(9), 3);
+   83|       |        assert_eq!(isqrt4(16), 4);
+   84|       |        assert_eq!(isqrt4(25), 5);
+   85|       |        assert_eq!(isqrt4(100), 10);
+   86|       |        assert_eq!(isqrt4(0x40000000), 0x8000);
+   87|       |        assert_eq!(isqrt4(0xFFFFFFFF), 0xFFFF);
+   88|       |    }
+   89|       |
+   90|       |    #[test]
+   91|       |    fn test_ihypot() {
+   92|       |        assert_eq!(ihypot(3, 4), 5);
+   93|       |        assert_eq!(ihypot(0, 0), 0);
+   94|       |        assert_eq!(ihypot(5, 12), 13);
+   95|       |    }
+   96|       |
+   97|       |    #[test]
+   98|       |    fn test_compare_squared() {
+   99|       |        assert_eq!(compare_squared(3, 4, 5), 0);
+  100|       |        assert_eq!(compare_squared(3, 4, 4), 1);
+  101|       |        assert_eq!(compare_squared(3, 4, 6), -1);
+  102|       |    }
+  103|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/window_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |pub struct WindowFilter<const MAX: usize> {
+    5|       |    x: Vec<f64>,
+    6|       |    i: usize,
+    7|       |}
+    8|       |
+    9|       |impl<const MAX: usize> WindowFilter<MAX> {
+   10|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   11|      0|    pub fn new() -> Self {
+   12|      0|        Self {
+   13|      0|            x: Vec::with_capacity(MAX),
+   14|      0|            i: 0,
+   15|      0|        }
+   16|      0|    }
+   17|       |
+   18|      0|    pub fn capacity(&self) -> usize {
+   19|      0|        MAX
+   20|      0|    }
+   21|       |
+   22|      0|    pub fn update(&mut self, x0: f64) -> bool {
+   23|      0|        assert!(self.i < MAX);
+   24|      0|        if self.x.len() < MAX {
+   25|      0|            self.x.push(x0);
+   26|      0|            return self.x.len() == MAX;
+   27|      0|        }
+   28|       |
+   29|      0|        self.x[self.i] = x0;
+   30|      0|        self.i = (self.i + 1) % MAX;
+   31|      0|        true
+   32|      0|    }
+   33|       |
+   34|      0|    pub fn average(&self) -> f64 {
+   35|      0|        assert!(!self.x.is_empty());
+   36|       |        // std::accumulate(..., 0.0): Startwert +0.0 (Iterator::sum startet bei -0.0)
+   37|      0|        let sum: f64 = self.x.iter().fold(0.0, |a, b| a + b);
+   38|      0|        sum / self.x.len() as f64
+   39|      0|    }
+   40|       |
+   41|      0|    pub fn reset(&mut self) {
+   42|      0|        self.x.clear();
+   43|      0|        self.i = 0;
+   44|      0|    }
+   45|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/xy_data_store.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::DoublePoint2D;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug)]
+    7|       |pub struct Slot {
+    8|       |    pub point: DoublePoint2D,
+    9|       |    pub weight: f64,
+   10|       |}
+   11|       |
+   12|       |pub struct XYDataStore {
+   13|       |    pub sum_xw: f64,
+   14|       |    pub sum_yw: f64,
+   15|       |    pub sum_weights: f64,
+   16|       |    y_max: f64,
+   17|       |    y_min: f64,
+   18|       |    x_min: f64,
+   19|       |    x_max: f64,
+   20|       |    sum_n: usize,
+   21|       |    slots: Vec<Slot>,
+   22|       |}
+   23|       |
+   24|       |impl XYDataStore {
+   25|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   26|      0|    pub fn new() -> Self {
+   27|      0|        Self {
+   28|      0|            sum_xw: 0.0,
+   29|      0|            sum_yw: 0.0,
+   30|      0|            sum_weights: 0.0,
+   31|      0|            y_max: 0.0,
+   32|      0|            y_min: 0.0,
+   33|      0|            x_min: 0.0,
+   34|      0|            x_max: 0.0,
+   35|      0|            sum_n: 0,
+   36|      0|            slots: Vec::new(),
+   37|      0|        }
+   38|      0|    }
+   39|       |
+   40|      0|    pub fn is_empty(&self) -> bool {
+   41|      0|        self.sum_n == 0
+   42|      0|    }
+   43|       |
+   44|      0|    pub fn has_result(&self) -> bool {
+   45|      0|        self.sum_n >= 2
+   46|      0|    }
+   47|       |
+   48|      0|    pub fn get_count(&self) -> usize {
+   49|      0|        self.sum_n
+   50|      0|    }
+   51|       |
+   52|      0|    pub fn store_reset(&mut self) {
+   53|      0|        self.sum_n = 0;
+   54|      0|        self.sum_xw = 0.0;
+   55|      0|        self.sum_yw = 0.0;
+   56|      0|        self.sum_weights = 0.0;
+   57|      0|        self.slots.clear();
+   58|      0|    }
+   59|       |
+   60|      0|    pub fn get_min_x(&self) -> f64 {
+   61|      0|        assert!(!self.is_empty());
+   62|      0|        self.x_min
+   63|      0|    }
+   64|       |
+   65|      0|    pub fn get_max_x(&self) -> f64 {
+   66|      0|        assert!(!self.is_empty());
+   67|      0|        self.x_max
+   68|      0|    }
+   69|       |
+   70|      0|    pub fn get_middle_x(&self) -> f64 {
+   71|      0|        assert!(!self.is_empty());
+   72|      0|        (self.x_min + self.x_max) / 2.0
+   73|      0|    }
+   74|       |
+   75|      0|    pub fn get_min_y(&self) -> f64 {
+   76|      0|        assert!(!self.is_empty());
+   77|      0|        self.y_min
+   78|      0|    }
+   79|       |
+   80|      0|    pub fn get_max_y(&self) -> f64 {
+   81|      0|        assert!(!self.is_empty());
+   82|      0|        self.y_max
+   83|      0|    }
+   84|       |
+   85|      0|    pub fn get_slots(&self) -> &[Slot] {
+   86|      0|        assert!(!self.is_empty());
+   87|      0|        &self.slots
+   88|      0|    }
+   89|       |
+   90|      0|    pub fn store_add(&mut self, x: f64, y: f64, weight: f64) {
+   91|      0|        if self.is_empty() || y > self.y_max {
+   92|      0|            self.y_max = y;
+   93|      0|        }
+   94|      0|        if self.is_empty() || y < self.y_min {
+   95|      0|            self.y_min = y;
+   96|      0|        }
+   97|      0|        if self.is_empty() || x > self.x_max {
+   98|      0|            self.x_max = x;
+   99|      0|        }
+  100|      0|        if self.is_empty() || x < self.x_min {
+  101|      0|            self.x_min = x;
+  102|      0|        }
+  103|       |
+  104|      0|        if self.slots.len() < 1000 {
+  105|      0|            self.slots.push(Slot {
+  106|      0|                point: DoublePoint2D::new(x, y),
+  107|      0|                weight,
+  108|      0|            });
+  109|      0|        }
+  110|      0|        self.sum_n += 1;
+  111|      0|        self.sum_weights += weight;
+  112|      0|        self.sum_xw += x * weight;
+  113|      0|        self.sum_yw += y * weight;
+  114|      0|    }
+  115|       |
+  116|      0|    pub fn store_remove(&mut self, i: usize) {
+  117|      0|        assert!(i < self.sum_n);
+  118|      0|        let pt = self.slots[i];
+  119|      0|        let weight = pt.weight;
+  120|      0|        self.sum_weights -= weight;
+  121|      0|        self.sum_xw -= pt.point.x * weight;
+  122|      0|        self.sum_yw -= pt.point.y * weight;
+  123|      0|        self.slots.remove(i);
+  124|      0|        self.sum_n -= 1;
+  125|      0|    }
+  126|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::angle::Angle;
+    5|       |use crate::util::square;
+    6|       |
+    7|       |pub struct Filter {
+    8|       |    a: [f64; 3],
+    9|       |    b: [f64; 2],
+   10|       |    x: [f64; 3],
+   11|       |    y: [f64; 2],
+   12|       |    #[cfg(debug_assertions)]
+   13|       |    ok: bool,
+   14|       |}
+   15|       |
+   16|       |impl Filter {
+   17|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   18|      0|    pub fn new() -> Self {
+   19|      0|        Self {
+   20|      0|            a: [0.0; 3],
+   21|      0|            b: [0.0; 2],
+   22|      0|            x: [0.0; 3],
+   23|      0|            y: [0.0; 2],
+   24|      0|            #[cfg(debug_assertions)]
+   25|      0|            ok: false,
+   26|      0|        }
+   27|      0|    }
+   28|       |
+   29|      0|    pub fn with_params(cutoff_wavelength: f64, bessel: bool) -> Self {
+   30|      0|        let mut f = Self::new();
+   31|      0|        f.design(cutoff_wavelength, bessel);
+   32|      0|        f
+   33|      0|    }
+   34|       |
+   35|      0|    pub fn design(&mut self, cutoff_wavelength: f64, bessel: bool) -> bool {
+   36|      0|        let sample_freq = 1.0;
+   37|      0|        let n = 1.0;
+   38|       |        let c;
+   39|       |        let g;
+   40|       |        let p;
+   41|       |
+   42|      0|        if bessel {
+   43|      0|            c = (((2.0f64.powf(1.0 / n) - 0.75).sqrt() - 0.5).powf(-0.5)) / 3.0f64.sqrt();
+   44|      0|            g = 3.0;
+   45|      0|            p = 3.0;
+   46|      0|        } else {
+   47|      0|            c = (2.0f64.powf(0.5 / n) - 1.0).powf(-0.5);
+   48|      0|            g = 1.0;
+   49|      0|            p = 2.0;
+   50|      0|        }
+   51|       |
+   52|      0|        let f_star = c / (sample_freq * cutoff_wavelength);
+   53|       |
+   54|      0|        if f_star <= 0.0 || f_star >= 1.0 / 8.0 {
+   55|       |            #[cfg(debug_assertions)]
+   56|       |            {
+   57|       |                self.ok = false;
+   58|       |            }
+   59|      0|            return false;
+   60|      0|        }
+   61|       |
+   62|      0|        let omega0 = (Angle::half_circle() * f_star).tan();
+   63|      0|        let k1 = p * omega0;
+   64|      0|        let k2 = g * square(omega0);
+   65|       |
+   66|      0|        self.a[0] = k2 / (1.0 + k1 + k2);
+   67|      0|        self.a[1] = 2.0 * self.a[0];
+   68|      0|        self.a[2] = self.a[0];
+   69|      0|        self.b[0] = self.a[1] * (1.0 / k2 - 1.0);
+   70|      0|        self.b[1] = 1.0 - (self.a[0] + self.a[1] + self.a[2] + self.b[0]);
+   71|       |
+   72|      0|        self.reset(0.0);
+   73|       |
+   74|       |        #[cfg(debug_assertions)]
+   75|       |        {
+   76|       |            self.ok = true;
+   77|       |        }
+   78|      0|        true
+   79|      0|    }
+   80|       |
+   81|      0|    pub fn reset(&mut self, x0: f64) -> f64 {
+   82|      0|        self.x[0] = x0;
+   83|      0|        self.y[0] = x0;
+   84|      0|        self.x[1] = x0;
+   85|      0|        self.y[1] = x0;
+   86|      0|        self.x[2] = x0;
+   87|      0|        x0
+   88|      0|    }
+   89|       |
+   90|      0|    pub fn update(&mut self, x0: f64) -> f64 {
+   91|       |        #[cfg(debug_assertions)]
+   92|       |        assert!(self.ok);
+   93|       |
+   94|      0|        self.x[2] = self.x[1];
+   95|      0|        self.x[1] = self.x[0];
+   96|      0|        self.x[0] = x0;
+   97|       |
+   98|      0|        let _y = self.a[0] * self.x[0]
+   99|      0|            + self.a[1] * self.x[1]
+  100|      0|            + self.a[2] * self.x[2]
+  101|      0|            + self.b[0] * self.y[0]
+  102|      0|            + self.b[1] * self.y[1];
+  103|       |
+  104|      0|        self.y[1] = self.y[0];
+  105|      0|        self.y[0] = _y;
+  106|       |
+  107|      0|        _y
+  108|      0|    }
+  109|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/quadrilateral.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::DoublePoint2D;
+    5|       |
+    6|      0|pub const fn calc_quadrilateral_u(
+    7|      0|    h: DoublePoint2D,
+    8|      0|    f: DoublePoint2D,
+    9|      0|    e: DoublePoint2D,
+   10|      0|    g: DoublePoint2D,
+   11|      0|    v: f64,
+   12|      0|) -> f64 {
+   13|      0|    if e.x + g.x * v == 0.0 {
+   14|      0|        (h.y - f.y * v) / (e.y + g.y * v)
+   15|       |    } else {
+   16|      0|        (h.x - f.x * v) / (e.x + g.x * v)
+   17|       |    }
+   18|      0|}
+   19|       |
+   20|       |#[allow(clippy::manual_range_contains)] // bitgleich zu C++: NaN-Verhalten von x<a||x>b
+   21|      0|pub fn map_in_quadrilateral(
+   22|      0|    a: DoublePoint2D,
+   23|      0|    b: DoublePoint2D,
+   24|      0|    c: DoublePoint2D,
+   25|      0|    d: DoublePoint2D,
+   26|      0|    p: DoublePoint2D,
+   27|      0|) -> DoublePoint2D {
+   28|      0|    let e = DoublePoint2D { x: b.x - a.x, y: b.y - a.y };
+   29|      0|    let f = DoublePoint2D { x: d.x - a.x, y: d.y - a.y };
+   30|      0|    let g = DoublePoint2D { x: (a.x - b.x) + (c.x - d.x), y: (a.y - b.y) + (c.y - d.y) };
+   31|      0|    let h = DoublePoint2D { x: p.x - a.x, y: p.y - a.y };
+   32|       |
+   33|      0|    let k2 = g.x * f.y - f.x * g.y;
+   34|      0|    let k1 = (e.x * f.y - f.x * e.y) + (h.x * g.y - g.x * h.y);
+   35|      0|    let k0 = h.x * e.y - e.x * h.y;
+   36|       |
+   37|      0|    let mut w = k1 * k1 - 4.0 * k0 * k2;
+   38|      0|    if w < 0.0 {
+   39|      0|        return DoublePoint2D { x: -1.0, y: -1.0 };
+   40|      0|    }
+   41|       |
+   42|      0|    if k2 > -1e-10 && k2 < 1e-10 {
+   43|      0|        let v = -k0 / k1;
+   44|      0|        let u = calc_quadrilateral_u(h, f, e, g, v);
+   45|      0|        return DoublePoint2D { x: u, y: v };
+   46|      0|    }
+   47|       |
+   48|      0|    w = w.sqrt();
+   49|       |
+   50|      0|    let v1 = (-k1 - w) / (2.0 * k2);
+   51|      0|    let u1 = calc_quadrilateral_u(h, f, e, g, v1);
+   52|       |
+   53|      0|    let v2 = (-k1 + w) / (2.0 * k2);
+   54|      0|    let u2 = calc_quadrilateral_u(h, f, e, g, v2);
+   55|       |
+   56|      0|    let mut u = u1;
+   57|      0|    let mut v = v1;
+   58|       |
+   59|      0|    if v < 0.0 || v > 1.0 || u < 0.0 || u > 1.0 {
+   60|      0|        u = u2;
+   61|      0|        v = v2;
+   62|      0|    }
+   63|       |
+   64|      0|    if v < 0.0 || v > 1.0 || u < 0.0 || u > 1.0 {
+   65|      0|        u = -1.0;
+   66|      0|        v = -1.0;
+   67|      0|    }
+   68|       |
+   69|      0|    DoublePoint2D { x: u, y: v }
+   70|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/arange.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::angle::Angle;
+    5|       |
+    6|       |#[derive(Clone, Copy, Debug, PartialEq)]
+    7|       |pub struct AngleRange {
+    8|       |    pub start: Angle,
+    9|       |    pub end: Angle,
+   10|       |}
+   11|       |
+   12|       |impl AngleRange {
+   13|      0|    pub const fn new(start: Angle, end: Angle) -> Self {
+   14|      0|        Self { start, end }
+   15|      0|    }
+   16|       |
+   17|      0|    pub fn is_empty(&self) -> bool {
+   18|      0|        self.start == self.end
+   19|      0|    }
+   20|       |
+   21|      0|    pub fn get_length(&self) -> Angle {
+   22|      0|        (self.end - self.start).as_bearing()
+   23|      0|    }
+   24|       |
+   25|      0|    pub fn get_middle(&self) -> Angle {
+   26|      0|        self.start.fraction(self.end, 0.5)
+   27|      0|    }
+   28|       |
+   29|      0|    pub fn is_inside(&self, value: Angle) -> bool {
+   30|      0|        value.between(self.start, self.end)
+   31|      0|    }
+   32|       |
+   33|      0|    pub fn overlaps(&self, other: &AngleRange) -> bool {
+   34|      0|        self.is_inside(other.start) || other.is_inside(self.start)
+   35|      0|    }
+   36|       |
+   37|      0|    pub fn is_inside_range(&self, interior: &AngleRange) -> bool {
+   38|      0|        self.is_inside(interior.start) && self.is_inside(interior.end)
+   39|      0|    }
+   40|       |
+   41|      0|    pub fn extend(&mut self, value: Angle) -> bool {
+   42|      0|        let length = self.get_length();
+   43|      0|        let start_delta = (self.start - value).as_bearing();
+   44|      0|        if start_delta + length >= Angle::full_circle() {
+   45|      0|            return false;
+   46|      0|        }
+   47|      0|        let end_delta = (value - self.end).as_bearing();
+   48|      0|        if start_delta < end_delta {
+   49|      0|            self.start = value;
+   50|      0|        } else {
+   51|      0|            self.end = value;
+   52|      0|        }
+   53|      0|        true
+   54|      0|    }
+   55|       |
+   56|      0|    pub fn intersect_with(&mut self, other: &AngleRange) -> bool {
+   57|      0|        let mut result = false;
+   58|      0|        if self.is_inside(other.start) {
+   59|      0|            self.start = other.start;
+   60|      0|            result = true;
+   61|      0|        } else if other.is_inside(self.start) {
+   62|      0|            result = true;
+   63|      0|        }
+   64|       |
+   65|      0|        if self.is_inside(other.end) {
+   66|      0|            self.end = other.end;
+   67|      0|            result = true;
+   68|      0|        } else if other.is_inside(self.end) {
+   69|      0|            result = true;
+   70|      0|        }
+   71|      0|        result
+   72|      0|    }
+   73|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/low_pass_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|      0|pub const fn low_pass_filter(y_last: f64, x_in: f64, fact: f64) -> f64 {
+    5|      0|    (1.0 - fact) * y_last + fact * x_in
+    6|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/convex_filter.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::least_squares::LeastSquares;
+    5|       |
+    6|       |pub struct ConvexFilter {
+    7|       |    ls: LeastSquares,
+    8|       |}
+    9|       |
+   10|       |impl ConvexFilter {
+   11|       |    #[allow(clippy::new_without_default)] // API 1:1 zu C++-Konstruktor
+   12|      0|    pub fn new() -> Self {
+   13|      0|        Self { ls: LeastSquares::new() }
+   14|      0|    }
+   15|       |
+   16|      0|    pub fn reset(&mut self) {
+   17|      0|        self.ls.reset();
+   18|      0|    }
+   19|       |
+   20|      0|    pub fn update_convex_positive(&mut self, x: f64, y: f64) {
+   21|      0|        self.update_convex(x, y, 1);
+   22|      0|    }
+   23|       |
+   24|      0|    pub fn update_convex_negative(&mut self, x: f64, y: f64) {
+   25|      0|        self.update_convex(x, y, -1);
+   26|      0|    }
+   27|       |
+   28|      0|    pub fn get_last_y(&self) -> f64 {
+   29|      0|        assert!(!self.ls.is_empty());
+   30|      0|        let slots = self.ls.get_slots();
+   31|      0|        slots[self.ls.get_count() - 1].point.y
+   32|      0|    }
+   33|       |
+   34|      0|    fn update_convex(&mut self, x: f64, y: f64, csign: i32) {
+   35|      0|        if !self.ls.is_empty() && x <= self.ls.get_max_x() {
+   36|      0|            return;
+   37|      0|        }
+   38|      0|        self.ls.update(x, y, 1.0);
+   39|       |
+   40|      0|        while self.ls.get_count() > 2 {
+   41|      0|            let n = self.ls.get_count();
+   42|      0|            let s = self.ls.get_slots();
+   43|      0|            let next = s[n - 1].point;
+   44|      0|            let prev = s[n - 3].point;
+   45|      0|            let m = (next.y - prev.y) / (next.x - prev.x);
+   46|      0|            let cur = s[n - 2].point;
+   47|      0|            let y_est = (cur.x - prev.x) * m + prev.y;
+   48|       |
+   49|      0|            if (csign as f64) * (cur.y - y_est) > 0.0 {
+   50|      0|                return;
+   51|      0|            }
+   52|      0|            self.ls.remove(n - 2);
+   53|       |        }
+   54|      0|    }
+   55|       |
+   56|      0|    pub fn is_empty(&self) -> bool {
+   57|      0|        self.ls.is_empty()
+   58|      0|    }
+   59|       |
+   60|       |    // --- von LeastSquares (public Basisklasse, ConvexFilter.hpp:16) geerbte Methoden ---
+   61|       |
+   62|       |    /// LeastSquares.hpp:97
+   63|      0|    pub fn get_gradient(&self) -> f64 { self.ls.get_gradient() }
+   64|       |    /// LeastSquares.hpp:103
+   65|      0|    pub fn get_average_y(&self) -> f64 { self.ls.get_average_y() }
+   66|       |    /// LeastSquares.hpp:109
+   67|      0|    pub fn get_y_at(&self, x: f64) -> f64 { self.ls.get_y_at(x) }
+   68|       |    /// LeastSquares.hpp:115
+   69|      0|    pub fn get_y_at_min_x(&self) -> f64 { self.ls.get_y_at_min_x() }
+   70|       |    /// LeastSquares.hpp:119
+   71|      0|    pub fn get_y_at_max_x(&self) -> f64 { self.ls.get_y_at_max_x() }
+   72|       |    /// LeastSquares.hpp:123
+   73|      0|    pub fn get_mean_y(&self) -> f64 { self.ls.get_mean_y() }
+   74|       |    /// LeastSquares.hpp:129
+   75|      0|    pub fn get_mean_x(&self) -> f64 { self.ls.get_mean_x() }
+   76|       |    /// LeastSquares.hpp:135
+   77|      0|    pub fn get_var_x(&self) -> f64 { self.ls.get_var_x() }
+   78|       |    /// LeastSquares.hpp:141
+   79|      0|    pub fn get_var_y(&self) -> f64 { self.ls.get_var_y() }
+   80|       |    /// LeastSquares.hpp:147
+   81|      0|    pub fn get_cov_xy(&self) -> f64 { self.ls.get_cov_xy() }
+   82|       |    /// LeastSquares.hpp:159 (public)
+   83|      0|    pub fn update_y(&mut self, y: f64) { self.ls.update_y(y); }
+   84|       |    /// LeastSquares.hpp:169 (public)
+   85|      0|    pub fn update(&mut self, x: f64, y: f64, weight: f64) { self.ls.update(x, y, weight); }
+   86|       |    /// LeastSquares.hpp:174
+   87|      0|    pub fn get_error_ellipse(&self) -> crate::least_squares::ErrorEllipse { self.ls.get_error_ellipse() }
+   88|       |    /// XYDataStore.hpp:45
+   89|      0|    pub fn has_result(&self) -> bool { self.ls.has_result() }
+   90|       |    /// XYDataStore.hpp:58
+   91|      0|    pub fn get_min_x(&self) -> f64 { self.ls.get_min_x() }
+   92|       |    /// XYDataStore.hpp:64
+   93|      0|    pub fn get_max_x(&self) -> f64 { self.ls.get_max_x() }
+   94|       |    /// XYDataStore.hpp:70
+   95|      0|    pub fn get_middle_x(&self) -> f64 { self.ls.get_middle_x() }
+   96|       |    /// XYDataStore.hpp:76
+   97|      0|    pub fn get_min_y(&self) -> f64 { self.ls.get_min_y() }
+   98|       |    /// XYDataStore.hpp:82
+   99|      0|    pub fn get_max_y(&self) -> f64 { self.ls.get_max_y() }
+  100|       |    /// XYDataStore.hpp:56
+  101|      0|    pub fn store_reset(&mut self) { self.ls.store_reset(); }
+  102|       |
+  103|      0|    pub fn get_count(&self) -> usize {
+  104|      0|        self.ls.get_count()
+  105|      0|    }
+  106|       |
+  107|      0|    pub fn get_slots(&self) -> &[crate::xy_data_store::Slot] {
+  108|      0|        self.ls.get_slots()
+  109|      0|    }
+  110|       |}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/shift.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|      0|pub fn rounding_right_shift<T>(value: T, bits: u32) -> T
+    5|      0|where
+    6|      0|    T: std::ops::Add<Output = T>
+    7|      0|        + std::ops::Shr<u32, Output = T>
+    8|      0|        + std::ops::Shl<u32, Output = T>
+    9|      0|        + From<u8>
+   10|      0|        + Copy,
+   11|       |{
+   12|      0|    let one = T::from(1);
+   13|      0|    (value + (one << (bits - 1))) >> bits
+   14|      0|}
+
+/Volumes/Arbeit/bau/tmp/w16_head/math_core/src/point2d.rs:
+    1|       |// SPDX-License-Identifier: GPL-2.0-or-later
+    2|       |// Übersetzt aus OpenSoar/XCSoar (Copyright The XCSoar Project)
+    3|       |
+    4|       |use crate::fast_rotation::{DoublePoint2D, IntPoint2D};
+    5|       |use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
+    6|       |
+    7|      0|pub fn dot_product(a: DoublePoint2D, b: DoublePoint2D) -> f64 {
+    8|      0|    a.x * b.x + a.y * b.y
+    9|      0|}
+   10|       |
+   11|      0|pub fn cross_product(a: DoublePoint2D, b: DoublePoint2D) -> f64 {
+   12|      0|    a.x * b.y - b.x * a.y
+   13|      0|}
+   14|       |
+   15|      0|pub fn manhattan_distance(a: DoublePoint2D, b: DoublePoint2D) -> f64 {
+   16|      0|    (a.x - b.x).abs() + (a.y - b.y).abs()
+   17|      0|}
+   18|       |
+   19|       |// ---------------------------------------------------------------------------
+   20|       |// Point2D.hpp: Methoden und Operatoren (Area, MagnitudeSquared, Magnitude,
+   21|       |// +, -, unaeres -, +=, -=, *, /, DotProduct, CrossProduct, ManhattanDistance)
+   22|       |// fuer alle Instanzen: IntPoint2D, DoublePoint2D, FloatPoint2D, UnsignedPoint2D.
+   23|       |// ---------------------------------------------------------------------------
+   24|       |
+   25|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   26|       |pub struct FloatPoint2D {
+   27|       |    pub x: f32,
+   28|       |    pub y: f32,
+   29|       |}
+   30|       |
+   31|       |impl FloatPoint2D {
+   32|      0|    pub const fn new(x: f32, y: f32) -> Self {
+   33|      0|        Self { x, y }
+   34|      0|    }
+   35|       |}
+   36|       |
+   37|       |#[derive(Clone, Copy, Debug, PartialEq)]
+   38|       |pub struct UnsignedPoint2D {
+   39|       |    pub x: u32,
+   40|       |    pub y: u32,
+   41|       |}
+   42|       |
+   43|       |impl UnsignedPoint2D {
+   44|      0|    pub const fn new(x: u32, y: u32) -> Self {
+   45|      0|        Self { x, y }
+   46|      0|    }
+   47|       |}
+   48|       |
+   49|       |macro_rules! point2d_common {
+   50|       |    ($P:ident, $T:ty) => {
+   51|       |        impl Add for $P {
+   52|       |            type Output = $P;
+   53|      0|            fn add(self, o: $P) -> $P {
+   54|      0|                point2d_common!(@add self, o, $P, $T)
+   55|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsn_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation13DoublePoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Add3add
+  ------------------
+  | Unexecuted instantiation: _RNvXsr_NtCs697ocwuMnAv_9math_core7point2dNtB5_12FloatPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Add3add
+  ------------------
+   56|       |        }
+   57|       |        impl Sub for $P {
+   58|       |            type Output = $P;
+   59|      0|            fn sub(self, o: $P) -> $P {
+   60|      0|                point2d_common!(@sub self, o, $P, $T)
+   61|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXso_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation13DoublePoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Sub3sub
+  ------------------
+  | Unexecuted instantiation: _RNvXss_NtCs697ocwuMnAv_9math_core7point2dNtB5_12FloatPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Sub3sub
+  ------------------
+   62|       |        }
+   63|       |        impl AddAssign for $P {
+   64|      0|            fn add_assign(&mut self, o: $P) {
+   65|      0|                *self = *self + o;
+   66|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsp_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation13DoublePoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9AddAssign10add_assign
+  ------------------
+  | Unexecuted instantiation: _RNvXst_NtCs697ocwuMnAv_9math_core7point2dNtB5_12FloatPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9AddAssign10add_assign
+  ------------------
+   67|       |        }
+   68|       |        impl SubAssign for $P {
+   69|      0|            fn sub_assign(&mut self, o: $P) {
+   70|      0|                *self = *self - o;
+   71|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsq_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation13DoublePoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9SubAssign10sub_assign
+  ------------------
+  | Unexecuted instantiation: _RNvXsu_NtCs697ocwuMnAv_9math_core7point2dNtB5_12FloatPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9SubAssign10sub_assign
+  ------------------
+   72|       |        }
+   73|       |    };
+   74|       |    (@add $a:ident, $o:ident, $P:ident, $T:ty) => { $P { x: $a.x + $o.x, y: $a.y + $o.y } };
+   75|       |    (@sub $a:ident, $o:ident, $P:ident, $T:ty) => { $P { x: $a.x - $o.x, y: $a.y - $o.y } };
+   76|       |}
+   77|       |
+   78|       |point2d_common!(DoublePoint2D, f64);
+   79|       |point2d_common!(FloatPoint2D, f32);
+   80|       |
+   81|       |// Ganzzahl-Typen: wrapping (in C++ ist Ueberlauf bei int UB, bei unsigned Modulo).
+   82|       |macro_rules! point2d_int {
+   83|       |    ($P:ident, $T:ty) => {
+   84|       |        impl Add for $P {
+   85|       |            type Output = $P;
+   86|      0|            fn add(self, o: $P) -> $P {
+   87|      0|                $P { x: self.x.wrapping_add(o.x), y: self.y.wrapping_add(o.y) }
+   88|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsE_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Add3add
+  ------------------
+  | Unexecuted instantiation: _RNvXsv_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Add3add
+  ------------------
+   89|       |        }
+   90|       |        impl Sub for $P {
+   91|       |            type Output = $P;
+   92|      0|            fn sub(self, o: $P) -> $P {
+   93|      0|                $P { x: self.x.wrapping_sub(o.x), y: self.y.wrapping_sub(o.y) }
+   94|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsF_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Sub3sub
+  ------------------
+  | Unexecuted instantiation: _RNvXsw_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith3Sub3sub
+  ------------------
+   95|       |        }
+   96|       |        impl AddAssign for $P {
+   97|      0|            fn add_assign(&mut self, o: $P) {
+   98|      0|                *self = *self + o;
+   99|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsG_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9AddAssign10add_assign
+  ------------------
+  | Unexecuted instantiation: _RNvXsx_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9AddAssign10add_assign
+  ------------------
+  100|       |        }
+  101|       |        impl SubAssign for $P {
+  102|      0|            fn sub_assign(&mut self, o: $P) {
+  103|      0|                *self = *self - o;
+  104|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsH_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9SubAssign10sub_assign
+  ------------------
+  | Unexecuted instantiation: _RNvXsy_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DNtNtNtCs6sq8b9ugfBC_4core3ops5arith9SubAssign10sub_assign
+  ------------------
+  105|       |        }
+  106|       |        impl Mul<$T> for $P {
+  107|       |            type Output = $P;
+  108|      0|            fn mul(self, z: $T) -> $P {
+  109|      0|                $P { x: self.x.wrapping_mul(z), y: self.y.wrapping_mul(z) }
+  110|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsI_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3MulmE3mul
+  ------------------
+  | Unexecuted instantiation: _RNvXsz_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3MullE3mul
+  ------------------
+  111|       |        }
+  112|       |        impl Div<$T> for $P {
+  113|       |            type Output = $P;
+  114|      0|            fn div(self, z: $T) -> $P {
+  115|      0|                $P { x: self.x / z, y: self.y / z }
+  116|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsA_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3DivlE3div
+  ------------------
+  | Unexecuted instantiation: _RNvXsJ_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3DivmE3div
+  ------------------
+  117|       |        }
+  118|       |        // Z = double: a.x * z wird in double gerechnet und auf den Skalar abgeschnitten
+  119|       |        impl Mul<f64> for $P {
+  120|       |            type Output = $P;
+  121|      0|            fn mul(self, z: f64) -> $P {
+  122|      0|                $P { x: (self.x as f64 * z) as $T, y: (self.y as f64 * z) as $T }
+  123|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsB_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3MuldE3mul
+  ------------------
+  | Unexecuted instantiation: _RNvXsK_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3MuldE3mul
+  ------------------
+  124|       |        }
+  125|       |        impl Div<f64> for $P {
+  126|       |            type Output = $P;
+  127|      0|            fn div(self, z: f64) -> $P {
+  128|      0|                $P { x: (self.x as f64 / z) as $T, y: (self.y as f64 / z) as $T }
+  129|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvXsC_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3DivdE3div
+  ------------------
+  | Unexecuted instantiation: _RNvXsL_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2DINtNtNtCs6sq8b9ugfBC_4core3ops5arith3DivdE3div
+  ------------------
+  130|       |        }
+  131|       |        impl $P {
+  132|       |            /// Point2D::Area (product_type = Skalartyp)
+  133|      0|            pub fn area(&self) -> $T {
+  134|      0|                self.x.wrapping_mul(self.y)
+  135|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D4area
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D4area
+  ------------------
+  136|       |            /// Point2D::MagnitudeSquared
+  137|      0|            pub fn magnitude_squared(&self) -> $T {
+  138|      0|                self.x.wrapping_mul(self.x).wrapping_add(self.y.wrapping_mul(self.y))
+  139|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D17magnitude_squared
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D17magnitude_squared
+  ------------------
+  140|       |            /// Point2D::Magnitude = std::hypot(x, y) (nach double befoerdert)
+  141|      0|            pub fn magnitude(&self) -> f64 {
+  142|      0|                (self.x as f64).hypot(self.y as f64)
+  143|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D9magnitude
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D9magnitude
+  ------------------
+  144|       |            /// DotProduct (RT = product_type)
+  145|      0|            pub fn dot_product(self, b: $P) -> $T {
+  146|      0|                self.x.wrapping_mul(b.x).wrapping_add(self.y.wrapping_mul(b.y))
+  147|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D11dot_product
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D11dot_product
+  ------------------
+  148|       |            /// CrossProduct (RT = product_type)
+  149|      0|            pub fn cross_product(self, b: $P) -> $T {
+  150|      0|                self.x.wrapping_mul(b.y).wrapping_sub(b.x.wrapping_mul(self.y))
+  151|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D13cross_product
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D13cross_product
+  ------------------
+  152|       |            /// ManhattanDistance (RT = scalar_type, AbsoluteDifference ohne abs())
+  153|      0|            pub fn manhattan_distance(self, b: $P) -> $T {
+  154|      0|                let ad = |a: $T, b: $T| -> $T { if a < b { b.wrapping_sub(a) } else { a.wrapping_sub(b) } };
+  ------------------
+  | Unexecuted instantiation: _RNCNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB9_13fast_rotation10IntPoint2D18manhattan_distance0B9_
+  ------------------
+  | Unexecuted instantiation: _RNCNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB7_15UnsignedPoint2D18manhattan_distance0B9_
+  ------------------
+  155|      0|                ad(self.x, b.x).wrapping_add(ad(self.y, b.y))
+  156|      0|            }
+  ------------------
+  | Unexecuted instantiation: _RNvMsD_NtCs697ocwuMnAv_9math_core7point2dNtNtB7_13fast_rotation10IntPoint2D18manhattan_distance
+  ------------------
+  | Unexecuted instantiation: _RNvMsM_NtCs697ocwuMnAv_9math_core7point2dNtB5_15UnsignedPoint2D18manhattan_distance
+  ------------------
+  157|       |        }
+  158|       |    };
+  159|       |}
+  160|       |
+  161|       |point2d_int!(IntPoint2D, i32);
+  162|       |point2d_int!(UnsignedPoint2D, u32);
+  163|       |
+  164|       |impl Neg for IntPoint2D {
+  165|       |    type Output = IntPoint2D;
+  166|      0|    fn neg(self) -> IntPoint2D {
+  167|      0|        IntPoint2D { x: self.x.wrapping_neg(), y: self.y.wrapping_neg() }
+  168|      0|    }
+  169|       |}
+  170|       |
+  171|       |impl Neg for DoublePoint2D {
+  172|       |    type Output = DoublePoint2D;
+  173|      0|    fn neg(self) -> DoublePoint2D {
+  174|      0|        DoublePoint2D { x: -self.x, y: -self.y }
+  175|      0|    }
+  176|       |}
+  177|       |
+  178|       |impl Neg for FloatPoint2D {
+  179|       |    type Output = FloatPoint2D;
+  180|      0|    fn neg(self) -> FloatPoint2D {
+  181|      0|        FloatPoint2D { x: -self.x, y: -self.y }
+  182|      0|    }
+  183|       |}
+  184|       |
+  185|       |impl Mul<f64> for DoublePoint2D {
+  186|       |    type Output = DoublePoint2D;
+  187|      0|    fn mul(self, z: f64) -> DoublePoint2D {
+  188|      0|        DoublePoint2D { x: self.x * z, y: self.y * z }
+  189|      0|    }
+  190|       |}
+  191|       |
+  192|       |impl Div<f64> for DoublePoint2D {
+  193|       |    type Output = DoublePoint2D;
+  194|      0|    fn div(self, z: f64) -> DoublePoint2D {
+  195|      0|        DoublePoint2D { x: self.x / z, y: self.y / z }
+  196|      0|    }
+  197|       |}
+  198|       |
+  199|       |impl DoublePoint2D {
+  200|      0|    pub fn area(&self) -> f64 {
+  201|      0|        self.x * self.y
+  202|      0|    }
+  203|      0|    pub fn magnitude_squared(&self) -> f64 {
+  204|      0|        self.x * self.x + self.y * self.y
+  205|      0|    }
+  206|      0|    pub fn magnitude(&self) -> f64 {
+  207|      0|        self.x.hypot(self.y)
+  208|      0|    }
+  209|      0|    pub fn dot_product(self, b: DoublePoint2D) -> f64 {
+  210|      0|        dot_product(self, b)
+  211|      0|    }
+  212|      0|    pub fn cross_product(self, b: DoublePoint2D) -> f64 {
+  213|      0|        cross_product(self, b)
+  214|      0|    }
+  215|      0|    pub fn manhattan_distance(self, b: DoublePoint2D) -> f64 {
+  216|      0|        let ad = |a: f64, b: f64| -> f64 { if a < b { b - a } else { a - b } };
+  217|      0|        ad(self.x, b.x) + ad(self.y, b.y)
+  218|      0|    }
+  219|       |}
+  220|       |
+  221|       |// float: a.x * z mit Z = float rechnet in float, mit Z = double in double (dann auf float gekuerzt)
+  222|       |impl Mul<f32> for FloatPoint2D {
+  223|       |    type Output = FloatPoint2D;
+  224|      0|    fn mul(self, z: f32) -> FloatPoint2D {
+  225|      0|        FloatPoint2D { x: self.x * z, y: self.y * z }
+  226|      0|    }
+  227|       |}
+  228|       |impl Div<f32> for FloatPoint2D {
+  229|       |    type Output = FloatPoint2D;
+  230|      0|    fn div(self, z: f32) -> FloatPoint2D {
+  231|      0|        FloatPoint2D { x: self.x / z, y: self.y / z }
+  232|      0|    }
+  233|       |}
+  234|       |impl Mul<f64> for FloatPoint2D {
+  235|       |    type Output = FloatPoint2D;
+  236|      0|    fn mul(self, z: f64) -> FloatPoint2D {
+  237|      0|        FloatPoint2D { x: (self.x as f64 * z) as f32, y: (self.y as f64 * z) as f32 }
+  238|      0|    }
+  239|       |}
+  240|       |impl Div<f64> for FloatPoint2D {
+  241|       |    type Output = FloatPoint2D;
+  242|      0|    fn div(self, z: f64) -> FloatPoint2D {
+  243|      0|        FloatPoint2D { x: (self.x as f64 / z) as f32, y: (self.y as f64 / z) as f32 }
+  244|      0|    }
+  245|       |}
+  246|       |
+  247|       |impl FloatPoint2D {
+  248|      0|    pub fn area(&self) -> f32 {
+  249|      0|        self.x * self.y
+  250|      0|    }
+  251|      0|    pub fn magnitude_squared(&self) -> f32 {
+  252|      0|        self.x * self.x + self.y * self.y
+  253|      0|    }
+  254|       |    /// std::hypot(float, float) -> hypotf, Rueckgabe double (Point2D::Magnitude)
+  255|      0|    pub fn magnitude(&self) -> f64 {
+  256|      0|        self.x.hypot(self.y) as f64
+  257|      0|    }
+  258|      0|    pub fn dot_product(self, b: FloatPoint2D) -> f32 {
+  259|      0|        self.x * b.x + self.y * b.y
+  260|      0|    }
+  261|      0|    pub fn cross_product(self, b: FloatPoint2D) -> f32 {
+  262|      0|        self.x * b.y - b.x * self.y
+  263|      0|    }
+  264|      0|    pub fn manhattan_distance(self, b: FloatPoint2D) -> f32 {
+  265|      0|        let ad = |a: f32, b: f32| -> f32 { if a < b { b - a } else { a - b } };
+  266|      0|        ad(self.x, b.x) + ad(self.y, b.y)
+  267|      0|    }
+  268|       |}
+

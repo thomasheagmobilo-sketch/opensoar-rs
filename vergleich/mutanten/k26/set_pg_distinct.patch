@@ -1,0 +1,11 @@
+--- a/infoboxen/src/page_settings.rs
++++ b/infoboxen/src/page_settings.rs
+@@ -209,7 +209,7 @@
+             i += 1;
+         }
+         self.n_pages = 2;
+-        self.distinct_zoom = true;
++        self.distinct_zoom = false;
+     }
+ 
+     /// `PageSettings::Compress()`: nicht definierte Seiten entfernen, Rest mit `Undefined()` füllen.

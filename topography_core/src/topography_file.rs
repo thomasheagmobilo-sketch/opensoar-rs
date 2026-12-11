@@ -18,12 +18,16 @@ pub fn window_map_scale(width: u32, height: u32, scale: f64) -> f64 {
     (f as f64) / scale
 }
 
+/// Je Satz nur ein Zeiger (Original: `ShapeEnvelope`, 16 Byte): Die Satzzahl kommt aus dem SHX-Kopf (bis 16 Mio.),
+/// auch wenn die Datei winzig ist. Mit der Form direkt im Feld wären das über 2 GB statt 128 MB.
+type Eintrag = Option<Box<XShape>>;
+
 pub struct TopographyFile {
     serial: u32,
     dir: Option<Rc<ZipDir>>,
     file: ShapeFile,
     center: GeoPoint,
-    shapes: Vec<Option<XShape>>,
+    shapes: Vec<Eintrag>,
     label_field: i32,
     icon: ResourceId,
     big_icon: ResourceId,
@@ -161,7 +165,7 @@ impl TopographyFile {
     }
     /// Iteration über die zwischengespeicherten Shapes (verkettete Liste = aufsteigender Index)
     pub fn iter(&self) -> impl Iterator<Item = &XShape> {
-        self.shapes.iter().filter_map(|s| s.as_ref())
+        self.shapes.iter().filter_map(|s| s.as_deref())
     }
 
     pub fn get_skip_steps(&self, map_scale: f64) -> u32 {
@@ -211,7 +215,7 @@ impl TopographyFile {
                 }
             } else if self.shapes[i].is_none() {
                 let s = load_shape(&mut self.file, &self.center, i, self.label_field)?;
-                self.shapes[i] = Some(s);
+                self.shapes[i] = Some(Box::new(s));
                 self.serial = self.serial.wrapping_add(1);
             }
         }
@@ -223,7 +227,7 @@ impl TopographyFile {
         for i in 0..self.file.size() {
             if self.shapes[i].is_none() {
                 let s = load_shape(&mut self.file, &self.center, i, self.label_field)?;
-                self.shapes[i] = Some(s);
+                self.shapes[i] = Some(Box::new(s));
             }
         }
         self.serial = self.serial.wrapping_add(1);
@@ -236,5 +240,16 @@ impl Drop for TopographyFile {
         let d = self.dir.as_ref().expect("Verzeichnis");
         d.refcount.set(d.refcount.get() - 1);
         d.dir_free();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn w32_leerer_eintrag_kostet_nur_einen_zeiger() {
+        assert_eq!(std::mem::size_of::<Eintrag>(), std::mem::size_of::<usize>());
+        println!("XShape: {} Byte", std::mem::size_of::<XShape>());
     }
 }

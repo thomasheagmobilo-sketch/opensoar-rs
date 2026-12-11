@@ -1,0 +1,13 @@
+diff --git a/wiedergabe/src/igc_replay.rs b/wiedergabe/src/igc_replay.rs
+index d2c7e65..df7b0b4 100644
+--- a/wiedergabe/src/igc_replay.rs
++++ b/wiedergabe/src/igc_replay.rs
+@@ -133,7 +133,7 @@ impl AbstractReplay for IgcReplay {
+         if fix.ias >= 0 {
+             let ias = to_sys_unit(fix.ias as f64, Unit::KilometerPerHour);
+             if fix.tas >= 0 {
+-                basic.provide_both_airspeeds(ias, to_sys_unit(fix.tas as f64, Unit::KilometerPerHour));
++                basic.provide_both_airspeeds(to_sys_unit(fix.tas as f64, Unit::KilometerPerHour), ias);
+             } else {
+                 let altitude = basic.pressure_altitude;
+                 basic.provide_indicated_airspeed_with_altitude(ias, altitude);

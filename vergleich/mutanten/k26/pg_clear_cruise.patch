@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -18,7 +18,7 @@
+ impl PageState {
+     /// `PageState::Clear()`
+     pub fn clear(&mut self) {
+-        self.cruise_scale = -1.0;
++        self.cruise_scale = 0.0;
+         self.circling_scale = -1.0;
+         self.auto_zoom_enabled = false;
+     }

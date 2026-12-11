@@ -1,0 +1,11 @@
+--- a/wegpunkte/src/filter.rs	2026-12-07 22:36:01.884766044 +0100
++++ b/wegpunkte/src/filter.rs	2026-12-07 22:36:01.892542232 +0100
+@@ -68,7 +68,7 @@
+         TypeFilter::Airport => waypoint.is_airport(),
+         TypeFilter::Landable => waypoint.is_landable(),
+         TypeFilter::Turnpoint => waypoint.is_turnpoint(),
+-        TypeFilter::Start => waypoint.is_startpoint(),
++        TypeFilter::Start => waypoint.is_finishpoint(),
+         TypeFilter::Finish => waypoint.is_finishpoint(),
+         TypeFilter::FaiTriangleLeft => v.is_fai_triangle_point(&to_task(waypoint), false),
+         TypeFilter::FaiTriangleRight => v.is_fai_triangle_point(&to_task(waypoint), true),

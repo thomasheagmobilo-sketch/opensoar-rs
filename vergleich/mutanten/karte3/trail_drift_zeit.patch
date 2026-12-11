@@ -1,0 +1,13 @@
+diff --git a/renderer_core/src/trail_renderer.rs b/renderer_core/src/trail_renderer.rs
+index 834aef3..61eac05 100644
+--- a/renderer_core/src/trail_renderer.rs
++++ b/renderer_core/src/trail_renderer.rs
+@@ -150,7 +150,7 @@ impl<'a> TrailRenderer<'a> {
+         let mut last_valid = false;
+         for i in &self.trace {
+             let gp = if enable_traildrift {
+-                i.get_location().parametric(&traildrift, i.calculate_drift(basic.time))
++                i.get_location().parametric(&traildrift, i.calculate_drift(TimeStamp::new(basic.time.to_duration() + 1.0)))
+             } else {
+                 i.get_location()
+             };

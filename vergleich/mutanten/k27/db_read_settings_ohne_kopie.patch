@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..672a966 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -99,7 +99,7 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn read_computer_settings(&mut self, settings: &ComputerSettings) {
+-        self.computer_settings = settings.clone();
++
+     }
+ 
+     pub fn real_state_device(&self, i: usize) -> &NmeaInfo {

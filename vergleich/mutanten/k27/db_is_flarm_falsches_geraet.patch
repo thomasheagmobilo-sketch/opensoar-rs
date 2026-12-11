@@ -1,0 +1,13 @@
+diff --git a/blackboard/src/device_blackboard.rs b/blackboard/src/device_blackboard.rs
+index 3f5451b..c112483 100644
+--- a/blackboard/src/device_blackboard.rs
++++ b/blackboard/src/device_blackboard.rs
+@@ -133,7 +133,7 @@ impl DeviceBlackboard {
+     }
+ 
+     pub fn is_flarm(&self, i: usize) -> bool {
+-        self.per_device_data[i].flarm.is_detected()
++        self.per_device_data[0].flarm.is_detected()
+     }
+ 
+     /// Sets the location and altitude to loc and alt. Called at startup when no gps data available yet.

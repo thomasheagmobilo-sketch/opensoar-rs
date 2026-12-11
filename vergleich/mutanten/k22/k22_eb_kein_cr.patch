@@ -1,0 +1,11 @@
+--- a/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.718020908 +0100
++++ b/basis_core/src/escape_backslash.rs	2026-12-08 05:04:33.718167576 +0100
+@@ -19,7 +19,7 @@
+                 let next = old.get(i + 1).copied().unwrap_or(0);
+                 match next {
+                     b'r' => {
+-                        buf.push(b'\r');
++                        buf.push(b'\n');
+                         i += 1;
+                     }
+                     b'n' => {

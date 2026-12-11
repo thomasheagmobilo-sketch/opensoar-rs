@@ -1,0 +1,12 @@
+diff --git a/computer/src/condition_monitor/sunset.rs b/computer/src/condition_monitor/sunset.rs
+--- a/computer/src/condition_monitor/sunset.rs
++++ b/computer/src/condition_monitor/sunset.rs
+@@ -56,7 +56,7 @@
+         );
+ 
+         // time_local + utc_offset.ToDuration(): Sekunden (minutes -> duration<double>)
+-        let time_local = basic.time + f64::from(settings.utc_offset.as_minutes()) * 60.0;
++        let time_local = basic.time + f64::from(settings.utc_offset.as_minutes()) * 30.0;
+         // Cast<Hours>: Sekunden / 3600
+         let d1 = (time_local + res.time_elapsed).value / 3600.0;
+         let d0 = time_local.value / 3600.0;

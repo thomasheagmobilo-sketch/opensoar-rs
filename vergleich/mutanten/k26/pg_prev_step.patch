@@ -1,0 +1,11 @@
+--- a/infoboxen/src/pages.rs
++++ b/infoboxen/src/pages.rs
+@@ -166,7 +166,7 @@
+         if state.special_page.is_defined() {
+             return state.current_index;
+         }
+-        state.current_index.wrapping_add(self.settings.n_pages).wrapping_sub(1) % self.settings.n_pages
++        state.current_index.wrapping_add(self.settings.n_pages).wrapping_sub(2) % self.settings.n_pages
+     }
+ 
+     /// `Prev()`

@@ -333,6 +333,11 @@ pub fn read_flight(
     }
     env.sleep(300 * MS);
     let g = groesse as usize;
+    // Abweichung vom Original (w32): meldet das Gerät mehr Bytes als der Puffer fasst, läuft dort
+    // `buffersize - g` über und die Signatur wird hinter den Puffer geschrieben (undefiniert).
+    if g > buffersize {
+        return Ok(0);
+    }
     let sgr = send_command_read_bulk(port, env, CMD_SIG, &mut buffer[g..], buffersize - g, 0)?;
     if sgr <= 0 {
         return Ok(0);

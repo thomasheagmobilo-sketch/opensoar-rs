@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..3cd68e3 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -67,7 +67,7 @@ impl<P: Port> DumpPort<P> {
+             if i & 7 == 0 {
+                 line.push(' ');
+             }
+-            line.push_str(&format!(" {:02x}", c));
++            line.push_str(&format!(" {:02X}", c));
+         }
+         for i in src.len()..0x10 {
+             if i & 7 == 0 {

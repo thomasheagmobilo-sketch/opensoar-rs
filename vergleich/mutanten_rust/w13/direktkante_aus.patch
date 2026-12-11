@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_exakt.rs
++++ b/engine_route/src/reward/planer_exakt.rs
+@@ -277,7 +277,7 @@
+                 }
+             }
+         }
+-        if p.genau.direktkante {
++        if false && p.genau.direktkante {
+             let z = a.ziel;
+             if (ex, ey) != z
+                 && ((z.0 - ex).abs() > 1 || (z.1 - ey).abs() > 1)

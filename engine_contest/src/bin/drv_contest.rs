@@ -6,7 +6,7 @@ use engine_contest::contest_manager::{ContestManager, ContestTraces};
 use engine_contest::solvers::retrospective::Retrospective;
 use engine_contest::contests::{contest_index_to_string, contest_to_string};
 use engine_contest::solvers::contest_dijkstra::ContestDijkstra;
-use engine_contest::solvers::triangle_contest::TriangleContest;
+use engine_contest::solvers::triangle_contest::{TriangleContest, TriangleKind};
 use engine_contest::{Contest, ContestResult, ContestSettings, ContestStatistics, ContestTracePoint, ContestTraceVector};
 use engine_glide::SolverResult;
 use engine_trace_wp::trace::{Trace, TracePoint};
@@ -248,6 +248,11 @@ fn run_contest(it: &mut std::str::SplitWhitespace, sprint_window: u32) -> String
                     write!(o, " sv={}", if r == SolverResult::VALID { 1 } else if r == SolverResult::FAILED { 2 } else { 3 }).unwrap();
                 }
             }
+            "UT" => {
+                let fo: u32 = it.next().unwrap().parse().unwrap();
+                m.olc_sprint.update_trace(&sprint, fo != 0);
+                write!(o, " ut{}", m.olc_sprint.n_points()).unwrap();
+            }
             "TD" => {
                 let run = m.dreieck_laeuft();
                 full.clear();
@@ -419,6 +424,67 @@ fn run_retro(it: &mut std::str::SplitWhitespace) -> String {
     o
 }
 
+// Modus "B" (w21): eigenstaendiger TriangleContest (TriangleKind::Base), wie run_basetri im C++-Treiber.
+fn run_basetri(it: &mut std::str::SplitWhitespace) -> String {
+    let mut o = String::new();
+    let pt: u32 = it.next().unwrap().parse().unwrap();
+    let hc: u32 = it.next().unwrap().parse().unwrap();
+    let inc: u32 = it.next().unwrap().parse().unwrap();
+    let mut tri = Trace::new(0, u32::MAX, 256);
+    let mut t = TriangleContest::new(TriangleKind::Base, pt != 0);
+    t.reset();
+    t.set_incremental(inc != 0);
+    t.set_handicap(hc);
+    fn dump(o: &mut String, t: &TriangleContest) {
+        write!(o, " n={} cur=", t.get_trace_manager().n_points).unwrap();
+        if t.solution_size() == 5 {
+            dump_sol(o, t.get_current_path());
+        } else {
+            o.push('-');
+        }
+        if t.get_trace_manager().n_points >= 1 {
+            o.push('/');
+            dump_res(o, &t.calculate_result());
+        }
+        o.push_str(" best=");
+        dump_res(o, t.get_best_result());
+        o.push('/');
+        dump_sol(o, t.get_best_solution());
+    }
+    while let Some(op) = it.next() {
+        match op {
+            "P" => {
+                let p = make_tp(it);
+                tri.push_back(&p);
+            }
+            "S" => {
+                let ex: u32 = it.next().unwrap().parse().unwrap();
+                let r = t.solve(&tri, ex != 0);
+                write!(o, " s{}", r as i32).unwrap();
+                dump(&mut o, &t);
+            }
+            "PD" => {
+                let p = make_tp(it);
+                let r = t.set_predicted(&tri, &p);
+                write!(o, " pd{}", if r { 1 } else { 0 }).unwrap();
+                dump(&mut o, &t);
+            }
+            "R" => {
+                t.reset();
+                o.push_str(" r");
+                dump(&mut o, &t);
+            }
+            "SI" => {
+                let k: u32 = it.next().unwrap().parse().unwrap();
+                t.set_incremental(k != 0);
+                o.push_str(" si");
+            }
+            _ => std::process::exit(2),
+        }
+    }
+    o
+}
+
 fn main() {
     let stdin = io::stdin();
     for line in stdin.lock().lines() {
@@ -445,6 +511,23 @@ fn main() {
             }
             let v = engine_contest::solvers::olc_triangle_rules::OLCTriangleValidator::new(0);
             let r = v.is_integral(&g[0], &g[1], &g[2], 0, 0, |_: &GeoPoint, _: &GeoPoint| 1u32, |p: &GeoPoint| *p);
+            String::from(if r { " L1" } else { " L0" })
+        } else if mode == "B" {
+            run_basetri(&mut it)
+        } else if mode == "L2" {
+            // w18: is_integral mit frei waehlbaren Schwellen
+            let large: u32 = it.next().unwrap().parse().unwrap();
+            let sh: u32 = it.next().unwrap().parse().unwrap();
+            let lg: u32 = it.next().unwrap().parse().unwrap();
+            let md: u32 = it.next().unwrap().parse().unwrap();
+            let mut g = Vec::new();
+            for _ in 0..3 {
+                let lo = hex_to_double(it.next().unwrap());
+                let la = hex_to_double(it.next().unwrap());
+                g.push(geo(lo, la));
+            }
+            let v = engine_contest::solvers::olc_triangle_rules::OLCTriangleValidator::new(large);
+            let r = v.is_integral(&g[0], &g[1], &g[2], sh, lg, |_: &GeoPoint, _: &GeoPoint| md, |p: &GeoPoint| *p);
             String::from(if r { " L1" } else { " L0" })
         } else if mode == "E" {
             // mut2: Iterationsreihenfolge der kopierten Kantentabelle (libc++-Nachbildung)

@@ -1,0 +1,13 @@
+diff --git a/device_drivers/src/dump_port.rs b/device_drivers/src/dump_port.rs
+index c3f50a2..cf27faa 100644
+--- a/device_drivers/src/dump_port.rs
++++ b/device_drivers/src/dump_port.rs
+@@ -20,7 +20,7 @@ pub struct DumpPort<P: Port> {
+ }
+ 
+ fn is_printable(c: u8) -> bool {
+-    (0x20..0x80).contains(&c)
++    (0x20..0x7f).contains(&c)
+ }
+ 
+ impl<P: Port> DumpPort<P> {

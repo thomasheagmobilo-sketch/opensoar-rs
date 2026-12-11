@@ -1,0 +1,13 @@
+diff --git a/eingabe/src/input_events.rs b/eingabe/src/input_events.rs
+index c8d16ad..297f037 100644
+--- a/eingabe/src/input_events.rs
++++ b/eingabe/src/input_events.rs
+@@ -226,7 +226,7 @@ impl<H: InputHost> InputEvents<H> {
+ 
+     /// `processKey()`
+     pub fn process_key(&mut self, key_code: u32) -> bool {
+-        let m = self.get_mode_id();
++        let m = self.current_mode;
+         self.process_key_mode(m, key_code)
+     }
+ 

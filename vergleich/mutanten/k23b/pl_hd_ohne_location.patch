@@ -1,0 +1,11 @@
+--- a/infoboxen/src/content/places.rs
++++ b/infoboxen/src/content/places.rs
+@@ -34,7 +34,7 @@
+     settings: &ComputerSettings,
+     calc: &DerivedInfo,
+ ) {
+-    if !basic.location_available.is_valid()
++    if false
+         || !basic.nav_altitude_available()
+         || !settings.polar.glide_polar_task.is_valid()
+         || !calc.common_stats.vector_home.is_valid()

@@ -45,7 +45,11 @@ jobs:
           SM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
           if [ ! -f "$SDK/ndk/$NDK_VERSION/source.properties" ]; then
             yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true
-            "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3
+            for v in 1 2 3; do
+              "$SM" --sdk_root="$SDK" "ndk;$NDK_VERSION" | tail -3 || true
+              [ -f "$SDK/ndk/$NDK_VERSION/source.properties" ] && break
+              echo "NDK-Download unvollstaendig, Versuch $v"; rm -rf "$SDK/ndk/$NDK_VERSION"; sleep 30
+            done
           fi
           grep -q "^Pkg.Revision = $NDK_VERSION" "$SDK/ndk/$NDK_VERSION/source.properties" || { echo "NDK-Version stimmt nicht"; exit 1; }
           echo "NDKB=$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_ENV"
@@ -57,7 +61,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ref/objt_android_st
-          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
+          key: objt-android-st-${{ hashFiles('ref/**', 'vergleich/bau_ref_mac.sh', 'vergleich/bau_k2e.sh', 'vergleich/bau_k4.sh', 'vergleich/bau_drv.sh', 'vergleich/drv_*.cpp', 'vergleich/ci/opensoar_*.patch') }}-${{ env.OPENSOAR_COMMIT }}-${{ env.NDK_VERSION }}
 
       - name: Zwischenspeicher Rust (Abhängigkeiten)
         uses: actions/cache@v4
@@ -76,7 +80,10 @@ jobs:
           export OBJ_DIR=$PWD/ref/objt_android_st OUT_DIR=$PWD/ref/android_st
           $CXX --version | head -1
           ./vergleich/bau_ref_mac.sh > bau_ref.log 2>&1 || true
+          # k2e (libk2e.a, drv_k2e_*) baut bau_ref_mac.sh selbst mit derselben Umgebung (CXX, AR, EXTRA_FL, OBJ_DIR, OUT_DIR)
           grep -E 'Objekte|FAIL|FEHLER|gebaut' bau_ref.log | tail -60
+          grep -E 'libk2e|libk4|drv_k2e|drv_k4|bau_k2e|bau_k4|unbound|Abbruch|No such file' bau_ref.log | tail -20
+          for k in $(ls vergleich/drv_k2e_*.cpp vergleich/drv_k4_*.cpp | sed 's|.*/||;s|\.cpp$||'); do [ -x "ref/android_st/$k" ] || { echo "::error::$k fehlt nach dem Bau"; tail -40 bau_ref.log; ls ref/objt_android_st/k2e | head; exit 1; }; done
           if grep -E 'FAIL: [1-9]|FEHLER' bau_ref.log; then echo "::error::C++-Referenz-Bau fehlgeschlagen"; exit 1; fi
 
       - name: Rust bauen (statisch, aarch64-linux-android)
@@ -84,6 +91,35 @@ jobs:
           RUSTFLAGS: -C target-feature=+crt-static
           CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDKB }}/aarch64-linux-android30-clang
         run: cargo build --release --bins --target aarch64-linux-android --target-dir target_st --quiet
+
+      - name: Zwischenspeicher Rust mit Überlaufprüfung (Abhängigkeiten)
+        uses: actions/cache@v4
+        with:
+          path: target_ov
+          key: rust-android-ov-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-android-ov-
+
+      - name: Rust mit Überlaufprüfung bauen, dazu die Gegenprobe (w33)
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static -C overflow-checks=on -C debug-assertions=off
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDKB }}/aarch64-linux-android30-clang
+        run: |
+          B=target_ov/aarch64-linux-android/release
+          cargo build --release --bins --target aarch64-linux-android --target-dir target_ov --quiet
+          mkdir -p stage_ov/rs_ov stage_ov/rs_gegen
+          for g in vergleich/gen_*.py; do m=$(basename "$g" .py); m=${m#gen_}; cp "$B/drv_$m" stage_ov/rs_ov/; done
+          # Gegenprobe: absichtliche Überlaufstelle in drv_math, mit denselben Schaltern gebaut; die Quelle wird danach zurückgesetzt
+          ./vergleich/ci/ueberlauf_gegenprobe.sh einbauen
+          cargo build --release -p math_core --bin drv_math --target aarch64-linux-android --target-dir target_ov --quiet
+          cp "$B/drv_math" stage_ov/rs_gegen/
+          git checkout -q -- math_core/src/bin/drv_math.rs
+          tar -C stage_ov -cf ueberlauf_bin.tar rs_ov rs_gegen; ls -l ueberlauf_bin.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ueberlauf-bin
+          path: ueberlauf_bin.tar
+          retention-days: 3
 
       - name: Modulliste und Binärdateien (tar wegen der Ausführrechte)
         id: liste
@@ -142,8 +178,39 @@ jobs:
           path: ergebnis/${{ matrix.modul }}.txt
           retention-days: 3
 
+  ueberlauf:
+    # w33: derselbe Differenzlauf mit -C overflow-checks=on. Rot bei Panik (Rückgabe 101), Abbruch oder unerwarteter Abweichung.
+    needs: bau
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        scherbe: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: ueberlauf-bin
+      - name: Überlaufprüfung Teil ${{ matrix.scherbe }} von 4
+        env:
+          NMEA_ANDROID: '1'
+          ANZAHL: ${{ github.event.inputs.anzahl || 2000 }}
+        run: |
+          set -o pipefail
+          B=$RUNNER_TEMP/bin; mkdir -p "$B"; tar -C "$B" -xf android_bin.tar; tar -C "$B" -xf ueberlauf_bin.tar
+          export REF_DIR=$B/ref VGL_TMP=$RUNNER_TEMP/vgl ERG_DIR=$RUNNER_TEMP/erg
+          mkdir -p "$VGL_TMP" "$ERG_DIR"
+          if [ "${{ matrix.scherbe }}" = 1 ]; then RS_DIR=$B/rs_gegen ERG_DIR=$RUNNER_TEMP/gegen ./vergleich/ci/ueberlauf_gegenprobe.sh pruefe; fi
+          rc=0; RS_DIR=$B/rs_ov SCHERBE=${{ matrix.scherbe }}/4 ./vergleich/ci/ueberlauf.sh "$ANZAHL" $(cat "$B/module.txt") | tee ueberlauf.log || rc=$?
+          { echo "## Überlaufprüfung Teil ${{ matrix.scherbe }}"; grep -E '^UEBERLAUF|-> (ABBRUCH|ABWEICHUNG)|^PANIK' ueberlauf.log; } >> "$GITHUB_STEP_SUMMARY" || true
+          exit $rc
+
   abschluss:
-    needs: [bau, vergleich]
+    needs: [bau, vergleich, ueberlauf]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -160,5 +227,5 @@ jobs:
             echo "|---|---|---|---|---|---|"
             cat erg/*.txt 2>/dev/null | sort | awk -F'|' '{printf "| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,($5=="ok"?"ok":"**"$5"**"),$6}'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "bau: ${{ needs.bau.result }}, vergleich: ${{ needs.vergleich.result }}"
-          [ "${{ needs.bau.result }}" = success ] && [ "${{ needs.vergleich.result }}" = success ]
+          echo "bau: ${{ needs.bau.result }}, vergleich: ${{ needs.vergleich.result }}, ueberlauf: ${{ needs.ueberlauf.result }}"
+          [ "${{ needs.bau.result }}" = success ] && [ "${{ needs.vergleich.result }}" = success ] && [ "${{ needs.ueberlauf.result }}" = success ]

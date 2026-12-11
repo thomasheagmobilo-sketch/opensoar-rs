@@ -1,0 +1,10 @@
+--- a/infoboxen/src/data.rs	2026-12-08 04:11:14.356364711 +0100
++++ b/infoboxen/src/data.rs	2026-12-08 04:11:14.356827337 +0100
+@@ -104,7 +104,6 @@
+         self.value.clear();
+     }
+     pub fn set_invalid(&mut self) {
+-        self.custom = 0;
+         self.set_all_colors(0);
+         self.set_value_invalid();
+         self.set_value_unit(Unit::Undefined);

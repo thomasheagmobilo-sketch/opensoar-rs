@@ -1,0 +1,11 @@
+--- a/engine_route/src/reward/planer_wert.rs
++++ b/engine_route/src/reward/planer_wert.rs
+@@ -262,7 +262,7 @@
+             return None;
+         }
+         let hn = h1 - verlust;
+-        let pen = if m.grad.aktiv() && b != a.ziel { m.grad.zuschlag(b.0, b.1, hn) } else { 0.0 };
++        let pen = 0.0;
+         let via = steig_ab.map(|_| Pfadpunkt { x: von.x, y: von.y, hoehe_m: h1, zeit_s: p.uhr_versatz_s + z.g + ts, art: Art::Steigen });
+         Some(Zeile { ix: b.0, iy: b.1, c: z.c + ts + dauer + pen, g: z.g + ts + dauer, h: hn, eltern: id, art: Art::Gleiten, via, lebt: true })
+     }

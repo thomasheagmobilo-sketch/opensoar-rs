@@ -1,0 +1,6 @@
+# tempo5: Gegenversuche zu den Modulen reach und terrain; <name> <modul> rot|gleich <Begruendung bei gleich>
+reach_tiefe_3 reach rot
+reach_boden_verfeinerung reach rot
+sicht_schritte_31 terrain rot
+boden_verfeinerung_grob terrain rot
+reach_ohne_sichtschnitt reach gleich intersect_steps wirkt nur in first_intersection; dessen einziger Aufrufer RoutePolars::check_clearance gehoert zur Wegsuche (terrain_route.rs), die drv_reach nicht ausfuehrt. Derselbe Fehler ist in terrain rot (sicht_schritte_31).

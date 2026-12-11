@@ -1,0 +1,13 @@
+diff --git a/engine_route/src/route_polars.rs b/engine_route/src/route_polars.rs
+index 14ec4bf..49a4ad5 100644
+--- a/engine_route/src/route_polars.rs
++++ b/engine_route/src/route_polars.rs
+@@ -65,7 +65,7 @@ impl RoutePolars {
+     }
+ 
+     pub fn round_time(val: u32) -> u32 {
+-        val | 0x07
++        val | 0x03
+     }
+ 
+     pub fn calc_time(&self, link: &RouteLink) -> u32 {
